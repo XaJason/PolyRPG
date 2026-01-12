@@ -116,7 +116,7 @@ Les commandes pour lancer les tests et la couverture du code sont les suivantes.
 -   Exécuter `npm run coverage` pour générer un rapport de couverture de code.
     -   Un rapport sera généré dans la sortie de la console.
     -   Un rapport détaillé sera généré dans le répertoire `/coverage` sous la forme d'une page web. Vous pouvez ouvrir le fichier `index.html` dans votre navigateur et naviguer à travers le rapport. Vous verrez les lignes de code non couvertes par les tests.
-  
+
 Consultez le fichier [TESTS.md](./TESTS.md) pour plus de détails sur l'utilisation des tests unitaires et la couverture de code ainsi que comment configurer les projets fournis pour cibler seulement certaines parties du code.
 
 ## Linter et règles d'assurance qualité

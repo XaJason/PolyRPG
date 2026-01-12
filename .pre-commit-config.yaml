@@ -1,0 +1,54 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+
+  - repo: local
+    hooks:
+      - id: server format
+        name: server-format
+        entry: npm --prefix server run format
+        language: node
+        pass_filenames: false
+        files: ^server/
+        types_or: [javascript, jsx, ts, tsx]
+
+      - id: client format
+        name: client-format
+        entry: npm --prefix client run format
+        language: node
+        pass_filenames: false
+        files: ^client/
+        types_or: [javascript, jsx, ts, tsx]
+
+      - id: server eslint
+        name: server-eslint
+        entry: npm --prefix server run lint
+        language: node
+        pass_filenames: false
+        files: ^server/
+        types_or: [javascript, jsx, ts, tsx]
+
+      - id: client eslint
+        name: client-eslint
+        entry: npm --prefix client run lint
+        language: node
+        pass_filenames: false
+        files: ^client/
+        types_or: [javascript, jsx, ts, tsx]
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.36.0
+    hooks:
+      - id: check-gitlab-ci
+        args: ["--verbose"]
+
+  - repo: https://gitlab.com/bmares/check-json5
+    rev: v1.0.1
+    hooks:
+    - id: check-json5
