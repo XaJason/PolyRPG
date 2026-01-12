@@ -39,7 +39,7 @@ Ce déploiement est fait à travers le système d'Intégration Continue dans Git
 
 **Attention** : le menu `Pages` n'est pas disponible avant le premier déploiement. Si vous y accédez avant, vous serez invités à créer une nouvelle configuration de déploiement (fichier `gitlab-ci.yaml`). Ceci effacera la configuration existante et il faudra _revert_ le commit de changement. Veillez à suivre les étapes ci-dessus avant d'accéder à cette page.
 
-## Configurations spécifiques 
+## Configurations spécifiques
 
 **Important** : assurez-vous d'avoir bien retiré les deux options de la dernière étape de déploiement avant d'accéder à la page pour la première fois. La page sera mise en cache avec la mauvaise configuration pendant 10 minutes (en-tête `max-age=600`).
 
@@ -57,7 +57,7 @@ Ceci permet de naviguer correctement entre les différentes _pages_ de votre sit
 
 ### Accès au serveur dynamique
 
-Si vous n'avez pas encore configuré le déploiement du serveur dynamique, la communication entre les deux parties ne sera pas fonctionnelle. Nous vous conseillons de configurer le déploiement du serveur dynamique et de revenir à cette section par la suite. 
+Si vous n'avez pas encore configuré le déploiement du serveur dynamique, la communication entre les deux parties ne sera pas fonctionnelle. Nous vous conseillons de configurer le déploiement du serveur dynamique et de revenir à cette section par la suite.
 
 Vous aurez besoin de l'adresse IP de votre serveur dynamique pour communiquer avec. Durant un déploiement local, vous travaillez avec un serveur dynamique sur `localhost:3000` et une page web servie de la même machine (serveur statique sur `localhost:4200`).
 
@@ -194,7 +194,7 @@ Cliquez sur le bouton `Lancer l'instance` pour finaliser la procédure.
 
 ## Accès à votre machine distance
 
-**Attention :** l'adresse DNS publique de votre instance n'est pas persistante. Elle changera à chaque fois que vous redémarrerez ou fermez/ouvrez votre instance. Prenez ceci en compte lors de la connexion à votre machine. 
+**Attention :** l'adresse DNS publique de votre instance n'est pas persistante. Elle changera à chaque fois que vous redémarrerez ou fermez/ouvrez votre instance. Prenez ceci en compte lors de la connexion à votre machine.
 
 Retournez au [Tableau de bord EC2](https://ca-central-1.console.aws.amazon.com/ec2/v2/home?region=ca-central-1#Instances:) (`Services -> EC2 -> Instances`). Aussitôt que l'état de votre machine passera à `En cours d'exécution`, cela signifiera que votre machine est prête à être utilisée.
 Pour y avoir accès, nous allons utiliser une connexion `SSH`.
@@ -314,19 +314,19 @@ Au cours du déploiement automatique, l'agent [Amazon CloudWatch Agent](https://
 
 # FAQ
 
-## Dans le cas d'un déploiement du site web : 
+## Dans le cas d'un déploiement du site web :
 - Vérifier que le chemin de base est bien configuré dans les variables CI/CD.
 - Vérifier que `HTTPS` n'est pas forcé et vous n'accédez pas à la page en `HTTPS`.
 - Vérifier que la variable d'environnement de production est bien configurée pour accéder au serveur dynamique.
 
-## Dans le cas d'un déploiement de serveur : 
+## Dans le cas d'un déploiement de serveur :
 - Vérifier que les port d'entrée et sortie sont bien configurés dans le groupe de sécurité.
 - Vérifier que l'instance AWS est accessible en SSH minimalement.
 - Vérifier que le serveur est bien lancé et que le port est bien ouvert.
 - Arrêter tout processus Node sur le port 3000 (`forever stopall && sudo fuser -k '3000/tcp' && sudo killall node`) et relancer le serveur dynamique (`PORT=3000 forever start -a -l /var/log/messages out/server/app/index.js`)
 - En dernier recours, redémarrer l'instance AWS, mettre à jour sa nouvelle adresse aux endroits appropriés (`environment.prod.ts`) et redéployer.
 
-## Dans tous les cas : 
+## Dans tous les cas :
 
 - **Lisez les erreurs dans la console.**
 
@@ -340,7 +340,7 @@ Vérifiez que les fichiers environnements sont bien configurés, que vous avez d
 
 ## J'essaie d'accéder au site web en HTTPS, mais je suis redirigé vers une page GitLab : *401 You don't have permission to access the resource.*. Comment résoudre ce problème ?
 
-Il faut désactiver la redirection dans les paramètres de Chrome. 
+Il faut désactiver la redirection dans les paramètres de Chrome.
 Pour le faire, entrez `chrome://net-internals/#hsts` dans votre barre de recherche. Dans la section `Delete domain security policies`, entrez le domaine `polytechnique-montr-al.gitlab.io`, puis cliquez sur `Delete`.
 
 ## Le déploiement Gitlab Pages fonctionne, mais je reçois une erreur de Gitlab du genre 401 Unauthorized

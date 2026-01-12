@@ -69,7 +69,7 @@ Prenez l'habitude de synchroniser régulièrement votre branche avec le dépôt 
 
 Utilisez toujours `git pull` avant de soumettre votre travail pour récupérer les derniers changements de la branche cible et `git push` pour pousser vos modifications.
 
-Rappel : un fichier est ajouté avec `git add nom-fichier`. La commande accepte également des expressions régulières. 
+Rappel : un fichier est ajouté avec `git add nom-fichier`. La commande accepte également des expressions régulières.
 \
 Ex : `git add services/communication/*` ajoute tous les fichiers dans le dossier `services/communication`, `git add` ajoute tous les fichiers modifiés (attention à ne pas ajouter de fichiers inutiles).
 

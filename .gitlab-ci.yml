@@ -223,7 +223,7 @@ deploy:server:
                 # Create /var/log/messages file if not exists
                 [[ -f /var/log/messages ]] || sudo touch /var/log/messages
                 sudo chmod 777 /var/log/messages
-                
+
                 # Refresh amazon-cloudwatch-agent config
                 sudo amazon-cloudwatch-agent-ctl -a fetch-config -s -m ec2 -c file:../amazon-cloudwatch-agent-config.json
 

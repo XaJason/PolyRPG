@@ -30,7 +30,7 @@ npm run coverage
 
 Cette commande génère un rapport de couverture de code qui indique quelles parties du code sont couvertes par les tests unitaires. Le rapport est généré dans un répertoire spécifique `coverage`.
 
-Ce rapport prend la forme d'un site web que vous pouvez ouvrir dans votre navigateur pour visualiser la couverture de code de manière détaillée : 
+Ce rapport prend la forme d'un site web que vous pouvez ouvrir dans votre navigateur pour visualiser la couverture de code de manière détaillée :
 - Une ligne en rouge indique une partie du code qui n'est pas couverte par les tests unitaires.
 - Une ligne en vert indique une partie du code qui a été couverte par au moins 1 test. Le chiffre à côté de la ligne indique le nombre de fois que cette ligne a été exécutée lors des tests.
 - Une ligne en jaune indique une couverture partielle. Souvent cela signifie qu'une condition dans une instruction `if` n'a pas été testée dans les deux branches (incluant les branches implicites).
@@ -49,7 +49,7 @@ Pour spécifier un fichier ou un répertoire à **ne pas** exclure, vous devez u
 "!(src/app/components/**/*.ts)"
 ```
 
-Vous pouvez inclure un fichier de manière explicite : 
+Vous pouvez inclure un fichier de manière explicite :
 
 ```json
 "!(src/app/components/play-area/play-area.component.ts)"
@@ -69,7 +69,7 @@ Vous devez spécifier les fichiers ou répertoires à inclure dans le calcul de 
 ],
 ```
 
-Vous pouvez inclure des fichiers de manière explicite : 
+Vous pouvez inclure des fichiers de manière explicite :
 
 ```json
 "include": [
@@ -94,7 +94,7 @@ Par exemple, pour inclure seulement les fichiers dans `/gateways`, vous modifier
 ],
 ```
 
-Vous pouvez inclure des fichiers de manière explicite : 
+Vous pouvez inclure des fichiers de manière explicite :
 
 ```json
 "collectCoverageFrom": [
@@ -109,11 +109,11 @@ Notez que dans ce cas, tous les fichiers de tests seront quand même exécutés,
 
 Par défaut, il n'y a pas de seuil minimal de couverture configuré. Cependant, vous pouvez définir des seuils minimaux globaux ou par fichier dans chacun des projets. L'exécution de la commande de couverture échouera si les seuils minimaux ne sont pas atteints. Ceci est de votre choix, mais peut vous aider à maintenir une bonne couverture de code au fil du temps.
 
-Les configurations sont les suivantes : 
+Les configurations sont les suivantes :
 
 #### Seuils pour le projet Angular
 
-Ajouter l'objet `check` dans la section `coverageReporter` dans le fichier `karma.conf.js` : 
+Ajouter l'objet `check` dans la section `coverageReporter` dans le fichier `karma.conf.js` :
 
 ```javascript
 coverageReporter: {
@@ -130,7 +130,7 @@ coverageReporter: {
 
 #### Seuils pour le projet Node + Express
 
-Ajouter les entrées suivantes dans l'objet `nyc` du fichier `package.json` : 
+Ajouter les entrées suivantes dans l'objet `nyc` du fichier `package.json` :
 
 ```json
 "nyc":{
@@ -142,9 +142,9 @@ Ajouter les entrées suivantes dans l'objet `nyc` du fichier `package.json` :
 }
 ```
 
-#### Seuils pour le projet NestJS 
+#### Seuils pour le projet NestJS
 
-Ajouter une section `coverageThreshold` dans l'objet `jest` du fichier `package.json`. Ex : 
+Ajouter une section `coverageThreshold` dans l'objet `jest` du fichier `package.json`. Ex :
 
 ```json
 "jest":{
