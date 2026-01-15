@@ -12,5 +12,10 @@
         {
             "path": "./common"
         }
-    ]
+    ],
+    "settings": {
+        "conventionalCommits.scopes": [
+            "pre-commit"
+        ]
+    }
 }
