@@ -15,7 +15,17 @@
     ],
     "settings": {
         "conventionalCommits.scopes": [
-            "pre-commit"
+            "pre-commit",
+            "workspace"
+        ]
+    },
+    "extensions": {
+        "recommendations": [
+            "vivaxy.vscode-conventional-commits",
+            "bierner.color-info",
+            "ms-vscode.vscode-typescript-next",
+            "gitlab.gitlab-workflow",
+            "angular.ng-template"
         ]
     }
 }
