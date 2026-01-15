@@ -1,10 +1,10 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { ApiProperty } from '@nestjs/swagger';
-import { Document, Types } from 'mongoose';
+import { GameType } from '@app/model/enum/game-type.enum';
 import { MapSize } from '@app/model/enum/map-size.enum';
 import { TileTypes } from '@app/model/enum/tile-types.enum';
 import { Coordinate } from '@app/model/type/coordinate.type';
-import { GameType } from '@app/model/enum/game-type.enum';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { ApiProperty } from '@nestjs/swagger';
+import { Document, Types } from 'mongoose';
 
 export type GameMapDocument = GameMap & Document;
 
