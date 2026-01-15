@@ -16,7 +16,9 @@
     "settings": {
         "conventionalCommits.scopes": [
             "pre-commit",
-            "workspace"
+            "workspace",
+            "backend",
+            "database"
         ]
     },
     "extensions": {
