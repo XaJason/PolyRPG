@@ -147,6 +147,39 @@ Pour le serveur dynamique, utilisez **Debug Server (Attach)**. Ceci se connecter
 
 Une fois le _debugger_ lancé, vous pouvez ajouter des _breakpoints_ directement dans votre code TypeScript pour vous aider avec votre développement.
 
+## Pre-Commit Hooks
+### Instalation des Pre-commit hooks (pour les développeurs)
+
+Les pre-commit hooks permettent d'effectuer des actions automatiquement lors de chaque commit
+- Retir les espaces en fin de ligne
+- Uniformisation des fins de lignes
+- Formatage du code serveur et client
+- Linting du code serveur et client
+- Verification de la convention de nom de commit
+nota : Les pre-commit hook peuvent être ignorés en ajoutant l'option --no-verify ou -n lors du commit avec git.
+
+### Windows et Linux
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+#### Tester les hooks
+```bash
+pre-commit run --all-files
+```
+
+### Mac
+```bash
+brew install pre-commit
+pre-commit install
+```
+
+#### Tester les hooks
+```bash
+pre-commit run --all-files
+```
 # Intégration continue
 
 Les 2 projets viennent avec une configuration d'intégration continue (_Continuous Integration_ ou _CI_) pour la plateforme GitLab.
