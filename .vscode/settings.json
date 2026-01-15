@@ -17,6 +17,7 @@
     "html.format.indentInnerHtml": true,
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
     "conventionalCommits.scopes": [
-        "pre-commit"
+        "pre-commit",
+        "backend"
     ],
 }
