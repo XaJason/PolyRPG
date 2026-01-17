@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
@@ -9,6 +10,7 @@ import { map } from 'rxjs/operators';
     selector: 'app-main-page',
     templateUrl: './main-page.component.html',
     styleUrls: ['./main-page.component.scss'],
+    imports: [MatIconModule],
 })
 export class MainPageComponent {
     readonly title: string = 'LOG2995';

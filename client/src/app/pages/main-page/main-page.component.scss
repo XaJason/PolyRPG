@@ -59,8 +59,10 @@
     transition: all 0.3s ease;
     text-align: center;
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
 
     &:hover:not(:disabled) {
         background-color: white;
@@ -85,6 +87,20 @@
     font-size: 0.8rem;
     color: #999;
     font-weight: normal;
+}
+
+mat-icon {
+    font-size: 2rem;
+    width: 2rem;
+    height: 2rem;
+}
+
+.button-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+    flex-grow: 1;
 }
 
 .info-section {

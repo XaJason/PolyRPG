@@ -7,14 +7,22 @@
             <!-- Section des boutons de menu principal -->
             <section class="menu-section">
                 <button class="menu-button" (click)="onJoinGame()" disabled>
-                    <span class="button-title">Joindre une partie</span>
-                    <span class="button-subtitle">Non disponible pour le Sprint 1</span>
+                    <mat-icon>group_add</mat-icon>
+                    <div class="button-text">
+                        <span class="button-title">Joindre une partie</span>
+                    </div>
                 </button>
                 <button class="menu-button" (click)="onCreateGame()">
-                    <span class="button-title">Créer une partie</span>
+                    <mat-icon>add_circle</mat-icon>
+                    <div class="button-text">
+                        <span class="button-title">Créer une partie</span>
+                    </div>
                 </button>
                 <button class="menu-button" (click)="onAdminGames()">
-                    <span class="button-title">Administrer les jeux</span>
+                    <mat-icon>settings</mat-icon>
+                    <div class="button-text">
+                        <span class="button-title">Administrer les jeux</span>
+                    </div>
                 </button>
             </section>
         </div>
@@ -24,7 +32,7 @@
     <footer class="footer-item">
         <h4 class="team-name">Équipe {{ teamNumber }}</h4>
         <p class="team-members">
-            {{ teamMembers.join(', ') }}
+            {{ teamMembers.join(' • ') }}
         </p>
     </footer>
 </div>
