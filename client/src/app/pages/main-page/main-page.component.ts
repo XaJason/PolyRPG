@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
@@ -10,13 +9,20 @@ import { map } from 'rxjs/operators';
     selector: 'app-main-page',
     templateUrl: './main-page.component.html',
     styleUrls: ['./main-page.component.scss'],
-    imports: [RouterLink],
 })
 export class MainPageComponent {
     readonly title: string = 'LOG2995';
     readonly gameName: string = 'Poly RPG';
     readonly teamNumber: number = 202;
-    readonly teamMembers: string[] = ['Membre 1', 'Membre 2', 'Membre 3', 'Membre 4', 'Membre 5', 'Membre 6'];
+    readonly teamMembers: string[] = [
+        'Jean Gabriel Bergeron',
+        'Nils Lahaye',
+        'Adrien Lesage',
+        'Stefanie Lee Milczarek',
+        'Christophe Salamé',
+        'Jason Xa',
+    ];
+
     readonly developers: string = 'Équipe 202';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
@@ -50,5 +56,17 @@ export class MainPageComponent {
                 }),
             )
             .subscribe(this.message);
+    }
+
+    onJoinGame(): void {
+        // Placeholder
+    }
+
+    onCreateGame(): void {
+        // Placeholder
+    }
+
+    onAdminGames(): void {
+        // Placeholder
     }
 }
