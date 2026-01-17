@@ -1,22 +1,30 @@
-<div class="container justified">
-    <h1 class="header-item">Bienvenue au cours {{ title }}</h1>
-    <img src="https://bit.ly/3QofL1J" alt="Logo Projet" />
-    <section id="server-message" class="justified">
-        <p>Petit message du serveur : {{ message.getValue() }}</p>
-        <div class="justified">
-            <button class="button" (click)="getMessagesFromServer()">Récupérer un message du serveur</button>
-            <button class="button" (click)="sendTimeToServer()">Envoyer un message au serveur</button>
-            <button class="button" routerLink="/material">Voir la page démo Angular Material</button>
+<div class="container main-container">
+    <!-- En-tête avec logo et nom du jeu -->
+    <header class="game-header">
+        <div class="logo-container">
+            <img src="assets/logo.svg" alt="Logo du jeu" class="logo-image" />
         </div>
+    </header>
+
+    <!-- Section des boutons de menu principal -->
+    <section class="menu-section">
+        <button class="menu-button" (click)="onJoinGame()" disabled>
+            <span class="button-title">Joindre une partie</span>
+            <span class="button-subtitle">Non disponible pour le Sprint 1</span>
+        </button>
+        <button class="menu-button" (click)="onCreateGame()">
+            <span class="button-title">Créer une partie</span>
+        </button>
+        <button class="menu-button" (click)="onAdminGames()">
+            <span class="button-title">Administrer les jeux</span>
+        </button>
     </section>
 
-    <button class="button" routerLink="/game">Jouer!</button>
-
+    <!-- Footer avec informations d'équipe -->
     <footer class="footer-item">
-        <h4 class="team-name">Équipe Poly</h4>
-        <p>
-            <span>Coéquipier #1</span>, <span>Coéquipier #2</span>, <span>Coéquipier #3</span>, <span>Coéquipier #4</span>,
-            <span>Coéquipier #5</span>, <span>Coéquipier #6</span>
+        <h4 class="team-name">Équipe {{ teamNumber }}</h4>
+        <p class="team-members">
+            {{ teamMembers.join(', ') }}
         </p>
     </footer>
 </div>

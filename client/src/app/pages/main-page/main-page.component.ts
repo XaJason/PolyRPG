@@ -14,6 +14,10 @@ import { map } from 'rxjs/operators';
 })
 export class MainPageComponent {
     readonly title: string = 'LOG2995';
+    readonly gameName: string = 'Poly RPG';
+    readonly teamNumber: number = 202;
+    readonly teamMembers: string[] = ['Membre 1', 'Membre 2', 'Membre 3', 'Membre 4', 'Membre 5', 'Membre 6'];
+    readonly developers: string = 'Équipe 202';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
     constructor(private readonly communicationService: CommunicationService) {}
