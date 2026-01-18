@@ -19,7 +19,8 @@
             "workspace",
             "common",
             "backend",
-            "database"
+            "database",
+            "dto"
         ]
     },
     "extensions": {
