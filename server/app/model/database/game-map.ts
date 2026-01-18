@@ -4,16 +4,8 @@ import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
-<<<<<<< HEAD
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
-=======
-import { Document } from 'mongoose';
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { TileTypes } from '@app/model/enum/tile-types.enum';
-import { Coordinate } from '@app/model/type/coordinate.type';
-import { GameType } from '@app/model/enum/game-type.enum';
->>>>>>> 3edc53d (feat(database): Add gameType to the GameMap and enforce unique name)
 
 export type GameMapDocument = GameMap & Document;
 
@@ -36,18 +28,9 @@ export class GameMap {
     gameType: GameType;
 
     @ApiProperty()
-<<<<<<< HEAD
-    @Prop({ required: true, default: false })
-    isVisible: boolean;
-
-    @Prop({ required: false })
-    lastModified?: Date;
-=======
     @Prop({ required: true })
     visibility: boolean;
->>>>>>> 3edc53d (feat(database): Add gameType to the GameMap and enforce unique name)
 
-    @ApiProperty()
     @Prop({ required: false })
     lastModified?: Date;
 
@@ -62,14 +45,6 @@ export class GameMap {
     @ApiProperty()
     @Prop({ required: false })
     flags?: Coordinate[];
-
-    @ApiProperty()
-    @Prop({ required: false })
-    healthSanctuaries?: Coordinate[];
-
-    @ApiProperty()
-    @Prop({ required: false })
-    combatSanctuaries?: Coordinate[];
 
     @ApiProperty()
     @Prop({ required: false })
