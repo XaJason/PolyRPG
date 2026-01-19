@@ -31,6 +31,10 @@ export class GameMap {
     visibility: boolean;
 
     @ApiProperty()
+    @Prop({ required: false })
+    lastModified?: Date;
+
+    @ApiProperty()
     @Prop({ required: true })
     tiles: TileTypes[][];
 
