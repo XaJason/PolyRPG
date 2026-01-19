@@ -4,15 +4,15 @@ import mongoose, { Connection, Model } from 'mongoose';
 import { GameMapService } from './game-map.service';
 
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
-import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
-import { MapSize } from '@common/enum/map-size.enum';
-import { GameType } from '@common/enum/game-type.enum';
-import { GameMapInfo } from '@common/interface/game-map.interface';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { MAX_PREVIEW_IMAGE_SIZE_BYTES, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
+import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
-import { SettingsDto } from '@app/model/dto/settings/settings.dto';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -377,9 +377,9 @@ const getFakeGameMap = (): GameMap => {
     const flags =
         gameType === GameType.CTF
             ? [
-                  { x: 0, y: 1 },
-                  { x: 1, y: 0 },
-              ]
+                { x: 0, y: 1 },
+                { x: 1, y: 0 },
+            ]
             : [];
     return {
         name: getRandomString(),
