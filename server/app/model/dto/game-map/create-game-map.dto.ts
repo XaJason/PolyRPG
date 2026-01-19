@@ -1,9 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsEnum, IsNotEmpty, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsEmpty, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { MapSize } from '@app/model/enum/map-size.enum';
 import { GameType } from '@app/model/enum/game-type.enum';
 import { TileTypes } from '@app/model/enum/tile-types.enum';
 import { Type } from 'class-transformer';
+import { Coordinate } from '@app/model/type/coordinate.type';
+import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
 
 class TileRow {
     @IsArray()
@@ -46,5 +48,13 @@ export class CreateGameMapDto {
 
     @ApiProperty()
     @IsNotEmpty()
-    startPoints: number[][];
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    startPoints: Coordinate[];
+
+    /* Backend managed field */
+    @IsOptional()
+    @IsEmpty()
+    lastModified?: Date;
 }
