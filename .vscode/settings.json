@@ -18,6 +18,7 @@
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
     "conventionalCommits.scopes": [
         "pre-commit",
-        "backend"
+        "backend",
+        "services"
     ],
 }
