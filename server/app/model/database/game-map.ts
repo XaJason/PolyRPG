@@ -48,6 +48,10 @@ export class GameMap {
 >>>>>>> 3edc53d (feat(database): Add gameType to the GameMap and enforce unique name)
 
     @ApiProperty()
+    @Prop({ required: false })
+    lastModified?: Date;
+
+    @ApiProperty()
     @Prop({ required: true })
     tiles: TileType[][];
 
