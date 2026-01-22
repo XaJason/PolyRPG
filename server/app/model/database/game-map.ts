@@ -4,7 +4,7 @@ import { TileTypes } from '@app/model/enum/tile-types.enum';
 import { Coordinate } from '@app/model/type/coordinate.type';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
-import { Document, Types } from 'mongoose';
+import { Document } from 'mongoose';
 
 export type GameMapDocument = GameMap & Document;
 
@@ -30,6 +30,7 @@ export class GameMap {
     @Prop({ required: true })
     visibility: boolean;
 
+    @ApiProperty()
     @Prop({ required: false })
     lastModified?: Date;
 
@@ -42,7 +43,7 @@ export class GameMap {
     startPoints: Coordinate[];
 
     @ApiProperty()
-    _id?: Types.ObjectId;
+    _id?: string;
 }
 
 export const gameMapSchema = SchemaFactory.createForClass(GameMap);
