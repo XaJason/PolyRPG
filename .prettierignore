@@ -1,2 +1,5 @@
 *.ico
 .gitkeep
+src/assets/**
+*.svg
+*.otf
