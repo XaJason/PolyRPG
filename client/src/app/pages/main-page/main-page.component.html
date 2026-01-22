@@ -1,34 +1,40 @@
 <div class="container main-container">
-    <header class="game-header">
-        <div class="header-content">
-            <div class="logo-container">
-                <img src="assets/logo.svg" alt="Logo du jeu" class="logo-image" />
-            </div>
-            <!-- Section des boutons de menu principal -->
-            <section class="menu-section">
-                <button class="menu-button" (click)="onJoinGame()" disabled>
-                    <mat-icon>group_add</mat-icon>
-                    <div class="button-text">
-                        <span class="button-title">Joindre une partie</span>
-                    </div>
-                </button>
-                <button class="menu-button" (click)="onCreateGame()">
-                    <mat-icon>add_circle</mat-icon>
-                    <div class="button-text">
-                        <span class="button-title">Créer une partie</span>
-                    </div>
-                </button>
-                <button class="menu-button" (click)="onAdminGames()">
-                    <mat-icon>settings</mat-icon>
-                    <div class="button-text">
-                        <span class="button-title">Administrer les jeux</span>
-                    </div>
-                </button>
-            </section>
-        </div>
-    </header>
+    <img src="assets/main_page_bg.png" alt="Overlay" class="foreground-overlay" />
 
-    <!-- Footer avec informations d'équipe -->
+    <!-- Content that should fill the space above the footer -->
+    <div class="content-wrapper">
+        <header class="game-header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img src="assets/logo.png" alt="Logo du jeu" class="logo-image" />
+                </div>
+
+                <section class="menu-section">
+                    <button class="menu-button" (click)="onJoinGame()" disabled>
+                        <mat-icon>group_add</mat-icon>
+                        <div class="button-text">
+                            <span class="button-title">Joindre une partie</span>
+                        </div>
+                    </button>
+
+                    <button class="menu-button" (click)="onCreateGame()">
+                        <mat-icon>add_circle</mat-icon>
+                        <div class="button-text">
+                            <span class="button-title">Créer une partie</span>
+                        </div>
+                    </button>
+
+                    <button class="menu-button" (click)="onAdminGames()">
+                        <mat-icon>settings</mat-icon>
+                        <div class="button-text">
+                            <span class="button-title">Administrer les jeux</span>
+                        </div>
+                    </button>
+                </section>
+            </div>
+        </header>
+    </div>
+
     <footer class="footer-item">
         <h4 class="team-name">Équipe {{ teamNumber }}</h4>
         <p class="team-members">
