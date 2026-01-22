@@ -1,7 +1,7 @@
 import {Coordinate} from "./coordinate.interface"
 
 export interface GameMap {
-    id: number;
+    id: string;
     name: string;
     description: string;
     mapSize: string;
@@ -15,7 +15,7 @@ export interface GameMap {
 }
 
 export interface GameMapInfo {
-    id: number;
+    id: string;
     name: string;
     description: string;
     mapSize: string;
@@ -25,7 +25,7 @@ export interface GameMapInfo {
 }
 
 export interface GameMapPreview {
-    id: number;
+    id: string;
     name: string;
     previewImage?: string;
 }
