@@ -5,8 +5,8 @@ import { GameMapService } from './game-map.service';
 
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { GameType } from '@app/model/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameType } from '@common/enum/game-type.enum';
 
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
