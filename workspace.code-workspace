@@ -16,7 +16,8 @@
     "settings": {
         "conventionalCommits.scopes": [
             "pre-commit",
-            "workspace"
+            "workspace",
+            "common"
         ]
     },
     "extensions": {
