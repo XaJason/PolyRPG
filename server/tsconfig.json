@@ -9,7 +9,7 @@
     "target": "es2022",
     "sourceMap": true,
     "outDir": "out",
-    "baseUrl": "./",
+    "rootDir": "..",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": false,
@@ -21,5 +21,7 @@
       "@common/*": ["../common/*"],
       "@app/*": ["./app/*"]
     }
-  }
+  },
+  "include": ["app/**/*", "../common/**/*"],
+  "exclude": ["node_modules", "out"]
 }
