@@ -1,5 +1,5 @@
 import { DateService } from '@app/services/date/date.service';
-import { Message } from '@common/message';
+import { Message } from '@common/interface/message.interface';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()

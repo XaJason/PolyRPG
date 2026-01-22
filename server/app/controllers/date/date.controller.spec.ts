@@ -1,6 +1,6 @@
 import { DateController } from '@app/controllers/date/date.controller';
 import { DateService } from '@app/services/date/date.service';
-import { Message } from '@common/message';
+import { Message } from '@common/interface/message.interface';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
 
