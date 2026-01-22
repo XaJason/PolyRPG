@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { CommunicationService } from '@app/services/communication.service';
-import { Message } from '@common/message';
+import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 
