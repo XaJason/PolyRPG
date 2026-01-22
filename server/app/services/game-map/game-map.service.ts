@@ -3,10 +3,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { GameType } from '@app/model/enum/game-type.enum';
-import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 
 @Injectable()
 export class GameMapService {
@@ -24,8 +24,9 @@ export class GameMapService {
         return await this.gameMapModel.findOne({ name });
     }
 
-    async addGameMap(gameMap: CreateGameMapDto): Promise<string> {
+    async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
         // TODO: Validate game map before inserting
+        const gameMap = new this.gameMapModel(createGameMap);
         gameMap.lastModified = new Date();
         try {
             const existingMap = await this.getGameMapByName(gameMap.name);
