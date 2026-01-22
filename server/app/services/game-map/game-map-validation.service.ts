@@ -1,4 +1,6 @@
+import { MAP_SIZE_REQUIREMENTS, MapSize } from '@app/model/enum/map-size.enum';
 import { TileTypes } from '@app/model/enum/tile-types.enum';
+import { Coordinate } from '@app/model/type/coordinate.type';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -40,9 +42,42 @@ export class GameMapValidationService {
         return true;
     }
 
-    // areStartingPointsValid(startingPoints: Coordinate[]): boolean {
-    //     return true;
-    // }
+    checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
+        const startingPointsCount = MAP_SIZE_REQUIREMENTS[mapSize];
+
+        const uniqueStartingPointKeys = new Set<string>();
+
+        for (const startingPoint of startingPoints) {
+            const key = `${startingPoint.x},${startingPoint.y}`;
+            uniqueStartingPointKeys.add(key);
+        }
+
+        return uniqueStartingPointKeys.size === startingPointsCount;
+    }
+
+    areStartingPointsOnTerrain(startingPoints: Coordinate[], gameMap: TileTypes[][]): boolean {
+        for (const startingPoint of startingPoints) {
+            const isStartingPointInMap = this.isCoordinateInMap(gameMap, startingPoint.y, startingPoint.x);
+            if (!isStartingPointInMap) {
+                return false;
+                // TODO: throw error to be caught by front-end to see with Adrien
+            }
+            const startingPointTileType = gameMap[startingPoint.y][startingPoint.x];
+            if (!this.isLandTile(startingPointTileType)) {
+                return false;
+                // TODO: throw error to be caught by front-end to see with Adrien
+            }
+        }
+        return true;
+    }
+
+    isCoordinateInMap(gameMap: TileTypes[][], row: number, col: number): boolean {
+        return row >= 0 && row < gameMap.length && col >= 0 && col < gameMap[row].length;
+    }
+
+    areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileTypes[][], mapSize: MapSize): boolean {
+        return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
+    }
 
     isStartingPointValid(): boolean {
         return true;
@@ -79,7 +114,7 @@ export class GameMapValidationService {
         return null;
     }
 
-    // Function generated with GitHub Copilot Agent (Claude Opus 4.5)
+    // Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
     isGameMapConnected(gameMap: TileTypes[][]): boolean {
         const landTileCount = this.getLandTileCount(gameMap);
 
@@ -117,6 +152,7 @@ export class GameMapValidationService {
                 const newRow = current.row + direction.row;
                 const newCol = current.col + direction.col;
 
+                // TODO: Replace with helper function to avoid code duplication
                 if (newRow >= 0 && newRow < gameMap.length && newCol >= 0 && newCol < gameMap[newRow].length) {
                     if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol])) {
                         visited[newRow][newCol] = true;
