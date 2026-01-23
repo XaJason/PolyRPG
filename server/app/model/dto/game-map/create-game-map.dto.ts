@@ -2,8 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty } from 'class-validator';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 
-export class CreateGameMapDto {
+export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()
     @IsNotEmpty()
     @IsEnum(MapSize)
@@ -13,4 +14,9 @@ export class CreateGameMapDto {
     @IsNotEmpty()
     @IsEnum(GameType)
     gameType: GameType;
+}
+
+export class CreateGameMapResponseDto implements GameMapCreationResponse {
+    @ApiProperty()
+    id: string;
 }

@@ -3,25 +3,27 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
-import { MapSize } from '@common/enum/map-size.enum';
-import { GameType } from '@common/enum/game-type.enum';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
+import { plainToInstance } from 'class-transformer';
+import { GameMapFilters } from '@common/interface/game-map.interface';
 
 @Injectable()
 export class GameMapService {
     constructor(@InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>) {}
 
-    async getAllGameMaps(): Promise<GameMap[]> {
-        return await this.gameMapModel.find({});
+    async getAllGameMaps(): Promise<GameMapInfoDto[]> {
+        return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), { excludeExtraneousValues: true });
     }
 
-    async getGameMap(id: string): Promise<GameMap> {
-        return await this.gameMapModel.findOne({ _id: id });
+    async getGameMap(id: string): Promise<GameMapDto> {
+        return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
     }
 
-    async getGameMapByName(name: string): Promise<GameMap> {
-        return await this.gameMapModel.findOne({ name });
+    async getGameMapByName(name: string): Promise<GameMapDto> {
+        return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
@@ -68,18 +70,18 @@ export class GameMapService {
         }
     }
 
-    async getGameMapsBySize(mapSize: MapSize): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { mapSize };
-        return await this.gameMapModel.find(filterQuery);
-    }
-
-    async getVisibleGameMaps(): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { visibility: true };
-        return await this.gameMapModel.find(filterQuery);
-    }
-
-    async getGameMapsByType(gameType: GameType): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { gameType };
-        return await this.gameMapModel.find(filterQuery);
+    async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
+        const filterQuery: FilterQuery<GameMapDocument> = {};
+        if (filters.mapSize) {
+            filterQuery.mapSize = filters.mapSize;
+        }
+        if (filters.gameType) {
+            filterQuery.gameType = filters.gameType;
+        }
+        if (filters.visibility !== undefined) {
+            filterQuery.visibility = filters.visibility;
+        }
+        const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
+        return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
     }
 }
