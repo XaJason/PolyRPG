@@ -38,3 +38,9 @@ export interface GameMapCreationCall {
 export interface GameMapCreationResponse {
     id: string;
 }
+
+export interface GameMapFilters {
+    mapSize?: string;
+    gameType?: string;
+    visibility?: boolean;
+}

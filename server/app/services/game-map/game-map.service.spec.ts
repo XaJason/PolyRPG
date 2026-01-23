@@ -7,6 +7,8 @@ import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/gam
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
@@ -60,11 +62,34 @@ describe('GameMapServiceEndToEnd', () => {
         expect((await service.getAllGameMaps()).length).toBeGreaterThan(0);
     });
 
+    it('getAllGameMaps() should only return values from GameMapInfo interface', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        const gameMaps = await service.getAllGameMaps();
+        gameMaps.forEach((map) => {
+            expect(map).toMatchObject<GameMapInfo>({
+                id: expect.any(String),
+                name: expect.any(String),
+                description: expect.any(String),
+                mapSize: expect.any(String),
+                gameType: expect.any(String),
+                visibility: expect.any(Boolean),
+            });
+            expect((map as GameMapDto).tiles).toBeUndefined();
+            expect((map as GameMapDto).startPoints).toBeUndefined();
+            expect((map as GameMapDto).flags).toBeUndefined();
+        });
+    });
+
     it('getGameMap() return game map with the specified id', async () => {
         const gameMap = getFakeGameMap();
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        expect(await service.getGameMap(createdGameMap._id.toString())).toEqual(expect.objectContaining(gameMap));
+        const fetchedGameMap = await service.getGameMap(createdGameMap._id.toString());
+
+        expect(fetchedGameMap).toEqual(expect.objectContaining(gameMap));
     });
 
     it('getGameMap() should return null if game map does not exist', async () => {
@@ -81,78 +106,6 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapByName() should return null if game map does not exist', async () => {
         expect(await service.getGameMapByName('NonExistentGameMap')).toBeNull();
-    });
-
-    it('getGameMapsBySize() should return game maps with the specified size', async () => {
-        const gameMap1 = getFakeGameMap();
-        await gameMapModel.create(gameMap1);
-
-        const gameMap2 = getFakeGameMap();
-        gameMap2.mapSize = gameMap1.mapSize;
-
-        await gameMapModel.create(gameMap2);
-        const gameMaps = await service.getGameMapsBySize(gameMap1.mapSize);
-
-        expect(gameMaps.length).toBeGreaterThanOrEqual(2);
-        gameMaps.forEach((map) => {
-            expect(map.mapSize).toEqual(gameMap1.mapSize);
-        });
-    });
-
-    it('getGameMapsBySize() should return empty array if no game map with the specified size', async () => {
-        const gameMaps = await service.getGameMapsBySize(MapSize.Size10x10);
-        expect(gameMaps.length).toEqual(0);
-    });
-
-    it('getVisibleGameMaps() should return only visible game maps', async () => {
-        const gameMap1 = getFakeGameMap();
-        gameMap1.visibility = true;
-
-        await gameMapModel.create(gameMap1);
-
-        const gameMap2 = getFakeGameMap();
-        gameMap2.visibility = false;
-
-        await gameMapModel.create(gameMap2);
-
-        const visibleGameMaps = await service.getVisibleGameMaps();
-
-        expect(visibleGameMaps.length).toBeGreaterThanOrEqual(1);
-        visibleGameMaps.forEach((map) => {
-            expect(map.visibility).toBe(true);
-        });
-    });
-
-    it('getVisibleGameMaps() should return empty array if no visible game map', async () => {
-        const gameMap = getFakeGameMap();
-        gameMap.visibility = false;
-
-        await gameMapModel.create(gameMap);
-
-        const visibleGameMaps = await service.getVisibleGameMaps();
-
-        expect(visibleGameMaps.length).toEqual(0);
-    });
-
-    it('getGameMapsByType() should return game maps with the specified type', async () => {
-        const gameMap1 = getFakeGameMap();
-        await gameMapModel.create(gameMap1);
-
-        const gameMap2 = getFakeGameMap();
-        gameMap2.gameType = gameMap1.gameType;
-        await gameMapModel.create(gameMap2);
-
-        const gameMaps = await service.getGameMapsByType(gameMap1.gameType);
-
-        expect(gameMaps.length).toBeGreaterThanOrEqual(2);
-        gameMaps.forEach((map) => {
-            expect(map.gameType).toEqual(gameMap1.gameType);
-        });
-    });
-
-    it('getGameMapsByType() should return empty array if no game map with the specified type', async () => {
-        const gameMaps = await service.getGameMapsByType(GameType.CTF);
-        expect(gameMaps.length).toEqual(0);
     });
 
     it('modifyGameMap() should modify the game map', async () => {
@@ -243,6 +196,58 @@ describe('GameMapServiceEndToEnd', () => {
 
         await expect(service.addGameMap(duplicateGameMap)).rejects.toBeTruthy();
     });
+
+    it('getGameMapsByFilter() should filter by map size, game type and visibility', async () => {
+        const gameMap1 = getFakeGameMap();
+        gameMap1.mapSize = MapSize.Size10x10;
+        gameMap1.gameType = GameType.CTF;
+        gameMap1.visibility = true;
+
+        const gameMap2 = getFakeGameMap();
+        gameMap2.mapSize = MapSize.Size20x20;
+        gameMap2.gameType = GameType.CTF;
+        gameMap2.visibility = false;
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size10x10, gameType: GameType.CTF, visibility: true });
+
+        expect(filteredMaps.length).toBe(1);
+        expect(filteredMaps[0]).toMatchObject({
+            name: gameMap1.name,
+            mapSize: MapSize.Size10x10,
+            gameType: GameType.CTF,
+            visibility: true,
+        });
+    });
+
+    it('getGameMapsByFilter() should return all maps if no filter is provided', async () => {
+        const gameMap1 = getFakeGameMap();
+        const gameMap2 = getFakeGameMap();
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({});
+
+        expect(filteredMaps.length).toBe(2);
+    });
+
+    it('getGameMapsByFilter() should return an empty array if no map matches the filter', async () => {
+        const gameMap1 = getFakeGameMap();
+        gameMap1.mapSize = MapSize.Size10x10;
+
+        const gameMap2 = getFakeGameMap();
+        gameMap2.mapSize = MapSize.Size20x20;
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size15x15 });
+
+        expect(filteredMaps.length).toBe(0);
+    });
 });
 
 const getFakeGameMap = (): GameMap => ({
@@ -258,6 +263,10 @@ const getFakeGameMap = (): GameMap => ({
     startPoints: [
         { x: 0, y: 0 },
         { x: 1, y: 1 },
+    ],
+    flags: [
+        { x: 0, y: 1 },
+        { x: 1, y: 0 },
     ],
 });
 
