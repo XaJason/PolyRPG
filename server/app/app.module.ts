@@ -7,6 +7,8 @@ import { DateService } from '@app/services/date/date.service';
 import { ChatGateway } from '@app/gateways/chat/chat.gateway';
 import { ExampleService } from '@app/services/example/example.service';
 import { ExampleController } from '@app/controllers/example/example.controller';
+import { GameMapController } from './controllers/game-map/game-map.controller';
+import { GameMapService } from './services/game-map/game-map.service';
 
 @Module({
     imports: [
@@ -20,7 +22,7 @@ import { ExampleController } from '@app/controllers/example/example.controller';
         }),
         MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
     ],
-    controllers: [DateController, ExampleController],
-    providers: [ChatGateway, DateService, ExampleService, Logger],
+    controllers: [DateController, ExampleController, GameMapController],
+    providers: [ChatGateway, DateService, ExampleService, GameMapService, Logger],
 })
 export class AppModule {}

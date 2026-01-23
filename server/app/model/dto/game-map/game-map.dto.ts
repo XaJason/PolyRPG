@@ -5,7 +5,6 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { Type } from 'class-transformer';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { GameMap } from '@common/interface/game-map.interface';
 
 class TileRow {
     @IsArray()
@@ -13,11 +12,7 @@ class TileRow {
     row: TileType[];
 }
 
-export class GameMapDto extends CreateGameMapDto implements GameMap {
-    @ApiProperty()
-    @IsString()
-    id: string;
-
+export class GameMapDto extends CreateGameMapDto {
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
@@ -52,7 +47,7 @@ export class GameMapDto extends CreateGameMapDto implements GameMap {
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => CoordinateDto)
-    flags: Coordinate[];
+    flags?: Coordinate[];
 
     @ApiProperty({ required: false })
     @IsOptional()

@@ -20,7 +20,8 @@
             "common",
             "backend",
             "database",
-            "dto"
+            "dto",
+            "swagger"
         ]
     },
     "extensions": {
