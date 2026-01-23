@@ -5,7 +5,7 @@ import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
 @ApiTags('Game Map')
@@ -21,18 +21,21 @@ export class GameMapController {
     @ApiNotFoundResponse({
         description: 'Return NOT_FOUND http status if request failed',
     })
+    @ApiQuery({ name: 'gameType', required: false, type: String })
+    @ApiQuery({ name: 'mapSize', required: false, type: String })
+    @ApiQuery({ name: 'visibility', required: false, type: Boolean })
     @Get('/')
     async getAllGameMaps(
         @Query('gameType') gameType: string,
         @Query('mapSize') mapSize: string,
-        @Query('visibility') visibility: string,
+        @Query('visibility') visibility: boolean,
         @Res() response: Response,
     ) {
         try {
             const filters: GameMapFilters = {};
             if (gameType) filters.gameType = gameType;
             if (mapSize) filters.mapSize = mapSize;
-            if (visibility) filters.visibility = visibility === 'true';
+            if (visibility !== undefined) filters.visibility = visibility;
 
             const gameMaps: GameMapInfoDto[] = Object.keys(filters).length
                 ? await this.gameMapService.getGameMapsByFilter(filters)
