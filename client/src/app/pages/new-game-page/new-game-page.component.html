@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="home-icon-container">
     <img 
-      src="assets/home.svg" 
+      src="assets/icons/home.svg" 
       alt="Home" 
       class="home-icon"
       (click)="goToHome()" 
@@ -14,7 +14,13 @@
   </div>
 
   <div class="games-grid">
-    @for (game of availableGames; track game.id) {
+    @if (availableGames.length === 0) {
+      <div class="no-games">
+        <p>Aucune partie disponible pour le moment</p>
+      </div>
+    }
+    
+    @for (game of games; track game.id) {
       <div 
         class="game-card"
         [class.hovered]="hoveredGame === game.id"
@@ -24,7 +30,7 @@
       >
         <div 
           class="game-background"
-          [style.background-image]="'url(' + game.image + ')'"
+          
         ></div>
 
         <div class="game-overlay">
@@ -34,19 +40,21 @@
               
               <div class="game-details">
                 <div class="detail-row">
-                  <mat-icon>sports_esports</mat-icon>
-                  <span>Mode: {{ game.mode }}</span>
+                  <mat-icon>category</mat-icon>
+                  <span>Type: {{ game.gameType }}</span>
                 </div>
                 
                 <div class="detail-row">
-                  <mat-icon>group</mat-icon>
-                  <span>Joueurs: {{ game.size }}</span>
+                  <mat-icon>grid_on</mat-icon>
+                  <span>Taille: {{ game.mapSize }}</span>
                 </div>
                 
-                <div class="detail-row">
-                  <mat-icon>{{ getDifficultyIcon(game.difficulty) }}</mat-icon>
-                  <span>Difficulté: {{ game.difficulty }}</span>
-                </div>
+                @if (game.description) {
+                  <div class="detail-row description">
+                    <mat-icon>info</mat-icon>
+                    <span>{{ game.description }}</span>
+                  </div>
+                }
               </div>
             </div>
           } @else {
