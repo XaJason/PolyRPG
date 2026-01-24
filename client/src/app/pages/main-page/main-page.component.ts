@@ -6,6 +6,7 @@ import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-main-page',
@@ -69,10 +70,14 @@ export class MainPageComponent {
     }
 
     onCreateGame(): void {
-        // Placeholder
+        this.router.navigate(['/new-game']);
     }
 
     onAdminGames(): void {
+<<<<<<< HEAD
         this.router.navigate(['/admin']);
+=======
+        // PlaceHolder
+>>>>>>> 29d3d72 (feature(frontend): add server data loading)
     }
 }
