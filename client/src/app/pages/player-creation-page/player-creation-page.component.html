@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="home-icon-container">
     <img 
-      src="assets/home.svg" 
+      src="assets/icons/home.svg" 
       alt="Home" 
       class="home-icon"
       (click)="goToHome()" 
@@ -13,7 +13,7 @@
       @if (currentStats.avatarNumber) {
         <div class="selected-avatar-container">
           <img 
-            [src]="'assets/avatar' + currentStats.avatarNumber + '.png'" 
+            [src]="'assets/avatars/full/avatar' + currentStats.avatarNumber + '.png'" 
             [alt]="'Avatar ' + currentStats.avatarNumber"
             class="selected-avatar-image"
           />
@@ -46,7 +46,7 @@
               matTooltip="{{ statDescriptions.health }}"
               matTooltipPosition="right"
             >
-              <img src="assets/health.svg" alt="Health" class="stat-icon" />
+              <img src="assets/icons/health.svg" alt="Health" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.health, 'health'); track $index) {
@@ -67,7 +67,7 @@
               matTooltip="{{ statDescriptions.speed }}"
               matTooltipPosition="right"
             >
-              <img src="assets/speed.svg" alt="Speed" class="stat-icon" />
+              <img src="assets/icons/speed.svg" alt="Speed" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.speed, 'speed'); track $index) {
@@ -88,7 +88,7 @@
               matTooltip="{{ statDescriptions.health }}"
               matTooltipPosition="right"
             >
-              <img src="assets/attack.svg" alt="Attack" class="stat-icon" />
+              <img src="assets/icons/attack.svg" alt="Attack" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.attack, 'attack'); track $index) {
@@ -109,7 +109,7 @@
               matTooltip="{{ statDescriptions.defense }}"
               matTooltipPosition="right"
             >
-              <img src="assets/defense.svg" alt="Defense" class="stat-icon" />
+              <img src="assets/icons/defense.svg" alt="Defense" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.defense, 'defense'); track $index) {
@@ -170,7 +170,7 @@
             (click)="selectAvatar(avatarId)"
           >
             <img 
-              [src]="'assets/avatar' + avatarId + '.png'" 
+              [src]="'assets/avatars/face/avatar' + avatarId + '.png'" 
               [alt]="'Avatar ' + avatarId"
               class="avatar-thumbnail"
             />
@@ -186,7 +186,7 @@
             (click)="selectAvatar(avatarId)"
           >
             <img 
-              [src]="'assets/avatar' + avatarId + '.png'" 
+              [src]="'assets/avatars/face/avatar' + avatarId + '.png'" 
               [alt]="'Avatar ' + avatarId"
               class="avatar-thumbnail"
             />
