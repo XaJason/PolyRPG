@@ -1,0 +1,62 @@
+<div class="main-container">
+  <div class="home-icon-container">
+    <img 
+      src="assets/home.svg" 
+      alt="Home" 
+      class="home-icon"
+      (click)="goToHome()" 
+    />
+  </div>
+
+  <div class="header-section">
+    <h1 class="title">Parties Disponibles</h1>
+    <p class="subtitle">Choisissez une partie à rejoindre</p>
+  </div>
+
+  <div class="games-grid">
+    @for (game of availableGames; track game.id) {
+      <div 
+        class="game-card"
+        [class.hovered]="hoveredGame === game.id"
+        (mouseenter)="onGameHover(game.id)"
+        (mouseleave)="onGameLeave()"
+        (click)="createGame(game.id)"
+      >
+        <div 
+          class="game-background"
+          [style.background-image]="'url(' + game.image + ')'"
+        ></div>
+
+        <div class="game-overlay">
+          @if (hoveredGame !== game.id) {
+            <div class="game-info">
+              <h3 class="game-name">{{ game.name }}</h3>
+              
+              <div class="game-details">
+                <div class="detail-row">
+                  <mat-icon>sports_esports</mat-icon>
+                  <span>Mode: {{ game.mode }}</span>
+                </div>
+                
+                <div class="detail-row">
+                  <mat-icon>group</mat-icon>
+                  <span>Joueurs: {{ game.size }}</span>
+                </div>
+                
+                <div class="detail-row">
+                  <mat-icon>{{ getDifficultyIcon(game.difficulty) }}</mat-icon>
+                  <span>Difficulté: {{ game.difficulty }}</span>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="create-game-overlay">
+              <mat-icon class="create-icon">add_circle</mat-icon>
+              <span class="create-text">Créer une partie</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
