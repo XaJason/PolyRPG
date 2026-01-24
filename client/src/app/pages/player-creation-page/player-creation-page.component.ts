@@ -30,8 +30,8 @@ type BonusAttribute = 'health' | 'speed' | 'attack' | 'defense';
   selector: 'app-player-creation',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
-  templateUrl: './player-creation.component.html',
-  styleUrls: ['./player-creation.component.css']
+  templateUrl: './player-creation-page.component.html',
+  styleUrls: ['./player-creation-page.component.css']
 })
 export class PlayerCreationComponent {
 
