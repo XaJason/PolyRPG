@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 import { GameService } from '@app/services/game.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
@@ -15,7 +15,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 export class GameCreationComponent implements OnInit {
   hoveredGame: string | null = null;
   games: GameMapInfo[] = [];
-  availableGames: GameMapInfo[] = [];
+  availableGames: Map<string, string> = new Map();
 
   constructor(
     private router: Router,
@@ -29,13 +29,35 @@ export class GameCreationComponent implements OnInit {
   loadGames(): void {
     this.gameService.getAllGames().subscribe({
       next: (data) => {
-        this.availableGames = data.filter(game => game.visibility);
+        this.games = data;
+        this.filterGames();
+        this.getDummyImages();
       }
     });
   }
 
-  filterGames(searchTerm: string): void {
-    this.availableGames = this.games.filter(game => game.visibility);
+  filterGames(): void {
+    this.games = this.games.filter(game => game.visibility);
+  }
+
+  fetchImages(): void {
+    for (const game of this.games) {
+      this.gameService.getMapPreview(game.id).subscribe({
+        next: (imageData) => {
+          this.availableGames.set(game.id, imageData);
+        }
+      });
+    }
+  }
+
+  getDummyImages(): void {
+    for (const game of this.games) {
+      this.availableGames.set(game.id, 'assets/brick.svg');
+    }
+  }
+
+  loadImage(gameId: string): string {
+    return this.availableGames.get(gameId) ?? 'assets/brick.svg';
   }
 
   goToHome(): void {
@@ -43,7 +65,7 @@ export class GameCreationComponent implements OnInit {
   }
 
   createGame(gameId: string): void {
-    this.router.navigate(['/game-room', gameId]);
+    this.router.navigate(['/player']);
   }
 
   onGameHover(gameId: string): void {
@@ -54,7 +76,4 @@ export class GameCreationComponent implements OnInit {
     this.hoveredGame = null;
   }
 
-  // getGameImage(game: GameMapInfo): string {
-  //   return gameTypeImages[game.gameType?.toLowerCase()] || gameTypeImages['default'];
-  // }
 }

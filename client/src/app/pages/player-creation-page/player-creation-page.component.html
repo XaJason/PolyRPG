@@ -83,8 +83,6 @@
           <div class="stat-row">
             <div 
               class="stat-icon-container"
-              [class.selected]="selectedBonus === 'attack'"
-              (click)="selectBonus('attack')"
               matTooltip="{{ statDescriptions.health }}"
               matTooltipPosition="right"
             >
@@ -104,8 +102,6 @@
           <div class="stat-row">
             <div 
               class="stat-icon-container"
-              [class.selected]="selectedBonus === 'defense'"
-              (click)="selectBonus('defense')"
               matTooltip="{{ statDescriptions.defense }}"
               matTooltipPosition="right"
             >

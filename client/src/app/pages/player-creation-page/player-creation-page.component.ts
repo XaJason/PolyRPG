@@ -71,12 +71,10 @@ export class PlayerCreationComponent {
   }
 
   selectBonus(attribute: BonusAttribute): void {
-    // Reset previous bonus if any
     if (this.selectedBonus) {
       this.currentStats.stats[this.selectedBonus] = this.baseStats[this.selectedBonus];
     }
 
-    // Apply new bonus
     this.selectedBonus = attribute;
     this.currentStats.stats[attribute] = this.baseStats[attribute] + 2;
   }
@@ -117,9 +115,7 @@ export class PlayerCreationComponent {
 
     const bonusOptions: BonusAttribute[] = [
        'health',
-       'speed',
-       'attack',
-       'defense'
+       'speed'
     ];
     this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
 
@@ -139,6 +135,6 @@ export class PlayerCreationComponent {
   }
 
   joinGame(): void {
-    // To be implemented: logic to join the game with the created player
+    this.router.navigate(['/lobby']);
   }
 }
