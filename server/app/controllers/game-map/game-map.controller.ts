@@ -1,7 +1,7 @@
 import { CreateGameMapDto, CreateGameMapResponseDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { CreatePreviewGameMapDto, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameMapFilters } from '@common/interface/game-map.interface';
@@ -170,8 +170,8 @@ export class GameMapController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
-    @Post('/:id/preview')
-    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: { previewImage: string }, @Res() response: Response) {
+    @Put('/:id/preview')
+    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: CreatePreviewGameMapDto, @Res() response: Response) {
         try {
             await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
             response.status(HttpStatus.CREATED).send();
