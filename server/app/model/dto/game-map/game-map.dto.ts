@@ -47,7 +47,7 @@ export class GameMapDto extends CreateGameMapDto implements GameMap {
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => CoordinateDto)
-    flags: Coordinate[];
+    flags?: Coordinate[];
 
     /* Backend managed field */
     @IsOptional()
