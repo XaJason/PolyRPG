@@ -5,12 +5,7 @@ import { IsBase64Image } from '@app/model/validator/is-base64-image.validator';
 
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000; // 500 KB
 
-export class PreviewGameMapDto implements GameMapPreview {
-    @ApiProperty()
-    @IsNotEmpty()
-    @IsString()
-    id: string;
-
+export class CreatePreviewGameMapDto {
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
@@ -19,4 +14,11 @@ export class PreviewGameMapDto implements GameMapPreview {
         message: `Preview image must not exceed ${MAX_PREVIEW_IMAGE_SIZE_BYTES} bytes`,
     })
     previewImage: string;
+}
+
+export class PreviewGameMapDto extends CreatePreviewGameMapDto implements GameMapPreview {
+    @ApiProperty()
+    @IsNotEmpty()
+    @IsString()
+    id: string;
 }
