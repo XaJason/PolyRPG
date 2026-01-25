@@ -9,7 +9,7 @@ export interface GameMap {
     visibility: boolean;
     tiles: number[][];
     startPoints: Coordinate[];
-    flags: Coordinate[];
+    flags?: Coordinate[];
     lastModified?: Date;
     previewImage?: string;
 }
