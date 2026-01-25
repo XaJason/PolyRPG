@@ -17,20 +17,39 @@ export class GameMapService {
     constructor(@InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>) {}
 
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
-        return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), { excludeExtraneousValues: true });
+        try {
+            return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps: ${error}`);
+        }
     }
 
     async getGameMap(id: string): Promise<GameMapDto> {
-        return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map: ${error}`);
+        }
     }
 
     async getGameMapByName(name: string): Promise<GameMapDto> {
-        return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map by name: ${error}`);
+        }
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
         // TODO: Validate game map before inserting
+        const errors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Creation data is invalid : ${errors}`);
+        }
         const gameMap = new this.gameMapModel(createGameMap);
+        gameMap.name = `Unnamed Map - ${new Date().toISOString()}`;
         gameMap.lastModified = new Date();
         try {
             const existingMap = await this.getGameMapByName(gameMap.name);
@@ -60,6 +79,10 @@ export class GameMapService {
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
         // TODO: Validate game map before updating
+        const errors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Update data is invalid : ${errors}`);
+        }
         const filterQuery = { _id: gameMap.id };
         gameMap.lastModified = new Date();
         try {
@@ -104,17 +127,21 @@ export class GameMapService {
     }
 
     async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = {};
-        if (filters.mapSize) {
-            filterQuery.mapSize = filters.mapSize;
+        try {
+            const filterQuery: FilterQuery<GameMapDocument> = {};
+            if (filters.mapSize) {
+                filterQuery.mapSize = filters.mapSize;
+            }
+            if (filters.gameType) {
+                filterQuery.gameType = filters.gameType;
+            }
+            if (filters.visibility !== undefined) {
+                filterQuery.visibility = filters.visibility;
+            }
+            const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
+            return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps by filter: ${error}`);
         }
-        if (filters.gameType) {
-            filterQuery.gameType = filters.gameType;
-        }
-        if (filters.visibility !== undefined) {
-            filterQuery.visibility = filters.visibility;
-        }
-        const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
-        return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
     }
 }

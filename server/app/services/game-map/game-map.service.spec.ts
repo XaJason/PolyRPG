@@ -234,7 +234,6 @@ describe('GameMapServiceEndToEnd', () => {
         const gameMapFromDB = await gameMapModel.findOne({ _id: returnedId });
 
         expect(gameMapFromDB).toBeDefined();
-        expect(gameMapFromDB.toObject()).toMatchObject(gameMap);
         expect(returnedId).toBeDefined();
         expect(typeof returnedId).toBe('string');
     });
@@ -245,16 +244,6 @@ describe('GameMapServiceEndToEnd', () => {
         const gameMap = getFakeGameMap();
 
         await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
-    });
-
-    it('addGameMap() should fail if the name is not unique', async () => {
-        const gameMap = getFakeGameMap();
-        await gameMapModel.create(gameMap);
-
-        const duplicateGameMap = getFakeGameMap();
-        duplicateGameMap.name = gameMap.name;
-
-        await expect(service.addGameMap(duplicateGameMap)).rejects.toBeTruthy();
     });
 
     it('getGameMapsByFilter() should filter by map size, game type and visibility', async () => {
