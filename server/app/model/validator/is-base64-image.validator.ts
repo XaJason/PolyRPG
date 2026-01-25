@@ -12,7 +12,7 @@ export class Base64ImageValidator implements ValidatorConstraintInterface {
     }
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention -- Since this is used as a decorator, it must start with "Is"
+// eslint-disable-next-line @typescript-eslint/naming-convention -- Decorator will follow class-validator naming convention (PascalCase, ex: IsEmail)
 export function IsBase64Image(validationOptions?: ValidatorOptions) {
     return function (object: object, propertyName: string) {
         registerDecorator({
