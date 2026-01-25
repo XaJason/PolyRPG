@@ -43,8 +43,8 @@ export class GameMap {
     startPoints: Coordinate[];
 
     @ApiProperty()
-    @Prop({ required: false })
-    flags?: Coordinate[];
+    @Prop({ required: true })
+    flags: Coordinate[];
 
     @ApiProperty()
     @Prop({ required: false })
