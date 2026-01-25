@@ -110,7 +110,57 @@ export class GameMapController {
             await this.gameMapService.modifyGameMap(updateGameMapDto);
             response.status(HttpStatus.OK).send();
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).json({ message: error });
+            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+            if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (error.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
+            response.status(httpStatusCode).json({ message: error });
+        }
+    }
+
+    @ApiCreatedResponse({
+        description: 'Set preview image for a game map',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if preview image data is invalid',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @Post('/:id/preview')
+    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: { previewImage: string }, @Res() response: Response) {
+        try {
+            await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
+            response.status(HttpStatus.CREATED).send();
+        } catch (error) {
+            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+            if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (error.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
+            response.status(httpStatusCode).json({ message: error });
+        }
+    }
+
+    @ApiOkResponse({
+        description: 'Get preview image for a game map',
+        type: PreviewGameMapDto,
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if game map with given id does not exist or has no preview image',
+    })
+    @ApiNoContentResponse({
+        description: 'Return NO_CONTENT http status if game map has no preview image',
+    })
+    @Get('/:id/preview')
+    async getGameMapPreviewImage(@Param('id') id: string, @Res() response: Response) {
+        try {
+            const previewImageDto: PreviewGameMapDto = await this.gameMapService.getGameMapPreviewImage(id);
+            response.status(HttpStatus.OK).json(previewImageDto);
+        } catch (error) {
+            let httpStatusCode = HttpStatus.NOT_FOUND;
+            if (error.includes('does not have')) httpStatusCode = HttpStatus.NO_CONTENT;
+            response.status(httpStatusCode).json({ message: error });
         }
     }
 }
