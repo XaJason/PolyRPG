@@ -26,8 +26,7 @@ export interface GameMapInfo {
 
 export interface GameMapPreview {
     id: string;
-    name: string;
-    previewImage?: string;
+    previewImage: string;
 }
 
 export interface GameMapCreationCall {

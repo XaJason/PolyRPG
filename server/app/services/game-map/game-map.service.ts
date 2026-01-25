@@ -9,6 +9,8 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { plainToInstance } from 'class-transformer';
 import { GameMapFilters } from '@common/interface/game-map.interface';
+import { validate } from 'class-validator';
+import { PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
 
 @Injectable()
 export class GameMapService {
@@ -67,6 +69,37 @@ export class GameMapService {
             }
         } catch (error) {
             return Promise.reject(`Failed to update document: ${error}`);
+        }
+    }
+
+    async setGameMapPreviewImage(gameMapPreview: PreviewGameMapDto): Promise<void> {
+        try {
+            const errors = await validate(plainToInstance(PreviewGameMapDto, gameMapPreview));
+            if (errors.length > 0) {
+                return Promise.reject(`Preview image data is invalid : ${errors}`);
+            }
+
+            const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
+            if (res.matchedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to set preview image: ${error}`);
+        }
+    }
+
+    async getGameMapPreviewImage(id: string): Promise<PreviewGameMapDto> {
+        try {
+            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
+            if (!gameMap) {
+                return Promise.reject('Could not find game map');
+            }
+            if (!gameMap.previewImage) {
+                return Promise.reject('Game map does not have a preview image');
+            }
+            return plainToInstance(PreviewGameMapDto, gameMap);
+        } catch (error) {
+            return Promise.reject(`Failed to get preview image: ${error}`);
         }
     }
 

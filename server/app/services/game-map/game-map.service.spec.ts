@@ -9,6 +9,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { MAX_PREVIEW_IMAGE_SIZE_BYTES, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
 
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
@@ -149,6 +150,65 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.modifyGameMap(gameMap2WithDuplicateName)).rejects.toBeTruthy();
     });
 
+    it('setGameMapPreviewImage() should set the preview image of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage } as PreviewGameMapDto);
+
+        const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
+        expect(gameMapFromDB.previewImage).toBe(previewImage);
+    });
+
+    it('setGameMapPreviewImage() should fail if game map does not exist', async () => {
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
+    });
+
+    it('setGameMapPreviewImage() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
+    });
+
+    it('setGameMapPreviewImage() should not allow preview image exceeding max size', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const oversizedPreviewImage = `data:image/png;base64,${getRandom64String(MAX_PREVIEW_IMAGE_SIZE_BYTES * 2)}`;
+        await expect(service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage: oversizedPreviewImage })).rejects.toBeTruthy();
+    });
+
+    it('getGameMapPreviewImage() should return the preview image of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        gameMap.previewImage = previewImage;
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const previewFromService = await service.getGameMapPreviewImage(createdGameMap._id.toString());
+
+        expect(previewFromService).toBeDefined();
+        expect(previewFromService.id).toBe(createdGameMap._id.toString());
+        expect(previewFromService.previewImage).toBe(previewImage);
+    });
+
+    it('getGameMapPreviewImage() should fail if game map does not exist', async () => {
+        await expect(service.getGameMapPreviewImage('NOT AN ID')).rejects.toBeTruthy();
+    });
+
+    it('getGameMapPreviewImage() should fail if game map has no preview image set', async () => {
+        const gameMap = getFakeGameMap();
+        gameMap.previewImage = '';
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        await expect(service.getGameMapPreviewImage(createdGameMap._id.toString())).rejects.toBeTruthy();
+    });
+
     it('deleteGameMap() should delete the game map', async () => {
         const gameMap = getFakeGameMap();
         const createdGameMap = await gameMapModel.create(gameMap);
@@ -268,10 +328,18 @@ const getFakeGameMap = (): GameMap => ({
         { x: 0, y: 1 },
         { x: 1, y: 0 },
     ],
+    previewImage: '',
 });
 
 const BASE_36 = 36;
 const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);
+const getRandom64String = (length: number): string => {
+    let randomString = '';
+    while (randomString.length < length) {
+        randomString += (Math.random() + 1).toString(BASE_36).substring(2);
+    }
+    return Buffer.from(randomString).toString('base64');
+};
 const getRandomMapSize = (): MapSize => {
     const sizes = Object.values(MapSize);
     const randomIndex = Math.floor(Math.random() * sizes.length);
