@@ -14,11 +14,6 @@ export class GameMapValidationService {
         return /\S/.test(gameMapDescription);
     }
 
-    isGameMapNameValid(gameMapName: string): boolean {
-        // return true if there is no other game map with the same name
-        return gameMapName !== '';
-    }
-
     // TODO: fetch total tile count directly instead of counting and use getLandTileCount
     isGameMapSurfaceRatioValid(gameMap: TileTypes[][]): boolean {
         const minimalLandTileRatio = 0.5;
@@ -36,12 +31,10 @@ export class GameMapValidationService {
     }
 
     isLandTile(tile: TileTypes): boolean {
-        if (tile === TileTypes.DOOR || tile === TileTypes.EMPTY) {
-            return false;
-        }
-        return true;
+        return tile === TileTypes.GROUND || tile === TileTypes.ICE || tile === TileTypes.WATER;
     }
 
+    // TODO: clarify what all the starting points must be placed means in this case since number of players can vary for 15x15 and 20x20 maps
     checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
         const startingPointsCount = MAP_SIZE_REQUIREMENTS[mapSize];
 
@@ -79,10 +72,6 @@ export class GameMapValidationService {
         return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
     }
 
-    isStartingPointValid(): boolean {
-        return true;
-    }
-
     getLandTileCount(gameMap: TileTypes[][]): number {
         let landTileCount = 0;
         for (const row of gameMap) {
@@ -96,22 +85,19 @@ export class GameMapValidationService {
     }
 
     isPassableTile(tile: TileTypes): boolean {
-        if (tile === TileTypes.EMPTY) {
-            return false;
-        }
-        return true;
+        return tile !== TileTypes.EMPTY && tile !== TileTypes.WALL;
     }
 
     // Function generated with GitHub Copilot Agent (Claude Opus 4.5)
-    findFirstLandTile(gameMap: TileTypes[][]): { row: number; col: number } | null {
+    findFirstLandTile(gameMap: TileTypes[][]): Coordinate | null {
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
                 if (this.isLandTile(gameMap[row][col])) {
-                    return { row, col };
+                    return { x: col, y: row };
                 }
             }
         }
-        return null;
+        return { x: -1, y: -1 };
     }
 
     // Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
@@ -128,8 +114,8 @@ export class GameMapValidationService {
         }
 
         const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
-        const queue: { row: number; col: number }[] = [firstLandTile];
-        visited[firstLandTile.row][firstLandTile.col] = true;
+        const queue: Coordinate[] = [firstLandTile];
+        visited[firstLandTile.y][firstLandTile.x] = true;
 
         let reachableLandTileCount = 0;
         const directions = [
@@ -142,21 +128,20 @@ export class GameMapValidationService {
         while (queue.length > 0) {
             const current = queue.shift();
             if (!current) break;
-            const currentTile = gameMap[current.row][current.col];
+            const currentTile = gameMap[current.y][current.x];
 
             if (this.isLandTile(currentTile)) {
                 reachableLandTileCount++;
             }
 
             for (const direction of directions) {
-                const newRow = current.row + direction.row;
-                const newCol = current.col + direction.col;
+                const newRow = current.y + direction.row;
+                const newCol = current.x + direction.col;
 
-                // TODO: Replace with helper function to avoid code duplication
-                if (newRow >= 0 && newRow < gameMap.length && newCol >= 0 && newCol < gameMap[newRow].length) {
+                if (this.isCoordinateInMap(gameMap, newRow, newCol)) {
                     if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol])) {
                         visited[newRow][newCol] = true;
-                        queue.push({ row: newRow, col: newCol });
+                        queue.push({ x: newCol, y: newRow });
                     }
                 }
             }
