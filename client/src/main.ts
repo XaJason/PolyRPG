@@ -3,6 +3,7 @@ import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@an
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AppComponent } from '@app/pages/app/app.component';
+import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { environment } from './environments/environment';
@@ -14,6 +15,7 @@ if (environment.production) {
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
+    { path: 'editor/:id', component: EditorPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: '**', redirectTo: '/home' },
 ];

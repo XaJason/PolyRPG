@@ -1,4 +1,4 @@
-import {Coordinate} from "./coordinate.interface"
+import { Coordinate } from "./coordinate.interface";
 
 export interface GameMap {
     id: string;
