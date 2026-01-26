@@ -246,6 +246,14 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
     });
 
+    it('addGameMap() should fail if the name is not unique', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
+    });
+
     it('getGameMapsByFilter() should filter by map size, game type and isVisible', async () => {
         const gameMap1 = getFakeGameMap();
         gameMap1.mapSize = MapSize.Size10x10;
