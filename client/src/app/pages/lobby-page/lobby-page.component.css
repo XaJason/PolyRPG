@@ -2,30 +2,32 @@
 /* The style of this page was made with the help of Claude */
 
 .main-container {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #9e6a6a 0%, #772828 100%);
-  color: white;
-  padding: 2rem;
-  font-family: 'Quicksand', sans-serif;
-  position: relative;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #9e6a6a 0%, #772828 100%);
+    color: white;
+    padding: 2rem;
+    font-family: 'Quicksand', sans-serif;
+    position: relative;
 }
 
 .home-icon-container {
-  position: absolute;
-  top: 1.5rem;
-  left: 1.5rem;
-  z-index: 10;
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    z-index: 10;
 }
 
 .home-icon {
-  width: 48px;
-  height: 48px;
-  cursor: pointer;
-  transition: transform 0.3s ease, filter 0.3s ease;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    transition:
+        transform 0.3s ease,
+        filter 0.3s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
 
 .home-icon:hover {
-  transform: scale(1.1);
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    transform: scale(1.1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
 }
