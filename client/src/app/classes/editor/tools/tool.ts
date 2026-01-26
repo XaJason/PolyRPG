@@ -10,7 +10,7 @@ export enum ToolResult {
 
 export abstract class EditorTool {
     private active: boolean = false;
-    private activeSubject: Subject<boolean>;
+    private activeSubject: Subject<boolean> = new Subject<boolean>();
 
     constructor(
         private iconUrl: string,

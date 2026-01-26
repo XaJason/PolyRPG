@@ -11,7 +11,7 @@ export abstract class ObjectTool extends EditorTool {
         iconUrl: string,
         name: string,
         description: string,
-        private maxInstanceCount: number,
+        private maxInstanceCount: number = 1,
     ) {
         super(iconUrl, name, description);
     }

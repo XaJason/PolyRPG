@@ -1,19 +1,25 @@
+import { GameType } from '@common/enum/game-type.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { Settings } from '@common/interface/settings.interface';
 import { FlagTool, ObjectTool, StartingPointTool } from './object-tools';
 import { TerrainTool } from './terrain-tools';
 import { EditorTool, ToolResult } from './tool';
 
 export class ToolBox {
-    private terrainTools: TerrainTool[];
-    private objectTools: ObjectTool[];
+    private terrainTools: TerrainTool[] = [];
+    private objectTools: ObjectTool[] = [];
 
     private activeTool: EditorTool | null = null;
 
-    constructor(private defaultTerrain: TileType = TileType.GROUND) {
+    constructor(
+        settings: Settings,
+        gameMap: GameMap,
+        private defaultTerrain: TileType = TileType.GROUND,
+    ) {
         this.initTileTools();
-        this.initObjectTools();
+        this.initObjectTools(settings, gameMap);
     }
 
     private initTileTools(): void {
@@ -24,30 +30,38 @@ export class ToolBox {
         this.terrainTools.push(new TerrainTool('tools/door.png', 'Door Tool', 'Places a door at the specified location.', TileType.DOOR));
     }
 
-    // TODO: Replace hardcoded maxInstance value with correct value from server
-    private initObjectTools(): void {
+    private initObjectTools(settings: Settings, gameMap: GameMap): void {
         this.objectTools.push(
-            new StartingPointTool('tools/starting-point.png', 'Starting Point Tool', 'Places a starting point at the specified location.', 2),
+            new StartingPointTool(
+                'tools/starting-point.png',
+                'Starting Point Tool',
+                'Places a starting point at the specified location.',
+                settings.mapSize[gameMap.mapSize].maxSpawns,
+            ),
         );
-        this.objectTools.push(new FlagTool('tools/flag.png', 'Flag Tool', 'Places flags at the specified location.', 2));
+        if (gameMap.gameType === GameType.CTF)
+            this.objectTools.push(new FlagTool('tools/flag.png', 'Flag Tool', 'Places flags at the specified location.'));
     }
 
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): [GameMap, ToolResult] {
+        if (!this.activeTool) return [map, ToolResult.UNCHANGED];
+        if (fromDrag && this.objectTools.includes(this.activeTool as ObjectTool)) return [map, ToolResult.UNCHANGED];
+
         if (this.activeTool) return this.activeTool.placeTile(map, point);
         else return [map, ToolResult.UNCHANGED];
     }
 
-    removeTerrain(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (map.tiles[point.x][point.y] === this.defaultTerrain) return [map, ToolResult.UNCHANGED];
+    private removeTerrain(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+        if (map.tiles[point.y][point.x] === this.defaultTerrain) return [map, ToolResult.UNCHANGED];
 
         const modifiedMap = map;
 
-        modifiedMap.tiles[point.x][point.y] = this.defaultTerrain;
+        modifiedMap.tiles[point.y][point.x] = this.defaultTerrain;
 
         return [modifiedMap, ToolResult.OK];
     }
 
-    removeObject(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    private removeObject(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
         let modified = false;
         let modifiedMap = map;
 
@@ -62,6 +76,11 @@ export class ToolBox {
         return [modifiedMap, modified ? ToolResult.OK : ToolResult.UNCHANGED];
     }
 
+    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): [GameMap, ToolResult] {
+        if (isShiftDown) return this.removeObject(map, point);
+        else return this.removeTerrain(map, point);
+    }
+
     getTerrainTools(): TerrainTool[] {
         return this.terrainTools;
     }
@@ -72,6 +91,7 @@ export class ToolBox {
         this.activeTool?.setActive(false);
 
         this.terrainTools.at(index)?.setActive(true);
+        this.activeTool = this.terrainTools.at(index) ?? null;
     }
 
     getObjectTools(): ObjectTool[] {
@@ -84,5 +104,6 @@ export class ToolBox {
         this.activeTool?.setActive(false);
 
         this.objectTools.at(index)?.setActive(true);
+        this.activeTool = this.objectTools.at(index) ?? null;
     }
 }
