@@ -28,8 +28,8 @@ export class GameMap {
     gameType: GameType;
 
     @ApiProperty()
-    @Prop({ required: true })
-    visibility: boolean;
+    @Prop({ required: true, default: false })
+    isVisible: boolean;
 
     @Prop({ required: false })
     lastModified?: Date;
