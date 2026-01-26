@@ -164,6 +164,14 @@ describe('GameMapController', () => {
         await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
     });
 
+    it('createGameMap() should return CONFLICT when map name already exists', async () => {
+        gameMapService.addGameMap.rejects({ includes: (substr: string) => 'already exists'.includes(substr) });
+
+        const res = mockJsonResponse(HttpStatus.CONFLICT, undefined, true);
+
+        await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
+    });
+
     it('deleteGameMap() should return NO_CONTENT on success', async () => {
         gameMapService.deleteGameMap.resolves();
 
