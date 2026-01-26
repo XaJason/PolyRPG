@@ -16,18 +16,8 @@ export class GameMapDto extends CreateGameMapDto implements GameMap {
 
     @ApiProperty()
     @IsNotEmpty()
-    @IsString()
-    name: string;
-
-    @ApiProperty()
-    @IsNotEmpty()
-    @IsString()
-    description: string;
-
-    @ApiProperty()
-    @IsNotEmpty()
     @IsBoolean()
-    visibility: boolean;
+    isVisible: boolean;
 
     @ApiProperty()
     @IsNotEmpty()
