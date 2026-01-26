@@ -2,7 +2,6 @@
   <div class="home-icon-container">
     <img 
       src="assets/icons/home.svg" 
-      alt="Home" 
       class="home-icon"
       (click)="goToHome()" 
     />
@@ -14,24 +13,25 @@
         <div class="selected-avatar-container">
           <img 
             [src]="'assets/avatars/full/avatar' + currentStats.avatarNumber + '.png'" 
-            [alt]="'Avatar ' + currentStats.avatarNumber"
             class="selected-avatar-image"
           />
         </div>
       } @else {
         <div class="no-avatar-selected">
-          <p>Select an avatar below</p>
+          <p>Sélectionner un avatar</p>
         </div>
       }
     </div>
 
+    <!-- AI USE DECLARATION -->
+    <!-- Claude assisted in the development of this section -->
     <div class="stats-controls-container">
       <div class="stats-section">
         <div class="player-name-section">
           <input 
             type="text" 
             [(ngModel)]="currentStats.name" 
-            placeholder="Enter player name"
+            placeholder="Entrer le nom du joueur"
             class="player-name-input"
             maxlength="20"
           />
@@ -46,7 +46,7 @@
               matTooltip="{{ statDescriptions.health }}"
               matTooltipPosition="right"
             >
-              <img src="assets/icons/health.svg" alt="Health" class="stat-icon" />
+              <img src="assets/icons/health.svg" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.health, 'health'); track $index) {
@@ -59,6 +59,8 @@
             </div>
           </div>
 
+          <!-- End of AI use -->
+
           <div class="stat-row">
             <div 
               class="stat-icon-container"
@@ -67,7 +69,7 @@
               matTooltip="{{ statDescriptions.speed }}"
               matTooltipPosition="right"
             >
-              <img src="assets/icons/speed.svg" alt="Speed" class="stat-icon" />
+              <img src="assets/icons/speed.svg" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.speed, 'speed'); track $index) {
@@ -86,7 +88,7 @@
               matTooltip="{{ statDescriptions.health }}"
               matTooltipPosition="right"
             >
-              <img src="assets/icons/attack.svg" alt="Attack" class="stat-icon" />
+              <img src="assets/icons/attack.svg"class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.attack, 'attack'); track $index) {
@@ -105,7 +107,7 @@
               matTooltip="{{ statDescriptions.defense }}"
               matTooltipPosition="right"
             >
-              <img src="assets/icons/defense.svg" alt="Defense" class="stat-icon" />
+              <img src="assets/icons/defense.svg" class="stat-icon" />
             </div>
             <div class="stat-cubes">
               @for (cube of getStatArray(currentStats.stats.defense, 'defense'); track $index) {
@@ -125,16 +127,16 @@
             [class.selected]="currentStats.style === 0"
             (click)="selectGameStyle(0)"
           >
-            <h3>Offensive Style</h3>
-            <p class="mode-description">6-sided die for Attack, 4-sided for Defense</p>
+            <h3>Style Offensif</h3>
+            <p class="mode-description">Dé à 6 faces pour l'attaque, 4 faces pour la défense</p>
           </div>
           <div 
             class="mode-option"
             [class.selected]="currentStats.style === 1"
             (click)="selectGameStyle(1)"
           >
-            <h3>Defensive Style</h3>
-            <p class="mode-description">4-sided die for Attack, 6-sided for Defense</p>
+            <h3>Style Défensif</h3>
+            <p class="mode-description">Dé à 4 faces pour l'attaque, 6 faces pour la défense</p>
           </div>
         </div>
       </div>
@@ -142,14 +144,14 @@
       <div class="action-buttons">
         <button class="random-button" (click)="generateRandomPlayer()">
           <mat-icon>shuffle</mat-icon>
-          <span>Random Character</span>
+          <span>Personnage Aléatoire</span>
         </button>
         <button 
           class="join-button" 
           (click)="joinGame()"
         >
           <mat-icon>play_arrow</mat-icon>
-          <span>Join Game</span>
+          <span>Rejoindre la Partie</span>
         </button>
       </div>
     </div>
@@ -167,7 +169,6 @@
           >
             <img 
               [src]="'assets/avatars/face/avatar' + avatarId + '.png'" 
-              [alt]="'Avatar ' + avatarId"
               class="avatar-thumbnail"
             />
           </div>
@@ -183,7 +184,6 @@
           >
             <img 
               [src]="'assets/avatars/face/avatar' + avatarId + '.png'" 
-              [alt]="'Avatar ' + avatarId"
               class="avatar-thumbnail"
             />
           </div>

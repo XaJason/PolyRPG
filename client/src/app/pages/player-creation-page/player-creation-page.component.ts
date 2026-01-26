@@ -54,10 +54,10 @@ export class PlayerCreationComponent {
 
   currentStats: PlayerInfo = { ...this.baseInfo };
   statDescriptions = {
-    health: 'Health points - determines how much damage you can take',
-    speed: 'Speed - determines turn order in combat',
-    attack: 'Attack power - influences damage dealt',
-    defense: 'Defense - reduces incoming damage'
+    health: 'Points de vie, détermine la survie en combat',
+    speed: 'Vitesse - détermine l\'ordre des tours en combat',
+    attack: 'Force - influence les dégâts infligés',
+    defense: 'Défense - réduit les dégâts reçus'
   };
 
   constructor(private router: Router) {}
@@ -83,9 +83,8 @@ export class PlayerCreationComponent {
     this.currentStats.style = mode;
   }
 
-  // AI generated function to create stat array for display
-  // Each stat is going to be displayed as a series of filled and unfilled boxes
-  // with distinction for bonus points
+  // AI use declaration
+  // Claude assisted in the development of this function
   getStatArray(
     value: number,
     attribute: BonusAttribute,
