@@ -1,25 +1,31 @@
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 import { EditorTool, ToolResult } from './tool';
 
 export abstract class ObjectTool extends EditorTool {
     protected remainingObjectsCount: number = 0;
-    private remainingObjectsSubject: Subject<number>;
+    private maxInstanceCount: number;
+    private remainingObjectsSubject: Subject<number> = new Subject<number>();
+    private gameMapSubscription: Subscription;
 
-    constructor(
-        iconUrl: string,
-        name: string,
-        description: string,
-        private maxInstanceCount: number = 1,
-    ) {
+    constructor(iconUrl: string, name: string, description: string, maxInstanceCount: number, gameMap$: Observable<GameMap>) {
         super(iconUrl, name, description);
+        this.maxInstanceCount = maxInstanceCount;
+        this.gameMapSubscription = gameMap$.subscribe((map: GameMap) => this.recalculateRemainingCount(map));
+    }
+
+    destroy(): void {
+        this.gameMapSubscription.unsubscribe();
     }
 
     abstract removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult];
 
-    setPlacedItemsCount(count: number): void {
-        this.remainingObjectsCount = this.maxInstanceCount - count;
+    abstract countPlacedObjects(map: GameMap): number;
+
+    private recalculateRemainingCount(map: GameMap): void {
+        const placedCount = this.countPlacedObjects(map);
+        this.remainingObjectsCount = this.maxInstanceCount - placedCount;
         this.remainingObjectsSubject.next(this.remainingObjectsCount);
     }
 
@@ -55,11 +61,15 @@ export class StartingPointTool extends ObjectTool {
 
         clearedMap.startPoints.push(point);
 
-        return [map, ToolResult.OK];
+        return [clearedMap, ToolResult.OK];
     }
 
     removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
         return ObjectTool.clearObjectsAtLocation(map, point);
+    }
+
+    countPlacedObjects(map: GameMap): number {
+        return map.startPoints.length;
     }
 }
 
@@ -71,11 +81,15 @@ export class FlagTool extends ObjectTool {
 
         clearedMap.flags.push(point);
 
-        return [map, ToolResult.OK];
+        return [clearedMap, ToolResult.OK];
     }
 
     removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
         return ObjectTool.clearObjectsAtLocation(map, point);
+    }
+
+    countPlacedObjects(map: GameMap): number {
+        return map.flags.length;
     }
 }
 

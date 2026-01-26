@@ -4,3 +4,9 @@ src/assets/**
 *.svg
 *.otf
 *.ttf
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.svg
+**/*.ico

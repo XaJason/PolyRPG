@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use 'colors';
 
 html,
@@ -7,8 +8,31 @@ body {
 
 body {
     margin: 0;
-    padding: 2rem;
+    // padding: 2rem;
     background: linear-gradient(135deg, colors.$gradient-start-color 0%, colors.$gradient-stop-color 100%);
     color: colors.$button-text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
+}
+
+:root {
+    @include mat.tooltip-overrides(
+        (
+            container-color: colors.$button-background-color,
+            container-shape: 16px,
+        )
+    );
+}
+:root {
+    @include mat.snack-bar-overrides(
+        (
+            container-color: colors.$button-background-color,
+            container-shape: 16px,
+            supporting-text-weight: 600,
+        )
+    );
+
+    ::ng-deep mat-snack-bar-container.error-snackbar {
+        background-color: red;
+        color: white;
+    }
 }

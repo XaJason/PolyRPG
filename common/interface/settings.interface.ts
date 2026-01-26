@@ -6,5 +6,10 @@ export interface Settings {
             maxSpawns: number;
             maxSanctuaries: number;
         }
-    };
+    },
+    preview: {
+        size: number,
+        type: string,
+        quality: number,
+    }
 }

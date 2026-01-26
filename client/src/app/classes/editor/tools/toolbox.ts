@@ -3,6 +3,7 @@ import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Settings } from '@common/interface/settings.interface';
+import { Observable } from 'rxjs';
 import { FlagTool, ObjectTool, StartingPointTool } from './object-tools';
 import { TerrainTool } from './terrain-tools';
 import { EditorTool, ToolResult } from './tool';
@@ -16,31 +17,34 @@ export class ToolBox {
     constructor(
         settings: Settings,
         gameMap: GameMap,
+        gameMap$: Observable<GameMap>,
         private defaultTerrain: TileType = TileType.GROUND,
     ) {
         this.initTileTools();
-        this.initObjectTools(settings, gameMap);
+        this.initObjectTools(settings, gameMap, gameMap$);
     }
 
     private initTileTools(): void {
-        this.terrainTools.push(new TerrainTool('tools/ground.png', 'Ground Tool', 'Places ground tiles at the specified location.', TileType.GROUND));
-        this.terrainTools.push(new TerrainTool('tools/wall.png', 'Wall Tool', 'Places wall tiles at the specified location.', TileType.WALL));
-        this.terrainTools.push(new TerrainTool('tools/ice.png', 'Ice Tool', 'Places ice tiles at the specified location.', TileType.ICE));
-        this.terrainTools.push(new TerrainTool('tools/water.png', 'Water Tool', 'Places water tiles at the specified location.', TileType.WATER));
-        this.terrainTools.push(new TerrainTool('tools/door.png', 'Door Tool', 'Places a door at the specified location.', TileType.DOOR));
+        this.terrainTools.push(new TerrainTool('editor/ground.png', 'Outil terre', "Placer une tuile terre à l'endroit spécifié.", TileType.GROUND));
+        this.terrainTools.push(new TerrainTool('editor/wall.png', 'Outil mur', "Placer une tuile mur à l'endroit spécifié.", TileType.WALL));
+        this.terrainTools.push(new TerrainTool('editor/ice.png', 'Outil glace', "Placer une tuile glace à l'endroit spécifié.", TileType.ICE));
+        this.terrainTools.push(new TerrainTool('editor/water.png', 'Outil eau', "Placer une tuile eau à l'endroit spécifié.", TileType.WATER));
+        this.terrainTools.push(new TerrainTool('editor/door.png', 'Outil porte', "Placer une tuile porte à l'endroit spécifié.", TileType.DOOR));
     }
 
-    private initObjectTools(settings: Settings, gameMap: GameMap): void {
+    private initObjectTools(settings: Settings, gameConfig: GameMap, gameMap$: Observable<GameMap>): void {
         this.objectTools.push(
             new StartingPointTool(
-                'tools/starting-point.png',
-                'Starting Point Tool',
-                'Places a starting point at the specified location.',
-                settings.mapSize[gameMap.mapSize].maxSpawns,
+                'editor/starting-point.png',
+                'Outil point de départ',
+                "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+                settings.mapSize[gameConfig.mapSize].maxSpawns,
+                gameMap$,
             ),
         );
-        if (gameMap.gameType === GameType.CTF)
-            this.objectTools.push(new FlagTool('tools/flag.png', 'Flag Tool', 'Places flags at the specified location.'));
+        if (gameConfig.gameType === GameType.CTF) {
+            this.objectTools.push(new FlagTool('editor/flag.png', 'Outil drapeau', "Placer un drapeau à l'endroit spécifié.", 1, gameMap$));
+        }
     }
 
     placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): [GameMap, ToolResult] {

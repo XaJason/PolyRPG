@@ -1,0 +1,55 @@
+<header>
+    <nav>
+        <span class="small-border capsule" id="nav-left">
+            <button (click)="onHomeClicked()">
+                <mat-icon>home</mat-icon>
+            </button>
+        </span>
+
+        <span class="small-border capsule" id="toolbar">
+            <span class="tile-tools">
+                <!-- <app-editor-tool-item></app-editor-tool-item> -->
+                <button (click)="this.editorService.selectTerrainTool(0)">Ground</button>
+                <button (click)="this.editorService.selectTerrainTool(1)">Wall</button>
+                <button (click)="this.editorService.selectTerrainTool(2)">Ice</button>
+                <button (click)="this.editorService.selectTerrainTool(3)">Water</button>
+            </span>
+            <span class="object-tools">
+                <button (click)="this.editorService.selectObjectTool(0)">Starting Point</button>
+                <button (click)="this.editorService.selectObjectTool(1)">Flag</button>
+            </span>
+        </span>
+
+        <span class="small-border capsule" id="nav-right">
+            <button (click)="onReinitializeClicked()">
+                <mat-icon>restart_alt</mat-icon>
+            </button>
+            <button (click)="onSaveClicked()">
+                <mat-icon>save</mat-icon>
+            </button>
+        </span>
+    </nav>
+</header>
+
+<div id="map-area">
+    <div>
+        <div class="capsule side-block" id="map-info">
+            <div>
+                <label for="map-title"><strong>Nom:</strong> </label>
+                <input type="text" id="map-title" [(ngModel)]="mapTitleInput" required />
+            </div>
+            <div>
+                <label for="map-description"><strong>Description:</strong> </label>
+                <input type="text" id="map-description" [(ngModel)]="mapDescriptionInput" required />
+            </div>
+        </div>
+        <div class="capsule side-block" id="instructions">
+            <span><strong>Clic gauche:</strong> Placer une tuile de l'outil sélectionné</span>
+            <span><strong>Clic droit:</strong> Effacer une tuile de terrain</span>
+            <span><strong>Shift + Clic droit:</strong> Effacer une tuile d'outil</span>
+        </div>
+    </div>
+    <div class="small-border capsule">
+        <app-editor-tile-area></app-editor-tile-area>
+    </div>
+</div>
