@@ -31,7 +31,7 @@ export class GameCreationComponent implements OnInit {
       next: (data) => {
         this.games = data;
         this.filterGames();
-        this.getDummyImages();
+        this.fetchImages();
       }
     });
   }
@@ -44,20 +44,19 @@ export class GameCreationComponent implements OnInit {
     for (const game of this.games) {
       this.gameService.getMapPreview(game.id).subscribe({
         next: (imageData) => {
-          this.availableGames.set(game.id, imageData);
+          if (imageData.previewImage) {
+            this.availableGames.set(game.id, imageData.previewImage);
+          }
+        },
+        error: (error) => {
+          console.error(`Failed to load preview for game ${game.id}`);
         }
       });
     }
   }
 
-  getDummyImages(): void {
-    for (const game of this.games) {
-      this.availableGames.set(game.id, 'assets/brick.svg');
-    }
-  }
-
   loadImage(gameId: string): string {
-    return this.availableGames.get(gameId) ?? 'assets/brick.svg';
+    return this.availableGames.get(gameId) || '';
   }
 
   goToHome(): void {
@@ -75,5 +74,4 @@ export class GameCreationComponent implements OnInit {
   onGameLeave(): void {
     this.hoveredGame = null;
   }
-
 }
