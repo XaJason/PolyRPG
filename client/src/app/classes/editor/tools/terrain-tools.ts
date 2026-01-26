@@ -14,7 +14,7 @@ export class TerrainTool extends EditorTool {
     }
 
     placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        map.tiles[point.x][point.y] = this.type;
+        map.tiles[point.y][point.x] = this.type;
         return [map, ToolResult.OK];
     }
 }
