@@ -1,0 +1,147 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { FilterQuery, Model } from 'mongoose';
+
+import { GameMap, GameMapDocument } from '@app/model/database/game-map';
+import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
+import { plainToInstance } from 'class-transformer';
+import { GameMapFilters } from '@common/interface/game-map.interface';
+import { validate } from 'class-validator';
+import { PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+
+@Injectable()
+export class GameMapService {
+    constructor(@InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>) {}
+
+    async getAllGameMaps(): Promise<GameMapInfoDto[]> {
+        try {
+            return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps: ${error}`);
+        }
+    }
+
+    async getGameMap(id: string): Promise<GameMapDto> {
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map: ${error}`);
+        }
+    }
+
+    async getGameMapByName(name: string): Promise<GameMapDto> {
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map by name: ${error}`);
+        }
+    }
+
+    async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
+        // TODO: Validate game map before inserting
+        const errors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Creation data is invalid : ${errors}`);
+        }
+        const gameMap = new this.gameMapModel(createGameMap);
+        gameMap.name = `Unnamed Map - ${new Date().toISOString()}`;
+        gameMap.lastModified = new Date();
+        try {
+            const existingMap = await this.getGameMapByName(gameMap.name);
+            if (existingMap) {
+                return Promise.reject('Failed: A game map with this name already exists');
+            }
+
+            const created = await this.gameMapModel.create(gameMap);
+            return created._id.toString();
+        } catch (error) {
+            return Promise.reject(`Failed to insert game map: ${error}`);
+        }
+    }
+
+    async deleteGameMap(id: string): Promise<void> {
+        try {
+            const res = await this.gameMapModel.deleteOne({
+                _id: id,
+            });
+            if (res.deletedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to delete game map: ${error}`);
+        }
+    }
+
+    async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
+        // TODO: Validate game map before updating
+        const errors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Update data is invalid : ${errors}`);
+        }
+        const filterQuery = { _id: gameMap.id };
+        gameMap.lastModified = new Date();
+        try {
+            const res = await this.gameMapModel.updateOne(filterQuery, gameMap);
+            if (res.matchedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to update document: ${error}`);
+        }
+    }
+
+    async setGameMapPreviewImage(gameMapPreview: PreviewGameMapDto): Promise<void> {
+        try {
+            const errors = await validate(plainToInstance(PreviewGameMapDto, gameMapPreview));
+            if (errors.length > 0) {
+                return Promise.reject(`Preview image data is invalid : ${errors}`);
+            }
+
+            const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
+            if (res.matchedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to set preview image: ${error}`);
+        }
+    }
+
+    async getGameMapPreviewImage(id: string): Promise<PreviewGameMapDto> {
+        try {
+            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
+            if (!gameMap) {
+                return Promise.reject('Could not find game map');
+            }
+            if (!gameMap.previewImage) {
+                return Promise.reject('Game map does not have a preview image');
+            }
+            return plainToInstance(PreviewGameMapDto, gameMap);
+        } catch (error) {
+            return Promise.reject(`Failed to get preview image: ${error}`);
+        }
+    }
+
+    async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
+        try {
+            const filterQuery: FilterQuery<GameMapDocument> = {};
+            if (filters.mapSize) {
+                filterQuery.mapSize = filters.mapSize;
+            }
+            if (filters.gameType) {
+                filterQuery.gameType = filters.gameType;
+            }
+            if (filters.visibility !== undefined) {
+                filterQuery.visibility = filters.visibility;
+            }
+            const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
+            return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps by filter: ${error}`);
+        }
+    }
+}

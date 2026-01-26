@@ -1,0 +1,342 @@
+import { Test } from '@nestjs/testing';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import mongoose, { Connection, Model } from 'mongoose';
+import { GameMapService } from './game-map.service';
+
+import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
+import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { MAX_PREVIEW_IMAGE_SIZE_BYTES, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+
+describe('GameMapServiceEndToEnd', () => {
+    let service: GameMapService;
+    let gameMapModel: Model<GameMapDocument>;
+    let mongoServer: MongoMemoryServer;
+    let connection: Connection;
+
+    beforeAll(async () => {
+        mongoServer = await MongoMemoryServer.create();
+
+        const module = await Test.createTestingModule({
+            imports: [
+                MongooseModule.forRootAsync({
+                    useFactory: () => ({
+                        uri: mongoServer.getUri(),
+                    }),
+                }),
+                MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
+            ],
+            providers: [GameMapService],
+        }).compile();
+
+        service = module.get<GameMapService>(GameMapService);
+        gameMapModel = module.get<Model<GameMapDocument>>(getModelToken(GameMap.name));
+        connection = await module.get(getConnectionToken());
+    });
+
+    beforeEach(async () => {
+        jest.restoreAllMocks();
+    });
+
+    afterEach(async () => {
+        await gameMapModel.deleteMany({});
+    });
+
+    afterAll(async () => {
+        await connection.close();
+        await mongoServer.stop({ doCleanup: true });
+    });
+
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+        expect(gameMapModel).toBeDefined();
+    });
+
+    it('getAllGameMaps() return all game maps in database', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        expect((await service.getAllGameMaps()).length).toBeGreaterThan(0);
+    });
+
+    it('getAllGameMaps() should only return values from GameMapInfo interface', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        const gameMaps = await service.getAllGameMaps();
+        gameMaps.forEach((map) => {
+            expect(map).toMatchObject<GameMapInfo>({
+                id: expect.any(String),
+                name: expect.any(String),
+                description: expect.any(String),
+                mapSize: expect.any(String),
+                gameType: expect.any(String),
+                visibility: expect.any(Boolean),
+            });
+            expect((map as GameMapDto).tiles).toBeUndefined();
+            expect((map as GameMapDto).startPoints).toBeUndefined();
+            expect((map as GameMapDto).flags).toBeUndefined();
+        });
+    });
+
+    it('getGameMap() return game map with the specified id', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const fetchedGameMap = await service.getGameMap(createdGameMap._id.toString());
+
+        expect(fetchedGameMap).toEqual(expect.objectContaining(gameMap));
+    });
+
+    it('getGameMap() should return null if game map does not exist', async () => {
+        expect(await service.getGameMap(getRandomId())).toBeNull();
+    });
+
+    it('getGameMapByName() return game map with the specified name', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        expect(await service.getGameMapByName(gameMap.name)).toEqual(expect.objectContaining(gameMap));
+    });
+
+    it('getGameMapByName() should return null if game map does not exist', async () => {
+        expect(await service.getGameMapByName('NonExistentGameMap')).toBeNull();
+    });
+
+    it('modifyGameMap() should modify the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const modifiedGameMap = { ...gameMap, description: getRandomString(), id: createdGameMap.id };
+        await service.modifyGameMap(modifiedGameMap);
+        const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
+
+        expect(gameMapFromDB.description).toEqual(modifiedGameMap.description);
+    });
+
+    it('modifyGameMap() should fail if game map does not exist', async () => {
+        const gameMap = getFakeGameMap();
+        const gameMapWithId = { ...gameMap, id: getRandomId() };
+
+        await expect(service.modifyGameMap(gameMapWithId)).rejects.toBeTruthy();
+    });
+
+    it('modifyGameMap() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const gameMap = getFakeGameMap();
+        const gameMapWithId = { ...gameMap, id: getRandomId() };
+
+        await expect(service.modifyGameMap(gameMapWithId)).rejects.toBeTruthy();
+    });
+
+    it('modifyGameMap() should fail if the name is not unique', async () => {
+        const gameMap1 = getFakeGameMap();
+        const gameMap2 = getFakeGameMap();
+
+        await gameMapModel.create(gameMap1);
+
+        const createdGameMap2 = await gameMapModel.create(gameMap2);
+        const gameMap2WithDuplicateName = {
+            ...gameMap2,
+            name: gameMap1.name,
+            id: createdGameMap2.id,
+        };
+        await expect(service.modifyGameMap(gameMap2WithDuplicateName)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapPreviewImage() should set the preview image of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage } as PreviewGameMapDto);
+
+        const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
+        expect(gameMapFromDB.previewImage).toBe(previewImage);
+    });
+
+    it('setGameMapPreviewImage() should fail if game map does not exist', async () => {
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
+    });
+
+    it('setGameMapPreviewImage() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
+    });
+
+    it('setGameMapPreviewImage() should not allow preview image exceeding max size', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const oversizedPreviewImage = `data:image/png;base64,${getRandom64String(MAX_PREVIEW_IMAGE_SIZE_BYTES * 2)}`;
+        await expect(service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage: oversizedPreviewImage })).rejects.toBeTruthy();
+    });
+
+    it('getGameMapPreviewImage() should return the preview image of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const stringLength = 1000;
+        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        gameMap.previewImage = previewImage;
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const previewFromService = await service.getGameMapPreviewImage(createdGameMap._id.toString());
+
+        expect(previewFromService).toBeDefined();
+        expect(previewFromService.id).toBe(createdGameMap._id.toString());
+        expect(previewFromService.previewImage).toBe(previewImage);
+    });
+
+    it('getGameMapPreviewImage() should fail if game map does not exist', async () => {
+        await expect(service.getGameMapPreviewImage('NOT AN ID')).rejects.toBeTruthy();
+    });
+
+    it('getGameMapPreviewImage() should fail if game map has no preview image set', async () => {
+        const gameMap = getFakeGameMap();
+        gameMap.previewImage = '';
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        await expect(service.getGameMapPreviewImage(createdGameMap._id.toString())).rejects.toBeTruthy();
+    });
+
+    it('deleteGameMap() should delete the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        await service.deleteGameMap(createdGameMap._id.toString());
+
+        const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
+        expect(gameMapFromDB).toBeNull();
+    });
+
+    it('deleteGameMap() should fail if game map does not exist', async () => {
+        await expect(service.deleteGameMap('NOT AN ID')).rejects.toBeTruthy();
+    });
+
+    it('deleteGameMap() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'deleteOne').mockRejectedValue('');
+        await expect(service.deleteGameMap('NOT AN ID')).rejects.toBeTruthy();
+    });
+
+    it('addGameMap() should add the game map and return its id', async () => {
+        const gameMap = getFakeGameMap();
+        const returnedId = await service.addGameMap(gameMap);
+        const gameMapFromDB = await gameMapModel.findOne({ _id: returnedId });
+
+        expect(gameMapFromDB).toBeDefined();
+        expect(returnedId).toBeDefined();
+        expect(typeof returnedId).toBe('string');
+    });
+
+    it('addGameMap() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'create').mockRejectedValue('');
+
+        const gameMap = getFakeGameMap();
+
+        await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
+    });
+
+    it('getGameMapsByFilter() should filter by map size, game type and visibility', async () => {
+        const gameMap1 = getFakeGameMap();
+        gameMap1.mapSize = MapSize.Size10x10;
+        gameMap1.gameType = GameType.CTF;
+        gameMap1.visibility = true;
+
+        const gameMap2 = getFakeGameMap();
+        gameMap2.mapSize = MapSize.Size20x20;
+        gameMap2.gameType = GameType.CTF;
+        gameMap2.visibility = false;
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size10x10, gameType: GameType.CTF, visibility: true });
+
+        expect(filteredMaps.length).toBe(1);
+        expect(filteredMaps[0]).toMatchObject({
+            name: gameMap1.name,
+            mapSize: MapSize.Size10x10,
+            gameType: GameType.CTF,
+            visibility: true,
+        });
+    });
+
+    it('getGameMapsByFilter() should return all maps if no filter is provided', async () => {
+        const gameMap1 = getFakeGameMap();
+        const gameMap2 = getFakeGameMap();
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({});
+
+        expect(filteredMaps.length).toBe(2);
+    });
+
+    it('getGameMapsByFilter() should return an empty array if no map matches the filter', async () => {
+        const gameMap1 = getFakeGameMap();
+        gameMap1.mapSize = MapSize.Size10x10;
+
+        const gameMap2 = getFakeGameMap();
+        gameMap2.mapSize = MapSize.Size20x20;
+
+        await gameMapModel.create(gameMap1);
+        await gameMapModel.create(gameMap2);
+
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size15x15 });
+
+        expect(filteredMaps.length).toBe(0);
+    });
+});
+
+const getFakeGameMap = (): GameMap => ({
+    name: getRandomString(),
+    description: getRandomString(),
+    mapSize: getRandomMapSize(),
+    gameType: getRandomGameType(),
+    visibility: Math.random() < 1 / 2,
+    tiles: [
+        [0, 1],
+        [1, 0],
+    ],
+    startPoints: [
+        { x: 0, y: 0 },
+        { x: 1, y: 1 },
+    ],
+    flags: [
+        { x: 0, y: 1 },
+        { x: 1, y: 0 },
+    ],
+    previewImage: '',
+});
+
+const BASE_36 = 36;
+const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);
+const getRandom64String = (length: number): string => {
+    let randomString = '';
+    while (randomString.length < length) {
+        randomString += (Math.random() + 1).toString(BASE_36).substring(2);
+    }
+    return Buffer.from(randomString).toString('base64');
+};
+const getRandomMapSize = (): MapSize => {
+    const sizes = Object.values(MapSize);
+    const randomIndex = Math.floor(Math.random() * sizes.length);
+    return sizes[randomIndex];
+};
+const getRandomGameType = (): GameType => {
+    const types = Object.values(GameType);
+    const randomIndex = Math.floor(Math.random() * types.length);
+    return types[randomIndex];
+};
+const getRandomId = (): string => new mongoose.Types.ObjectId().toString();
