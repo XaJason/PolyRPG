@@ -8,7 +8,6 @@
 
         <span class="small-border capsule" id="toolbar">
             <span class="tile-tools">
-                <!-- <app-editor-tool-item></app-editor-tool-item> -->
                 <button (click)="this.editorService.selectTerrainTool(0)">Ground</button>
                 <button (click)="this.editorService.selectTerrainTool(1)">Wall</button>
                 <button (click)="this.editorService.selectTerrainTool(2)">Ice</button>
@@ -36,7 +35,7 @@
         <div class="capsule side-block" id="map-info">
             <div>
                 <label for="map-title"><strong>Nom:</strong> </label>
-                <input type="text" id="map-title" [(ngModel)]="mapTitleInput" required />
+                <input type="text" id="map-title" [(ngModel)]="mapNameInput" required />
             </div>
             <div>
                 <label for="map-description"><strong>Description:</strong> </label>

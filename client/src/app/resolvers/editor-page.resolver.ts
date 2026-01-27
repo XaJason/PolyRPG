@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
-import { EditorPageData } from '@app/interfaces/editor/editor-page-data';
+import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { forkJoin } from 'rxjs';
 
