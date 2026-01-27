@@ -9,7 +9,7 @@
     </div>
 
     <div class="games-grid">
-        @if (availableGames.size == 0) {
+        @if (games.length === 0) {
         <div class="no-games">
             <p>Aucune partie disponible pour le moment</p>
         </div>
@@ -19,7 +19,7 @@
             [class.hovered]="hoveredGame === game.id"
             (mouseenter)="onGameHover(game.id)"
             (mouseleave)="onGameLeave()"
-            (click)="createGame(game.id)"
+            (click)="createGame()"
         >
             <div class="game-background" [style.background-image]="'url(' + loadImage(game.id) + ')'"></div>
 

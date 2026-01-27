@@ -29,7 +29,7 @@ export class GameCreationComponent implements OnInit {
     loadGames(): void {
         this.gameService.getAllGames().subscribe({
             next: (data) => {
-                this.games = data.filter((game) => game.visibility);
+                this.games = data.filter((game) => game.isVisible);
                 this.fetchImages();
             },
         });
