@@ -16,7 +16,7 @@ if (environment.production) {
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
-    { path: 'editor/:id', component: EditorPageComponent, resolve: { editorData: editorPageResolver } },
+    { path: 'editor', component: EditorPageComponent, resolve: { editorData: editorPageResolver } },
     { path: 'game', component: GamePageComponent },
     { path: '**', redirectTo: '/home' },
 ];

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,8 +12,8 @@ const HOME_ROUTE = '/';
 
 // Popup messages
 const MISSING_NAME_OR_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description à votre niveau.';
-// const LEVEL_SAVED_SUCCESS_MESSAGE = 'Niveau sauvegardé avec succès!';
-// const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
+const LEVEL_SAVED_SUCCESS_MESSAGE = 'Niveau sauvegardé avec succès!';
+const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 
 // Popup configuration
 const HORIZONTAL_POSITION: MatSnackBarHorizontalPosition = 'end';
@@ -71,16 +70,13 @@ export class EditorPageComponent implements OnInit {
 
         this.snackBar.dismiss();
 
+        // TODO: Improve error handling
         this.editorService.saveLevel(this.mapNameInput, this.mapDescriptionInput, this.tileArea.getPreviewImage()).subscribe({
-            next: ([mapResponse, previewResponse]) => {
-                if (mapResponse.title === previewResponse.title && mapResponse.title === SUCCESS_MESSAGE_TITLE) {
-                    this.showPopup(LEVEL_SAVED_SUCCESS);
-                } else {
-                    this.showPopup(mapResponse.body);
-                }
+            next: () => {
+                this.showPopup(LEVEL_SAVED_SUCCESS_MESSAGE);
             },
-            error: (error: HttpErrorResponse) => {
-                this.showPopup(LEVEL_SAVED_ERROR(error.name));
+            error: () => {
+                this.showPopup(UNKNOWN_ERROR_MESSAGE);
             },
         });
     }

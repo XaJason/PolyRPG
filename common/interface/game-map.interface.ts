@@ -31,6 +31,8 @@ export interface GameMapPreview {
 }
 
 export interface GameMapCreationCall {
+    name: string;
+    description: string;
     mapSize: string;
     gameType: string;
 }

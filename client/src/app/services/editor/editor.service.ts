@@ -3,11 +3,14 @@ import { Injectable } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { GameMap } from '@common/interface/game-map.interface';
+import { GameMap, GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { Settings } from '@common/interface/settings.interface';
 import { BehaviorSubject, forkJoin, Observable, Observer } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -24,9 +27,11 @@ export class EditorService {
 
     private toolBox: ToolBox;
 
+    private creatingNewLevel: boolean = false;
+
     constructor(private readonly http: HttpClient) {}
 
-    fetchGameMap(id: string): Observable<GameMap> {
+    fetchExistingGameMap(id: string): Observable<GameMap> {
         // return this.http.get<GameMap>(`${this.baseUrl}/game-map/${id}/`);
 
         // TODO: Temporary
@@ -61,6 +66,42 @@ export class EditorService {
         });
     }
 
+    fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
+        // return this.http.get<GameMap>(`${this.baseUrl}/game-map/template?gameType=${gameType}&mapSize=${mapSize}/`);
+
+        // TODO: Temporary
+        const testDate: Date = new Date();
+        const testMap: GameMap = {
+            id: '',
+            name: '',
+            description: '',
+            mapSize: '10x10',
+            gameType: 'classic',
+            visibility: false,
+            tiles: [
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ],
+            startPoints: [],
+            flags: [],
+            lastModified: testDate,
+        };
+
+        return new Observable<GameMap>((observer: Observer<GameMap>) => {
+            if (gameType === GameType.CLASSIC && mapSize === MapSize.Size10x10) observer.next(testMap);
+            else observer.error('Standalone stub only supports creating new 10x10 classic levels.');
+            observer.complete();
+        });
+    }
+
     fetchSettings(): Observable<Settings> {
         // return this.http.get<Settings>(`${this.baseUrl}/settings/`);
 
@@ -77,6 +118,14 @@ export class EditorService {
             observer.next(testSettings);
             observer.complete();
         });
+    }
+
+    setCreatingNewLevel(state: boolean): void {
+        this.creatingNewLevel = state;
+    }
+
+    isCreatingNewLevel(): boolean {
+        return this.creatingNewLevel;
     }
 
     initialize(data: EditorPageData): void {
@@ -127,7 +176,24 @@ export class EditorService {
     }
 
     sendMap(): Observable<Message> {
-        return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/`, this.gameMap);
+        if (this.creatingNewLevel) {
+            const creationCall: GameMapCreationCall = {
+                name: this.gameMap.name,
+                description: this.gameMap.description,
+                gameType: this.gameMap.gameType,
+                mapSize: this.gameMap.mapSize,
+            };
+
+            return this.http.put<GameMapCreationResponse>(`${this.baseUrl}/game-map/`, creationCall).pipe(
+                switchMap((response: GameMapCreationResponse) => {
+                    this.gameMap.id = response.id;
+                    this.setCreatingNewLevel(false);
+                    return this.http.put<Message>(`${this.baseUrl}/game-map/${response.id}/`, this.gameMap);
+                }),
+            );
+        } else {
+            return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/`, this.gameMap);
+        }
     }
 
     sendPreview(previewImage: string): Observable<Message> {
