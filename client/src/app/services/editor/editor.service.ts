@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
-import { EditorPageData } from '@app/interfaces/editor/editor-page-data';
+import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';

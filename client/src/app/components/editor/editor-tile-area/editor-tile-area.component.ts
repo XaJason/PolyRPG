@@ -59,7 +59,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.gridSize = this.settings.mapSize[initialGameMap.mapSize].size;
         this.tilePixelDimension = this.width / this.gridSize;
 
-        this.loadTextures().then(this.onTexturesLoaded);
+        this.loadTextures().then(() => this.onTexturesLoaded());
     }
 
     ngOnDestroy(): void {
