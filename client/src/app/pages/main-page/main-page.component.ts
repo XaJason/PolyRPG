@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject } from 'rxjs';
@@ -28,7 +29,10 @@ export class MainPageComponent {
     readonly developers: string = 'Équipe 202';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
-    constructor(private readonly communicationService: CommunicationService) {}
+    constructor(
+        private readonly communicationService: CommunicationService,
+        private readonly router: Router,
+    ) {}
 
     sendTimeToServer(): void {
         const newTimeMessage: Message = {
@@ -69,6 +73,6 @@ export class MainPageComponent {
     }
 
     onAdminGames(): void {
-        // Placeholder
+        this.router.navigate(['/admin']);
     }
 }
