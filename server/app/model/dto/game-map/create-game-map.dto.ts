@@ -7,6 +7,14 @@ import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/
 export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()
     @IsNotEmpty()
+    name: string;
+
+    @ApiProperty()
+    @IsNotEmpty()
+    description: string;
+
+    @ApiProperty()
+    @IsNotEmpty()
     @IsEnum(MapSize)
     mapSize: MapSize;
 

@@ -27,7 +27,7 @@ export class GameMapInfoDto implements GameMapInfo {
 
     @ApiProperty()
     @Expose()
-    visibility: boolean;
+    isVisible: boolean;
 
     @ApiProperty({ required: false })
     @Expose()

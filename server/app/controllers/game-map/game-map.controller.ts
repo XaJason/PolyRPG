@@ -8,6 +8,7 @@ import { GameMapFilters } from '@common/interface/game-map.interface';
 import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
+    ApiConflictResponse,
     ApiCreatedResponse,
     ApiInternalServerErrorResponse,
     ApiNoContentResponse,
@@ -36,19 +37,19 @@ export class GameMapController {
     })
     @ApiQuery({ name: 'gameType', required: false, type: String })
     @ApiQuery({ name: 'mapSize', required: false, type: String })
-    @ApiQuery({ name: 'visibility', required: false, type: Boolean })
+    @ApiQuery({ name: 'isVisible', required: false, type: Boolean })
     @Get('/')
     async getAllGameMaps(
         @Query('gameType') gameType: string,
         @Query('mapSize') mapSize: string,
-        @Query('visibility') visibility: boolean,
+        @Query('isVisible') isVisible: boolean,
         @Res() response: Response,
     ) {
         try {
             const filters: GameMapFilters = {};
             if (gameType) filters.gameType = gameType;
             if (mapSize) filters.mapSize = mapSize;
-            if (visibility !== undefined) filters.visibility = visibility;
+            if (isVisible !== undefined) filters.isVisible = isVisible;
 
             const gameMaps: GameMapInfoDto[] = Object.keys(filters).length
                 ? await this.gameMapService.getGameMapsByFilter(filters)
@@ -96,6 +97,9 @@ export class GameMapController {
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if creation data is invalid',
     })
+    @ApiConflictResponse({
+        description: 'Return CONFLICT http status if a game map with the same name already exists',
+    })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
@@ -107,6 +111,7 @@ export class GameMapController {
         } catch (error) {
             let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
             if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (error.includes('already exists')) httpStatusCode = HttpStatus.CONFLICT;
             response.status(httpStatusCode).json({ message: error });
         }
     }

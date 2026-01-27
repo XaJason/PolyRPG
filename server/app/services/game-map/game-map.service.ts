@@ -48,14 +48,19 @@ export class GameMapService {
         if (errors.length > 0) {
             return Promise.reject(`Creation data is invalid : ${errors}`);
         }
-        const gameMap = new this.gameMapModel(createGameMap);
-        gameMap.name = `Unnamed Map - ${new Date().toISOString()}`;
-        gameMap.lastModified = new Date();
         try {
-            const existingMap = await this.getGameMapByName(gameMap.name);
+            const existingMap = await this.getGameMapByName(createGameMap.name);
             if (existingMap) {
                 return Promise.reject('Failed: A game map with this name already exists');
             }
+
+            const gameMap: GameMap = {
+                ...createGameMap,
+                isVisible: false,
+                tiles: [], // TODO: generate empty tiles based on map size
+                startPoints: [],
+                lastModified: new Date(),
+            };
 
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
@@ -135,8 +140,8 @@ export class GameMapService {
             if (filters.gameType) {
                 filterQuery.gameType = filters.gameType;
             }
-            if (filters.visibility !== undefined) {
-                filterQuery.visibility = filters.visibility;
+            if (filters.isVisible !== undefined) {
+                filterQuery.isVisible = filters.isVisible;
             }
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });

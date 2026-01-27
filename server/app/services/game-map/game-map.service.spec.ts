@@ -76,7 +76,7 @@ describe('GameMapServiceEndToEnd', () => {
                 description: expect.any(String),
                 mapSize: expect.any(String),
                 gameType: expect.any(String),
-                visibility: expect.any(Boolean),
+                isVisible: expect.any(Boolean),
             });
             expect((map as GameMapDto).tiles).toBeUndefined();
             expect((map as GameMapDto).startPoints).toBeUndefined();
@@ -246,28 +246,36 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
     });
 
-    it('getGameMapsByFilter() should filter by map size, game type and visibility', async () => {
+    it('addGameMap() should fail if the name is not unique', async () => {
+        const gameMap = getFakeGameMap();
+
+        await gameMapModel.create(gameMap);
+
+        await expect(service.addGameMap(gameMap)).rejects.toBeTruthy();
+    });
+
+    it('getGameMapsByFilter() should filter by map size, game type and isVisible', async () => {
         const gameMap1 = getFakeGameMap();
         gameMap1.mapSize = MapSize.Size10x10;
         gameMap1.gameType = GameType.CTF;
-        gameMap1.visibility = true;
+        gameMap1.isVisible = true;
 
         const gameMap2 = getFakeGameMap();
         gameMap2.mapSize = MapSize.Size20x20;
         gameMap2.gameType = GameType.CTF;
-        gameMap2.visibility = false;
+        gameMap2.isVisible = false;
 
         await gameMapModel.create(gameMap1);
         await gameMapModel.create(gameMap2);
 
-        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size10x10, gameType: GameType.CTF, visibility: true });
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size10x10, gameType: GameType.CTF, isVisible: true });
 
         expect(filteredMaps.length).toBe(1);
         expect(filteredMaps[0]).toMatchObject({
             name: gameMap1.name,
             mapSize: MapSize.Size10x10,
             gameType: GameType.CTF,
-            visibility: true,
+            isVisible: true,
         });
     });
 
@@ -304,7 +312,7 @@ const getFakeGameMap = (): GameMap => ({
     description: getRandomString(),
     mapSize: getRandomMapSize(),
     gameType: getRandomGameType(),
-    visibility: Math.random() < 1 / 2,
+    isVisible: Math.random() < 1 / 2,
     tiles: [
         [0, 1],
         [1, 0],
