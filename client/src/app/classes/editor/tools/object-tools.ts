@@ -4,13 +4,17 @@ import { Observable, Subject, Subscription } from 'rxjs';
 import { EditorTool, ToolResult } from './tool';
 
 export abstract class ObjectTool extends EditorTool {
-    protected remainingObjectsCount: number = 0;
     private maxInstanceCount: number;
-    private remainingObjectsSubject: Subject<number> = new Subject<number>();
+
+    protected remainingObjectsCount: number = 0;
+    private remainingObjectsCountSubject: Subject<number> = new Subject<number>();
+    remainingObjectsCount$: Observable<number> = this.remainingObjectsCountSubject.asObservable();
+
     private gameMapSubscription: Subscription;
 
     constructor(iconUrl: string, name: string, description: string, maxInstanceCount: number, gameMap$: Observable<GameMap>) {
         super(iconUrl, name, description);
+
         this.maxInstanceCount = maxInstanceCount;
         this.gameMapSubscription = gameMap$.subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
@@ -26,11 +30,7 @@ export abstract class ObjectTool extends EditorTool {
     private recalculateRemainingCount(map: GameMap): void {
         const placedCount = this.countPlacedObjects(map);
         this.remainingObjectsCount = this.maxInstanceCount - placedCount;
-        this.remainingObjectsSubject.next(this.remainingObjectsCount);
-    }
-
-    getRemainingObjectsCountObserver(): Observable<number> {
-        return this.remainingObjectsSubject.asObservable();
+        this.remainingObjectsCountSubject.next(this.remainingObjectsCount);
     }
 
     // Should probably be rethought

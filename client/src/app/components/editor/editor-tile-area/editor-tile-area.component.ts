@@ -76,38 +76,38 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         const loadPromises = TERRAIN_TEXTURES.map(
             ({ type, src }) =>
                 new Promise<void>((resolve) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        this.terrainTextures.set(type, img);
+                    const image = new Image();
+                    image.onload = () => {
+                        this.terrainTextures.set(type, image);
                         resolve();
                     };
                     // Would rather display a black tile than stall.
-                    img.onerror = () => resolve();
-                    img.src = src;
+                    image.onerror = () => resolve();
+                    image.src = src;
                 }),
         );
 
         loadPromises.push(
             new Promise<void>((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    this.startingPointTexture = img;
+                const image = new Image();
+                image.onload = () => {
+                    this.startingPointTexture = image;
                     resolve();
                 };
-                img.onerror = () => resolve();
-                img.src = START_POINT_TEXTURE;
+                image.onerror = () => resolve();
+                image.src = START_POINT_TEXTURE;
             }),
         );
 
         loadPromises.push(
             new Promise<void>((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    this.flagTexture = img;
+                const image = new Image();
+                image.onload = () => {
+                    this.flagTexture = image;
                     resolve();
                 };
-                img.onerror = () => resolve();
-                img.src = FLAG_TEXTURE;
+                image.onerror = () => resolve();
+                image.src = FLAG_TEXTURE;
             }),
         );
 

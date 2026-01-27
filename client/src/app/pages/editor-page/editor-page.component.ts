@@ -12,14 +12,9 @@ import { EditorService } from '@app/services/editor/editor.service';
 const HOME_ROUTE = '/';
 
 // Popup messages
-const MISSING_NAME_OR_DESCRIPTION = 'Veuiller donner un nom et une description à votre niveau.';
-const LEVEL_SAVED_SUCCESS = 'Niveau sauvegardé avec succès!';
-const LEVEL_SAVED_ERROR = (error: string) => {
-    return `Erreur lors de la sauvegarde du niveau: ${error}`;
-};
-
-// TODO: Standardize message type titles as enum?
-const SUCCESS_MESSAGE_TITLE = '200';
+const MISSING_NAME_OR_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description à votre niveau.';
+// const LEVEL_SAVED_SUCCESS_MESSAGE = 'Niveau sauvegardé avec succès!';
+// const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 
 // Popup configuration
 const HORIZONTAL_POSITION: MatSnackBarHorizontalPosition = 'end';
@@ -70,7 +65,7 @@ export class EditorPageComponent implements OnInit {
 
     protected onSaveClicked(): void {
         if (this.mapNameInput === '' || this.mapDescriptionInput === '') {
-            this.showPopup(MISSING_NAME_OR_DESCRIPTION);
+            this.showPopup(MISSING_NAME_OR_DESCRIPTION_MESSAGE);
             return;
         }
 
