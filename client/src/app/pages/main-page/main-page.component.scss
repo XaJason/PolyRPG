@@ -3,11 +3,136 @@ body {
     margin: 0;
     padding: 0;
 }
+
+// Design tokens / layout constants (avoid magic numbers)
+
+// Spacing scale
+$space-xs: 0.5rem;
+$space-sm: 0.7rem;
+$space-md: 1rem;
+$space-lg: 1.5rem;
+$space-xl: 2rem;
+$space-xxl: 2.5rem;
+$space-button-pad-sm: 0.875rem;
+$space-button-pad-md: 1.25rem;
+$space-gap-xs: 0.75rem;
+
+// Border radius
+$radius-md: 8px;
+
+// Z-index scale
+$z-background: 0;
+$z-text: 1;
+$z-content: 10;
+$z-icon: 1000;
+
+// Colors
+$color-button-bg: rgba(195, 195, 195, 195);
+$color-button-text: rgb(51, 51, 51);
+$color-button-disabled: rgba(255, 255, 255, 0.7);
+$color-white: white;
+$color-gray-light: #999;
+$color-border-light: rgba(255, 255, 255, 0.3);
+$color-bg-overlay: rgba(255, 255, 255, 0.1);
+$color-opacity-disabled: 0.5;
+$color-opacity-secondary: 0.9;
+
+// Shadows
+$shadow-drop: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+$shadow-box-hover: 0 8px 16px rgba(0, 0, 0, 0.2);
+$shadow-text: 2px 2px 4px rgba(0, 0, 0, 0.3);
+
+// Typography
+$font-size-title: 3.6rem;
+$font-size-button: clamp(0.9rem, 2vw, 1.1rem);
+$font-size-button-sm: 0.9rem;
+$font-size-subtitle: 0.8rem;
+$font-size-icon: clamp(1.5rem, 4vw, 2rem);
+$font-size-icon-sm: 1.5rem;
+$font-size-icon-lg: 2rem;
+$font-size-dev-h3: 1.2rem;
+$font-size-dev-p: 0.95rem;
+$font-size-team-name: clamp(1rem, 3vw, 1.3rem);
+$font-size-team-members: clamp(0.8rem, 2.5vw, 0.95rem);
+$font-family-primary: 'Quicksand', sans-serif;
+
+// Logo dimensions
+$logo-height-desktop: 65vh;
+$logo-width-desktop: 60vw;
+$logo-height-md: 60vh;
+$logo-width-md: 55vw;
+$logo-height-mobile: 50vh;
+$logo-width-mobile: 70vw;
+$logo-height-lg: 70vh;
+$logo-width-lg: 700px;
+
+// Sidebar dimensions
+$sidebar-width-min: 150px;
+$sidebar-width-max: 25vw;
+$sidebar-width-md-min: 120px;
+$sidebar-width-md-max: 20vw;
+$sidebar-width-sm-min: 80px;
+$sidebar-width-sm-max: 15vw;
+$sidebar-width-xs-min: 60px;
+$sidebar-width-xs-max: 12vw;
+$sidebar-height-max: 80vh;
+
+// Tiles dimensions
+$tiles-width-md: 100px;
+$tiles-width-md-min: 60px;
+$tiles-width-sm: 80px;
+$tiles-width-sm-min: 50px;
+$tiles-width-lg: 120px;
+
+// Menu & layout
+$menu-offset-y: 12vh;
+$menu-section-max: 400px;
+$menu-section-max-lg: 450px;
+$menu-section-vw-max: 90vw;
+
+// Avatar dimensions
+$avatar-max-lg: 500px;
+$avatar-max-md: 400px;
+$avatar-max-sm: 300px;
+$avatar-max-xs: 250px;
+$avatar-margin-top: 2rem;
+$avatar-margin-top-sm: 1.5rem;
+$avatar-margin-top-xs: 1rem;
+
+// Viewport dimensions
+$viewport-full: 100vh;
+$viewport-full-width: 100vw;
+
+// Grid positions
+$grid-col-logo: 2;
+$grid-col-menu: 3;
+$grid-row-main: 1;
+$grid-row-footer: 2;
+
+// Transforms
+$transform-hover-y: translateY(-2px);
+$transform-center-y: translateY(-50%);
+
+// Transitions
+$transition-default: all 0.3s ease;
+
+// Breakpoints
+$breakpoint-md: 1024px;
+$breakpoint-sm: 768px;
+$breakpoint-xs: 480px;
+$breakpoint-tiles-hide-start: 900px;
+$breakpoint-tiles-hide-end: 1400px;
+$breakpoint-lg: 1400px;
+
+// Other dimensions
+$info-section-max: 500px;
+$border-width: 1px;
+
 .main-container {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: $viewport-full;
     width: 100%;
     justify-content: center;
     align-items: center;
@@ -27,153 +152,153 @@ body {
     align-items: start;
     justify-items: center;
     width: 100%;
-    gap: 2rem;
+    gap: $space-xl;
     position: relative;
-    z-index: 10;
-    padding: 0 2rem;
+    z-index: $z-content;
+    padding: 0 $space-xl;
 }
 
 .logo-container {
-    grid-column: 2;
-    grid-row: 1;
+    grid-column: $grid-col-logo;
+    grid-row: $grid-row-main;
     display: flex;
     justify-content: center;
     flex-shrink: 0;
 }
 
 .menu-and-avatars-container {
-    grid-column: 3;
-    grid-row: 1;
+    grid-column: $grid-col-menu;
+    grid-row: $grid-row-main;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0;
     justify-self: start;
     align-self: center;
-    padding-top: 12vh;
+    padding-top: $menu-offset-y;
 }
 
 .logo-image {
-    height: 65vh;
+    height: $logo-height-desktop;
     width: auto;
-    max-width: 60vw;
+    max-width: $logo-width-desktop;
     object-fit: contain;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    filter: $shadow-drop;
 }
 
 .game-title {
-    font-size: 3.6rem;
+    font-size: $font-size-title;
     font-weight: bold;
     margin: 0;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    text-shadow: $shadow-text;
 }
 
 .menu-section {
     display: flex;
     flex-direction: column;
-    gap: clamp(1rem, 3vw, 1.5rem);
+    gap: clamp($space-md, 3vw, $space-lg);
     width: 100%;
-    max-width: min(400px, 90vw);
+    max-width: min($menu-section-max, $menu-section-vw-max);
     position: relative;
-    z-index: 10;
+    z-index: $z-content;
 }
 
 .menu-button {
-    padding: 1.5rem;
-    background-color: rgba(195, 195, 195, 195);
+    padding: $space-lg;
+    background-color: $color-button-bg;
     border: none;
-    border-radius: 8px;
+    border-radius: $radius-md;
     cursor: pointer;
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    font-size: $font-size-button;
     font-weight: bold;
-    color: rgb(51, 51, 51);
-    font-family: 'Quicksand', sans-serif;
-    transition: all 0.3s ease;
+    color: $color-button-text;
+    font-family: $font-family-primary;
+    transition: $transition-default;
     text-align: center;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: clamp(0.5rem, 2vw, 1rem);
+    gap: clamp($space-xs, 2vw, $space-lg);
     position: relative;
-    z-index: 10;
+    z-index: $z-content;
     width: 100%;
 
     &:hover:not(:disabled) {
-        background-color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        background-color: $color-white;
+        transform: $transform-hover-y;
+        box-shadow: $shadow-box-hover;
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: $color-opacity-disabled;
         cursor: not-allowed;
-        background-color: rgba(255, 255, 255, 0.7);
+        background-color: $color-button-disabled;
     }
 }
 
 .button-title {
     display: block;
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
-    font-family: 'Quicksand', sans-serif;
+    font-size: $font-size-button;
+    font-family: $font-family-primary;
 }
 
 .button-subtitle {
     display: block;
-    font-size: 0.8rem;
-    color: #999;
+    font-size: $font-size-subtitle;
+    color: $color-gray-light;
     font-weight: normal;
-    font-family: 'Quicksand', sans-serif;
+    font-family: $font-family-primary;
 }
 
 mat-icon {
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    width: clamp(1.5rem, 4vw, 2rem);
-    height: clamp(1.5rem, 4vw, 2rem);
+    font-size: $font-size-icon;
+    width: $font-size-icon;
+    height: $font-size-icon;
     position: relative;
-    z-index: 1000;
+    z-index: $z-icon;
     flex-shrink: 0;
 }
 
 .button-text {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: $space-xs;
     text-align: center;
     flex-grow: 1;
-    font-family: 'Quicksand', sans-serif;
+    font-family: $font-family-primary;
     position: relative;
-    z-index: 1;
+    z-index: $z-text;
 }
 
 .info-section {
-    background-color: rgba(255, 255, 255, 0.1);
-    padding: 1.5rem 2rem;
-    border-radius: 8px;
-    margin: 1rem 0;
+    background-color: $color-bg-overlay;
+    padding: $space-lg $space-xl;
+    border-radius: $radius-md;
+    margin: $space-md 0;
     text-align: center;
-    max-width: 500px;
+    max-width: $info-section-max;
 }
 
 .developer-info h3 {
     margin-top: 0;
-    font-size: 1.2rem;
+    font-size: $font-size-dev-h3;
 }
 
 .developer-info p {
-    margin: 0.5rem 0;
-    font-size: 0.95rem;
-    opacity: 0.9;
+    margin: $space-xs 0;
+    font-size: $font-size-dev-p;
+    opacity: $color-opacity-secondary;
 }
 
 .footer-item {
-    grid-column: 2;
-    grid-row: 2;
+    grid-column: $grid-col-logo;
+    grid-row: $grid-row-footer;
     text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    padding-top: 0.5rem;
-    margin-top: 0.7rem;
-    padding-bottom: 2.5rem;
+    border-top: $border-width solid $color-border-light;
+    padding-top: $space-xs;
+    margin-top: $space-sm;
+    padding-bottom: $space-xxl;
     width: 100%;
     flex-shrink: 0;
     justify-self: center;
@@ -187,11 +312,11 @@ mat-icon {
     align-items: center;
     width: 100%;
     position: relative;
-    z-index: 10;
+    z-index: $z-content;
 }
 
 .avatars-decor {
-    margin-top: 2rem;
+    margin-top: $avatar-margin-top;
     display: flex;
     justify-content: center;
     width: 100%;
@@ -199,52 +324,23 @@ mat-icon {
     img {
         max-width: 100%;
         width: 100%;
-        max-width: 500px;
+        max-width: $avatar-max-lg;
         height: auto;
         pointer-events: none;
     }
 }
 
+.left-sidebar-decor,
 .right-tiles-decor {
     position: fixed;
     top: 0;
-    right: 0;
     bottom: 0;
-    height: 100vh;
-
-    width: clamp(48px, 6vw, 110px);
-
-    object-fit: cover;
-    object-position: right center;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.right-tiles-decor {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    height: 100vh;
-
-    width: var(--right-tiles-width);
-
-    object-fit: cover;
-    object-position: right center;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.left-sidebar-decor{
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    height: 100vh;
+    height: $viewport-full;
     width: auto;
-    max-width: 25vw;
-    min-width: 150px;
+    max-width: $sidebar-width-max;
+    min-width: $sidebar-width-min;
     pointer-events: none;
-    z-index: 0;
+    z-index: $z-background;
 }
 
 .left-sidebar-decor {
@@ -261,9 +357,9 @@ mat-icon {
     left: 0;
     top: 50%;
     bottom: auto;
-    transform: translateY(-50%);
+    transform: $transform-center-y;
     height: auto;
-    max-height: 80vh;
+    max-height: $sidebar-height-max;
 }
 
 .right-tiles-decor {
@@ -271,115 +367,115 @@ mat-icon {
 }
 
 // Responsive adjustments for smaller screens
-@media (max-width: 1024px) {
+@media (max-width: $breakpoint-md) {
     .logo-image {
-        height: 60vh;
-        max-width: 55vw;
+        height: $logo-height-md;
+        max-width: $logo-width-md;
     }
 
     .left-sidebar-decor {
-        max-width: 20vw;
-        min-width: 120px;
+        max-width: $sidebar-width-md-max;
+        min-width: $sidebar-width-md-min;
     }
 
     .right-tiles-decor {
-        max-width: 100px;
-        min-width: 60px;
+        max-width: $tiles-width-md;
+        min-width: $tiles-width-md-min;
     }
 
     .buttons-with-tiles {
-        gap: 0.75rem;
+        gap: $space-gap-xs;
     }
 
     .avatars-decor img {
-        max-width: 400px;
+        max-width: $avatar-max-md;
     }
 
     .header-content {
-        padding: 0 1.5rem;
-        gap: 1.5rem;
+        padding: 0 $space-lg;
+        gap: $space-lg;
     }
 
     .menu-button {
-        padding: 1.25rem;
+        padding: $space-button-pad-md;
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: $breakpoint-sm) {
     .left-sidebar-decor {
-        max-width: 15vw;
-        min-width: 80px;
+        max-width: $sidebar-width-sm-max;
+        min-width: $sidebar-width-sm-min;
     }
 
     .right-tiles-decor {
-        max-width: 80px;
-        min-width: 50px;
+        max-width: $tiles-width-sm;
+        min-width: $tiles-width-sm-min;
     }
 
     .buttons-with-tiles {
-        gap: 0.5rem;
+        gap: $space-xs;
     }
 
     .avatars-decor {
-        margin-top: 1.5rem;
+        margin-top: $avatar-margin-top-sm;
 
         img {
-            max-width: 300px;
+            max-width: $avatar-max-sm;
         }
     }
 
     .header-content {
-        padding: 0 1rem;
-        gap: 1.5rem;
+        padding: 0 $space-md;
+        gap: $space-lg;
     }
 
     mat-icon {
-        z-index: 1000;
+        z-index: $z-icon;
         flex-shrink: 0;
-        min-width: 1.5rem;
-        min-height: 1.5rem;
+        min-width: $font-size-icon-sm;
+        min-height: $font-size-icon-sm;
     }
 
     .menu-button {
-        gap: 0.75rem;
+        gap: $space-gap-xs;
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: $breakpoint-xs) {
     .header-content {
-        padding: 0 0.75rem;
-        gap: 1.5rem;
+        padding: 0 $space-gap-xs;
+        gap: $space-lg;
     }
 
     .logo-image {
-        max-width: 70vw;
-        max-height: 50vh;
+        max-width: $logo-width-mobile;
+        max-height: $logo-height-mobile;
     }
 
     .menu-section {
         max-width: 100%;
-        gap: 1rem;
+        gap: $space-md;
     }
 
     .menu-button {
-        padding: 0.875rem;
-        font-size: 0.9rem;
-        gap: 0.75rem;
+        padding: $space-button-pad-sm;
+        font-size: $font-size-button-sm;
+        gap: $space-gap-xs;
     }
 
     mat-icon {
-        z-index: 1000;
+        z-index: $z-icon;
         flex-shrink: 0;
-        min-width: 1.5rem;
-        min-height: 1.5rem;
-        font-size: 1.5rem !important;
-        width: 1.5rem !important;
-        height: 1.5rem !important;
+        min-width: $font-size-icon-sm;
+        min-height: $font-size-icon-sm;
+        font-size: $font-size-icon-sm !important;
+        width: $font-size-icon-sm !important;
+        height: $font-size-icon-sm !important;
     }
 
     .left-sidebar-decor {
-        max-width: 12vw;
-        min-width: 60px;
+        max-width: $sidebar-width-xs-max;
+        min-width: $sidebar-width-xs-min;
     }
 
     .right-tiles-decor {
@@ -396,34 +492,38 @@ mat-icon {
 }
 
 .team-name {
-    margin: 0 0 0.5rem 0;
-    font-size: clamp(1rem, 3vw, 1.3rem);
+    margin: 0 0 $space-xs 0;
+    font-size: $font-size-team-name;
     font-weight: bold;
-    color: white;
+    color: $color-white;
 }
 
 .team-members {
     margin: 0;
-    font-size: clamp(0.8rem, 2.5vw, 0.95rem);
-    opacity: 0.9;
-    color: white;
+    font-size: $font-size-team-members;
+    opacity: $color-opacity-secondary;
+    color: $color-white;
 }
 
-// Hide tiles on smaller screens
-@media (min-width: 900px) and (max-width: 2000px) {
+// Hide tiles on medium/wide screens
+@media (min-width: $breakpoint-tiles-hide-start) and (max-width: $breakpoint-tiles-hide-end) {
     .right-tiles-decor {
         display: none;
     }
 }
 
-@media (min-width: 1400px) {
+@media (min-width: $breakpoint-lg) {
     .logo-image {
-        height: 70vh;
-        max-width: 700px;
+        height: $logo-height-lg;
+        max-width: $logo-width-lg;
     }
 
     .menu-section {
-        max-width: 450px;
+        max-width: $menu-section-max-lg;
     }
 
+    .right-tiles-decor {
+        display: block;
+        max-width: $tiles-width-lg;
+    }
 }
