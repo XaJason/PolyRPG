@@ -156,32 +156,36 @@ describe('GameMapController', () => {
 
     it('getTemplateGameMap() should return template map on success', async () => {
         const mapSize = MapSize.Size15x15;
+        const gameType = GameType.CLASSIC;
         const fakeTemplate: GameMapTemplateDto = {
             mapSize,
+            gameType,
             tiles: Array.from({ length: 15 }, () => Array.from({ length: 15 }, () => 0)),
         };
         gameMapService.getTemplateGameMap.resolves(fakeTemplate);
 
         const res = mockJsonResponse(HttpStatus.OK, fakeTemplate);
 
-        await controller.getTemplateGameMap(mapSize, res);
+        await controller.getTemplateGameMap(mapSize, gameType, res);
     });
 
     it('getTemplateGameMap() should return BAD_REQUEST on invalid map size', async () => {
         const invalidMapSize = 'InvalidSize' as MapSize;
+        const gameType = GameType.CLASSIC;
         gameMapService.getTemplateGameMap.rejects(new Error('invalid map size'));
 
         const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
 
-        await controller.getTemplateGameMap(invalidMapSize, res);
+        await controller.getTemplateGameMap(invalidMapSize, gameType, res);
     });
 
     it('getTemplateGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
+        const gameType = GameType.CLASSIC;
         gameMapService.getTemplateGameMap.rejects(new Error('some error'));
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
-        await controller.getTemplateGameMap(MapSize.Size15x15, res);
+        await controller.getTemplateGameMap(MapSize.Size15x15, gameType, res);
     });
 
     it('createGameMap() should return CREATED with new id on success', async () => {

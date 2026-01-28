@@ -5,6 +5,7 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { CreatePreviewGameMapDto, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
@@ -80,10 +81,11 @@ export class GameMapController {
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
     @ApiQuery({ name: 'mapSize', required: true, type: String })
+    @ApiQuery({ name: 'gameType', required: true, type: String })
     @Get('/template')
-    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Res() response: Response) {
+    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType, @Res() response: Response) {
         try {
-            const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize);
+            const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
             response.status(HttpStatus.OK).json(templateMap);
         } catch (error) {
             const message: string = error.message ? error.message : error;
