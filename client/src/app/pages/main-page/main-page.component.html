@@ -1,7 +1,4 @@
 <div class="container main-container">
-    <img src="assets/main_page_bg.png" alt="Overlay" class="foreground-overlay" />
-
-    <!-- Content that should fill the space above the footer -->
     <div class="content-wrapper">
         <header class="game-header">
             <div class="header-content">
@@ -9,36 +6,45 @@
                     <img src="assets/logo.png" alt="Logo du jeu" class="logo-image" />
                 </div>
 
-                <section class="menu-section">
-                    <button class="menu-button" (click)="onJoinGame()" disabled>
-                        <mat-icon>group_add</mat-icon>
-                        <div class="button-text">
-                            <span class="button-title">Joindre une partie</span>
-                        </div>
-                    </button>
+                <div class="menu-and-avatars-container">
+                    <section class="menu-section">
+                        <button class="menu-button" (click)="onJoinGame()" disabled>
+                            <mat-icon>group_add</mat-icon>
+                            <div class="button-text">
+                                <span class="button-title">Joindre une partie</span>
+                            </div>
+                        </button>
 
-                    <button class="menu-button" (click)="onCreateGame()">
-                        <mat-icon>add_circle</mat-icon>
-                        <div class="button-text">
-                            <span class="button-title">Créer une partie</span>
-                        </div>
-                    </button>
+                        <button class="menu-button" (click)="onCreateGame()">
+                            <mat-icon>add_circle</mat-icon>
+                            <div class="button-text">
+                                <span class="button-title">Créer une partie</span>
+                            </div>
+                        </button>
 
-                    <button class="menu-button" (click)="onAdminGames()">
-                        <mat-icon>settings</mat-icon>
-                        <div class="button-text">
-                            <span class="button-title">Administrer les jeux</span>
-                        </div>
-                    </button>
-                </section>
+                        <button class="menu-button" (click)="onAdminGames()">
+                            <mat-icon>settings</mat-icon>
+                            <div class="button-text">
+                                <span class="button-title">Administrer les jeux</span>
+                            </div>
+                        </button>
+                    </section>
+
+                    <div class="avatars-decor">
+                        <img src="assets/main_page_avatars.svg" alt="Personnages du jeu" />
+                    </div>
+                </div>
+
+                <footer class="footer-item">
+                    <h4 class="team-name">Équipe {{ teamNumber }}</h4>
+                    <p class="team-members">
+                        {{ teamMembers.join(' • ') }}
+                    </p>
+                </footer>
             </div>
         </header>
     </div>
 
-    <footer class="footer-item">
-        <h4 class="team-name">Équipe {{ teamNumber }}</h4>
-        <p class="team-members">
-            {{ teamMembers.join(' • ') }}
-        </p>
-    </footer>
+    <img src="assets/main_page_left_sidebar.svg" alt="Décoration gauche" class="left-sidebar-decor" />
+    <img src="assets/decorative_tiles.svg" alt="Décoration droite" class="right-tiles-decor" />
 </div>
