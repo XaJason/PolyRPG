@@ -19,8 +19,11 @@
     "noFallthroughCasesInSwitch": false,
     "paths": {
       "@common/*": ["../common/*"],
-      "@app/*": ["./app/*"]
-    }
+      "@app/*": ["./app/*"],
+      "@assets/*": ["./assets/*"],
+    },
+    "resolveJsonModule": true,
+    "esModuleInterop": true
   },
   "include": ["app/**/*", "../common/**/*"],
   "exclude": ["node_modules", "out"]
