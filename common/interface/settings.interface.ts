@@ -1,11 +1,13 @@
+export interface MapSizeSetting {
+    name: string;
+    size: number;
+    maxStartPoints: number;
+    maxSanctuaries: number;
+}
+
 export interface Settings {
     mapSize: {
-        [key: string]: {
-            name: string;
-            size: number;
-            maxStartPoints: number;
-            maxSanctuaries: number;
-        }
+        [key: string]: MapSizeSetting;
     };
 
     maxPreviewImageSizeBytes: number;
