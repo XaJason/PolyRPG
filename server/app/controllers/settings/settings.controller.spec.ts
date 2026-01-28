@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { SettingsController } from './settings.controller';
 import { Response } from 'express';
 import { HttpStatus } from '@nestjs/common';
-import { SettingsService } from '@app/services/settings/settings-service';
+import { SettingsService } from '@app/services/settings/settings.service';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 

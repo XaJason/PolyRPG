@@ -6,7 +6,7 @@ import { ChatGateway } from '@app/gateways/chat/chat.gateway';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameMapService } from './services/game-map/game-map.service';
 import { SettingsController } from './controllers/settings/settings.controller';
-import { SettingsService } from './services/settings/settings-service';
+import { SettingsService } from './services/settings/settings.service';
 
 @Module({
     imports: [

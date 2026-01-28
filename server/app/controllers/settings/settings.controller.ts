@@ -1,5 +1,5 @@
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
-import { SettingsService } from '@app/services/settings/settings-service';
+import { SettingsService } from '@app/services/settings/settings.service';
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
