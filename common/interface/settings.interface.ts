@@ -9,6 +9,6 @@ export interface Settings {
     mapSize: {
         [key: string]: MapSizeSetting;
     };
-
+    defaultTileType: number;
     maxPreviewImageSizeBytes: number;
 }

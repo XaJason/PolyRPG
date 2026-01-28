@@ -15,6 +15,7 @@ describe('SettingsController', () => {
         settingsService = createStubInstance(SettingsService);
         fakeSettings = {
             mapSize: { size: { name: 'Small', size: 100, maxStartPoints: 4, maxSanctuaries: 2 } },
+            defaultTileType: 0,
             maxPreviewImageSizeBytes: 1048576,
         };
         const module: TestingModule = await Test.createTestingModule({
