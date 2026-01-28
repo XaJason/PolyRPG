@@ -205,8 +205,37 @@ mat-icon {
     }
 }
 
-.left-sidebar-decor,
 .right-tiles-decor {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+
+    width: clamp(48px, 6vw, 110px);
+
+    object-fit: cover;
+    object-position: right center;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.right-tiles-decor {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+
+    width: var(--right-tiles-width);
+
+    object-fit: cover;
+    object-position: right center;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.left-sidebar-decor{
     position: fixed;
     top: 0;
     bottom: 0;
@@ -293,7 +322,7 @@ mat-icon {
 
     .avatars-decor {
         margin-top: 1.5rem;
-        
+
         img {
             max-width: 300px;
         }
@@ -359,7 +388,7 @@ mat-icon {
 
     .avatars-decor {
         margin-top: 1rem;
-        
+
         img {
             max-width: 250px;
         }
@@ -380,8 +409,8 @@ mat-icon {
     color: white;
 }
 
-// Hide tiles on medium/wide screens
-@media (min-width: 900px) and (max-width: 1400px) {
+// Hide tiles on smaller screens
+@media (min-width: 900px) and (max-width: 2000px) {
     .right-tiles-decor {
         display: none;
     }
@@ -397,8 +426,4 @@ mat-icon {
         max-width: 450px;
     }
 
-    .right-tiles-decor {
-        display: block;
-        max-width: 120px;
-    }
 }
