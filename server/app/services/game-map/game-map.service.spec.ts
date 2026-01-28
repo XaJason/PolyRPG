@@ -10,9 +10,13 @@ import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { MAX_PREVIEW_IMAGE_SIZE_BYTES, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { SettingsService } from '@app/services/settings/settings.service';
+import settingsObject from '@assets/settings.json';
+import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
+    let settingsService: SettingsService;
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
@@ -29,16 +33,18 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService],
+            providers: [GameMapService, SettingsService],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
+        settingsService = module.get<SettingsService>(SettingsService);
         gameMapModel = module.get<Model<GameMapDocument>>(getModelToken(GameMap.name));
         connection = await module.get(getConnectionToken());
     });
 
     beforeEach(async () => {
         jest.restoreAllMocks();
+        jest.spyOn(settingsService, 'getSettings').mockReturnValue(settingsObject as SettingsDto);
     });
 
     afterEach(async () => {
@@ -90,7 +96,18 @@ describe('GameMapServiceEndToEnd', () => {
 
         const fetchedGameMap = await service.getGameMap(createdGameMap._id.toString());
 
-        expect(fetchedGameMap).toEqual(expect.objectContaining(gameMap));
+        expect(fetchedGameMap).toBeDefined();
+        expect(fetchedGameMap).toMatchObject<GameMapDto>({
+            id: createdGameMap._id.toString(),
+            name: gameMap.name,
+            description: gameMap.description,
+            mapSize: gameMap.mapSize,
+            gameType: gameMap.gameType,
+            isVisible: gameMap.isVisible,
+            tiles: gameMap.tiles,
+            startPoints: gameMap.startPoints,
+            flags: gameMap.flags,
+        });
     });
 
     it('getGameMap() should return null if game map does not exist', async () => {
@@ -100,13 +117,59 @@ describe('GameMapServiceEndToEnd', () => {
     it('getGameMapByName() return game map with the specified name', async () => {
         const gameMap = getFakeGameMap();
 
-        await gameMapModel.create(gameMap);
+        const createdGameMap = await gameMapModel.create(gameMap);
 
-        expect(await service.getGameMapByName(gameMap.name)).toEqual(expect.objectContaining(gameMap));
+        const fetchedGameMap = await service.getGameMapByName(gameMap.name);
+
+        expect(fetchedGameMap).toBeDefined();
+        expect(fetchedGameMap).toMatchObject<GameMapDto>({
+            id: createdGameMap._id.toString(),
+            name: gameMap.name,
+            description: gameMap.description,
+            mapSize: gameMap.mapSize,
+            gameType: gameMap.gameType,
+            isVisible: gameMap.isVisible,
+            tiles: gameMap.tiles,
+            startPoints: gameMap.startPoints,
+            flags: gameMap.flags,
+        });
     });
 
     it('getGameMapByName() should return null if game map does not exist', async () => {
         expect(await service.getGameMapByName('NonExistentGameMap')).toBeNull();
+    });
+
+    it('getTemplateGameMap() should return a template game map with default tile types', async () => {
+        const mapSize = MapSize.Size10x10;
+        const template = await service.getTemplateGameMap(mapSize);
+
+        expect(template).toBeDefined();
+        expect(template.mapSize).toBe(mapSize);
+        expect(template.tiles.length).toBe(settingsObject.mapSize[mapSize].size);
+        expect(template.tiles[0].length).toBe(settingsObject.mapSize[mapSize].size);
+        template.tiles.forEach((row) => {
+            row.forEach((tileType) => {
+                expect(tileType).toBe(settingsObject.defaultTileType);
+            });
+        });
+    });
+
+    it('getTemplateGameMap() should fail if settings are not found', async () => {
+        jest.spyOn(settingsService, 'getSettings').mockReturnValue(null);
+
+        await expect(service.getTemplateGameMap(MapSize.Size10x10)).rejects.toBeTruthy();
+    });
+
+    it('getTemplateGameMap() should fail if map size is invalid', async () => {
+        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize)).rejects.toBeTruthy();
+    });
+
+    it('getTemplateGameMap() should fail if default tile type is undefined', async () => {
+        const settingsCopy = { ...settingsObject } as SettingsDto;
+        delete settingsCopy.defaultTileType;
+        jest.spyOn(settingsService, 'getSettings').mockReturnValue(settingsCopy);
+
+        await expect(service.getTemplateGameMap(MapSize.Size10x10)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should modify the game map', async () => {
@@ -307,26 +370,33 @@ describe('GameMapServiceEndToEnd', () => {
     });
 });
 
-const getFakeGameMap = (): GameMap => ({
-    name: getRandomString(),
-    description: getRandomString(),
-    mapSize: getRandomMapSize(),
-    gameType: getRandomGameType(),
-    isVisible: Math.random() < 1 / 2,
-    tiles: [
-        [0, 1],
-        [1, 0],
-    ],
-    startPoints: [
-        { x: 0, y: 0 },
-        { x: 1, y: 1 },
-    ],
-    flags: [
-        { x: 0, y: 1 },
-        { x: 1, y: 0 },
-    ],
-    previewImage: '',
-});
+const getFakeGameMap = (): GameMap => {
+    const gameType: GameType = getRandomGameType();
+    const flags =
+        gameType === GameType.CTF
+            ? [
+                  { x: 0, y: 1 },
+                  { x: 1, y: 0 },
+              ]
+            : [];
+    return {
+        name: getRandomString(),
+        description: getRandomString(),
+        mapSize: getRandomMapSize(),
+        gameType,
+        isVisible: Math.random() < 1 / 2,
+        tiles: [
+            [0, 1],
+            [1, 0],
+        ],
+        startPoints: [
+            { x: 0, y: 0 },
+            { x: 1, y: 1 },
+        ],
+        flags,
+        previewImage: '',
+    };
+};
 
 const BASE_36 = 36;
 const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);
