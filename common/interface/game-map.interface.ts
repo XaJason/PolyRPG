@@ -2,6 +2,7 @@ import {Coordinate} from "./coordinate.interface"
 
 export interface GameMapTemplate {
     mapSize: string;
+    gameType: string;
     tiles: number[][];
 }
 

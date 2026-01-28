@@ -16,6 +16,7 @@ import { TileType } from '@common/enum/tile-type.enum';
 import { SettingsService } from '@app/services/settings/settings.service';
 import { MapSizeSetting } from '@common/interface/settings.interface';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
+import { GameType } from '@common/enum/game-type.enum';
 
 @Injectable()
 export class GameMapService {
@@ -50,7 +51,7 @@ export class GameMapService {
         }
     }
 
-    async getTemplateGameMap(mapSize: MapSize): Promise<GameMapTemplateDto> {
+    async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
         try {
             const settings = this.settingsService.getSettings();
 
@@ -65,6 +66,7 @@ export class GameMapService {
 
             const template: GameMapTemplateDto = {
                 mapSize,
+                gameType,
                 tiles: Array.from({ length: mapSizeSettings.size }, () => Array.from({ length: mapSizeSettings.size }, () => defaultTileType)),
             };
 

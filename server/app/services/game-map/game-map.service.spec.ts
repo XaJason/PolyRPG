@@ -141,7 +141,8 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getTemplateGameMap() should return a template game map with default tile types', async () => {
         const mapSize = MapSize.Size10x10;
-        const template = await service.getTemplateGameMap(mapSize);
+        const gameType = GameType.CTF;
+        const template = await service.getTemplateGameMap(mapSize, gameType);
 
         expect(template).toBeDefined();
         expect(template.mapSize).toBe(mapSize);
@@ -157,11 +158,11 @@ describe('GameMapServiceEndToEnd', () => {
     it('getTemplateGameMap() should fail if settings are not found', async () => {
         jest.spyOn(settingsService, 'getSettings').mockReturnValue(null);
 
-        await expect(service.getTemplateGameMap(MapSize.Size10x10)).rejects.toBeTruthy();
+        await expect(service.getTemplateGameMap(MapSize.Size10x10, GameType.CTF)).rejects.toBeTruthy();
     });
 
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
-        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize)).rejects.toBeTruthy();
+        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
     });
 
     it('getTemplateGameMap() should fail if default tile type is undefined', async () => {
@@ -169,7 +170,7 @@ describe('GameMapServiceEndToEnd', () => {
         delete settingsCopy.defaultTileType;
         jest.spyOn(settingsService, 'getSettings').mockReturnValue(settingsCopy);
 
-        await expect(service.getTemplateGameMap(MapSize.Size10x10)).rejects.toBeTruthy();
+        await expect(service.getTemplateGameMap(MapSize.Size10x10, GameType.CTF)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should modify the game map', async () => {
