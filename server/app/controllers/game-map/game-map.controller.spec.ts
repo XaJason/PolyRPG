@@ -10,10 +10,24 @@ import { Response } from 'express';
 import { HttpStatus } from '@nestjs/common';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 
 describe('GameMapController', () => {
     let controller: GameMapController;
     let gameMapService: SinonStubbedInstance<GameMapService>;
+
+    const mockCreateGameMap: CreateGameMapDto = {
+        name: 'Test Map',
+        description: 'A map for testing',
+        mapSize: MapSize.Size15x15,
+        gameType: GameType.CLASSIC,
+        tiles: [
+            [0, 0],
+            [0, 0],
+        ],
+        startPoints: [{ x: 0, y: 0 }],
+    };
 
     beforeEach(async () => {
         gameMapService = createStubInstance(GameMapService);
@@ -140,12 +154,42 @@ describe('GameMapController', () => {
         await controller.getGameMap('some-id', res);
     });
 
+    it('getTemplateGameMap() should return template map on success', async () => {
+        const mapSize = MapSize.Size15x15;
+        const fakeTemplate: GameMapTemplateDto = {
+            mapSize,
+            tiles: Array.from({ length: 15 }, () => Array.from({ length: 15 }, () => 0)),
+        };
+        gameMapService.getTemplateGameMap.resolves(fakeTemplate);
+
+        const res = mockJsonResponse(HttpStatus.OK, fakeTemplate);
+
+        await controller.getTemplateGameMap(mapSize, res);
+    });
+
+    it('getTemplateGameMap() should return BAD_REQUEST on invalid map size', async () => {
+        const invalidMapSize = 'InvalidSize' as MapSize;
+        gameMapService.getTemplateGameMap.rejects(new Error('invalid map size'));
+
+        const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
+
+        await controller.getTemplateGameMap(invalidMapSize, res);
+    });
+
+    it('getTemplateGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
+        gameMapService.getTemplateGameMap.rejects(new Error('some error'));
+
+        const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
+
+        await controller.getTemplateGameMap(MapSize.Size15x15, res);
+    });
+
     it('createGameMap() should return CREATED with new id on success', async () => {
         gameMapService.addGameMap.resolves('new-id');
 
         const res = mockJsonResponse(HttpStatus.CREATED, { id: 'new-id' });
 
-        await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
+        await controller.createGameMap(mockCreateGameMap, res);
     });
 
     it('createGameMap() should return BAD_REQUEST when data invalid', async () => {
@@ -153,7 +197,7 @@ describe('GameMapController', () => {
 
         const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
 
-        await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
+        await controller.createGameMap(mockCreateGameMap as CreateGameMapDto, res);
     });
 
     it('createGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
@@ -161,7 +205,7 @@ describe('GameMapController', () => {
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
-        await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
+        await controller.createGameMap(mockCreateGameMap, res);
     });
 
     it('createGameMap() should return CONFLICT when map name already exists', async () => {
@@ -169,7 +213,7 @@ describe('GameMapController', () => {
 
         const res = mockJsonResponse(HttpStatus.CONFLICT, undefined, true);
 
-        await controller.createGameMap({ mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, name: 'new-map', description: 'desc' }, res);
+        await controller.createGameMap(mockCreateGameMap, res);
     });
 
     it('deleteGameMap() should return NO_CONTENT on success', async () => {
