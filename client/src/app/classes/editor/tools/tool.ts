@@ -1,6 +1,7 @@
+import { signal, Signal, WritableSignal } from '@angular/core';
+import { Tile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Observable, Subject } from 'rxjs';
 
 export enum ToolResult {
     OK,
@@ -9,43 +10,29 @@ export enum ToolResult {
 }
 
 export abstract class EditorTool {
-    private active: boolean = false;
-    private activeSubject: Subject<boolean> = new Subject<boolean>();
+    private activeSignal: WritableSignal<boolean> = signal(false);
 
-    constructor(
-        private iconUrl: string,
-        private name: string,
-        private description: string,
-    ) {}
+    constructor(private tile: Tile) {}
 
     abstract placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult];
 
     setActive(state: boolean): void {
-        this.active = state;
-        this.activeSubject.next(this.active);
+        this.activeSignal.set(state);
     }
 
-    isActive(): boolean {
-        return this.active;
+    isActive(): Signal<boolean> {
+        return this.activeSignal.asReadonly();
     }
 
-    getActiveObserver(): Observable<boolean> {
-        return this.activeSubject.asObservable();
-    }
-
-    getIconUrl(): string {
-        return this.iconUrl;
+    textureUrl(): string {
+        return this.tile.textureUrl;
     }
 
     getName(): string {
-        return this.name;
+        return this.tile.name;
     }
 
     getDescription(): string {
-        return this.description;
-    }
-
-    getToolTip(): string {
-        return this.name + ': ' + this.description;
+        return this.tile.description;
     }
 }

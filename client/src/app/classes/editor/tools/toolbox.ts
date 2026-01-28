@@ -1,11 +1,12 @@
-import { GameType } from '@common/enum/game-type.enum';
+import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Settings } from '@common/interface/settings.interface';
 import { Observable } from 'rxjs';
 import { FlagTool, ObjectTool, StartingPointTool } from './object-tools';
-import { TerrainTool } from './terrain-tools';
+import { CombatSanctuaryTool, HealthSanctuaryTool } from './sanctuary-tools';
+import { DefaultTerrainTool, DoorTool, TerrainTool } from './terrain-tools';
 import { EditorTool, ToolResult } from './tool';
 
 export class ToolBox {
@@ -15,41 +16,68 @@ export class ToolBox {
     private activeTool: EditorTool | null = null;
 
     constructor(
-        settings: Settings,
-        gameMap: GameMap,
+        terrainTiles: TerrainTile[],
+        objectTiles: ObjectTile[],
         gameMap$: Observable<GameMap>,
         private defaultTerrain: TileType = TileType.GROUND,
     ) {
-        this.initTileTools();
-        this.initObjectTools(settings, gameMap, gameMap$);
+        this.initializeTerrainTools(terrainTiles);
+        this.initializeObjectTools(objectTiles, gameMap$);
     }
 
-    private initTileTools(): void {
-        this.terrainTools.push(new TerrainTool('editor/ground.png', 'Outil terre', "Placer une tuile terre à l'endroit spécifié.", TileType.GROUND));
-        this.terrainTools.push(new TerrainTool('editor/wall.png', 'Outil mur', "Placer une tuile mur à l'endroit spécifié.", TileType.WALL));
-        this.terrainTools.push(new TerrainTool('editor/ice.png', 'Outil glace', "Placer une tuile glace à l'endroit spécifié.", TileType.ICE));
-        this.terrainTools.push(new TerrainTool('editor/water.png', 'Outil eau', "Placer une tuile eau à l'endroit spécifié.", TileType.WATER));
-        this.terrainTools.push(new TerrainTool('editor/door.png', 'Outil porte', "Placer une tuile porte à l'endroit spécifié.", TileType.DOOR));
-    }
+    private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
+        for (const tile of terrainTiles) {
+            let tool: TerrainTool;
 
-    private initObjectTools(settings: Settings, gameConfig: GameMap, gameMap$: Observable<GameMap>): void {
-        this.objectTools.push(
-            new StartingPointTool(
-                'editor/starting-point.png',
-                'Outil point de départ',
-                "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
-                settings.mapSize[gameConfig.mapSize].maxSpawns,
-                gameMap$,
-            ),
-        );
-        if (gameConfig.gameType === GameType.CTF) {
-            this.objectTools.push(new FlagTool('editor/flag.png', 'Outil drapeau', "Placer un drapeau à l'endroit spécifié.", 1, gameMap$));
+            if (tile.type === TileType.DOOR) {
+                tool = new DoorTool(tile);
+            } else {
+                tool = new DefaultTerrainTool(tile);
+            }
+
+            this.terrainTools.push(tool);
         }
+    }
+
+    private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>): void {
+        for (const tile of objectTiles) {
+            let tool: ObjectTool;
+
+            switch (tile.type) {
+                case ObjectToolType.StartingPoint:
+                    tool = new StartingPointTool(tile, gameMap$);
+                    break;
+                case ObjectToolType.Flag:
+                    tool = new FlagTool(tile, gameMap$);
+                    break;
+                case ObjectToolType.HealthSanctuary:
+                    tool = new HealthSanctuaryTool(tile, gameMap$);
+                    break;
+                case ObjectToolType.CombatSanctuary:
+                    tool = new CombatSanctuaryTool(tile, gameMap$);
+                    break;
+            }
+
+            this.objectTools.push(tool);
+        }
+    }
+
+    private isObjectOverlapping(map: GameMap, point: Coordinate): boolean {
+        for (const tool of this.objectTools) {
+            if (tool.containsObjectWithin(map, point, { x: point.x + tool.getTileSize() - 1, y: point.y + tool.getTileSize() - 1 })) return true;
+        }
+
+        return false;
     }
 
     placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): [GameMap, ToolResult] {
         if (!this.activeTool) return [map, ToolResult.UNCHANGED];
-        if (fromDrag && this.objectTools.includes(this.activeTool as ObjectTool)) return [map, ToolResult.UNCHANGED];
+        if (this.objectTools.includes(this.activeTool as ObjectTool)) {
+            if (fromDrag) return [map, ToolResult.UNCHANGED];
+            if (this.isObjectOverlapping(map, point)) {
+                return [map, ToolResult.IMPOSSIBLE];
+            }
+        }
 
         if (this.activeTool) return this.activeTool.placeTile(map, point);
         else return [map, ToolResult.UNCHANGED];
@@ -90,12 +118,20 @@ export class ToolBox {
     }
 
     setActiveTerrainTool(index: number) {
-        if (this.activeTool === this.terrainTools.at(index)) return;
+        if (index < this.terrainTools.length) {
+            if (this.activeTool !== null) {
+                if (this.activeTool === this.terrainTools.at(index)) {
+                    this.activeTool?.setActive(false);
+                    this.activeTool = null;
+                    return;
+                }
 
-        this.activeTool?.setActive(false);
+                this.activeTool?.setActive(false);
+            }
 
-        this.terrainTools.at(index)?.setActive(true);
-        this.activeTool = this.terrainTools.at(index) ?? null;
+            this.terrainTools.at(index)?.setActive(true);
+            this.activeTool = this.terrainTools.at(index) ?? null;
+        }
     }
 
     getObjectTools(): ObjectTool[] {
@@ -103,11 +139,19 @@ export class ToolBox {
     }
 
     setActiveObjectTool(index: number) {
-        if (this.activeTool === this.objectTools.at(index)) return;
+        if (index < this.objectTools.length) {
+            if (this.activeTool !== null) {
+                if (this.activeTool === this.objectTools.at(index)) {
+                    this.activeTool?.setActive(false);
+                    this.activeTool = null;
+                    return;
+                }
 
-        this.activeTool?.setActive(false);
+                this.activeTool?.setActive(false);
+            }
 
-        this.objectTools.at(index)?.setActive(true);
-        this.activeTool = this.objectTools.at(index) ?? null;
+            this.objectTools.at(index)?.setActive(true);
+            this.activeTool = this.objectTools.at(index) ?? null;
+        }
     }
 }

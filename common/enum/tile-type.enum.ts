@@ -5,4 +5,5 @@ export enum TileType {
     DOOR = 2,
     ICE = 3,
     WATER = 4,
+    DOOR_OPEN = 5
 }

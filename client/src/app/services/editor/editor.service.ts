@@ -2,16 +2,53 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
+import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
+import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { GameMap, GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
+import { GameMap, GameMapCreationCall } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { Settings } from '@common/interface/settings.interface';
-import { BehaviorSubject, forkJoin, Observable, Observer } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Observer } from 'rxjs';
 import { environment } from 'src/environments/environment';
+
+const TERRAIN_TILES: TerrainTile[] = [
+    {
+        textureUrl: 'assets/grass.png',
+        name: 'Outil gazon',
+        description: "Placer une tuile gazon à l'endroit spécifié.",
+        type: TileType.GROUND,
+    },
+    {
+        textureUrl: 'assets/brick.png',
+        name: 'Outil mur',
+        description: "Placer une tuile mur à l'endroit spécifié.",
+        type: TileType.WALL,
+    },
+    {
+        textureUrl: 'assets/ice.png',
+        name: 'Outil glace',
+        description: "Placer une tuile glace à l'endroit spécifié.",
+        type: TileType.ICE,
+    },
+    {
+        textureUrl: 'assets/water.png',
+        name: 'Outil eau',
+        description: "Placer une tuile eau à l'endroit spécifié.",
+        type: TileType.WATER,
+    },
+    {
+        textureUrl: 'assets/closed_door.png',
+        alternateTextureUrl: 'assets/open_door.png',
+        name: 'Outil gazon',
+        description: "Placer une tuile gazon à l'endroit spécifié.",
+        type: TileType.DOOR,
+        alternateType: TileType.DOOR_OPEN,
+    },
+];
 
 @Injectable({
     providedIn: 'root',
@@ -24,6 +61,9 @@ export class EditorService {
     private gameMapSubject: BehaviorSubject<GameMap>;
 
     private settings: Settings;
+
+    private terrainTiles: TerrainTile[] = TERRAIN_TILES;
+    private objectTiles: ObjectTile[] = [];
 
     private toolBox: ToolBox;
 
@@ -57,6 +97,8 @@ export class EditorService {
             ],
             startPoints: [{ x: 0, y: 0 }],
             flags: [],
+            healthSanctuaries: [],
+            combatSanctuaries: [],
             lastModified: testDate,
         };
 
@@ -92,6 +134,8 @@ export class EditorService {
             ],
             startPoints: [],
             flags: [],
+            healthSanctuaries: [],
+            combatSanctuaries: [],
             lastModified: testDate,
         };
 
@@ -134,10 +178,80 @@ export class EditorService {
 
         this.settings = data.settings;
 
-        this.toolBox = new ToolBox(this.settings, this.gameMap, this.getGameMap$());
+        this.initializeValidTiles();
+
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.getGameMap$());
 
         // Store the initial level for future reinitializations
         sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
+    }
+
+    private initializeValidTiles(): void {
+        this.objectTiles.push(
+            {
+                textureUrl: 'assets/start.png',
+                name: 'Outil point de départ',
+                description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxSpawns,
+                tileSize: 1,
+                type: ObjectToolType.StartingPoint,
+            },
+            {
+                textureUrl: 'assets/health_sanctuary.png',
+                name: 'Outil sanctuaire de santé',
+                description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxSanctuaries,
+                tileSize: 2,
+                type: ObjectToolType.HealthSanctuary,
+            },
+            {
+                textureUrl: 'assets/combat_sanctuary.png',
+                name: 'Outil sanctuaire de combat',
+                description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxSanctuaries,
+                tileSize: 2,
+                type: ObjectToolType.CombatSanctuary,
+            },
+        );
+
+        if (this.gameMap.gameType === GameType.CTF) {
+            this.objectTiles.push({
+                textureUrl: 'assets/flag.png',
+                name: 'Outil drapeau',
+                description: "Placer un drapeau à l'endroit spécifié.",
+                maxInstances: 1,
+                tileSize: 1,
+                type: ObjectToolType.Flag,
+            });
+        }
+    }
+
+    getTerrainTiles(): TerrainTile[] {
+        return this.terrainTiles;
+    }
+
+    setActiveTerrainTool(index: number): void {
+        this.toolBox.setActiveTerrainTool(index);
+    }
+
+    getTerrainToolActive(index: number): Signal<boolean> | undefined {
+        return this.toolBox.getTerrainTools().at(index)?.isActive();
+    }
+
+    getObjectTiles(): ObjectTile[] {
+        return this.objectTiles;
+    }
+
+    setActiveObjectTool(index: number): void {
+        this.toolBox.setActiveObjectTool(index);
+    }
+
+    getObjectToolActive(index: number): Signal<boolean> | undefined {
+        return this.toolBox.getObjectTools().at(index)?.isActive();
+    }
+
+    getObjectToolRemainingCount(index: number): Signal<number> | undefined {
+        return this.toolBox.getObjectTools().at(index)?.getRemainingObjectsCount();
     }
 
     getGameMap$(): Observable<GameMap> {

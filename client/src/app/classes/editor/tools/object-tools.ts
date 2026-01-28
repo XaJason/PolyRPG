@@ -1,21 +1,22 @@
+import { Signal, signal, WritableSignal } from '@angular/core';
+import { ObjectTile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { EditorTool, ToolResult } from './tool';
 
 export abstract class ObjectTool extends EditorTool {
-    private maxInstanceCount: number;
-
     protected remainingObjectsCount: number = 0;
-    private remainingObjectsCountSubject: Subject<number> = new Subject<number>();
-    remainingObjectsCount$: Observable<number> = this.remainingObjectsCountSubject.asObservable();
+    private remainingObjectsCountSignal: WritableSignal<number> = signal(0);
 
     private gameMapSubscription: Subscription;
 
-    constructor(iconUrl: string, name: string, description: string, maxInstanceCount: number, gameMap$: Observable<GameMap>) {
-        super(iconUrl, name, description);
+    constructor(
+        protected objectTile: ObjectTile,
+        gameMap$: Observable<GameMap>,
+    ) {
+        super(objectTile);
 
-        this.maxInstanceCount = maxInstanceCount;
         this.gameMapSubscription = gameMap$.subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
 
@@ -23,73 +24,85 @@ export abstract class ObjectTool extends EditorTool {
         this.gameMapSubscription.unsubscribe();
     }
 
-    abstract removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult];
+    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+        if (this.remainingObjectsCount <= 0) return [map, ToolResult.IMPOSSIBLE];
+        if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize())
+            return [map, ToolResult.IMPOSSIBLE];
 
-    abstract countPlacedObjects(map: GameMap): number;
+        const objects = this.getObjectCoordinates(map);
+        objects.push(point);
 
-    private recalculateRemainingCount(map: GameMap): void {
-        const placedCount = this.countPlacedObjects(map);
-        this.remainingObjectsCount = this.maxInstanceCount - placedCount;
-        this.remainingObjectsCountSubject.next(this.remainingObjectsCount);
+        return [this.setObjectCoordinates(map, objects), ToolResult.OK];
     }
 
-    // Should probably be rethought
-    static clearObjectsAtLocation(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        let modified = false;
+    removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+        const overlappingIndex = this.findObjectWithin(map, point, point);
 
-        const startPointIndex = map.startPoints.findIndex((coord) => coord.x === point.x && coord.y === point.y);
-        if (startPointIndex !== -1) {
-            modified = true;
-            map.startPoints.splice(startPointIndex, 1);
+        if (overlappingIndex === -1) {
+            return [map, ToolResult.UNCHANGED];
+        } else {
+            const clearedObjects = this.getObjectCoordinates(map);
+            clearedObjects.splice(overlappingIndex, 1);
+            return [this.setObjectCoordinates(map, clearedObjects), ToolResult.OK];
+        }
+    }
+
+    getTileSize(): number {
+        return this.objectTile.tileSize;
+    }
+
+    protected abstract getObjectCoordinates(map: GameMap): Coordinate[];
+    protected abstract setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap;
+
+    containsObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): boolean {
+        return this.findObjectWithin(map, startPoint, endPoint) !== -1;
+    }
+
+    private findObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): number {
+        for (let i = startPoint.x - this.getTileSize() + 1; i <= endPoint.x; i++) {
+            for (let j = startPoint.y - this.getTileSize() + 1; j <= endPoint.y; j++) {
+                const index = this.getIndexOf(map, { x: i, y: j });
+                if (index !== -1) return index;
+            }
         }
 
-        const flagIndex = map.flags.findIndex((coord) => coord.x === point.x && coord.y === point.y);
-        if (flagIndex !== -1) {
-            modified = true;
-            map.flags.splice(flagIndex, 1);
-        }
+        return -1;
+    }
 
-        return [map, modified ? ToolResult.OK : ToolResult.UNCHANGED];
+    protected getIndexOf(map: GameMap, point: Coordinate): number {
+        return this.getObjectCoordinates(map).findIndex((coord) => coord.x === point.x && coord.y === point.y);
+    }
+
+    private recalculateRemainingCount(map: GameMap): void {
+        const placedCount = this.getObjectCoordinates(map).length;
+        this.remainingObjectsCount = this.objectTile.maxInstances - placedCount;
+        this.remainingObjectsCountSignal.set(this.remainingObjectsCount);
+    }
+
+    getRemainingObjectsCount(): Signal<number> {
+        return this.remainingObjectsCountSignal.asReadonly();
     }
 }
 
 export class StartingPointTool extends ObjectTool {
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (this.remainingObjectsCount <= 0) return [map, ToolResult.IMPOSSIBLE];
-
-        const [clearedMap] = ObjectTool.clearObjectsAtLocation(map, point);
-
-        clearedMap.startPoints.push(point);
-
-        return [clearedMap, ToolResult.OK];
+    protected getObjectCoordinates(map: GameMap): Coordinate[] {
+        return map.startPoints;
     }
 
-    removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        return ObjectTool.clearObjectsAtLocation(map, point);
-    }
-
-    countPlacedObjects(map: GameMap): number {
-        return map.startPoints.length;
+    protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
+        map.startPoints = objects;
+        return map;
     }
 }
 
 export class FlagTool extends ObjectTool {
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (this.remainingObjectsCount <= 0) return [map, ToolResult.IMPOSSIBLE];
-
-        const [clearedMap] = ObjectTool.clearObjectsAtLocation(map, point);
-
-        clearedMap.flags.push(point);
-
-        return [clearedMap, ToolResult.OK];
+    protected getObjectCoordinates(map: GameMap): Coordinate[] {
+        return map.flags;
     }
 
-    removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        return ObjectTool.clearObjectsAtLocation(map, point);
-    }
-
-    countPlacedObjects(map: GameMap): number {
-        return map.flags.length;
+    protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
+        map.flags = objects;
+        return map;
     }
 }
 
