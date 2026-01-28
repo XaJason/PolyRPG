@@ -86,7 +86,8 @@ export class GameMapController {
             }
             response.status(HttpStatus.OK).json(gameMap);
         } catch (error) {
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: error });
+            const message: string = error.message ? error.message : error;
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message });
         }
     }
 
@@ -109,10 +110,11 @@ export class GameMapController {
             const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
             response.status(HttpStatus.CREATED).json({ id: newGameMapId });
         } catch (error) {
+            const message: string = error.message ? error.message : error;
             let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (error.includes('already exists')) httpStatusCode = HttpStatus.CONFLICT;
-            response.status(httpStatusCode).json({ message: error });
+            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (message.includes('already exists')) httpStatusCode = HttpStatus.CONFLICT;
+            response.status(httpStatusCode).json({ message });
         }
     }
 
@@ -131,9 +133,10 @@ export class GameMapController {
             await this.gameMapService.deleteGameMap(id);
             response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
+            const message: string = error.message ? error.message : error;
             let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (error.includes('Could not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message: error });
+            if (message.includes('Could not find')) httpStatusCode = HttpStatus.NOT_FOUND;
+            response.status(httpStatusCode).json({ message });
         }
     }
 
@@ -156,10 +159,11 @@ export class GameMapController {
             await this.gameMapService.modifyGameMap(updateGameMapDto);
             response.status(HttpStatus.OK).send();
         } catch (error) {
+            const message: string = error.message ? error.message : error;
             let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (error.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message: error });
+            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (message.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
+            response.status(httpStatusCode).json({ message });
         }
     }
 
@@ -181,10 +185,11 @@ export class GameMapController {
             await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
             response.status(HttpStatus.CREATED).send();
         } catch (error) {
+            const message: string = error.message ? error.message : error;
             let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (error.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (error.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message: error });
+            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            else if (message.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
+            response.status(httpStatusCode).json({ message });
         }
     }
 
@@ -204,9 +209,10 @@ export class GameMapController {
             const previewImageDto: PreviewGameMapDto = await this.gameMapService.getGameMapPreviewImage(id);
             response.status(HttpStatus.OK).json(previewImageDto);
         } catch (error) {
+            const message: string = error.message ? error.message : error;
             let httpStatusCode = HttpStatus.NOT_FOUND;
-            if (error.includes('does not have')) httpStatusCode = HttpStatus.NO_CONTENT;
-            response.status(httpStatusCode).json({ message: error });
+            if (message.includes('does not have')) httpStatusCode = HttpStatus.NO_CONTENT;
+            response.status(httpStatusCode).json({ message });
         }
     }
 }
