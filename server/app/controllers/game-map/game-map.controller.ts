@@ -1,9 +1,11 @@
 import { CreateGameMapDto, CreateGameMapResponseDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
+import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { CreatePreviewGameMapDto, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
 import {
@@ -62,7 +64,32 @@ export class GameMapController {
 
             response.status(HttpStatus.OK).json(gameMaps);
         } catch (error) {
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: error });
+            const message: string = error.message ? error.message : error;
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message });
+        }
+    }
+
+    @ApiOkResponse({
+        description: 'Get template map for a given map size',
+        type: GameMapTemplateDto,
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if map size is invalid',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @ApiQuery({ name: 'mapSize', required: true, type: String })
+    @Get('/template')
+    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Res() response: Response) {
+        try {
+            const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize);
+            response.status(HttpStatus.OK).json(templateMap);
+        } catch (error) {
+            const message: string = error.message ? error.message : error;
+            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
+            response.status(httpStatusCode).json({ message });
         }
     }
 
