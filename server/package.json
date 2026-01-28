@@ -60,7 +60,8 @@
     },
     "_moduleAliases": {
         "@app": "out/server/app",
-        "@common": "out/common"
+        "@common": "out/common",
+        "@assets": "out/server/assets"
     },
     "jest": {
         "moduleFileExtensions": [
@@ -82,7 +83,8 @@
         "testEnvironment": "node",
         "moduleNameMapper": {
             "^@app(.*)$": "<rootDir>/app/$1",
-            "^@common(.*)$": "<rootDir>/../common/$1"
+            "^@common(.*)$": "<rootDir>/../common/$1",
+            "^@assets(.*)$": "<rootDir>/assets/$1"
         }
     }
 }

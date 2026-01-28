@@ -3,7 +3,7 @@ export interface Settings {
         [key: string]: {
             name: string;
             size: number;
-            maxSpawns: number;
+            maxStartPoints: number;
             maxSanctuaries: number;
         }
     };
