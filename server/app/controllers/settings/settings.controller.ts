@@ -20,7 +20,6 @@ export class SettingsController {
     async getSettings(@Res() response: Response) {
         try {
             const settings = this.settingsService.getSettings();
-            response.set('Cache-Control', 'max-age=3600');
             response.status(HttpStatus.OK).json(settings);
         } catch (error) {
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: 'An unexpected error occurred', error });

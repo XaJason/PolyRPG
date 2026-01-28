@@ -9,9 +9,14 @@ import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 describe('SettingsController', () => {
     let controller: SettingsController;
     let settingsService: SinonStubbedInstance<SettingsService>;
+    let fakeSettings: SettingsDto;
 
     beforeEach(async () => {
         settingsService = createStubInstance(SettingsService);
+        fakeSettings = {
+            mapSize: { size: { name: 'Small', size: 100, maxStartPoints: 4, maxSanctuaries: 2 } },
+            maxPreviewImageSizeBytes: 1048576,
+        };
         const module: TestingModule = await Test.createTestingModule({
             controllers: [SettingsController],
             providers: [
@@ -31,10 +36,6 @@ describe('SettingsController', () => {
 
     it('getSettings should return settings', async () => {
         const res = {} as Response;
-        const fakeSettings: SettingsDto = {
-            mapSize: { size: { name: 'Small', size: 100, maxStartPoints: 4, maxSanctuaries: 2 } },
-            maxPreviewImageSizeBytes: 1048576,
-        };
 
         settingsService.getSettings.returns(fakeSettings);
 
