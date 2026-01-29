@@ -3,35 +3,98 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { GameType } from '@app/model/enum/game-type.enum';
-import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
+import { plainToInstance } from 'class-transformer';
+import { GameMapFilters } from '@common/interface/game-map.interface';
+import { validate } from 'class-validator';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { MapSize } from '@common/enum/map-size.enum';
+import { TileType } from '@common/enum/tile-type.enum';
+import { SettingsService } from '@app/services/settings/settings.service';
+import { MapSizeSetting } from '@common/interface/settings.interface';
+import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
+import { GameType } from '@common/enum/game-type.enum';
 
 @Injectable()
 export class GameMapService {
-    constructor(@InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>) {}
+    constructor(
+        @InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>,
+        private readonly settingsService: SettingsService,
+    ) {}
 
-    async getAllGameMaps(): Promise<GameMap[]> {
-        return await this.gameMapModel.find({});
-    }
-
-    async getGameMap(id: string): Promise<GameMap> {
-        return await this.gameMapModel.findOne({ _id: id });
-    }
-
-    async getGameMapByName(name: string): Promise<GameMap> {
-        return await this.gameMapModel.findOne({ name });
-    }
-
-    async addGameMap(gameMap: CreateGameMapDto): Promise<string> {
-        // TODO: Validate game map before inserting
-        gameMap.lastModified = new Date();
+    async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
-            const existingMap = await this.getGameMapByName(gameMap.name);
+            return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps: ${error}`);
+        }
+    }
+
+    async getGameMap(id: string): Promise<GameMapDto> {
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map: ${error}`);
+        }
+    }
+
+    async getGameMapByName(name: string): Promise<GameMapDto> {
+        try {
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+        } catch (error) {
+            return Promise.reject(`Failed to get game map by name: ${error}`);
+        }
+    }
+
+    async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
+        try {
+            const settings = this.settingsService.getSettings();
+
+            if (!settings) return Promise.reject('Settings not found');
+
+            const defaultTileType: TileType = settings.defaultTileType;
+            const mapSizeSettings: MapSizeSetting = settings.mapSize[mapSize];
+
+            if (!mapSizeSettings) return Promise.reject(`Invalid map size: ${mapSize}`);
+
+            if (defaultTileType === undefined) return Promise.reject('Default tile type is not defined in settings');
+
+            const template: GameMapTemplateDto = {
+                mapSize,
+                gameType,
+                tiles: Array.from({ length: mapSizeSettings.size }, () =>
+                    Array.from({ length: mapSizeSettings.size }, () => defaultTileType),
+                ),
+            };
+
+            return template;
+        } catch (error) {
+            return Promise.reject(`Failed to generate template game map: ${error}`);
+        }
+    }
+
+    async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
+        // TODO: Validate game map before inserting
+        const errors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Creation data is invalid : ${errors}`);
+        }
+        try {
+            const existingMap = await this.getGameMapByName(createGameMap.name);
             if (existingMap) {
                 return Promise.reject('Failed: A game map with this name already exists');
             }
+
+            const gameMap: GameMap = {
+                ...createGameMap,
+                isVisible: false,
+                lastModified: new Date(),
+            };
 
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
@@ -55,6 +118,10 @@ export class GameMapService {
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
         // TODO: Validate game map before updating
+        const errors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
+        if (errors.length > 0) {
+            return Promise.reject(`Update data is invalid : ${errors}`);
+        }
         const filterQuery = { _id: gameMap.id };
         gameMap.lastModified = new Date();
         try {
@@ -67,18 +134,56 @@ export class GameMapService {
         }
     }
 
-    async getGameMapsBySize(mapSize: MapSize): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { mapSize };
-        return await this.gameMapModel.find(filterQuery);
+    async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
+        try {
+            const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview));
+            if (errors.length > 0) {
+                return Promise.reject(`Preview image data is invalid : ${errors}`);
+            }
+
+            const res = await this.gameMapModel.updateOne(
+                { _id: gameMapPreview.id },
+                { previewImage: gameMapPreview.previewImage },
+            );
+            if (res.matchedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to set preview image: ${error}`);
+        }
     }
 
-    async getVisibleGameMaps(): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { visibility: true };
-        return await this.gameMapModel.find(filterQuery);
+    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto> {
+        try {
+            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
+            if (!gameMap) {
+                return Promise.reject('Could not find game map');
+            }
+            if (!gameMap.previewImage) {
+                return Promise.reject('Game map does not have a preview image');
+            }
+            return plainToInstance(GameMapPreviewResponseDto, gameMap);
+        } catch (error) {
+            return Promise.reject(`Failed to get preview image: ${error}`);
+        }
     }
 
-    async getGameMapsByType(gameType: GameType): Promise<GameMap[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = { gameType };
-        return await this.gameMapModel.find(filterQuery);
+    async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
+        try {
+            const filterQuery: FilterQuery<GameMapDocument> = {};
+            if (filters.mapSize) {
+                filterQuery.mapSize = filters.mapSize;
+            }
+            if (filters.gameType) {
+                filterQuery.gameType = filters.gameType;
+            }
+            if (filters.isVisible !== undefined) {
+                filterQuery.isVisible = filters.isVisible;
+            }
+            const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
+            return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
+        } catch (error) {
+            return Promise.reject(`Failed to get game maps by filter: ${error}`);
+        }
     }
 }

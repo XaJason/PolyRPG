@@ -29,6 +29,7 @@
         "module-alias": "^2.2.3",
         "mongodb": "^7.0.0",
         "mongoose": "8.17.1",
+        "mongoose-lean-virtuals": "^2.1.0",
         "reflect-metadata": "^0.2.2",
         "rimraf": "6.0.1",
         "rxjs": "^7.8.2"
@@ -60,7 +61,8 @@
     },
     "_moduleAliases": {
         "@app": "out/server/app",
-        "@common": "out/common"
+        "@common": "out/common",
+        "@assets": "out/server/assets"
     },
     "jest": {
         "moduleFileExtensions": [
@@ -82,7 +84,8 @@
         "testEnvironment": "node",
         "moduleNameMapper": {
             "^@app(.*)$": "<rootDir>/app/$1",
-            "^@common(.*)$": "<rootDir>/../common/$1"
+            "^@common(.*)$": "<rootDir>/../common/$1",
+            "^@assets(.*)$": "<rootDir>/assets/$1"
         }
     }
 }

@@ -1,27 +1,21 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsEmpty, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { GameType } from '@app/model/enum/game-type.enum';
-import { TileTypes } from '@app/model/enum/tile-types.enum';
-import { Type } from 'class-transformer';
+import { IsArray, IsEnum, IsNotEmpty, IsOptional, ValidateIf, ValidateNested } from 'class-validator';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { Coordinate } from '@app/model/type/coordinate.type';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
+import { Type } from 'class-transformer';
+import { TileType } from '@common/enum/tile-type.enum';
+import { IsTileMatrix } from '@app/model/validator/is-tile-matrix.validator';
 
-class TileRow {
-    @IsArray()
-    @IsEnum(TileTypes, { each: true })
-    row: TileTypes[];
-}
-
-export class CreateGameMapDto {
+export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()
     @IsNotEmpty()
-    @IsString()
     name: string;
 
     @ApiProperty()
     @IsNotEmpty()
-    @IsString()
     description: string;
 
     @ApiProperty()
@@ -36,15 +30,9 @@ export class CreateGameMapDto {
 
     @ApiProperty()
     @IsNotEmpty()
-    @IsBoolean()
-    visibility: boolean;
-
-    @ApiProperty()
-    @IsNotEmpty()
     @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => TileRow)
-    tiles: TileTypes[][];
+    @IsTileMatrix()
+    tiles: TileType[][];
 
     @ApiProperty()
     @IsNotEmpty()
@@ -53,8 +41,31 @@ export class CreateGameMapDto {
     @Type(() => CoordinateDto)
     startPoints: Coordinate[];
 
-    /* Backend managed field */
+    @ApiProperty()
+    @ValidateIf((o) => o.gameType === GameType.CTF, { groups: ['ctf', 'other'] })
+    @IsNotEmpty({ message: 'flags are required when gameType is CTF', groups: ['ctf'] })
+    @IsOptional({ groups: ['other'] })
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    flags?: Coordinate[];
+
+    @ApiProperty()
     @IsOptional()
-    @IsEmpty()
-    lastModified?: Date;
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    healthSanctuaries?: Coordinate[];
+
+    @ApiProperty()
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    combatSanctuaries?: Coordinate[];
+}
+
+export class CreateGameMapResponseDto implements GameMapCreationResponse {
+    @ApiProperty()
+    id: string;
 }

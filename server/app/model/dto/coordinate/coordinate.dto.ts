@@ -1,6 +1,7 @@
 import { IsNotEmpty, IsNumber } from 'class-validator';
+import { Coordinate } from '@common/interface/coordinate.interface';
 
-export class CoordinateDto {
+export class CoordinateDto implements Coordinate {
     @IsNotEmpty()
     @IsNumber()
     x: number;

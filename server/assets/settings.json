@@ -1,0 +1,24 @@
+{
+  "mapSize": {
+    "10x10": {
+      "name": "Small",
+      "size": 10,
+      "maxStartPoints": 4,
+      "maxSanctuaries": 2
+    },
+    "15x15": {
+      "name": "Medium",
+      "size": 15,
+      "maxStartPoints": 6,
+      "maxSanctuaries": 3
+    },
+    "20x20": {
+      "name": "Large",
+      "size": 20,
+      "maxStartPoints": 8,
+      "maxSanctuaries": 4
+    }
+  },
+  "defaultTileType": 0,
+  "maxPreviewImageSizeBytes": 5000000
+}
