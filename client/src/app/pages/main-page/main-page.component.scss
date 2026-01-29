@@ -4,7 +4,7 @@ body {
     padding: 0;
 }
 
-// Design tokens / layout constants (avoid magic numbers)
+// Design tokens/constants
 
 // Spacing scale
 $space-xs: 0.5rem;
@@ -49,7 +49,6 @@ $font-size-button-sm: 0.9rem;
 $font-size-subtitle: 0.8rem;
 $font-size-icon: clamp(1.5rem, 4vw, 2rem);
 $font-size-icon-sm: 1.5rem;
-$font-size-icon-lg: 2rem;
 $font-size-dev-h3: 1.2rem;
 $font-size-dev-p: 0.95rem;
 $font-size-team-name: clamp(1rem, 3vw, 1.3rem);
@@ -77,13 +76,6 @@ $sidebar-width-xs-min: 60px;
 $sidebar-width-xs-max: 12vw;
 $sidebar-height-max: 80vh;
 
-// Tiles dimensions
-$tiles-width-md: 100px;
-$tiles-width-md-min: 60px;
-$tiles-width-sm: 80px;
-$tiles-width-sm-min: 50px;
-$tiles-width-lg: 120px;
-
 // Menu & layout
 $menu-offset-y: 12vh;
 $menu-section-max: 400px;
@@ -97,11 +89,9 @@ $avatar-max-sm: 300px;
 $avatar-max-xs: 250px;
 $avatar-margin-top: 2rem;
 $avatar-margin-top-sm: 1.5rem;
-$avatar-margin-top-xs: 1rem;
 
-// Viewport dimensions
+// Viewport
 $viewport-full: 100vh;
-$viewport-full-width: 100vw;
 
 // Grid positions
 $grid-col-logo: 2;
@@ -120,11 +110,9 @@ $transition-default: all 0.3s ease;
 $breakpoint-md: 1024px;
 $breakpoint-sm: 768px;
 $breakpoint-xs: 480px;
-$breakpoint-tiles-hide-start: 900px;
-$breakpoint-tiles-hide-end: 1400px;
 $breakpoint-lg: 1400px;
 
-// Other dimensions
+// Other
 $info-section-max: 500px;
 $border-width: 1px;
 
@@ -138,6 +126,7 @@ $border-width: 1px;
     align-items: center;
     overflow: hidden;
 }
+
 .game-header {
     width: 100%;
     display: flex;
@@ -172,7 +161,6 @@ $border-width: 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0;
     justify-self: start;
     align-self: center;
     padding-top: $menu-offset-y;
@@ -180,17 +168,10 @@ $border-width: 1px;
 
 .logo-image {
     height: $logo-height-desktop;
-    width: auto;
     max-width: $logo-width-desktop;
+    width: auto;
     object-fit: contain;
     filter: $shadow-drop;
-}
-
-.game-title {
-    font-size: $font-size-title;
-    font-weight: bold;
-    margin: 0;
-    text-shadow: $shadow-text;
 }
 
 .menu-section {
@@ -199,12 +180,11 @@ $border-width: 1px;
     gap: clamp($space-md, 3vw, $space-lg);
     width: 100%;
     max-width: min($menu-section-max, $menu-section-vw-max);
-    position: relative;
-    z-index: $z-content;
 }
 
 .menu-button {
     padding: $space-lg;
+    position: relative;
     background-color: $color-button-bg;
     border: none;
     border-radius: $radius-md;
@@ -214,15 +194,9 @@ $border-width: 1px;
     color: $color-button-text;
     font-family: $font-family-primary;
     transition: $transition-default;
-    text-align: center;
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
     gap: clamp($space-xs, 2vw, $space-lg);
-    position: relative;
-    z-index: $z-content;
-    width: 100%;
 
     &:hover:not(:disabled) {
         background-color: $color-white;
@@ -237,20 +211,6 @@ $border-width: 1px;
     }
 }
 
-.button-title {
-    display: block;
-    font-size: $font-size-button;
-    font-family: $font-family-primary;
-}
-
-.button-subtitle {
-    display: block;
-    font-size: $font-size-subtitle;
-    color: $color-gray-light;
-    font-weight: normal;
-    font-family: $font-family-primary;
-}
-
 mat-icon {
     font-size: $font-size-icon;
     width: $font-size-icon;
@@ -260,35 +220,17 @@ mat-icon {
     flex-shrink: 0;
 }
 
-.button-text {
+.avatars-decor {
+    margin-top: $avatar-margin-top;
     display: flex;
-    flex-direction: column;
-    gap: $space-xs;
-    text-align: center;
-    flex-grow: 1;
-    font-family: $font-family-primary;
-    position: relative;
-    z-index: $z-text;
-}
+    justify-content: center;
 
-.info-section {
-    background-color: $color-bg-overlay;
-    padding: $space-lg $space-xl;
-    border-radius: $radius-md;
-    margin: $space-md 0;
-    text-align: center;
-    max-width: $info-section-max;
-}
-
-.developer-info h3 {
-    margin-top: 0;
-    font-size: $font-size-dev-h3;
-}
-
-.developer-info p {
-    margin: $space-xs 0;
-    font-size: $font-size-dev-p;
-    opacity: $color-opacity-secondary;
+    img {
+        width: 100%;
+        max-width: $avatar-max-lg;
+        height: auto;
+        pointer-events: none;
+    }
 }
 
 .footer-item {
@@ -300,91 +242,45 @@ mat-icon {
     margin-top: $space-sm;
     padding-bottom: $space-xxl;
     width: 100%;
-    flex-shrink: 0;
-    justify-self: center;
 }
 
-.content-wrapper {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    position: relative;
-    z-index: $z-content;
+.team-name {
+    margin: 0 0 $space-xs;
+    font-size: $font-size-team-name;
+    font-weight: bold;
+    color: $color-white;
 }
 
-.avatars-decor {
-    margin-top: $avatar-margin-top;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-
-    img {
-        max-width: 100%;
-        width: 100%;
-        max-width: $avatar-max-lg;
-        height: auto;
-        pointer-events: none;
-    }
+.team-members {
+    margin: 0;
+    font-size: $font-size-team-members;
+    color: $color-white;
+    opacity: $color-opacity-secondary;
 }
 
-.left-sidebar-decor,
-.right-tiles-decor {
+.left-sidebar-decor {
     position: fixed;
-    top: 0;
-    bottom: 0;
-    height: $viewport-full;
-    width: auto;
+    top: 50%;
+    left: 0;
+    transform: $transform-center-y;
+    height: auto;
+    max-height: $sidebar-height-max;
     max-width: $sidebar-width-max;
     min-width: $sidebar-width-min;
+    object-fit: contain;
+    object-position: top;
     pointer-events: none;
     z-index: $z-background;
 }
 
-.left-sidebar-decor {
-    object-fit: contain;
-    object-position: top;
-}
+/* ===============================
+   Responsive
+   =============================== */
 
-.right-tiles-decor {
-    object-fit: cover;
-    object-position: right center;
-}
-
-.left-sidebar-decor {
-    left: 0;
-    top: 50%;
-    bottom: auto;
-    transform: $transform-center-y;
-    height: auto;
-    max-height: $sidebar-height-max;
-}
-
-.right-tiles-decor {
-    right: 0;
-}
-
-// Responsive adjustments for smaller screens
 @media (max-width: $breakpoint-md) {
     .logo-image {
         height: $logo-height-md;
         max-width: $logo-width-md;
-    }
-
-    .left-sidebar-decor {
-        max-width: $sidebar-width-md-max;
-        min-width: $sidebar-width-md-min;
-    }
-
-    .right-tiles-decor {
-        max-width: $tiles-width-md;
-        min-width: $tiles-width-md-min;
-    }
-
-    .buttons-with-tiles {
-        gap: $space-gap-xs;
     }
 
     .avatars-decor img {
@@ -395,58 +291,19 @@ mat-icon {
         padding: 0 $space-lg;
         gap: $space-lg;
     }
-
-    .menu-button {
-        padding: $space-button-pad-md;
-    }
 }
 
 @media (max-width: $breakpoint-sm) {
-    .left-sidebar-decor {
-        max-width: $sidebar-width-sm-max;
-        min-width: $sidebar-width-sm-min;
-    }
-
-    .right-tiles-decor {
-        max-width: $tiles-width-sm;
-        min-width: $tiles-width-sm-min;
-    }
-
-    .buttons-with-tiles {
-        gap: $space-xs;
-    }
-
-    .avatars-decor {
-        margin-top: $avatar-margin-top-sm;
-
-        img {
-            max-width: $avatar-max-sm;
-        }
+    .avatars-decor img {
+        max-width: $avatar-max-sm;
     }
 
     .header-content {
         padding: 0 $space-md;
-        gap: $space-lg;
-    }
-
-    mat-icon {
-        z-index: $z-icon;
-        flex-shrink: 0;
-        min-width: $font-size-icon-sm;
-        min-height: $font-size-icon-sm;
-    }
-
-    .menu-button {
-        gap: $space-gap-xs;
     }
 }
 
 @media (max-width: $breakpoint-xs) {
-    .header-content {
-        padding: 0 $space-gap-xs;
-        gap: $space-lg;
-    }
-
     .logo-image {
         max-width: $logo-width-mobile;
         max-height: $logo-height-mobile;
@@ -454,61 +311,21 @@ mat-icon {
 
     .menu-section {
         max-width: 100%;
-        gap: $space-md;
     }
 
     .menu-button {
         padding: $space-button-pad-sm;
         font-size: $font-size-button-sm;
-        gap: $space-gap-xs;
     }
 
     mat-icon {
-        z-index: $z-icon;
-        flex-shrink: 0;
-        min-width: $font-size-icon-sm;
-        min-height: $font-size-icon-sm;
-        font-size: $font-size-icon-sm !important;
-        width: $font-size-icon-sm !important;
-        height: $font-size-icon-sm !important;
+        font-size: $font-size-icon-sm;
+        width: $font-size-icon-sm;
+        height: $font-size-icon-sm;
     }
 
-    .left-sidebar-decor {
-        max-width: $sidebar-width-xs-max;
-        min-width: $sidebar-width-xs-min;
-    }
-
-    .right-tiles-decor {
-        display: none;
-    }
-
-    .avatars-decor {
-        margin-top: 1rem;
-
-        img {
-            max-width: 250px;
-        }
-    }
-}
-
-.team-name {
-    margin: 0 0 $space-xs 0;
-    font-size: $font-size-team-name;
-    font-weight: bold;
-    color: $color-white;
-}
-
-.team-members {
-    margin: 0;
-    font-size: $font-size-team-members;
-    opacity: $color-opacity-secondary;
-    color: $color-white;
-}
-
-// Hide tiles on medium/wide screens
-@media (min-width: $breakpoint-tiles-hide-start) and (max-width: $breakpoint-tiles-hide-end) {
-    .right-tiles-decor {
-        display: none;
+    .avatars-decor img {
+        max-width: $avatar-max-xs;
     }
 }
 
@@ -520,10 +337,5 @@ mat-icon {
 
     .menu-section {
         max-width: $menu-section-max-lg;
-    }
-
-    .right-tiles-decor {
-        display: block;
-        max-width: $tiles-width-lg;
     }
 }
