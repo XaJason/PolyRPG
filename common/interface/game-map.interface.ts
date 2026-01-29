@@ -26,6 +26,8 @@ export interface GameMap {
     tiles: number[][];
     startPoints: Coordinate[];
     flags?: Coordinate[];
+    healthSanctuaries?: Coordinate[];
+    combatSanctuaries?: Coordinate[];
     lastModified?: Date;
     previewImage?: string;
 }
