@@ -9,7 +9,7 @@ import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-bu
 import { EditorService } from '@app/services/editor/editor.service';
 import { GameMap } from '@common/interface/game-map.interface';
 
-const HOME_ROUTE = '/';
+const ADMIN_ROUTE = '/admin';
 
 // Popup messages
 const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description valide à votre niveau.';
@@ -69,8 +69,8 @@ export class EditorPageComponent implements OnInit {
         });
     }
 
-    protected onHomeClicked(): void {
-        this.router.navigate([HOME_ROUTE]);
+    protected onAdminClicked(): void {
+        this.router.navigate([ADMIN_ROUTE]);
     }
 
     protected onSaveClicked(): void {

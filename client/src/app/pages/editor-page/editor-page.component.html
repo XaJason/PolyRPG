@@ -1,8 +1,8 @@
 <header>
     <nav>
         <span class="small-border capsule" id="nav-left">
-            <button (click)="onHomeClicked()">
-                <mat-icon>home</mat-icon>
+            <button (click)="onAdminClicked()" matTooltip="Retour à la page d'administration">
+                <mat-icon>arrow_back</mat-icon>
             </button>
         </span>
 
@@ -30,10 +30,10 @@
         </span>
 
         <span class="small-border capsule" id="nav-right">
-            <button (click)="onReinitializeClicked()">
+            <button (click)="onReinitializeClicked()" matTooltip="Reinitialiser le niveau">
                 <mat-icon>restart_alt</mat-icon>
             </button>
-            <button (click)="onSaveClicked()">
+            <button (click)="onSaveClicked()" matTooltip="Sauvegarder le niveau">
                 <mat-icon>save</mat-icon>
             </button>
         </span>
