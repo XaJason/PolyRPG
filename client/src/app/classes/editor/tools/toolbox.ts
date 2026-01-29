@@ -86,7 +86,7 @@ export class ToolBox {
             }
         }
 
-        if (this.activeTool) return this.activeTool.placeTile(map, point, isDragging);
+        if (this.activeTool) return this.activeTool.placeTile(map, point);
         else return ToolResult.UNCHANGED;
     }
 

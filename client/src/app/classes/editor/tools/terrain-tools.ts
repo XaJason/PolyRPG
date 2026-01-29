@@ -17,15 +17,12 @@ export class DefaultTerrainTool extends TerrainTool {
 }
 
 export class DoorTool extends TerrainTool {
-    placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
+    placeTile(map: GameMap, point: Coordinate): ToolResult {
         // if (!this.isValidPosition(map, point)) return ToolResult.IMPOSSIBLE;
 
         if (map.tiles[point.y][point.x] === this.terrainTile.type) {
-            if (isDragging) return ToolResult.UNCHANGED;
             // Closed door -> Open door
             if (this.terrainTile.alternateType !== undefined) map.tiles[point.y][point.x] = this.terrainTile.alternateType;
-        } else if (isDragging && map.tiles[point.y][point.x] === this.terrainTile.alternateType) {
-            return ToolResult.UNCHANGED;
         } else {
             // Open door -> Closed door or Other tile -> Closed door
             map.tiles[point.y][point.x] = this.terrainTile.type;
