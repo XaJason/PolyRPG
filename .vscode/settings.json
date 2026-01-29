@@ -19,6 +19,7 @@
     "conventionalCommits.scopes": [
         "pre-commit",
         "backend",
-        "services"
+        "services",
+        "game-map"
     ],
 }
