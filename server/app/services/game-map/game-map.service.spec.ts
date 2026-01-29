@@ -9,7 +9,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { MAX_PREVIEW_IMAGE_SIZE_BYTES, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { MAX_PREVIEW_IMAGE_SIZE_BYTES, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
@@ -220,7 +220,7 @@ describe('GameMapServiceEndToEnd', () => {
 
         const stringLength = 1000;
         const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
-        await service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage } as PreviewGameMapDto);
+        await service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage } as GameMapPreviewResponseDto);
 
         const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
         expect(gameMapFromDB.previewImage).toBe(previewImage);

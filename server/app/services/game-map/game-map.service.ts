@@ -10,7 +10,7 @@ import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { plainToInstance } from 'class-transformer';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { validate } from 'class-validator';
-import { PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { SettingsService } from '@app/services/settings/settings.service';
@@ -132,9 +132,9 @@ export class GameMapService {
         }
     }
 
-    async setGameMapPreviewImage(gameMapPreview: PreviewGameMapDto): Promise<void> {
+    async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
         try {
-            const errors = await validate(plainToInstance(PreviewGameMapDto, gameMapPreview));
+            const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview));
             if (errors.length > 0) {
                 return Promise.reject(`Preview image data is invalid : ${errors}`);
             }
@@ -148,7 +148,7 @@ export class GameMapService {
         }
     }
 
-    async getGameMapPreviewImage(id: string): Promise<PreviewGameMapDto> {
+    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto> {
         try {
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             if (!gameMap) {
@@ -157,7 +157,7 @@ export class GameMapService {
             if (!gameMap.previewImage) {
                 return Promise.reject('Game map does not have a preview image');
             }
-            return plainToInstance(PreviewGameMapDto, gameMap);
+            return plainToInstance(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
             return Promise.reject(`Failed to get preview image: ${error}`);
         }
