@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarHorizontalPosition, MatSnackBarVerticalPosition } from '@angular/material/snack-bar';
@@ -12,7 +12,7 @@ import { EditorService } from '@app/services/editor/editor.service';
 const HOME_ROUTE = '/';
 
 // Popup messages
-const MISSING_NAME_OR_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description à votre niveau.';
+const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description valide à votre niveau.';
 const LEVEL_SAVED_SUCCESS_MESSAGE = 'Niveau sauvegardé avec succès!';
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 
@@ -20,6 +20,9 @@ const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 const HORIZONTAL_POSITION: MatSnackBarHorizontalPosition = 'end';
 const VERTICAL_POSITION: MatSnackBarVerticalPosition = 'bottom';
 const DURATION = 5000;
+
+const NAME_INPUT_MAX_LENGTH = 25;
+const DESCRIPTION_INPUT_MAX_LENGTH = 200;
 
 @Component({
     selector: 'app-editor-page',
@@ -33,13 +36,20 @@ export class EditorPageComponent implements OnInit {
 
     @ViewChild(EditorTileAreaComponent) tileArea!: EditorTileAreaComponent;
 
-    protected mapNameInput = '';
-    protected mapDescriptionInput = '';
+    protected nameInputMaxLength = NAME_INPUT_MAX_LENGTH;
+    protected descriptionInputMaxLength = DESCRIPTION_INPUT_MAX_LENGTH;
+
+    protected mapNameInput: WritableSignal<string> = signal('');
+    protected mapDescriptionInput: WritableSignal<string> = signal('');
 
     constructor(
         private router: Router,
         private route: ActivatedRoute,
-    ) {}
+    ) {
+        effect(() => {
+            this.editorService.updateFields(this.mapNameInput(), this.mapDescriptionInput());
+        });
+    }
 
     ngOnInit(): void {
         const data = this.route.snapshot.data.editorData as EditorPageData;
@@ -47,8 +57,8 @@ export class EditorPageComponent implements OnInit {
         this.editorService.initialize(data);
 
         const mapInfo = this.editorService.getGameMap();
-        this.mapNameInput = mapInfo.name;
-        this.mapDescriptionInput = mapInfo.description;
+        this.mapNameInput.set(mapInfo.name);
+        this.mapDescriptionInput.set(mapInfo.description);
     }
 
     private showPopup(message: string) {
@@ -64,28 +74,30 @@ export class EditorPageComponent implements OnInit {
     }
 
     protected onSaveClicked(): void {
-        if (this.mapNameInput === '' || this.mapDescriptionInput === '') {
-            this.showPopup(MISSING_NAME_OR_DESCRIPTION_MESSAGE);
-            return;
-        }
+        this.mapNameInput.set(this.editorService.sanitizeInput(this.mapNameInput()));
+        this.mapDescriptionInput.set(this.editorService.sanitizeInput(this.mapDescriptionInput()));
 
         this.snackBar.dismiss();
 
-        // TODO: Improve error handling
-        this.editorService.saveLevel(this.mapNameInput, this.mapDescriptionInput, this.tileArea.getPreviewImage()).subscribe({
-            next: () => {
-                this.showPopup(LEVEL_SAVED_SUCCESS_MESSAGE);
-            },
-            error: () => {
-                this.showPopup(UNKNOWN_ERROR_MESSAGE);
-            },
-        });
+        if (this.editorService.isInputValid()) {
+            // TODO: Improve error handling
+            this.editorService.saveLevel(this.mapNameInput(), this.mapDescriptionInput(), this.tileArea.getPreviewImage()).subscribe({
+                next: () => {
+                    this.showPopup(LEVEL_SAVED_SUCCESS_MESSAGE);
+                },
+                error: () => {
+                    this.showPopup(UNKNOWN_ERROR_MESSAGE);
+                },
+            });
+        } else {
+            this.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+        }
     }
 
     protected onReinitializeClicked(): void {
         const [initialName, initialDescription] = this.editorService.reinitializeLevel();
 
-        this.mapNameInput = initialName;
-        this.mapDescriptionInput = initialDescription;
+        this.mapNameInput.set(initialName);
+        this.mapDescriptionInput.set(initialDescription);
     }
 }

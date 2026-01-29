@@ -45,11 +45,11 @@
         <div class="capsule side-block" id="map-info">
             <div>
                 <label for="map-title"><strong>Nom:</strong> </label>
-                <input type="text" id="map-title" [(ngModel)]="mapNameInput" required />
+                <input type="text" id="map-title" [(ngModel)]="mapNameInput" [maxlength]="nameInputMaxLength" required />
             </div>
             <div>
                 <label for="map-description"><strong>Description:</strong> </label>
-                <input type="text" id="map-description" [(ngModel)]="mapDescriptionInput" required />
+                <input type="text" id="map-description" [(ngModel)]="mapDescriptionInput" [maxlength]="descriptionInputMaxLength" required />
             </div>
         </div>
         <div class="capsule side-block" id="instructions">

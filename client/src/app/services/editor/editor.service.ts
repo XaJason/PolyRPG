@@ -260,13 +260,23 @@ export class EditorService {
         return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/preview`, { previewImage });
     }
 
+    isInputValid(): boolean {
+        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
+        else return false;
+    }
+
+    updateFields(name: string, description: string): void {
+        this.gameMap.name = name;
+        this.gameMap.description = description;
+
+        this.updateGameMap(this.gameMap);
+    }
+
+    sanitizeInput(input: string): string {
+        return input.trim();
+    }
+
     saveLevel(name: string, description: string, previewImage: string): Observable<Message> {
-        const namedMap = this.gameMap;
-        namedMap.name = name;
-        namedMap.description = description;
-
-        this.updateGameMap(namedMap);
-
         if (this.creatingNewLevel) {
             return this.createMap().pipe(
                 switchMap((response: GameMapCreationResponse) => {
