@@ -4,10 +4,8 @@ src/assets/**
 *.svg
 *.otf
 *.ttf
-**/*.png
-**/*.jpg
-**/*.jpeg
-**/*.gif
-**/*.svg
-**/*.ico
+*.png
+*.jpg
+*.jpeg
+*.gif
 .DS_Store
