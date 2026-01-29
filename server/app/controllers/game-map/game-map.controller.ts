@@ -179,6 +179,7 @@ export class GameMapController {
     async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto, @Res() response: Response) {
         try {
             updateGameMapDto.id = id;
+            updateGameMapDto.isVisible = false;
             await this.gameMapService.modifyGameMap(updateGameMapDto);
             response.status(HttpStatus.OK).send();
         } catch (error) {
