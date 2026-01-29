@@ -282,14 +282,19 @@ export class EditorService {
         this.toolBox.setActiveObjectTool(index);
     }
 
-    leftClick(point: Coordinate, fromDrag: boolean) {
+    private leftClick(point: Coordinate, fromDrag: boolean) {
         const result = this.toolBox.placeTile(this.gameMap, point, fromDrag);
         if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
     }
 
-    rightClick(point: Coordinate, isShiftDown: boolean) {
+    private rightClick(point: Coordinate, isShiftDown: boolean) {
         const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
         if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+    }
+
+    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean) {
+        if (isRightClickDown) this.rightClick(point, isShiftDown);
+        else if (isLeftClickDown) this.leftClick(point, isDragging);
     }
 
     sendMap(): Observable<Message> {
