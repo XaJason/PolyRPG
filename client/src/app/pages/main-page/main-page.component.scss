@@ -194,9 +194,12 @@ $border-width: 1px;
     color: $color-button-text;
     font-family: $font-family-primary;
     transition: $transition-default;
-    display: flex;
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: clamp($space-xs, 2vw, $space-lg);
+    text-align: center;
 
     &:hover:not(:disabled) {
         background-color: $color-white;
@@ -215,9 +218,10 @@ mat-icon {
     font-size: $font-size-icon;
     width: $font-size-icon;
     height: $font-size-icon;
-    position: relative;
+    position: static;
+    justify-self: start;
+    left: $space-lg;
     z-index: $z-icon;
-    flex-shrink: 0;
 }
 
 .avatars-decor {
@@ -273,46 +277,7 @@ mat-icon {
     z-index: $z-background;
 }
 
-/* ===============================
-   Responsive
-   =============================== */
-
-@media (max-width: $breakpoint-md) {
-    .logo-image {
-        height: $logo-height-md;
-        max-width: $logo-width-md;
-    }
-
-    .avatars-decor img {
-        max-width: $avatar-max-md;
-    }
-
-    .header-content {
-        padding: 0 $space-lg;
-        gap: $space-lg;
-    }
-}
-
-@media (max-width: $breakpoint-sm) {
-    .avatars-decor img {
-        max-width: $avatar-max-sm;
-    }
-
-    .header-content {
-        padding: 0 $space-md;
-    }
-}
-
 @media (max-width: $breakpoint-xs) {
-    .logo-image {
-        max-width: $logo-width-mobile;
-        max-height: $logo-height-mobile;
-    }
-
-    .menu-section {
-        max-width: 100%;
-    }
-
     .menu-button {
         padding: $space-button-pad-sm;
         font-size: $font-size-button-sm;
@@ -322,20 +287,6 @@ mat-icon {
         font-size: $font-size-icon-sm;
         width: $font-size-icon-sm;
         height: $font-size-icon-sm;
-    }
-
-    .avatars-decor img {
-        max-width: $avatar-max-xs;
-    }
-}
-
-@media (min-width: $breakpoint-lg) {
-    .logo-image {
-        height: $logo-height-lg;
-        max-width: $logo-width-lg;
-    }
-
-    .menu-section {
-        max-width: $menu-section-max-lg;
+        left: $space-md;
     }
 }
