@@ -1,4 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
+import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
 import { ObjectTile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -54,6 +55,10 @@ export abstract class ObjectTool extends EditorTool {
 
     getTileSize(): number {
         return this.objectTile.tileSize;
+    }
+
+    getType(): ObjectToolType {
+        return this.objectTile.type;
     }
 
     protected abstract getObjectCoordinates(map: GameMap): Coordinate[];
