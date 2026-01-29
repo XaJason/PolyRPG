@@ -38,15 +38,11 @@
 
                     <div class="action-bar">
                         <ng-container *ngIf="!pendingDeleteIds.has(game.id)">
-                            <button class="btn-action" title="Edit the game" (click)="editGame(game.id)">
-                                Modifier
-                            </button>
+                            <button class="btn-action" title="Edit the game" (click)="editGame(game.id)">Modifier</button>
                             <button class="btn-action" (click)="toggleVisibility(game)" title="Toggle visibility">
                                 {{ game.isVisible ? 'Masquer' : 'Afficher' }}
                             </button>
-                            <button class="btn-action delete" (click)="requestDelete(game.id)" title="Supprimer">
-                                Delete
-                            </button>
+                            <button class="btn-action delete" (click)="requestDelete(game.id)" title="Supprimer">Delete</button>
                         </ng-container>
 
                         <ng-container *ngIf="pendingDeleteIds.has(game.id)">
@@ -65,18 +61,10 @@
             <div class="selection-section">
                 <h3>Sélectionner le mode de jeu</h3>
                 <div class="options-grid">
-                    <div
-                        class="option-box"
-                        [class.selected]="selectedType === gameType.CLASSIC"
-                        (click)="selectType(gameType.CLASSIC)"
-                    >
+                    <div class="option-box" [class.selected]="selectedType === gameType.CLASSIC" (click)="selectType(gameType.CLASSIC)">
                         Classique
                     </div>
-                    <div
-                        class="option-box"
-                        [class.selected]="selectedType === gameType.CTF"
-                        (click)="selectType(gameType.CTF)"
-                    >
+                    <div class="option-box" [class.selected]="selectedType === gameType.CTF" (click)="selectType(gameType.CTF)">
                         Capture du Drapeau
                     </div>
                 </div>

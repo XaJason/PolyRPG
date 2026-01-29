@@ -11,10 +11,7 @@ describe('PlayAreaComponent', () => {
     const testSignal = signal(0);
 
     beforeEach(async () => {
-        timeServiceSpy = jasmine.createSpyObj('TimeService', ['startTimer', 'stopTimer'], {
-            counter: testSignal,
-            time: testSignal.asReadonly(),
-        });
+        timeServiceSpy = jasmine.createSpyObj('TimeService', ['startTimer', 'stopTimer'], { counter: testSignal, time: testSignal.asReadonly() });
 
         await TestBed.configureTestingModule({
             imports: [PlayAreaComponent],

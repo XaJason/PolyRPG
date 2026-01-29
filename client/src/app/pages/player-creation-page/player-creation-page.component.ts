@@ -95,11 +95,7 @@ export class PlayerCreationComponent {
 
     // AI use declaration
     // Claude assisted in the development of this function
-    getStatArray(
-        value: number,
-        attribute: BonusAttribute,
-        maxValue: number = MAX_VALUE,
-    ): { isFilled: boolean; isBonus: boolean }[] {
+    getStatArray(value: number, attribute: BonusAttribute, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
