@@ -60,7 +60,6 @@ export abstract class ObjectTool extends EditorTool {
         return this.findObjectWithin(map, startPoint, endPoint) !== -1;
     }
 
-    // TODO: Fix
     private findObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): number {
         for (let i = startPoint.x - this.getTileSize() + 1; i <= endPoint.x; i++) {
             for (let j = startPoint.y - this.getTileSize() + 1; j <= endPoint.y; j++) {
@@ -103,5 +102,3 @@ export class FlagTool extends ObjectTool {
         return map;
     }
 }
-
-// TODO: Sprint 3: ShrineTools
