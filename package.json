@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "mongoose-lean-virtuals": "^2.1.0"
+  }
+}
