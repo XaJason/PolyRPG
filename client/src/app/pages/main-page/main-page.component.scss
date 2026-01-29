@@ -132,7 +132,7 @@ $border-width: 1px;
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: $viewport-full;
+    height: 100%;
     width: 100%;
     justify-content: center;
     align-items: center;
