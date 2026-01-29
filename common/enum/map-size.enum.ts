@@ -1,5 +1,5 @@
 export enum MapSize {
-    Size10x10 = '10x10',
-    Size15x15 = '15x15',
-    Size20x20 = '20x20',
+    SIZE_10X10 = '10x10',
+    SIZE_15X15 = '15x15',
+    SIZE_20X20 = '20x20',
 }
