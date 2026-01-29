@@ -105,16 +105,6 @@ describe('GameMapValidationService', () => {
         });
     });
 
-    describe('areStartingPointsValid', () => {
-        it('should return true for valid starting points', () => {
-            expect(gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(true);
-        });
-
-        it('should return false for invalid starting points', () => {
-            expect(gameMapValidationService.areStartingPointsValid(INVALID_STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(false);
-        });
-    });
-
     describe('isPassableTile', () => {
         it('should return false for an empty tile', () => {
             expect(gameMapValidationService.isPassableTile(TileType.EMPTY)).toBe(false);

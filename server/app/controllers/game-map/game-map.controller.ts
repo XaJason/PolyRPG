@@ -138,6 +138,10 @@ export class GameMapController {
             const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
             response.status(HttpStatus.CREATED).json({ id: newGameMapId });
         } catch (error) {
+            if (error?.type === 'validation') {
+                response.status(HttpStatus.BAD_REQUEST).json({ errors: error.errors });
+                return;
+            }
             const message = getErrorMessage(error);
             response.status(getErrorResponseCode(message)).json({ message });
         }

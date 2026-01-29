@@ -8,11 +8,12 @@ import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/gam
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, NAME_MAX_LENGTH } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
-import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS, NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH } from '@common/constants';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -22,6 +23,9 @@ describe('GameMapServiceEndToEnd', () => {
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
+    const mockValidationService = {
+        validateGameMap: jest.fn().mockReturnValue([]),
+    };
 
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
@@ -35,7 +39,7 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService],
+            providers: [GameMapService, { provide: GameMapValidationService, useValue: mockValidationService }],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
