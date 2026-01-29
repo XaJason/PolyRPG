@@ -1,3 +1,4 @@
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
@@ -6,7 +7,35 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
+    private readonly minimalLandTileRatio = 0.5;
+
     constructor(private readonly settingsService: SettingsService) {}
+
+    /**Error messages in French because they're used directly in the frontend */
+    validateGameMap(gameMap: CreateGameMapDto): string[] {
+        const errors: string[] = [];
+
+        if (!this.isGameMapDescriptionValid(gameMap.description)) {
+            errors.push("La description du jeu n'est pas valide.");
+        }
+
+        if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
+            errors.push('Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + this.minimalLandTileRatio);
+        }
+
+        if (!this.isGameMapConnected(gameMap.tiles)) {
+            errors.push('Toutes les tuiles de terrain devraient être accessibles.');
+        }
+
+        if (!this.checkStartingPointsCount(gameMap.startPoints, gameMap.mapSize)) {
+            errors.push('Les ' + this.settingsService.getMaxStartPoints(gameMap.mapSize) + ' points de départ devraient être placés.');
+        }
+
+        if (!this.areStartingPointsOnTerrain(gameMap.startPoints, gameMap.tiles)) {
+            errors.push('Chaque point de départ devrait être placé sur une tuile de terrain.');
+        }
+        return errors;
+    }
 
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
@@ -14,7 +43,6 @@ export class GameMapValidationService {
     }
 
     isGameMapSurfaceRatioValid(gameMap: TileType[][]): boolean {
-        const minimalLandTileRatio = 0.5;
         let totalTileCount = 0;
         let landTileCount = 0;
         for (const row of gameMap) {
@@ -25,7 +53,7 @@ export class GameMapValidationService {
                 }
             }
         }
-        return landTileCount / totalTileCount > minimalLandTileRatio;
+        return landTileCount / totalTileCount > this.minimalLandTileRatio;
     }
 
     isLandTile(tile: TileType): boolean {
@@ -60,10 +88,6 @@ export class GameMapValidationService {
 
     isCoordinateInMap(gameMap: TileType[][], row: number, col: number): boolean {
         return row >= 0 && row < gameMap.length && col >= 0 && col < gameMap[row].length;
-    }
-
-    areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileType[][], mapSize: MapSize): boolean {
-        return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
     }
 
     isPassableTile(tile: TileType): boolean {

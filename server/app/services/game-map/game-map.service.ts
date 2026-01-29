@@ -3,31 +3,34 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
-import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
-import { plainToInstance } from 'class-transformer';
-import { GameMapFilters } from '@common/interface/game-map.interface';
-import { validate } from 'class-validator';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
-import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
-import { SettingsService } from '@app/services/settings/settings.service';
-import { MapSizeSetting } from '@common/interface/settings.interface';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { SettingsService } from '@app/services/settings/settings.service';
 import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+
+import { TileType } from '@common/enum/tile-type.enum';
+import { GameMapFilters } from '@common/interface/game-map.interface';
+import { MapSizeSetting } from '@common/interface/settings.interface';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 
 @Injectable()
 export class GameMapService {
     constructor(
         @InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>,
         private readonly settingsService: SettingsService,
+        private readonly gameMapValidationService: GameMapValidationService,
     ) {}
 
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
-            return await plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
+            return plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
                 excludeExtraneousValues: true,
             });
         } catch (error) {
@@ -81,10 +84,9 @@ export class GameMapService {
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
-        // TODO: Validate game map before inserting
-        const errors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        const errors = this.gameMapValidationService.validateGameMap(createGameMap);
         if (errors.length > 0) {
-            return Promise.reject(`Creation data is invalid : ${errors}`);
+            return Promise.reject({ type: 'validation', errors });
         }
         try {
             const existingMap = await this.getGameMapByName(createGameMap.name);
@@ -180,7 +182,7 @@ export class GameMapService {
                 filterQuery.isVisible = filters.isVisible;
             }
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
-            return await plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
+            return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game maps by filter: ${error}`);
         }
