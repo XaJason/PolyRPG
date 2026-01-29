@@ -1,12 +1,19 @@
 @use 'colors';
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html,
 body {
     height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
     background: linear-gradient(135deg, colors.$gradient-start-color 0%, colors.$gradient-stop-color 100%);
     color: colors.$button-text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
