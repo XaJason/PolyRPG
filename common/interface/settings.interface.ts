@@ -7,4 +7,6 @@ export interface Settings {
             maxSanctuaries: number;
         }
     };
+
+    maxPreviewImageSizeBytes: number;
 }

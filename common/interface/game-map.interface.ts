@@ -9,7 +9,7 @@ export interface GameMap {
     visibility: boolean;
     tiles: number[][];
     startPoints: Coordinate[];
-    flags: Coordinate[];
+    flags?: Coordinate[];
     lastModified?: Date;
     previewImage?: string;
 }
@@ -26,8 +26,7 @@ export interface GameMapInfo {
 
 export interface GameMapPreview {
     id: string;
-    name: string;
-    previewImage?: string;
+    previewImage: string;
 }
 
 export interface GameMapCreationCall {
@@ -37,4 +36,10 @@ export interface GameMapCreationCall {
 
 export interface GameMapCreationResponse {
     id: string;
+}
+
+export interface GameMapFilters {
+    mapSize?: string;
+    gameType?: string;
+    visibility?: boolean;
 }
