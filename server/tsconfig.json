@@ -9,7 +9,7 @@
     "target": "es2022",
     "sourceMap": true,
     "outDir": "out",
-    "baseUrl": "./",
+    "rootDir": "..",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": false,
@@ -19,7 +19,12 @@
     "noFallthroughCasesInSwitch": false,
     "paths": {
       "@common/*": ["../common/*"],
-      "@app/*": ["./app/*"]
-    }
-  }
+      "@app/*": ["./app/*"],
+      "@assets/*": ["./assets/*"],
+    },
+    "resolveJsonModule": true,
+    "esModuleInterop": true
+  },
+  "include": ["app/**/*", "../common/**/*"],
+  "exclude": ["node_modules", "out"]
 }
