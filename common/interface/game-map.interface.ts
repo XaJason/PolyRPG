@@ -32,6 +32,16 @@ export interface GameMap {
     previewImage?: string;
 }
 
+export interface GameMapUpdateCall {
+    id: string;
+    isVisible?: boolean;
+    tiles?: number[][];
+    startPoints?: Coordinate[];
+    flags?: Coordinate[];
+    healthSanctuaries?: Coordinate[];
+    combatSanctuaries?: Coordinate[];
+}
+
 export interface GameMapInfo {
     id: string;
     name: string;

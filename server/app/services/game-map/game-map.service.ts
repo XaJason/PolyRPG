@@ -37,7 +37,9 @@ export class GameMapService {
 
     async getGameMap(id: string): Promise<GameMapDto> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
         } catch (error) {
             return Promise.reject(`Failed to get game map: ${error}`);
         }
@@ -45,7 +47,9 @@ export class GameMapService {
 
     async getGameMapByName(name: string): Promise<GameMapDto> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
         } catch (error) {
             return Promise.reject(`Failed to get game map by name: ${error}`);
         }
@@ -121,9 +125,9 @@ export class GameMapService {
             return Promise.reject(`Update data is invalid : ${errors}`);
         }
         const filterQuery = { _id: gameMap.id };
-        gameMap.lastModified = new Date();
+        const updateData = { ...gameMap, lastModified: new Date() };
         try {
-            const res = await this.gameMapModel.updateOne(filterQuery, gameMap);
+            const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
                 return Promise.reject('Could not find game map');
             }
