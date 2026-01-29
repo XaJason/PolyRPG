@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameService {
-    private readonly apiUrl = 'http://localhost:3000/api/game-map';
+    private readonly apiUrl = `${environment.serverUrl}/game-map`;
 
     constructor(private http: HttpClient) {}
 
