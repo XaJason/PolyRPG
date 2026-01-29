@@ -7,11 +7,10 @@ import { GameMapService } from './game-map.service';
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
+import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
-import { SettingsDto } from '@app/model/dto/settings/settings.dto';
-import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -264,9 +263,7 @@ describe('GameMapServiceEndToEnd', () => {
         const createdGameMap = await gameMapModel.create(gameMap);
 
         const oversizedPreviewImage = `data:image/png;base64,${getRandom64String(MAX_PREVIEW_IMAGE_SIZE_BYTES * 2)}`;
-        await expect(
-            service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage: oversizedPreviewImage }),
-        ).rejects.toBeTruthy();
+        await expect(service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage: oversizedPreviewImage })).rejects.toBeTruthy();
     });
 
     it('getGameMapPreviewImage() should return the preview image of the game map', async () => {

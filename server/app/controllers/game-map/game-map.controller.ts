@@ -60,9 +60,7 @@ export class GameMapController {
                 : await this.gameMapService.getAllGameMaps();
 
             if (gameMaps.length === 0) {
-                response
-                    .status(HttpStatus.NOT_FOUND)
-                    .json({ message: 'No game maps found matching the given criteria' });
+                response.status(HttpStatus.NOT_FOUND).json({ message: 'No game maps found matching the given criteria' });
                 return;
             }
 
@@ -86,11 +84,7 @@ export class GameMapController {
     @ApiQuery({ name: 'mapSize', required: true, type: String })
     @ApiQuery({ name: 'gameType', required: true, type: String })
     @Get('/template')
-    async getTemplateGameMap(
-        @Query('mapSize') mapSize: MapSize,
-        @Query('gameType') gameType: GameType,
-        @Res() response: Response,
-    ) {
+    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType, @Res() response: Response) {
         try {
             const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
             response.status(HttpStatus.OK).json(templateMap);
@@ -182,11 +176,7 @@ export class GameMapController {
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
     @Put('/:id')
-    async modifyGameMap(
-        @Param('id') id: string,
-        @Body() updateGameMapDto: UpdateGameMapDto,
-        @Res() response: Response,
-    ) {
+    async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto, @Res() response: Response) {
         try {
             updateGameMapDto.id = id;
             await this.gameMapService.modifyGameMap(updateGameMapDto);
@@ -210,11 +200,7 @@ export class GameMapController {
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
     @Put('/:id/preview')
-    async setGameMapPreviewImage(
-        @Param('id') id: string,
-        @Body() body: GameMapPreviewCallDto,
-        @Res() response: Response,
-    ) {
+    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto, @Res() response: Response) {
         try {
             await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
             response.status(HttpStatus.CREATED).send();

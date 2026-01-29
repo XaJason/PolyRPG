@@ -71,9 +71,7 @@ export class GameMapService {
             const template: GameMapTemplateDto = {
                 mapSize,
                 gameType,
-                tiles: Array.from({ length: mapSizeSettings.size }, () =>
-                    Array.from({ length: mapSizeSettings.size }, () => defaultTileType),
-                ),
+                tiles: Array.from({ length: mapSizeSettings.size }, () => Array.from({ length: mapSizeSettings.size }, () => defaultTileType)),
             };
 
             return template;
@@ -145,10 +143,7 @@ export class GameMapService {
                 return Promise.reject(`Preview image data is invalid : ${errors}`);
             }
 
-            const res = await this.gameMapModel.updateOne(
-                { _id: gameMapPreview.id },
-                { previewImage: gameMapPreview.previewImage },
-            );
+            const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
             if (res.matchedCount === 0) {
                 return Promise.reject('Could not find game map');
             }

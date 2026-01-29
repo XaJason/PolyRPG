@@ -92,9 +92,7 @@ describe('GameMapValidationService', () => {
         });
 
         it('should return false for out of bounds starting points', () => {
-            expect(gameMapValidationService.areStartingPointsOnTerrain(INVALID_STARTING_POINTS, GROUND_MAP)).toBe(
-                false,
-            );
+            expect(gameMapValidationService.areStartingPointsOnTerrain(INVALID_STARTING_POINTS, GROUND_MAP)).toBe(false);
         });
     });
 
@@ -110,19 +108,11 @@ describe('GameMapValidationService', () => {
 
     describe('areStartingPointsValid', () => {
         it('should return true for valid starting points', () => {
-            expect(
-                gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10),
-            ).toBe(true);
+            expect(gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(true);
         });
 
         it('should return false for invalid starting points', () => {
-            expect(
-                gameMapValidationService.areStartingPointsValid(
-                    INVALID_STARTING_POINTS,
-                    GROUND_MAP,
-                    MapSize.SIZE_10X10,
-                ),
-            ).toBe(false);
+            expect(gameMapValidationService.areStartingPointsValid(INVALID_STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(false);
         });
     });
 

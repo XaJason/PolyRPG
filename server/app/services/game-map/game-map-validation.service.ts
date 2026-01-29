@@ -63,10 +63,7 @@ export class GameMapValidationService {
     }
 
     areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileType[][], mapSize: MapSize): boolean {
-        return (
-            this.checkStartingPointsCount(startingPoints, mapSize) &&
-            this.areStartingPointsOnTerrain(startingPoints, gameMap)
-        );
+        return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
     }
 
     isPassableTile(tile: TileType): boolean {
