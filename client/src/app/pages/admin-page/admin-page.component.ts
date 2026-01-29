@@ -71,7 +71,11 @@ export class AdminPageComponent implements OnInit {
     }
 
     editGame(id: string): void {
-        this.router.navigate(['/edit', id]);
+        this.router.navigate(['/editor'], {
+            queryParams: {
+                id,
+            },
+        });
     }
 
     toggleVisibility(game: GameMapInfo): void {
@@ -96,7 +100,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     confirmCreate(): void {
-        this.router.navigate(['/edit'], {
+        this.router.navigate(['/editor'], {
             queryParams: {
                 gameType: this.selectedType,
                 mapSize: this.selectedSize,

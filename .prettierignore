@@ -10,3 +10,4 @@ src/assets/**
 **/*.gif
 **/*.svg
 **/*.ico
+.DS_Store
