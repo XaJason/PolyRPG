@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- The game map service has a lot of tests to do */
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
@@ -8,13 +7,11 @@ import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/gam
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { SettingsDto } from '@app/model/dto/settings/settings.dto';
-import { SettingsService } from '@app/services/settings/settings.service';
-import settingsObject from '@assets/settings.json';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
+import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -152,11 +149,11 @@ describe('GameMapServiceEndToEnd', () => {
 
         expect(template).toBeDefined();
         expect(template.mapSize).toBe(mapSize);
-        expect(template.tiles.length).toBe(settingsObject.mapSize[mapSize].size);
-        expect(template.tiles[0].length).toBe(settingsObject.mapSize[mapSize].size);
+        expect(template.tiles.length).toBe(MAP_SIZES_INFOS[mapSize].size);
+        expect(template.tiles[0].length).toBe(MAP_SIZES_INFOS[mapSize].size);
         template.tiles.forEach((row) => {
             row.forEach((tileType) => {
-                expect(tileType).toBe(settingsObject.defaultTileType);
+                expect(tileType).toBe(DEFAULT_TILE_TYPE);
             });
         });
     });
@@ -169,14 +166,6 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
         await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
-    });
-
-    it('getTemplateGameMap() should fail if default tile type is undefined', async () => {
-        const settingsCopy = { ...settingsObject } as SettingsDto;
-        delete settingsCopy.defaultTileType;
-        jest.spyOn(settingsService, 'getSettings').mockReturnValue(settingsCopy);
-
-        await expect(service.getTemplateGameMap(MapSize.SIZE_10X10, GameType.CTF)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should modify the game map', async () => {

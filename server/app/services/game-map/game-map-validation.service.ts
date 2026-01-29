@@ -1,4 +1,4 @@
-import { SettingsService } from '@app/services/settings/settings.service';
+import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -6,8 +6,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
-    constructor(private readonly settingsService: SettingsService) {}
-
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
@@ -33,7 +31,7 @@ export class GameMapValidationService {
     }
 
     checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
-        const startingPointsCount = this.settingsService.getMaxStartPoints(mapSize);
+        const startingPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartingPointKeys = new Set<string>();
 

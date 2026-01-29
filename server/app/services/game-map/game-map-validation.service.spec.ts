@@ -2,7 +2,6 @@
 //TODO: Are we allowed to use magic numbers in tests?
 import { Test } from '@nestjs/testing';
 
-import { SettingsService } from '@app/services/settings/settings.service';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -13,7 +12,7 @@ describe('GameMapValidationService', () => {
 
     beforeAll(async () => {
         const module = await Test.createTestingModule({
-            providers: [GameMapValidationService, SettingsService],
+            providers: [GameMapValidationService],
         }).compile();
 
         gameMapValidationService = module.get<GameMapValidationService>(GameMapValidationService);
