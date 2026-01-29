@@ -4,14 +4,14 @@ import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
-import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
+import { MAP_SIZES_INFOS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
+import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { Message } from '@common/interface/message.interface';
-import { Settings } from '@common/interface/settings.interface';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -61,14 +61,14 @@ export class EditorService {
     private gameMapSubject: BehaviorSubject<GameMap>;
     gameMap$: Observable<GameMap>;
 
-    private settings: Settings;
-
     private terrainTiles: TerrainTile[] = TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
 
     private toolBox: ToolBox;
 
     private creatingNewLevel: boolean = false;
+
+    private mapConfig: MapSizeSetting;
 
     constructor(private readonly http: HttpClient) {}
 
@@ -80,10 +80,6 @@ export class EditorService {
         return this.http.get<GameMap>(`${this.baseUrl}/game-map/template`, { params: { gameType, mapSize } });
     }
 
-    fetchSettings(): Observable<Settings> {
-        return this.http.get<Settings>(`${this.baseUrl}/settings`);
-    }
-
     setCreatingNewLevel(state: boolean): void {
         this.creatingNewLevel = state;
     }
@@ -92,7 +88,7 @@ export class EditorService {
         return this.creatingNewLevel;
     }
 
-    initialize(data: EditorPageData): void {
+    initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewLevel()) {
             this.gameMap = {
                 id: '',
@@ -103,16 +99,16 @@ export class EditorService {
                 flags: [],
                 healthSanctuaries: [],
                 combatSanctuaries: [],
-                ...(data.gameMap as GameMapTemplate),
+                ...(fetchedMap as GameMapTemplate),
             };
         } else {
-            this.gameMap = data.gameMap;
+            this.gameMap = fetchedMap;
         }
 
         this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
         this.gameMap$ = this.gameMapSubject.asObservable();
 
-        this.settings = data.settings;
+        this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
 
         this.initializeValidTiles();
 
@@ -130,7 +126,7 @@ export class EditorService {
                 textureUrl: 'assets/tiles/start.png',
                 name: 'Outil point de départ',
                 description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxStartPoints,
+                maxInstances: this.mapConfig.maxStartPoints,
                 tileSize: 1,
                 type: ObjectToolType.StartingPoint,
             },
@@ -138,7 +134,7 @@ export class EditorService {
                 textureUrl: 'assets/tiles/health_sanctuary.png',
                 name: 'Outil sanctuaire de santé',
                 description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxSanctuaries,
+                maxInstances: this.mapConfig.maxSanctuaries,
                 tileSize: 2,
                 type: ObjectToolType.HealthSanctuary,
             },
@@ -146,7 +142,7 @@ export class EditorService {
                 textureUrl: 'assets/tiles/combat_sanctuary.png',
                 name: 'Outil sanctuaire de combat',
                 description: "Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.settings.mapSize[this.gameMap.mapSize].maxSanctuaries,
+                maxInstances: this.mapConfig.maxSanctuaries,
                 tileSize: 2,
                 type: ObjectToolType.CombatSanctuary,
             },
@@ -200,8 +196,8 @@ export class EditorService {
         return this.gameMap;
     }
 
-    getSettings(): Settings {
-        return this.settings;
+    getMapConfig(): MapSizeSetting {
+        return this.mapConfig;
     }
 
     updateGameMap(map: GameMap): void {

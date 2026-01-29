@@ -3,10 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
 import { TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor/editor.service';
+import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Settings } from '@common/interface/settings.interface';
 
 const WIDTH = 800;
 const HEIGHT = 800;
@@ -40,15 +40,10 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private objectTextures: Map<ObjectToolType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
 
-    private settings: Settings;
-
     ngAfterViewInit(): void {
         this.context = this.canvas.nativeElement.getContext('2d');
 
-        const initialGameMap = this.editorService.getGameMap();
-        this.settings = this.editorService.getSettings();
-
-        this.gridSize = this.settings.mapSize[initialGameMap.mapSize].size;
+        this.gridSize = this.editorService.getMapConfig().size;
         this.tilePixelDimension = this.width / this.gridSize;
 
         this.loadTextures().then(() => this.onTexturesLoaded());
@@ -206,8 +201,8 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     getPreviewImage(): string {
         const scaledCanvas = document.createElement('canvas');
-        scaledCanvas.width = this.settings.preview.size;
-        scaledCanvas.height = this.settings.preview.size;
+        scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
+        scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
 
         const scaledContext = scaledCanvas.getContext('2d');
 
@@ -216,7 +211,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
             scaledContext.drawImage(this.canvas.nativeElement, 0, 0, scaledCanvas.width, scaledCanvas.height);
         }
 
-        const base64Image = scaledCanvas.toDataURL(this.settings.preview.type, this.settings.preview.quality);
+        const base64Image = scaledCanvas.toDataURL(PREVIEW_IMAGE_CONFIG.type, PREVIEW_IMAGE_CONFIG.quality);
         scaledCanvas.remove();
 
         return base64Image;
