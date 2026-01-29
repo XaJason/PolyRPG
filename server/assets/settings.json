@@ -3,19 +3,19 @@
     "10x10": {
       "name": "Small",
       "size": 10,
-      "maxStartPoints": 4,
-      "maxSanctuaries": 2
+      "maxStartPoints": 2,
+      "maxSanctuaries": 1
     },
     "15x15": {
       "name": "Medium",
       "size": 15,
-      "maxStartPoints": 6,
-      "maxSanctuaries": 3
+      "maxStartPoints": 4,
+      "maxSanctuaries":2
     },
     "20x20": {
       "name": "Large",
       "size": 20,
-      "maxStartPoints": 8,
+      "maxStartPoints": 6,
       "maxSanctuaries": 4
     }
   },

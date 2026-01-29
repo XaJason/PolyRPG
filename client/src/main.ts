@@ -20,9 +20,9 @@ const routes: Routes = [
     { path: 'home', component: MainPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'admin', component: AdminPageComponent },
-    { path: 'player', component: PlayerCreationComponent},
-    { path: 'new-game', component: GameCreationComponent},
-    { path: 'lobby', component : GameLobbyComponent},
+    { path: 'player', component: PlayerCreationComponent },
+    { path: 'new-game', component: GameCreationComponent },
+    { path: 'lobby', component: GameLobbyComponent },
     { path: '**', redirectTo: '/home' },
 ];
 
