@@ -1,5 +1,7 @@
+import { Signal } from '@angular/core';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -27,6 +29,8 @@ export class ToolBox {
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
         for (const tile of terrainTiles) {
+            if (tile.type === DEFAULT_TILE_TYPE) continue;
+
             let tool: TerrainTool;
 
             if (tile.type === TileType.DOOR) {
@@ -120,44 +124,53 @@ export class ToolBox {
         return this.terrainTools;
     }
 
-    setActiveTerrainTool(index: number) {
-        if (index < this.terrainTools.length) {
-            if (this.activeTool !== null) {
-                if (this.activeTool === this.terrainTools.at(index)) {
-                    this.activeTool?.setActive(false);
-                    this.activeTool = null;
-                    return;
-                }
-
-                this.activeTool?.setActive(false);
+    private attemptToSetTool(tool: EditorTool): boolean {
+        if (this.activeTool !== null) {
+            if (this.activeTool === tool) {
+                this.activeTool.setActive(false);
+                this.activeTool = null;
+                return false;
             }
 
-            this.terrainTools.at(index)?.setActive(true);
-            this.activeTool = this.terrainTools.at(index) ?? null;
+            this.activeTool.setActive(false);
         }
+
+        return true;
+    }
+
+    setActiveTerrainTool(tileType: TileType) {
+        const tool = this.terrainTools.find((type) => type.getType() === tileType);
+        if (!tool) return;
+
+        if (this.attemptToSetTool(tool)) {
+            tool.setActive(true);
+            this.activeTool = tool;
+        }
+    }
+
+    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
+        return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
 
     getObjectTools(): ObjectTool[] {
         return this.objectTools;
     }
 
-    setActiveObjectTool(index: number) {
-        if (index < this.objectTools.length) {
-            if (this.activeTool !== null) {
-                if (this.activeTool === this.objectTools.at(index)) {
-                    this.activeTool?.setActive(false);
-                    this.activeTool = null;
-                    return;
-                }
+    setActiveObjectTool(objectType: ObjectToolType) {
+        const tool = this.objectTools.find((type) => type.getType() === objectType);
+        if (!tool) return;
 
-                this.activeTool?.setActive(false);
-            }
-
-            const newTool = this.objectTools.at(index);
-            if (newTool !== undefined && newTool?.remainingObjectsCount() > 0) {
-                newTool.setActive(true);
-                this.activeTool = newTool;
-            }
+        if (this.attemptToSetTool(tool) && tool.remainingObjectsCount() > 0) {
+            tool.setActive(true);
+            this.activeTool = tool;
         }
+    }
+
+    getObjectToolActive(objectType: ObjectToolType): Signal<boolean> | undefined {
+        return this.objectTools.find((type) => type.getType() === objectType)?.isActive();
+    }
+
+    getObjectToolRemainingCount(objectType: ObjectToolType): Signal<number> | undefined {
+        return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
     }
 }

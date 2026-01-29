@@ -8,22 +8,22 @@
 
         <span class="small-border capsule" id="toolbar">
             <span class="tile-tools">
-                @for (tile of editorService.getTerrainTiles(); track $index) {
+                @for (tile of editorService.getTerrainTiles(); track tile.type) { @if(tile.type !== defaultTileType) {
                 <app-editor-tool-button
                     [tile]="tile"
-                    [isActive]="editorService.getTerrainToolActive($index)"
+                    [isActive]="editorService.getTerrainToolActive(tile.type)"
                     [remainingCount]="undefined"
-                    (toolClicked)="editorService.selectTerrainTool($index)"
+                    (toolClicked)="editorService.selectTerrainTool(tile.type)"
                 ></app-editor-tool-button>
-                }
+                }}
             </span>
             <span class="object-tools">
-                @for (tile of editorService.getObjectTiles(); track $index) {
+                @for (tile of editorService.getObjectTiles(); track tile.type) {
                 <app-editor-tool-button
                     [tile]="tile"
-                    [isActive]="editorService.getObjectToolActive($index)"
-                    [remainingCount]="editorService.getObjectToolRemainingCount($index)"
-                    (toolClicked)="editorService.selectObjectTool($index)"
+                    [isActive]="editorService.getObjectToolActive(tile.type)"
+                    [remainingCount]="editorService.getObjectToolRemainingCount(tile.type)"
+                    (toolClicked)="editorService.selectObjectTool(tile.type)"
                 ></app-editor-tool-button>
                 }
             </span>

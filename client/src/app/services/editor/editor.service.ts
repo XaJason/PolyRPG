@@ -164,28 +164,28 @@ export class EditorService {
         return this.terrainTiles;
     }
 
-    setActiveTerrainTool(index: number): void {
-        this.toolBox.setActiveTerrainTool(index);
+    setActiveTerrainTool(tileType: TileType): void {
+        this.toolBox.setActiveTerrainTool(tileType);
     }
 
-    getTerrainToolActive(index: number): Signal<boolean> | undefined {
-        return this.toolBox.getTerrainTools().at(index)?.isActive();
+    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
+        return this.toolBox.getTerrainToolActive(tileType);
     }
 
     getObjectTiles(): ObjectTile[] {
         return this.objectTiles;
     }
 
-    setActiveObjectTool(index: number): void {
-        this.toolBox.setActiveObjectTool(index);
+    setActiveObjectTool(objectType: ObjectToolType): void {
+        this.toolBox.setActiveObjectTool(objectType);
     }
 
-    getObjectToolActive(index: number): Signal<boolean> | undefined {
-        return this.toolBox.getObjectTools().at(index)?.isActive();
+    getObjectToolActive(objectType: ObjectToolType): Signal<boolean> | undefined {
+        return this.toolBox.getObjectToolActive(objectType);
     }
 
-    getObjectToolRemainingCount(index: number): Signal<number> | undefined {
-        return this.toolBox.getObjectTools().at(index)?.remainingObjectsCount;
+    getObjectToolRemainingCount(objectType: ObjectToolType): Signal<number> | undefined {
+        return this.toolBox.getObjectToolRemainingCount(objectType);
     }
 
     getGameMap$(): Observable<GameMap> {
@@ -205,12 +205,12 @@ export class EditorService {
         this.gameMapSubject.next(this.gameMap);
     }
 
-    selectTerrainTool(index: number) {
-        this.toolBox.setActiveTerrainTool(index);
+    selectTerrainTool(tileType: TileType) {
+        this.toolBox.setActiveTerrainTool(tileType);
     }
 
-    selectObjectTool(index: number) {
-        this.toolBox.setActiveObjectTool(index);
+    selectObjectTool(objectType: ObjectToolType) {
+        this.toolBox.setActiveObjectTool(objectType);
     }
 
     private leftClick(point: Coordinate, fromDrag: boolean) {
