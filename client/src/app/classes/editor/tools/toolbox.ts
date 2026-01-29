@@ -150,8 +150,11 @@ export class ToolBox {
                 this.activeTool?.setActive(false);
             }
 
-            this.objectTools.at(index)?.setActive(true);
-            this.activeTool = this.objectTools.at(index) ?? null;
+            const newTool = this.objectTools.at(index);
+            if (newTool !== undefined && newTool?.remainingObjectsCount() > 0) {
+                newTool.setActive(true);
+                this.activeTool = newTool;
+            }
         }
     }
 }

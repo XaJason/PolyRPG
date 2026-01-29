@@ -7,8 +7,6 @@ export abstract class TerrainTool extends EditorTool {
     constructor(protected terrainTile: TerrainTile) {
         super(terrainTile);
     }
-
-    abstract placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult];
 }
 
 export class DefaultTerrainTool extends TerrainTool {

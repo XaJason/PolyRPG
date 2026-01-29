@@ -1,4 +1,4 @@
-import { Signal, signal, WritableSignal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { ObjectTile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -6,8 +6,8 @@ import { Observable, Subscription } from 'rxjs';
 import { EditorTool, ToolResult } from './tool';
 
 export abstract class ObjectTool extends EditorTool {
-    protected remainingObjectsCount: number = 0;
-    private remainingObjectsCountSignal: WritableSignal<number> = signal(0);
+    private remainingObjects: WritableSignal<number> = signal(0);
+    readonly remainingObjectsCount = this.remainingObjects.asReadonly();
 
     private gameMapSubscription: Subscription;
 
@@ -25,7 +25,7 @@ export abstract class ObjectTool extends EditorTool {
     }
 
     placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (this.remainingObjectsCount <= 0) return [map, ToolResult.IMPOSSIBLE];
+        if (this.remainingObjectsCount() <= 0) return [map, ToolResult.IMPOSSIBLE];
         if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize())
             return [map, ToolResult.IMPOSSIBLE];
 
@@ -58,6 +58,7 @@ export abstract class ObjectTool extends EditorTool {
         return this.findObjectWithin(map, startPoint, endPoint) !== -1;
     }
 
+    // TODO: Fix
     private findObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): number {
         for (let i = startPoint.x - this.getTileSize() + 1; i <= endPoint.x; i++) {
             for (let j = startPoint.y - this.getTileSize() + 1; j <= endPoint.y; j++) {
@@ -75,12 +76,7 @@ export abstract class ObjectTool extends EditorTool {
 
     private recalculateRemainingCount(map: GameMap): void {
         const placedCount = this.getObjectCoordinates(map).length;
-        this.remainingObjectsCount = this.objectTile.maxInstances - placedCount;
-        this.remainingObjectsCountSignal.set(this.remainingObjectsCount);
-    }
-
-    getRemainingObjectsCount(): Signal<number> {
-        return this.remainingObjectsCountSignal.asReadonly();
+        this.remainingObjects.set(this.objectTile.maxInstances - placedCount);
     }
 }
 

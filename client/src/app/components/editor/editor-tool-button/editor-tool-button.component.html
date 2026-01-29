@@ -1,0 +1,12 @@
+<button
+    class="tool-button"
+    [class.selected]="isActive ? isActive() : false"
+    [class.disabled]="remainingCount !== undefined && remainingCount() === 0"
+    (click)="onClick()"
+    matTooltip="{{ tile.name }}: {{ tile.description }}"
+>
+    <img [ngSrc]="tile.textureUrl" alt="{{ tile.name }}" width="64" height="64" />
+    @if (remainingCount !== undefined) {
+    <span class="counter-badge" [class.empty]="remainingCount() === 0">{{ remainingCount() }}</span>
+    }
+</button>

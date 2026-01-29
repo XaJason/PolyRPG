@@ -1,0 +1,57 @@
+@use 'colors';
+
+.tool-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    border: 0.25rem solid transparent;
+    border-radius: 0.5rem;
+    background-color: #f5f5f5;
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    &:hover:not(:disabled) {
+        background-color: #e0e0e0;
+    }
+
+    &.selected {
+        border-color: colors.$gradient-start-color;
+    }
+
+    &.disabled {
+        opacity: 0.5;
+
+        &:not(.selected) {
+            cursor: not-allowed;
+        }
+    }
+
+    img {
+        display: block;
+        object-fit: fill;
+    }
+}
+
+.counter-badge {
+    position: absolute;
+    top: -0.625rem;
+    right: -0.625rem;
+    min-width: 1.5rem;
+    height: 1.25rem;
+    padding: 0 0.25rem;
+    border-radius: 1rem;
+    background-color: colors.$gradient-start-color;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+
+    &.empty {
+        background-color: colors.$button-background-color;
+    }
+}

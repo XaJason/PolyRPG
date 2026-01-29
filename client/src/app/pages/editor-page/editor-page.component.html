@@ -8,14 +8,24 @@
 
         <span class="small-border capsule" id="toolbar">
             <span class="tile-tools">
-                <button (click)="this.editorService.selectTerrainTool(0)">Ground</button>
-                <button (click)="this.editorService.selectTerrainTool(1)">Wall</button>
-                <button (click)="this.editorService.selectTerrainTool(2)">Ice</button>
-                <button (click)="this.editorService.selectTerrainTool(3)">Water</button>
+                @for (tile of editorService.getTerrainTiles(); track $index) {
+                <app-editor-tool-button
+                    [tile]="tile"
+                    [isActive]="editorService.getTerrainToolActive($index)"
+                    [remainingCount]="undefined"
+                    (toolClicked)="editorService.selectTerrainTool($index)"
+                ></app-editor-tool-button>
+                }
             </span>
             <span class="object-tools">
-                <button (click)="this.editorService.selectObjectTool(0)">Starting Point</button>
-                <button (click)="this.editorService.selectObjectTool(1)">Flag</button>
+                @for (tile of editorService.getObjectTiles(); track $index) {
+                <app-editor-tool-button
+                    [tile]="tile"
+                    [isActive]="editorService.getObjectToolActive($index)"
+                    [remainingCount]="editorService.getObjectToolRemainingCount($index)"
+                    (toolClicked)="editorService.selectObjectTool($index)"
+                ></app-editor-tool-button>
+                }
             </span>
         </span>
 

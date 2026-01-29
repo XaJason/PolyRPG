@@ -5,6 +5,7 @@ import { MatSnackBar, MatSnackBarHorizontalPosition, MatSnackBarVerticalPosition
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
+import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
 import { EditorPageData } from '@app/interfaces/editor/editor-page-data.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 
@@ -22,7 +23,7 @@ const DURATION = 5000;
 
 @Component({
     selector: 'app-editor-page',
-    imports: [MatIconModule, EditorTileAreaComponent, MatTooltipModule, FormsModule],
+    imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',
 })

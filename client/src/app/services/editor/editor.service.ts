@@ -251,7 +251,7 @@ export class EditorService {
     }
 
     getObjectToolRemainingCount(index: number): Signal<number> | undefined {
-        return this.toolBox.getObjectTools().at(index)?.getRemainingObjectsCount();
+        return this.toolBox.getObjectTools().at(index)?.remainingObjectsCount;
     }
 
     getGameMap$(): Observable<GameMap> {
