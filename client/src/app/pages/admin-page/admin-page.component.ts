@@ -20,7 +20,7 @@ export class AdminPageComponent implements OnInit {
 
     showCreateModal = false;
     selectedType: GameType = GameType.CLASSIC;
-    selectedSize: string = MapSize.Size10x10;
+    selectedSize: MapSize = MapSize.Size10x10;
 
     gameType = GameType;
     mapSize = MapSize;
@@ -88,10 +88,10 @@ export class AdminPageComponent implements OnInit {
         this.showCreateModal = false;
     }
 
-    selectType(type: string): void {
+    selectType(type: GameType): void {
         this.selectedType = type;
     }
-    selectSize(size: string): void {
+    selectSize(size: MapSize): void {
         this.selectedSize = size;
     }
 
