@@ -7,7 +7,6 @@ import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-
 @Component({
     selector: 'app-main-page',
     templateUrl: './main-page.component.html',

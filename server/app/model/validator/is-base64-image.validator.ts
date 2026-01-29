@@ -1,4 +1,9 @@
-import { ValidatorConstraint, ValidatorConstraintInterface, registerDecorator, ValidatorOptions } from 'class-validator';
+import {
+    ValidatorConstraint,
+    ValidatorConstraintInterface,
+    registerDecorator,
+    ValidatorOptions,
+} from 'class-validator';
 
 @ValidatorConstraint({ name: 'IsBase64Image', async: false })
 export class Base64ImageValidator implements ValidatorConstraintInterface {

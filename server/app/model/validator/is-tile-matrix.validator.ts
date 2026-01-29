@@ -1,4 +1,9 @@
-import { registerDecorator, ValidationOptions, ValidatorConstraintInterface, ValidatorConstraint } from 'class-validator';
+import {
+    registerDecorator,
+    ValidationOptions,
+    ValidatorConstraintInterface,
+    ValidatorConstraint,
+} from 'class-validator';
 import { TileType } from '@common/enum/tile-type.enum';
 
 @ValidatorConstraint({ name: 'IsTileMatrix', async: false })

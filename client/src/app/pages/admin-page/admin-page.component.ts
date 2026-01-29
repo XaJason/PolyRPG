@@ -20,7 +20,7 @@ export class AdminPageComponent implements OnInit {
 
     showCreateModal = false;
     selectedType: string = GameType.CLASSIC;
-    selectedSize: string = MapSize.Size10x10;
+    selectedSize: string = MapSize.SIZE_10X10;
 
     gameType = GameType;
     mapSize = MapSize;
