@@ -57,6 +57,7 @@ export class EditorService {
     private readonly baseUrl: string = environment.serverUrl;
     private readonly storedMapKey: string = 'initialMap';
 
+    // TODO: Eventually replace to a signal, as that would likely be more elegant
     private gameMap: GameMap;
     private gameMapSubject: BehaviorSubject<GameMap>;
     gameMap$: Observable<GameMap>;
@@ -282,13 +283,13 @@ export class EditorService {
     }
 
     leftClick(point: Coordinate, fromDrag: boolean) {
-        const [updatedMap, result] = this.toolBox.placeTile(this.gameMap, point, fromDrag);
-        if (result === ToolResult.OK) this.updateGameMap(updatedMap);
+        const result = this.toolBox.placeTile(this.gameMap, point, fromDrag);
+        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
     }
 
     rightClick(point: Coordinate, isShiftDown: boolean) {
-        const [updatedMap, result] = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
-        if (result === ToolResult.OK) this.updateGameMap(updatedMap);
+        const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
+        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
     }
 
     sendMap(): Observable<Message> {

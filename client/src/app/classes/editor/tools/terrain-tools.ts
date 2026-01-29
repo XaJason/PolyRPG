@@ -10,14 +10,14 @@ export abstract class TerrainTool extends EditorTool {
 }
 
 export class DefaultTerrainTool extends TerrainTool {
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    placeTile(map: GameMap, point: Coordinate): ToolResult {
         map.tiles[point.y][point.x] = this.terrainTile.type;
-        return [map, ToolResult.OK];
+        return ToolResult.OK;
     }
 }
 
 export class DoorTool extends TerrainTool {
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    placeTile(map: GameMap, point: Coordinate): ToolResult {
         if (map.tiles[point.y][point.x] === this.terrainTile.type) {
             // Closed door -> Open door
             if (this.terrainTile.alternateType !== undefined) map.tiles[point.y][point.x] = this.terrainTile.alternateType;
@@ -26,6 +26,6 @@ export class DoorTool extends TerrainTool {
             map.tiles[point.y][point.x] = this.terrainTile.type;
             // }
         }
-        return [map, ToolResult.OK];
+        return ToolResult.OK;
     }
 }

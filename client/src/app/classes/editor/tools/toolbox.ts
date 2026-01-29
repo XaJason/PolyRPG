@@ -70,45 +70,41 @@ export class ToolBox {
         return false;
     }
 
-    placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): [GameMap, ToolResult] {
-        if (!this.activeTool) return [map, ToolResult.UNCHANGED];
+    placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): ToolResult {
+        if (!this.activeTool) return ToolResult.UNCHANGED;
         if (this.objectTools.includes(this.activeTool as ObjectTool)) {
-            if (fromDrag) return [map, ToolResult.UNCHANGED];
+            if (fromDrag) return ToolResult.UNCHANGED;
             if (this.isObjectOverlapping(map, point)) {
-                return [map, ToolResult.IMPOSSIBLE];
+                return ToolResult.IMPOSSIBLE;
             }
         }
 
         if (this.activeTool) return this.activeTool.placeTile(map, point);
-        else return [map, ToolResult.UNCHANGED];
+        else return ToolResult.UNCHANGED;
     }
 
-    private removeTerrain(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (map.tiles[point.y][point.x] === this.defaultTerrain) return [map, ToolResult.UNCHANGED];
+    private removeTerrain(map: GameMap, point: Coordinate): ToolResult {
+        if (map.tiles[point.y][point.x] === this.defaultTerrain) return ToolResult.UNCHANGED;
 
-        const modifiedMap = map;
+        map.tiles[point.y][point.x] = this.defaultTerrain;
 
-        modifiedMap.tiles[point.y][point.x] = this.defaultTerrain;
-
-        return [modifiedMap, ToolResult.OK];
+        return ToolResult.OK;
     }
 
-    private removeObject(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    private removeObject(map: GameMap, point: Coordinate): ToolResult {
         let modified = false;
-        let modifiedMap = map;
 
         for (const tool of this.objectTools) {
-            let result;
-            [modifiedMap, result] = tool.removeTile(modifiedMap, point);
+            const result = tool.removeTile(map, point);
             if (!modified && result === ToolResult.OK) {
                 modified = true;
             }
         }
 
-        return [modifiedMap, modified ? ToolResult.OK : ToolResult.UNCHANGED];
+        return modified ? ToolResult.OK : ToolResult.UNCHANGED;
     }
 
-    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): [GameMap, ToolResult] {
+    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
         if (isShiftDown) return this.removeObject(map, point);
         else return this.removeTerrain(map, point);
     }

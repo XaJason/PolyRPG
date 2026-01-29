@@ -24,26 +24,28 @@ export abstract class ObjectTool extends EditorTool {
         this.gameMapSubscription.unsubscribe();
     }
 
-    placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
-        if (this.remainingObjectsCount() <= 0) return [map, ToolResult.IMPOSSIBLE];
-        if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize())
-            return [map, ToolResult.IMPOSSIBLE];
+    placeTile(map: GameMap, point: Coordinate): ToolResult {
+        if (this.remainingObjectsCount() <= 0) return ToolResult.IMPOSSIBLE;
+        if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.IMPOSSIBLE;
 
         const objects = this.getObjectCoordinates(map);
         objects.push(point);
 
-        return [this.setObjectCoordinates(map, objects), ToolResult.OK];
+        this.setObjectCoordinates(map, objects);
+        return ToolResult.OK;
     }
 
-    removeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult] {
+    removeTile(map: GameMap, point: Coordinate): ToolResult {
         const overlappingIndex = this.findObjectWithin(map, point, point);
 
         if (overlappingIndex === -1) {
-            return [map, ToolResult.UNCHANGED];
+            return ToolResult.UNCHANGED;
         } else {
             const clearedObjects = this.getObjectCoordinates(map);
             clearedObjects.splice(overlappingIndex, 1);
-            return [this.setObjectCoordinates(map, clearedObjects), ToolResult.OK];
+
+            this.setObjectCoordinates(map, clearedObjects);
+            return ToolResult.OK;
         }
     }
 

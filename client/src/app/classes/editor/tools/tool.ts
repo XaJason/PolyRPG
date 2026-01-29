@@ -14,7 +14,7 @@ export abstract class EditorTool {
 
     constructor(private tile: Tile) {}
 
-    abstract placeTile(map: GameMap, point: Coordinate): [GameMap, ToolResult];
+    abstract placeTile(map: GameMap, point: Coordinate): ToolResult;
 
     setActive(state: boolean): void {
         this.activeSignal.set(state);
