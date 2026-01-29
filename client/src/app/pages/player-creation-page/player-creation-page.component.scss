@@ -1,40 +1,7 @@
 /* AI USE DECLARATION */
 /* The style of this page was made with the help of Claude */
 
-.main-container {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(135deg, #9e6a6a 0%, #772828 100%);
-    color: white;
-    padding: 0.75rem;
-    position: relative;
-    font-family: 'Quicksand', sans-serif;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-.home-icon-container {
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
-    z-index: 10;
-}
-
-.home-icon {
-    width: 40px;
-    height: 40px;
-    cursor: pointer;
-    transition:
-        transform 0.3s ease,
-        filter 0.3s ease;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
-
-.home-icon:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
-}
+@import '../../shared-styles';
 
 .content-wrapper {
     display: grid;
@@ -45,7 +12,6 @@
     box-sizing: border-box;
 }
 
-/* LEFT COLUMN: Stats and Controls */
 .stats-controls-container {
     display: flex;
     flex-direction: column;
@@ -303,7 +269,6 @@
     font-style: italic;
 }
 
-/* RIGHT COLUMN: Avatar Grid 4x3 */
 .avatar-grid-container {
     display: flex;
     align-items: center;

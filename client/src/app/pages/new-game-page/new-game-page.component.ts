@@ -10,7 +10,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     standalone: true,
     imports: [CommonModule, MatIconModule],
     templateUrl: './new-game-page.component.html',
-    styleUrls: ['./new-game-page.component.css'],
+    styleUrls: ['./new-game-page.component.scss'],
 })
 export class GameCreationComponent implements OnInit {
     hoveredGame: string | null = null;
@@ -45,10 +45,6 @@ export class GameCreationComponent implements OnInit {
                 },
             });
         }
-    }
-
-    loadImage(gameId: string): string {
-        return this.availableGames.get(gameId) || '';
     }
 
     goToHome(): void {
