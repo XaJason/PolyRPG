@@ -64,7 +64,14 @@ export class ToolBox {
 
     private isObjectOverlapping(map: GameMap, point: Coordinate): boolean {
         for (const tool of this.objectTools) {
-            if (tool.containsObjectWithin(map, point, { x: point.x + tool.getTileSize() - 1, y: point.y + tool.getTileSize() - 1 })) return true;
+            const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+            if (
+                tool.containsObjectWithin(map, point, {
+                    x: point.x + activeObjectTool.getTileSize() - 1,
+                    y: point.y + activeObjectTool.getTileSize() - 1,
+                })
+            )
+                return true;
         }
 
         return false;
