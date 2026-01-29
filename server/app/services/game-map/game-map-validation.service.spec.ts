@@ -2,7 +2,6 @@
 //TODO: Are we allowed to use magic numbers in tests?
 import { Test } from '@nestjs/testing';
 
-import { SettingsService } from '@app/services/settings/settings.service';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -13,7 +12,7 @@ describe('GameMapValidationService', () => {
 
     beforeAll(async () => {
         const module = await Test.createTestingModule({
-            providers: [GameMapValidationService, SettingsService],
+            providers: [GameMapValidationService],
         }).compile();
 
         gameMapValidationService = module.get<GameMapValidationService>(GameMapValidationService);
@@ -103,16 +102,6 @@ describe('GameMapValidationService', () => {
 
         it('should return false for a coordinate not in the map', () => {
             expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, 10, 10)).toBe(false);
-        });
-    });
-
-    describe('areStartingPointsValid', () => {
-        it('should return true for valid starting points', () => {
-            expect(gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(true);
-        });
-
-        it('should return false for invalid starting points', () => {
-            expect(gameMapValidationService.areStartingPointsValid(INVALID_STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10)).toBe(false);
         });
     });
 

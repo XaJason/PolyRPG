@@ -1,5 +1,5 @@
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { SettingsService } from '@app/services/settings/settings.service';
+import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -8,8 +8,6 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class GameMapValidationService {
     private readonly minimalLandTileRatio = 0.5;
-
-    constructor(private readonly settingsService: SettingsService) {}
 
     /**Error messages in French because they're used directly in the frontend */
     validateGameMap(gameMap: CreateGameMapDto): string[] {
@@ -28,7 +26,7 @@ export class GameMapValidationService {
         }
 
         if (!this.checkStartingPointsCount(gameMap.startPoints, gameMap.mapSize)) {
-            errors.push('Les ' + this.settingsService.getMaxStartPoints(gameMap.mapSize) + ' points de départ devraient être placés.');
+            errors.push('Les ' + MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints + ' points de départ devraient être placés.');
         }
 
         if (!this.areStartingPointsOnTerrain(gameMap.startPoints, gameMap.tiles)) {
@@ -36,7 +34,6 @@ export class GameMapValidationService {
         }
         return errors;
     }
-
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
@@ -61,7 +58,7 @@ export class GameMapValidationService {
     }
 
     checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
-        const startingPointsCount = this.settingsService.getMaxStartPoints(mapSize);
+        const startingPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartingPointKeys = new Set<string>();
 

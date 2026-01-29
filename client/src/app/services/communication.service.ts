@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Message } from '@common/interface/message.interface';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '@env/environment';
 
 @Injectable({
     providedIn: 'root',
