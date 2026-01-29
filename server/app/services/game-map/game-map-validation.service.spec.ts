@@ -2,9 +2,10 @@
 //TODO: Are we allowed to use magic numbers in tests?
 import { Test } from '@nestjs/testing';
 
-import { MapSize } from '@app/model/enum/map-size.enum';
-import { TileTypes } from '@app/model/enum/tile-types.enum';
-import { Coordinate } from '@app/model/type/coordinate.type';
+import { SettingsService } from '@app/services/settings/settings.service';
+import { MapSize } from '@common/enum/map-size.enum';
+import { TileType } from '@common/enum/tile-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMapValidationService } from './game-map-validation.service';
 
 describe('GameMapValidationService', () => {
@@ -12,18 +13,10 @@ describe('GameMapValidationService', () => {
 
     beforeAll(async () => {
         const module = await Test.createTestingModule({
-            providers: [GameMapValidationService],
+            providers: [GameMapValidationService, SettingsService],
         }).compile();
 
         gameMapValidationService = module.get<GameMapValidationService>(GameMapValidationService);
-    });
-
-    beforeEach(async () => {
-        jest.restoreAllMocks();
-    });
-
-    it('should be defined', () => {
-        expect(gameMapValidationService).toBeDefined();
     });
 
     describe('isGameMapDescriptionValid', () => {
@@ -56,36 +49,36 @@ describe('GameMapValidationService', () => {
 
     describe('isLandTile', () => {
         it('should return false for an empty tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.EMPTY)).toBe(false);
+            expect(gameMapValidationService.isLandTile(TileType.EMPTY)).toBe(false);
         });
 
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.GROUND)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.GROUND)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.WALL)).toBe(false);
+            expect(gameMapValidationService.isLandTile(TileType.WALL)).toBe(false);
         });
         it('should return false for a door tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.DOOR)).toBe(false);
+            expect(gameMapValidationService.isLandTile(TileType.DOOR)).toBe(false);
         });
 
         it('should return true for an ice tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.ICE)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.ICE)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isLandTile(TileTypes.WATER)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.WATER)).toBe(true);
         });
     });
 
     describe('checkStartingPointsCount', () => {
         it('should return true if all starting points have been placed', () => {
-            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.Size10x10)).toBe(true);
+            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.SIZE_10X10)).toBe(true);
         });
 
         it('should return false if there are still starting points to be placed', () => {
-            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.Size15x15)).toBe(false);
+            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.SIZE_15X15)).toBe(false);
         });
     });
 
@@ -118,40 +111,44 @@ describe('GameMapValidationService', () => {
     describe('areStartingPointsValid', () => {
         it('should return true for valid starting points', () => {
             expect(
-                gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.Size10x10),
+                gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.SIZE_10X10),
             ).toBe(true);
         });
 
         it('should return false for invalid starting points', () => {
             expect(
-                gameMapValidationService.areStartingPointsValid(INVALID_STARTING_POINTS, GROUND_MAP, MapSize.Size10x10),
+                gameMapValidationService.areStartingPointsValid(
+                    INVALID_STARTING_POINTS,
+                    GROUND_MAP,
+                    MapSize.SIZE_10X10,
+                ),
             ).toBe(false);
         });
     });
 
     describe('isPassableTile', () => {
         it('should return false for an empty tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.EMPTY)).toBe(false);
+            expect(gameMapValidationService.isPassableTile(TileType.EMPTY)).toBe(false);
         });
 
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.GROUND)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.GROUND)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.WALL)).toBe(false);
+            expect(gameMapValidationService.isPassableTile(TileType.WALL)).toBe(false);
         });
 
         it('should return true for a door tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.DOOR)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.DOOR)).toBe(true);
         });
 
         it('should return true for a ice tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.ICE)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.ICE)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileTypes.WATER)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.WATER)).toBe(true);
         });
     });
 
@@ -173,7 +170,7 @@ describe('GameMapValidationService', () => {
         });
     });
 
-    const WALL_MAP: TileTypes[][] = [
+    const WALL_MAP: TileType[][] = [
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -186,7 +183,7 @@ describe('GameMapValidationService', () => {
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     ];
 
-    const GROUND_MAP: TileTypes[][] = [
+    const GROUND_MAP: TileType[][] = [
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -199,7 +196,7 @@ describe('GameMapValidationService', () => {
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     ];
 
-    const HALF_LAND_MAP: TileTypes[][] = [
+    const HALF_LAND_MAP: TileType[][] = [
         [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
         [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
         [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
@@ -212,7 +209,7 @@ describe('GameMapValidationService', () => {
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     ];
 
-    const DISCONNECTED_MAP: TileTypes[][] = [
+    const DISCONNECTED_MAP: TileType[][] = [
         [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
         [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
         [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],

@@ -17,7 +17,9 @@ describe('MainPageComponent', () => {
     beforeEach(async () => {
         communicationServiceSpy = jasmine.createSpyObj('ExampleService', ['basicGet', 'basicPost']);
         communicationServiceSpy.basicGet.and.returnValue(of({ title: '', body: '' }));
-        communicationServiceSpy.basicPost.and.returnValue(of(new HttpResponse<string>({ status: 201, statusText: 'Created' })));
+        communicationServiceSpy.basicPost.and.returnValue(
+            of(new HttpResponse<string>({ status: 201, statusText: 'Created' })),
+        );
 
         await TestBed.configureTestingModule({
             imports: [MainPageComponent],

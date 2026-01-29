@@ -1,17 +1,19 @@
-import { MAP_SIZE_REQUIREMENTS, MapSize } from '@app/model/enum/map-size.enum';
-import { TileTypes } from '@app/model/enum/tile-types.enum';
-import { Coordinate } from '@app/model/type/coordinate.type';
+import { SettingsService } from '@app/services/settings/settings.service';
+import { MapSize } from '@common/enum/map-size.enum';
+import { TileType } from '@common/enum/tile-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
+    constructor(private readonly settingsService: SettingsService) {}
+
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
-        // Generated with GitHub Copilot Agent (GPT-4o mini)
+        // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
-    // TODO: fetch total tile count directly instead of counting and use getLandTileCount
-    isGameMapSurfaceRatioValid(gameMap: TileTypes[][]): boolean {
+    isGameMapSurfaceRatioValid(gameMap: TileType[][]): boolean {
         const minimalLandTileRatio = 0.5;
         let totalTileCount = 0;
         let landTileCount = 0;
@@ -26,24 +28,23 @@ export class GameMapValidationService {
         return landTileCount / totalTileCount > minimalLandTileRatio;
     }
 
-    isLandTile(tile: TileTypes): boolean {
-        return tile === TileTypes.GROUND || tile === TileTypes.ICE || tile === TileTypes.WATER;
+    isLandTile(tile: TileType): boolean {
+        return tile === TileType.GROUND || tile === TileType.ICE || tile === TileType.WATER;
     }
 
     checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
-        const startingPointsCount = MAP_SIZE_REQUIREMENTS[mapSize];
+        const startingPointsCount = this.settingsService.getMaxStartPoints(mapSize);
 
         const uniqueStartingPointKeys = new Set<string>();
 
         for (const startingPoint of startingPoints) {
-            const key = `${startingPoint.x},${startingPoint.y}`;
-            uniqueStartingPointKeys.add(key);
+            uniqueStartingPointKeys.add(`${startingPoint.x},${startingPoint.y}`);
         }
 
         return uniqueStartingPointKeys.size === startingPointsCount;
     }
 
-    areStartingPointsOnTerrain(startingPoints: Coordinate[], gameMap: TileTypes[][]): boolean {
+    areStartingPointsOnTerrain(startingPoints: Coordinate[], gameMap: TileType[][]): boolean {
         for (const startingPoint of startingPoints) {
             const isStartingPointInMap = this.isCoordinateInMap(gameMap, startingPoint.y, startingPoint.x);
             if (!isStartingPointInMap) {
@@ -57,23 +58,23 @@ export class GameMapValidationService {
         return true;
     }
 
-    isCoordinateInMap(gameMap: TileTypes[][], row: number, col: number): boolean {
+    isCoordinateInMap(gameMap: TileType[][], row: number, col: number): boolean {
         return row >= 0 && row < gameMap.length && col >= 0 && col < gameMap[row].length;
     }
 
-    areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileTypes[][], mapSize: MapSize): boolean {
+    areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileType[][], mapSize: MapSize): boolean {
         return (
             this.checkStartingPointsCount(startingPoints, mapSize) &&
             this.areStartingPointsOnTerrain(startingPoints, gameMap)
         );
     }
 
-    isPassableTile(tile: TileTypes): boolean {
-        return tile !== TileTypes.EMPTY && tile !== TileTypes.WALL;
+    isPassableTile(tile: TileType): boolean {
+        return tile !== TileType.EMPTY && tile !== TileType.WALL;
     }
 
-    // Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
-    isGameMapConnected(gameMap: TileTypes[][]): boolean {
+    // AI Declaration: Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
+    isGameMapConnected(gameMap: TileType[][]): boolean {
         let firstLandTile: Coordinate | null = null;
         let totalLandTileCount = 0;
 
@@ -105,8 +106,7 @@ export class GameMapValidationService {
         ];
 
         while (queue.length > 0) {
-            const current = queue.shift();
-            if (!current) break;
+            const current = queue.shift() as Coordinate;
             const currentTile = gameMap[current.y][current.x];
 
             if (this.isLandTile(currentTile)) {

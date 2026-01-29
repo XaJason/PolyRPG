@@ -7,7 +7,10 @@
         <div class="avatar-display">
             @if (currentStats.avatarNumber) {
             <div class="selected-avatar-container">
-                <img [src]="'assets/avatars/full/avatar' + currentStats.avatarNumber + '.png'" class="selected-avatar-image" />
+                <img
+                    [src]="'assets/avatars/full/avatar' + currentStats.avatarNumber + '.png'"
+                    class="selected-avatar-image"
+                />
             </div>
             } @else {
             <div class="no-avatar-selected">
@@ -68,7 +71,11 @@
                     </div>
 
                     <div class="stat-row">
-                        <div class="stat-icon-container" matTooltip="{{ statDescriptions.health }}" matTooltipPosition="right">
+                        <div
+                            class="stat-icon-container"
+                            matTooltip="{{ statDescriptions.health }}"
+                            matTooltipPosition="right"
+                        >
                             <img src="assets/icons/attack.svg" class="stat-icon" />
                         </div>
                         <div class="stat-cubes">
@@ -79,7 +86,11 @@
                     </div>
 
                     <div class="stat-row">
-                        <div class="stat-icon-container" matTooltip="{{ statDescriptions.defense }}" matTooltipPosition="right">
+                        <div
+                            class="stat-icon-container"
+                            matTooltip="{{ statDescriptions.defense }}"
+                            matTooltipPosition="right"
+                        >
                             <img src="assets/icons/defense.svg" class="stat-icon" />
                         </div>
                         <div class="stat-cubes">
@@ -119,7 +130,11 @@
         <div class="avatar-grid">
             <div class="avatar-row">
                 @for (avatarId of avatars.slice(0, 6); track avatarId) {
-                <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
+                <div
+                    class="avatar-item"
+                    [class.selected]="currentStats.avatarNumber === avatarId"
+                    (click)="selectAvatar(avatarId)"
+                >
                     <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
                 </div>
                 }
@@ -127,7 +142,11 @@
 
             <div class="avatar-row">
                 @for (avatarId of avatars.slice(6, 12); track avatarId) {
-                <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
+                <div
+                    class="avatar-item"
+                    [class.selected]="currentStats.avatarNumber === avatarId"
+                    (click)="selectAvatar(avatarId)"
+                >
                     <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
                 </div>
                 }
