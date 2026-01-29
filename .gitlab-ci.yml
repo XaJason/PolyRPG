@@ -215,8 +215,13 @@ deploy:server:
                 git fetch --all
                 git checkout ${CI_COMMIT_SHA}
 
-                # Build the project
+                # Navigate to server directory
                 cd server
+
+                # Create .env file
+                echo '${EC2_ENV}' > .env
+
+                # Build the project
                 npm ci
                 npm run build
 
