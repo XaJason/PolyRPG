@@ -273,6 +273,8 @@ export class EditorService {
                     this.gameMap.id = response.id;
                     this.updateGameMap(this.gameMap);
 
+                    this.setCreatingNewLevel(false);
+
                     return this.sendPreview(previewImage);
                 }),
                 catchError((err) => {
