@@ -5,6 +5,7 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { getErrorMessage, getErrorResponseCode } from '@app/utils/error-handler.util';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
@@ -65,8 +66,8 @@ export class GameMapController {
 
             response.status(HttpStatus.OK).json(gameMaps);
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -88,10 +89,8 @@ export class GameMapController {
             const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
             response.status(HttpStatus.OK).json(templateMap);
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -115,8 +114,8 @@ export class GameMapController {
             }
             response.status(HttpStatus.OK).json(gameMap);
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -139,11 +138,8 @@ export class GameMapController {
             const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
             response.status(HttpStatus.CREATED).json({ id: newGameMapId });
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (message.includes('already exists')) httpStatusCode = HttpStatus.CONFLICT;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -162,10 +158,8 @@ export class GameMapController {
             await this.gameMapService.deleteGameMap(id);
             response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (message.includes('Could not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -188,11 +182,8 @@ export class GameMapController {
             await this.gameMapService.modifyGameMap(updateGameMapDto);
             response.status(HttpStatus.OK).send();
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (message.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -214,11 +205,8 @@ export class GameMapController {
             await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
             response.status(HttpStatus.CREATED).send();
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-            if (message.includes('invalid')) httpStatusCode = HttpStatus.BAD_REQUEST;
-            else if (message.includes('not find')) httpStatusCode = HttpStatus.NOT_FOUND;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 
@@ -238,10 +226,8 @@ export class GameMapController {
             const previewImageDto: GameMapPreviewResponseDto = await this.gameMapService.getGameMapPreviewImage(id);
             response.status(HttpStatus.OK).json(previewImageDto);
         } catch (error) {
-            const message: string = error.message ? error.message : error;
-            let httpStatusCode = HttpStatus.NOT_FOUND;
-            if (message.includes('does not have')) httpStatusCode = HttpStatus.NO_CONTENT;
-            response.status(httpStatusCode).json({ message });
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
         }
     }
 }
