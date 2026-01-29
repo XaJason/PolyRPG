@@ -11,6 +11,10 @@ import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -221,7 +225,7 @@ describe('GameMapServiceEndToEnd', () => {
 
     /** Claude Opus 4.5 has been used to reduce the test lengths with the implementation of it.each */
     it.each([
-        ['mapSize', { mapSize: MapSize.Size15x15 }],
+        ['mapSize', { mapSize: MapSize.SIZE_15X15 }],
         ['gameType', { gameType: GameType.CLASSIC }],
         ['lastModified', { lastModified: new Date('2000-01-01') }],
     ])('modifyGameMap() should fail if %s is updated', async (_, updates) => {
