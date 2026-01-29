@@ -1,11 +1,5 @@
 import { Coordinate } from './coordinate.interface';
 
-export interface GameMapTemplate {
-    mapSize: string;
-    gameType: string;
-    tiles: number[][];
-}
-
 export interface GameMapCreationCall {
     name: string;
     description: string;
@@ -14,6 +8,14 @@ export interface GameMapCreationCall {
     tiles: number[][];
     startPoints: Coordinate[];
     flags?: Coordinate[];
+    healthSanctuaries?: Coordinate[];
+    combatSanctuaries?: Coordinate[];
+}
+
+export interface GameMapTemplate {
+    mapSize: string;
+    gameType: string;
+    tiles: number[][];
 }
 
 export interface GameMap {
@@ -34,6 +36,8 @@ export interface GameMap {
 
 export interface GameMapUpdateCall {
     id: string;
+    name: string;
+    description: string;
     isVisible?: boolean;
     tiles?: number[][];
     startPoints?: Coordinate[];
