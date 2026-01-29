@@ -115,6 +115,7 @@ export class PlayerCreationComponent {
     }
     return array;
   }
+  
 
   generateRandomPlayer(): void {
     this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
