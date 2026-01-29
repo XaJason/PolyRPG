@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor/editor.service';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -9,16 +11,7 @@ import { Settings } from '@common/interface/settings.interface';
 const WIDTH = 800;
 const HEIGHT = 800;
 
-const TERRAIN_TEXTURES: { type: TileType; src: string }[] = [
-    { type: TileType.EMPTY, src: 'assets/grass.png' },
-    { type: TileType.GROUND, src: 'assets/grass.png' },
-    { type: TileType.WALL, src: 'assets/brick.png' },
-    { type: TileType.DOOR, src: 'assets/closed_door.png' },
-    { type: TileType.ICE, src: 'assets/ice.png' },
-    { type: TileType.WATER, src: 'assets/water.png' },
-];
-const START_POINT_TEXTURE = 'assets/start.png';
-const FLAG_TEXTURE = 'assets/flag.png';
+const DEFAULT_COORDINATE: Coordinate = { x: -1, y: -1 };
 
 @Component({
     selector: 'app-editor-tile-area',
@@ -40,12 +33,11 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private gridSize: number = 0;
     private tilePixelDimension: number = 0;
 
-    private previousTile: Coordinate = { x: -1, y: -1 };
+    private previousTile: Coordinate = DEFAULT_COORDINATE;
 
     // Textures
     private terrainTextures: Map<TileType, HTMLImageElement> = new Map();
-    private startingPointTexture: HTMLImageElement;
-    private flagTexture: HTMLImageElement;
+    private objectTextures: Map<ObjectToolType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
 
     private settings: Settings;
@@ -68,47 +60,60 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     private destroyTextures() {
         this.terrainTextures.forEach((texture) => texture.remove());
-        this.startingPointTexture.remove();
-        this.flagTexture.remove();
+        this.objectTextures.forEach((texture) => texture.remove());
     }
 
     private async loadTextures(): Promise<void> {
-        const loadPromises = TERRAIN_TEXTURES.map(
-            ({ type, src }) =>
-                new Promise<void>((resolve) => {
-                    const image = new Image();
-                    image.onload = () => {
-                        this.terrainTextures.set(type, image);
-                        resolve();
-                    };
-                    // Would rather display a black tile than stall.
-                    image.onerror = () => resolve();
-                    image.src = src;
-                }),
+        const terrainTiles = this.editorService.getTerrainTiles();
+        const objectTiles = this.editorService.getObjectTiles();
+
+        const loadPromises: Promise<void>[] = [];
+
+        loadPromises.push(
+            ...terrainTiles.map(
+                (tile: TerrainTile) =>
+                    new Promise<void>((resolve) => {
+                        const image = new Image();
+                        image.onload = () => {
+                            this.terrainTextures.set(tile.type, image);
+                            resolve();
+                        };
+                        image.onerror = () => resolve();
+                        image.src = tile.textureUrl;
+                    }),
+            ),
         );
 
         loadPromises.push(
-            new Promise<void>((resolve) => {
-                const image = new Image();
-                image.onload = () => {
-                    this.startingPointTexture = image;
-                    resolve();
-                };
-                image.onerror = () => resolve();
-                image.src = START_POINT_TEXTURE;
-            }),
+            ...terrainTiles
+                .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
+                .map(
+                    (tile: TerrainTile) =>
+                        new Promise<void>((resolve) => {
+                            const image = new Image();
+                            image.onload = () => {
+                                if (tile.alternateType) this.terrainTextures.set(tile.alternateType, image);
+                                resolve();
+                            };
+                            image.onerror = () => resolve();
+                            if (tile.alternateTextureUrl) image.src = tile.alternateTextureUrl;
+                        }),
+                ),
         );
 
         loadPromises.push(
-            new Promise<void>((resolve) => {
-                const image = new Image();
-                image.onload = () => {
-                    this.flagTexture = image;
-                    resolve();
-                };
-                image.onerror = () => resolve();
-                image.src = FLAG_TEXTURE;
-            }),
+            ...objectTiles.map(
+                (tile) =>
+                    new Promise<void>((resolve) => {
+                        const image = new Image();
+                        image.onload = () => {
+                            this.objectTextures.set(tile.type, image);
+                            resolve();
+                        };
+                        image.onerror = () => resolve();
+                        image.src = tile.textureUrl;
+                    }),
+            ),
         );
 
         await Promise.all(loadPromises);
@@ -118,10 +123,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.texturesLoaded = true;
         this.draw(this.editorService.getGameMap());
 
-        this.editorService
-            .getGameMap$()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((gameMap: GameMap) => this.draw(gameMap));
+        this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.draw(gameMap));
     }
 
     private draw(gameMap: GameMap): void {
@@ -153,22 +155,25 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     private drawObjects(map: GameMap): void {
-        this.drawObject(map.startPoints, this.startingPointTexture);
-        this.drawObject(map.flags, this.flagTexture);
+        this.drawObject(map.startPoints, this.objectTextures.get(ObjectToolType.StartingPoint));
+        this.drawObject(map.flags, this.objectTextures.get(ObjectToolType.Flag));
+        this.drawObject(map.healthSanctuaries, this.objectTextures.get(ObjectToolType.HealthSanctuary), 2);
+        this.drawObject(map.combatSanctuaries, this.objectTextures.get(ObjectToolType.CombatSanctuary), 2);
     }
 
-    private drawObject(objects: Coordinate[], texture: HTMLImageElement) {
-        objects.forEach((object) => {
-            if (this.context) {
-                this.context.drawImage(
-                    texture,
-                    object.x * this.tilePixelDimension,
-                    object.y * this.tilePixelDimension,
-                    this.tilePixelDimension,
-                    this.tilePixelDimension,
-                );
-            }
-        });
+    private drawObject(objects: Coordinate[], texture: HTMLImageElement | undefined, tileSize: number = 1) {
+        if (texture)
+            objects.forEach((object) => {
+                if (this.context) {
+                    this.context.drawImage(
+                        texture,
+                        object.x * this.tilePixelDimension,
+                        object.y * this.tilePixelDimension,
+                        this.tilePixelDimension * tileSize,
+                        this.tilePixelDimension * tileSize,
+                    );
+                }
+            });
     }
 
     private draggingOverSameTile(point: Coordinate, isDragging: boolean) {
@@ -194,10 +199,9 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         if (this.draggingOverSameTile(point, isDragging)) return;
 
-        this.previousTile = point;
+        this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging);
 
-        if (isRightClickDown) this.editorService.rightClick(point, isShiftDown);
-        else if (isLeftClickDown) this.editorService.leftClick(point, isDragging);
+        this.previousTile = point;
     }
 
     getPreviewImage(): string {
