@@ -1,7 +1,7 @@
-import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { GameMap } from '@common/interface/game-map.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsEmpty, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMap } from '@common/interface/game-map.interface';
 
 export class GameMapDto extends CreateGameMapDto implements GameMap {
     @ApiProperty()

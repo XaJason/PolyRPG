@@ -1,11 +1,12 @@
-import { ChatGateway } from '@app/gateways/chat/chat.gateway';
-import { GameMap, gameMapSchema } from '@app/model/database/game-map';
 import { Logger, Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { GameMap, gameMapSchema } from '@app/model/database/game-map';
+import { ChatGateway } from '@app/gateways/chat/chat.gateway';
 import { GameMapController } from './controllers/game-map/game-map.controller';
-import { SettingsController } from './controllers/settings/settings.controller';
 import { GameMapService } from './services/game-map/game-map.service';
+import { SettingsController } from './controllers/settings/settings.controller';
+
 import { SettingsService } from './services/settings/settings.service';
 
 @Module({

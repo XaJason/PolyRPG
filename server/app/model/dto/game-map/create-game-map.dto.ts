@@ -1,13 +1,13 @@
-import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { Coordinate } from '@app/model/type/coordinate.type';
-import { IsTileMatrix } from '@app/model/validator/is-tile-matrix.validator';
-import { GameType } from '@common/enum/game-type.enum';
-import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
-import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import { IsArray, IsEnum, IsNotEmpty, IsOptional, ValidateIf, ValidateNested } from 'class-validator';
+import { MapSize } from '@common/enum/map-size.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
+import { Coordinate } from '@app/model/type/coordinate.type';
+import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
+import { Type } from 'class-transformer';
+import { TileType } from '@common/enum/tile-type.enum';
+import { IsTileMatrix } from '@app/model/validator/is-tile-matrix.validator';
 
 export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()

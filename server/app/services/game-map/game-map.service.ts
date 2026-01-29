@@ -3,20 +3,20 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
-import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
-import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { SettingsService } from '@app/services/settings/settings.service';
-import { GameType } from '@common/enum/game-type.enum';
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
+import { plainToInstance } from 'class-transformer';
+import { GameMapFilters } from '@common/interface/game-map.interface';
+import { validate } from 'class-validator';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
-import { GameMapFilters } from '@common/interface/game-map.interface';
+import { SettingsService } from '@app/services/settings/settings.service';
 import { MapSizeSetting } from '@common/interface/settings.interface';
-import { plainToInstance } from 'class-transformer';
-import { validate } from 'class-validator';
+import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
+import { GameType } from '@common/enum/game-type.enum';
 
 @Injectable()
 export class GameMapService {
