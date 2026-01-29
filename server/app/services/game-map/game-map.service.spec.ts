@@ -14,6 +14,9 @@ import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 
+const RANDOM_BOOLEAN_THRESHOLD = 0.5;
+const TEST_STRING_LENGTH = 1000;
+
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
     let settingsService: SettingsService;
@@ -218,8 +221,7 @@ describe('GameMapServiceEndToEnd', () => {
         const gameMap = getFakeGameMap();
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        const stringLength = 1000;
-        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        const previewImage = `data:image/png;base64,${getRandom64String(TEST_STRING_LENGTH)}`;
         await service.setGameMapPreviewImage({ id: createdGameMap._id.toString(), previewImage } as GameMapPreviewResponseDto);
 
         const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
@@ -227,15 +229,14 @@ describe('GameMapServiceEndToEnd', () => {
     });
 
     it('setGameMapPreviewImage() should fail if game map does not exist', async () => {
-        const stringLength = 1000;
-        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+        const previewImage = `data:image/png;base64,${getRandom64String(TEST_STRING_LENGTH)}`;
         await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
     });
 
     it('setGameMapPreviewImage() should fail if mongo query failed', async () => {
         jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
-        const stringLength = 1000;
-        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+
+        const previewImage = `data:image/png;base64,${getRandom64String(TEST_STRING_LENGTH)}`;
         await expect(service.setGameMapPreviewImage({ id: 'NOT AN ID', previewImage })).rejects.toBeTruthy();
     });
 
@@ -249,8 +250,8 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapPreviewImage() should return the preview image of the game map', async () => {
         const gameMap = getFakeGameMap();
-        const stringLength = 1000;
-        const previewImage = `data:image/png;base64,${getRandom64String(stringLength)}`;
+
+        const previewImage = `data:image/png;base64,${getRandom64String(TEST_STRING_LENGTH)}`;
         gameMap.previewImage = previewImage;
         const createdGameMap = await gameMapModel.create(gameMap);
 
@@ -385,7 +386,7 @@ const getFakeGameMap = (): GameMap => {
         description: getRandomString(),
         mapSize: getRandomMapSize(),
         gameType,
-        isVisible: Math.random() < 1 / 2,
+        isVisible: Math.random() < RANDOM_BOOLEAN_THRESHOLD,
         tiles: [
             [0, 1],
             [1, 0],

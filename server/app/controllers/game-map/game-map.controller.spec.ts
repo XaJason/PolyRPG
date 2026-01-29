@@ -197,7 +197,7 @@ describe('GameMapController', () => {
     });
 
     it('createGameMap() should return BAD_REQUEST when data invalid', async () => {
-        gameMapService.addGameMap.rejects({ includes: (substr: string) => 'invalid data'.includes(substr) });
+        gameMapService.addGameMap.rejects(new Error('invalid data'));
 
         const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
 
@@ -205,7 +205,7 @@ describe('GameMapController', () => {
     });
 
     it('createGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
-        gameMapService.addGameMap.rejects({ includes: () => false } as { includes: (substr: string) => boolean });
+        gameMapService.addGameMap.rejects(new Error('some error'));
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
@@ -213,7 +213,7 @@ describe('GameMapController', () => {
     });
 
     it('createGameMap() should return CONFLICT when map name already exists', async () => {
-        gameMapService.addGameMap.rejects({ includes: (substr: string) => 'already exists'.includes(substr) });
+        gameMapService.addGameMap.rejects(new Error('already exists'));
 
         const res = mockJsonResponse(HttpStatus.CONFLICT, undefined, true);
 
@@ -229,7 +229,7 @@ describe('GameMapController', () => {
     });
 
     it('deleteGameMap() should return NOT_FOUND when game map not found', async () => {
-        gameMapService.deleteGameMap.rejects({ includes: (substr: string) => 'Could not find'.includes(substr) });
+        gameMapService.deleteGameMap.rejects(new Error('Could not find'));
 
         const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
 
@@ -237,7 +237,7 @@ describe('GameMapController', () => {
     });
 
     it('deleteGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
-        gameMapService.deleteGameMap.rejects({ includes: () => false } as { includes: (substr: string) => boolean });
+        gameMapService.deleteGameMap.rejects(new Error('some error'));
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
@@ -253,7 +253,7 @@ describe('GameMapController', () => {
     });
 
     it('modifyGameMap() should return NOT_FOUND when game map not found', async () => {
-        gameMapService.modifyGameMap.rejects({ includes: (substr: string) => 'could not find'.includes(substr) });
+        gameMapService.modifyGameMap.rejects(new Error('could not find'));
 
         const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
 
@@ -261,7 +261,7 @@ describe('GameMapController', () => {
     });
 
     it('modifyGameMap() should return BAD_REQUEST when data invalid', async () => {
-        gameMapService.modifyGameMap.rejects({ includes: (substr: string) => 'invalid'.includes(substr) });
+        gameMapService.modifyGameMap.rejects(new Error('invalid'));
 
         const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
 
@@ -269,7 +269,7 @@ describe('GameMapController', () => {
     });
 
     it('modifyGameMap() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
-        gameMapService.modifyGameMap.rejects({ includes: () => false } as { includes: (substr: string) => boolean });
+        gameMapService.modifyGameMap.rejects(new Error('some error'));
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
@@ -285,7 +285,7 @@ describe('GameMapController', () => {
     });
 
     it('setGameMapPreviewImage() should return NOT_FOUND when game map not found', async () => {
-        gameMapService.setGameMapPreviewImage.rejects({ includes: (substr: string) => 'could not find'.includes(substr) });
+        gameMapService.setGameMapPreviewImage.rejects(new Error('could not find'));
 
         const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
 
@@ -293,7 +293,7 @@ describe('GameMapController', () => {
     });
 
     it('setGameMapPreviewImage() should return BAD_REQUEST when data invalid', async () => {
-        gameMapService.setGameMapPreviewImage.rejects({ includes: (substr: string) => 'invalid'.includes(substr) });
+        gameMapService.setGameMapPreviewImage.rejects(new Error('invalid'));
 
         const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
 
@@ -301,7 +301,7 @@ describe('GameMapController', () => {
     });
 
     it('setGameMapPreviewImage() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
-        gameMapService.setGameMapPreviewImage.rejects({ includes: () => false } as { includes: (substr: string) => boolean });
+        gameMapService.setGameMapPreviewImage.rejects(new Error('some error'));
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
@@ -318,7 +318,7 @@ describe('GameMapController', () => {
     });
 
     it('getGameMapPreviewImage() should return NO_CONTENT when preview missing', async () => {
-        gameMapService.getGameMapPreviewImage.rejects({ includes: (substr: string) => 'does not have'.includes(substr) });
+        gameMapService.getGameMapPreviewImage.rejects(new Error('does not have'));
 
         const res = mockJsonResponse(HttpStatus.NO_CONTENT, undefined, true);
 
@@ -326,7 +326,7 @@ describe('GameMapController', () => {
     });
 
     it('getGameMapPreviewImage() should return NOT_FOUND on error', async () => {
-        gameMapService.getGameMapPreviewImage.rejects({ includes: (substr: string) => 'some error'.includes(substr) });
+        gameMapService.getGameMapPreviewImage.rejects(new Error('not find'));
 
         const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
 
