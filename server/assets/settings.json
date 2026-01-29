@@ -19,5 +19,6 @@
       "maxSanctuaries": 4
     }
   },
+  "defaultTileType": 0,
   "maxPreviewImageSizeBytes": 5000000
 }

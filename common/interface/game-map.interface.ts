@@ -1,4 +1,20 @@
-import {Coordinate} from "./coordinate.interface"
+import { Coordinate } from './coordinate.interface';
+
+export interface GameMapTemplate {
+    mapSize: string;
+    gameType: string;
+    tiles: number[][];
+}
+
+export interface GameMapCreationCall {
+    name: string;
+    description: string;
+    mapSize: string;
+    gameType: string;
+    tiles: number[][];
+    startPoints: Coordinate[];
+    flags?: Coordinate[];
+}
 
 export interface GameMap {
     id: string;
@@ -24,16 +40,13 @@ export interface GameMapInfo {
     lastModified?: Date;
 }
 
-export interface GameMapPreview {
-    id: string;
+export interface GameMapPreviewCall {
     previewImage: string;
 }
 
-export interface GameMapCreationCall {
-    name: string;
-    description: string;
-    mapSize: string;
-    gameType: string;
+export interface GameMapPreviewResponse {
+    id: string;
+    previewImage: string;
 }
 
 export interface GameMapCreationResponse {
