@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- The game map service has a lot of tests to do */
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
@@ -11,14 +12,13 @@ import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
-import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
+import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS, NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH } from '@common/constants';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
 
 describe('GameMapServiceEndToEnd', () => {
     let service: GameMapService;
-    let settingsService: SettingsService;
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
@@ -35,11 +35,10 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService, SettingsService],
+            providers: [GameMapService],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
-        settingsService = module.get<SettingsService>(SettingsService);
         gameMapModel = module.get<Model<GameMapDocument>>(getModelToken(GameMap.name));
         connection = await module.get(getConnectionToken());
     });
@@ -158,12 +157,6 @@ describe('GameMapServiceEndToEnd', () => {
         });
     });
 
-    it('getTemplateGameMap() should fail if settings are not found', async () => {
-        jest.spyOn(settingsService, 'getSettings').mockReturnValue(null);
-
-        await expect(service.getTemplateGameMap(MapSize.SIZE_10X10, GameType.CTF)).rejects.toBeTruthy();
-    });
-
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
         await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
     });
@@ -188,6 +181,25 @@ describe('GameMapServiceEndToEnd', () => {
         const gameMapWithId = { ...gameMap, id: getRandomId() };
 
         await expect(service.modifyGameMap(gameMapWithId)).rejects.toBeTruthy();
+    });
+
+    it.each([
+        ['name', { name: 'A'.repeat(NAME_MAX_LENGTH * 2) }],
+        ['description', { description: 'A'.repeat(DESCRIPTION_MAX_LENGTH * 2) }],
+        ['name', { name: '' }],
+        ['description', { description: '' }],
+        ['name', { name: ' ' }],
+        ['description', { description: ' ' }],
+    ])('modifyGameMap() should fail if %s is too long or too short', async (_, updates) => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const modifiedGameMap: UpdateGameMapDto = {
+            id: createdGameMap._id.toString(),
+            ...updates,
+        };
+
+        await expect(service.modifyGameMap(modifiedGameMap)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should fail if mongo query failed', async () => {
