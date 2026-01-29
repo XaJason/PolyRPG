@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { GameService } from '@app/services/game.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { NavigationService} from "@app/services/navigation.service";
 
 @Component({
     selector: 'app-admin-page',
@@ -15,7 +15,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 })
 export class AdminPageComponent implements OnInit {
     games: GameMapInfo[] = [];
-    gameImages: Record<string, string> = {};
+    gameImages: Map<string, string> = new Map();
     pendingDeleteIds: Set<string> = new Set();
 
     showCreateModal = false;
@@ -26,8 +26,8 @@ export class AdminPageComponent implements OnInit {
     mapSize = MapSize;
 
     constructor(
-        private router: Router,
         private gameService: GameService,
+        private navigationService: NavigationService,
     ) {}
 
     ngOnInit(): void {
@@ -38,21 +38,9 @@ export class AdminPageComponent implements OnInit {
         this.gameService.getAllGames().subscribe({
             next: (data: GameMapInfo[]) => {
                 this.games = data;
-                this.fetchImages();
+                this.gameService.fetchImages(this.games, this.gameImages);
             },
         });
-    }
-
-    fetchImages(): void {
-        for (const game of this.games) {
-            this.gameService.getMapPreview(game.id).subscribe({
-                next: (imageData) => {
-                    if (imageData && imageData.previewImage) {
-                        this.gameImages[game.id] = imageData.previewImage;
-                    }
-                },
-            });
-        }
     }
 
     requestDelete(id: string): void {
@@ -68,10 +56,6 @@ export class AdminPageComponent implements OnInit {
             this.games = this.games.filter((game) => game.id !== id);
             this.pendingDeleteIds.delete(id);
         });
-    }
-
-    editGame(id: string): void {
-        this.router.navigate(['/edit', id]);
     }
 
     toggleVisibility(game: GameMapInfo): void {
@@ -96,17 +80,14 @@ export class AdminPageComponent implements OnInit {
     }
 
     confirmCreate(): void {
-        this.router.navigate(['/edit'], {
-            queryParams: {
-                gameType: this.selectedType,
-                mapSize: this.selectedSize,
-            },
-        });
-
+        this.navigationService.goToCreate(this.selectedType, this.selectedSize);
         this.closeCreateModal();
+    }
+    editGame(id: string): void {
+        this.navigationService.goToEdit(id);
     }
 
     goToHome(): void {
-        this.router.navigate(['/home']);
+        this.navigationService.goHome();
     }
 }

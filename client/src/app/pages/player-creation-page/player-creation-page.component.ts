@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { NavigationService } from '@app/services/navigation.service';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -77,10 +77,10 @@ export class PlayerCreationComponent {
     defense: 'Défense - réduit les dégâts reçus',
   };
 
-  constructor(private router: Router) {}
+  constructor(private navigationService: NavigationService) {}
 
   goToHome(): void {
-    this.router.navigate(['/']);
+    this.navigationService.goHome();
   }
 
   selectAvatar(avatarId: number): void {
@@ -172,7 +172,7 @@ export class PlayerCreationComponent {
 
   joinGame(): void {
     if (this.isCharacterValid()) {
-      this.router.navigate(['/lobby']);
+      this.navigationService.goToLobby();
     }
   }
 }

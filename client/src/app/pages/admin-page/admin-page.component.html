@@ -9,7 +9,7 @@
 
     <div class="games-grid">
         <div *ngFor="let game of games" class="game-card" [class.confirm-mode]="pendingDeleteIds.has(game.id)">
-            <div class="game-background" [style.background-image]="'url(' + gameImages[game.id] + ')'"></div>
+            <div class="game-background" [style.background-image]="'url(' + gameImages.get(game.id) + ')'"></div>
 
             <div class="game-overlay">
                 <div class="game-info">
@@ -85,8 +85,8 @@
             </div>
 
             <div class="modal-actions">
-                <button class="btn-confirm yes" (click)="confirmCreate()">Confirmer</button>
                 <button class="btn-confirm no" (click)="closeCreateModal()">Annuler</button>
+                <button class="btn-confirm yes" (click)="confirmCreate()">Confirmer</button>
             </div>
         </div>
     </div>
