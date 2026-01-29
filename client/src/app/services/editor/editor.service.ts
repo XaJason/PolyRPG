@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
@@ -59,6 +59,7 @@ export class EditorService {
 
     private gameMap: GameMap;
     private gameMapSubject: BehaviorSubject<GameMap>;
+    gameMap$: Observable<GameMap>;
 
     private settings: Settings;
 
@@ -175,12 +176,13 @@ export class EditorService {
     initialize(data: EditorPageData): void {
         this.gameMap = data.gameMap;
         this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
+        this.gameMap$ = this.gameMapSubject.asObservable();
 
         this.settings = data.settings;
 
         this.initializeValidTiles();
 
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.getGameMap$());
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
 
         // Store the initial level for future reinitializations
         sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
