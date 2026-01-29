@@ -77,16 +77,16 @@ export class ToolBox {
         return false;
     }
 
-    placeTile(map: GameMap, point: Coordinate, fromDrag: boolean): ToolResult {
+    placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
         if (!this.activeTool) return ToolResult.UNCHANGED;
         if (this.objectTools.includes(this.activeTool as ObjectTool)) {
-            if (fromDrag) return ToolResult.UNCHANGED;
+            if (isDragging) return ToolResult.UNCHANGED;
             if (this.isObjectOverlapping(map, point)) {
                 return ToolResult.IMPOSSIBLE;
             }
         }
 
-        if (this.activeTool) return this.activeTool.placeTile(map, point);
+        if (this.activeTool) return this.activeTool.placeTile(map, point, isDragging);
         else return ToolResult.UNCHANGED;
     }
 
