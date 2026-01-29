@@ -12,18 +12,14 @@ import { GameMapFilters } from '@common/interface/game-map.interface';
 import { validate } from 'class-validator';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
-import { SettingsService } from '@app/services/settings/settings.service';
-import { MapSizeSetting } from '@common/interface/settings.interface';
+import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameType } from '@common/enum/game-type.enum';
+import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
 
 @Injectable()
 export class GameMapService {
-    constructor(
-        @InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>,
-        private readonly settingsService: SettingsService,
-    ) {}
+    constructor(@InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>) {}
 
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
@@ -37,7 +33,9 @@ export class GameMapService {
 
     async getGameMap(id: string): Promise<GameMapDto> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }));
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
         } catch (error) {
             return Promise.reject(`Failed to get game map: ${error}`);
         }
@@ -45,7 +43,9 @@ export class GameMapService {
 
     async getGameMapByName(name: string): Promise<GameMapDto> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }));
+            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }), {
+                excludeExtraneousValues: true,
+            });
         } catch (error) {
             return Promise.reject(`Failed to get game map by name: ${error}`);
         }
@@ -53,21 +53,14 @@ export class GameMapService {
 
     async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
         try {
-            const settings = this.settingsService.getSettings();
+            const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
-            if (!settings) return Promise.reject('Settings not found');
-
-            const defaultTileType: TileType = settings.defaultTileType;
-            const mapSizeSettings: MapSizeSetting = settings.mapSize[mapSize];
-
-            if (!mapSizeSettings) return Promise.reject(`Invalid map size: ${mapSize}`);
-
-            if (defaultTileType === undefined) return Promise.reject('Default tile type is not defined in settings');
+            if (!mapSizeConstant) return Promise.reject(`Invalid map size: ${mapSize}`);
 
             const template: GameMapTemplateDto = {
                 mapSize,
                 gameType,
-                tiles: Array.from({ length: mapSizeSettings.size }, () => Array.from({ length: mapSizeSettings.size }, () => defaultTileType)),
+                tiles: Array.from({ length: mapSizeConstant.size }, () => Array.from({ length: mapSizeConstant.size }, () => DEFAULT_TILE_TYPE)),
             };
 
             return template;
@@ -121,9 +114,9 @@ export class GameMapService {
             return Promise.reject(`Update data is invalid : ${errors}`);
         }
         const filterQuery = { _id: gameMap.id };
-        gameMap.lastModified = new Date();
+        const updateData = { ...gameMap, lastModified: new Date() };
         try {
-            const res = await this.gameMapModel.updateOne(filterQuery, gameMap);
+            const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
                 return Promise.reject('Could not find game map');
             }

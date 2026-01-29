@@ -20,7 +20,7 @@ describe('GameMapController', () => {
     const mockCreateGameMap: CreateGameMapDto = {
         name: 'Test Map',
         description: 'A map for testing',
-        mapSize: MapSize.Size15x15,
+        mapSize: MapSize.SIZE_15X15,
         gameType: GameType.CLASSIC,
         tiles: [
             [0, 0],
@@ -76,8 +76,22 @@ describe('GameMapController', () => {
 
     it('getAllGameMaps() should return all game maps', async () => {
         const fakeGameMaps: GameMapInfoDto[] = [
-            { id: '1', name: 'map1', description: 'desc1', mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, isVisible: true },
-            { id: '2', name: 'map2', description: 'desc2', mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, isVisible: true },
+            {
+                id: '1',
+                name: 'map1',
+                description: 'desc1',
+                mapSize: MapSize.SIZE_15X15,
+                gameType: GameType.CLASSIC,
+                isVisible: true,
+            },
+            {
+                id: '2',
+                name: 'map2',
+                description: 'desc2',
+                mapSize: MapSize.SIZE_15X15,
+                gameType: GameType.CLASSIC,
+                isVisible: true,
+            },
         ];
         gameMapService.getAllGameMaps.resolves(fakeGameMaps);
 
@@ -104,17 +118,24 @@ describe('GameMapController', () => {
 
     it('getAllGameMaps() should apply filters when provided', async () => {
         const fakeGameMaps: GameMapInfoDto[] = [
-            { id: '1', name: 'map1', description: 'desc', mapSize: MapSize.Size15x15, gameType: GameType.CLASSIC, isVisible: true },
+            {
+                id: '1',
+                name: 'map1',
+                description: 'desc',
+                mapSize: MapSize.SIZE_15X15,
+                gameType: GameType.CLASSIC,
+                isVisible: true,
+            },
         ];
         gameMapService.getGameMapsByFilter.resolves(fakeGameMaps);
 
         const res = mockJsonResponse(HttpStatus.OK, fakeGameMaps);
 
-        await controller.getAllGameMaps(GameType.CLASSIC, MapSize.Size15x15, true, res);
+        await controller.getAllGameMaps(GameType.CLASSIC, MapSize.SIZE_15X15, true, res);
         expect(gameMapService.getGameMapsByFilter.calledOnce).toBe(true);
         expect(gameMapService.getGameMapsByFilter.firstCall.args[0]).toEqual({
             gameType: GameType.CLASSIC,
-            mapSize: MapSize.Size15x15,
+            mapSize: MapSize.SIZE_15X15,
             isVisible: true,
         });
     });
@@ -124,7 +145,7 @@ describe('GameMapController', () => {
             id: 'id1',
             name: 'map',
             description: 'desc',
-            mapSize: MapSize.Size15x15,
+            mapSize: MapSize.SIZE_15X15,
             gameType: GameType.CLASSIC,
             isVisible: true,
             tiles: [[0]],
@@ -155,7 +176,7 @@ describe('GameMapController', () => {
     });
 
     it('getTemplateGameMap() should return template map on success', async () => {
-        const mapSize = MapSize.Size15x15;
+        const mapSize = MapSize.SIZE_15X15;
         const gameType = GameType.CLASSIC;
         const fakeTemplate: GameMapTemplateDto = {
             mapSize,
@@ -185,7 +206,7 @@ describe('GameMapController', () => {
 
         const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
 
-        await controller.getTemplateGameMap(MapSize.Size15x15, gameType, res);
+        await controller.getTemplateGameMap(MapSize.SIZE_15X15, gameType, res);
     });
 
     it('createGameMap() should return CREATED with new id on success', async () => {

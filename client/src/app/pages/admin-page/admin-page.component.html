@@ -75,7 +75,7 @@
                 <div class="options-grid">
                     <div
                         class="option-box"
-                        *ngFor="let size of [mapSize.Size10x10, mapSize.Size15x15, mapSize.Size20x20]"
+                        *ngFor="let size of [mapSize.SIZE_10X10, mapSize.SIZE_15X15, mapSize.SIZE_20X20]"
                         [class.selected]="selectedSize === size"
                         (click)="selectSize(size)"
                     >
