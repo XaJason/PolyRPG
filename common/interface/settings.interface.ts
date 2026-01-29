@@ -1,15 +1,19 @@
+export interface MapSizeSetting {
+    name: string;
+    size: number;
+    maxStartPoints: number;
+    maxSanctuaries: number;
+}
+
 export interface Settings {
     mapSize: {
-        [key: string]: {
-            name: string;
-            size: number;
-            maxSpawns: number;
-            maxSanctuaries: number;
-        }
-    },
+        [key: string]: MapSizeSetting;
+    };
+    defaultTileType: number;
     preview: {
-        size: number,
-        type: string,
-        quality: number,
-    }
+        size: number;
+        type: string;
+        quality: number;
+    };
+    maxPreviewImageSizeBytes: number;
 }

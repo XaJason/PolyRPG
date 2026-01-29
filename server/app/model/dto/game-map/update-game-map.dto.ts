@@ -1,0 +1,20 @@
+import { PartialType } from '@nestjs/mapped-types';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
+import { IsEmpty, IsMongoId, IsNotEmpty } from 'class-validator';
+
+export class UpdateGameMapDto extends PartialType(OmitType(GameMapDto, ['mapSize', 'gameType', 'lastModified'] as const)) {
+    @ApiProperty()
+    @IsNotEmpty()
+    @IsMongoId()
+    id: string;
+
+    @IsEmpty({ message: 'mapSize cannot be modified' })
+    mapSize?: unknown;
+
+    @IsEmpty({ message: 'gameType cannot be modified' })
+    gameType?: unknown;
+
+    @IsEmpty({ message: 'lastModified cannot be modified' })
+    lastModified?: unknown;
+}

@@ -1,0 +1,60 @@
+<div class="main-container">
+    <div class="home-icon-container">
+        <img src="assets/icons/home.svg" class="home-icon" (click)="goToHome()" />
+    </div>
+
+    <div class="header-section">
+        <h1 class="title">Parties Disponibles</h1>
+        <p class="subtitle">Choisissez une partie à rejoindre</p>
+    </div>
+
+    <div class="games-grid">
+        @if (games.length === 0) {
+        <div class="no-games">
+            <p>Aucune partie disponible pour le moment</p>
+        </div>
+        } @for (game of games; track game.id) {
+        <div
+            class="game-card"
+            [class.hovered]="hoveredGame === game.id"
+            (mouseenter)="onGameHover(game.id)"
+            (mouseleave)="onGameLeave()"
+            (click)="createGame()"
+        >
+            <div class="game-background" [style.background-image]="'url(' + loadImage(game.id) + ')'"></div>
+
+            <div class="game-overlay">
+                @if (hoveredGame !== game.id) {
+                <div class="game-info">
+                    <h3 class="game-name">{{ game.name }}</h3>
+
+                    <div class="game-details">
+                        <div class="detail-row">
+                            <mat-icon>category</mat-icon>
+                            <span>Type: {{ game.gameType }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <mat-icon>grid_on</mat-icon>
+                            <span>Taille: {{ game.mapSize }}</span>
+                        </div>
+
+                        @if (game.description) {
+                        <div class="detail-row description">
+                            <mat-icon>info</mat-icon>
+                            <span>{{ game.description }}</span>
+                        </div>
+                        }
+                    </div>
+                </div>
+                } @else {
+                <div class="create-game-overlay">
+                    <mat-icon class="create-icon">add_circle</mat-icon>
+                    <span class="create-text">Créer une partie</span>
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>

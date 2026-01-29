@@ -1,0 +1,93 @@
+<div class="main-container">
+    <div class="home-icon-container">
+        <img src="assets/icons/home.svg" alt="Home" class="home-icon" (click)="goToHome()" />
+    </div>
+    <div class="header-section">
+        <h1 class="title">Administration des jeux</h1>
+        <button class="create-game-btn" (click)="openCreateModal()">Créer un nouveau jeu</button>
+    </div>
+
+    <div class="games-grid">
+        <div *ngFor="let game of games" class="game-card" [class.confirm-mode]="pendingDeleteIds.has(game.id)">
+            <div class="game-background" [style.background-image]="'url(' + gameImages[game.id] + ')'"></div>
+
+            <div class="game-overlay">
+                <div class="game-info">
+                    <div class="card-header">
+                        <h2 class="game-name">{{ game.name }}</h2>
+                        <div class="status-indicator" [class.visible]="game.isVisible">
+                            {{ game.isVisible ? 'Affiché' : 'Masqué' }}
+                        </div>
+                    </div>
+
+                    <div class="content-body">
+                        <div class="game-details" *ngIf="!pendingDeleteIds.has(game.id)">
+                            <p><strong>Taille:</strong> {{ game.mapSize }}</p>
+                            <p><strong>Mode:</strong> {{ game.gameType }}</p>
+                            <p><strong>Dernière modification:</strong> {{ game.lastModified | date: 'mediumDate' }}</p>
+                        </div>
+
+                        <div class="delete-confirmation-msg" *ngIf="pendingDeleteIds.has(game.id)">
+                            <p>Êtes-vous sûr de vouloir supprimer ce jeu?</p>
+                        </div>
+
+                        <div class="description-overlay" *ngIf="!pendingDeleteIds.has(game.id)">
+                            <p class="description-text">{{ game.description }}</p>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <ng-container *ngIf="!pendingDeleteIds.has(game.id)">
+                            <button class="btn-action" title="Edit the game" (click)="editGame(game.id)">Modifier</button>
+                            <button class="btn-action" (click)="toggleVisibility(game)" title="Toggle visibility">
+                                {{ game.isVisible ? 'Masquer' : 'Afficher' }}
+                            </button>
+                            <button class="btn-action delete" (click)="requestDelete(game.id)" title="Supprimer">Delete</button>
+                        </ng-container>
+
+                        <ng-container *ngIf="pendingDeleteIds.has(game.id)">
+                            <button class="btn-confirm yes" (click)="confirmDelete(game.id)">Oui</button>
+                            <button class="btn-confirm no" (click)="cancelDelete(game.id)">Non</button>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" *ngIf="showCreateModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Créer un nouveau jeu</h2>
+
+            <div class="selection-section">
+                <h3>Sélectionner le mode de jeu</h3>
+                <div class="options-grid">
+                    <div class="option-box" [class.selected]="selectedType === gameType.CLASSIC" (click)="selectType(gameType.CLASSIC)">
+                        Classique
+                    </div>
+                    <div class="option-box" [class.selected]="selectedType === gameType.CTF" (click)="selectType(gameType.CTF)">
+                        Capture du Drapeau
+                    </div>
+                </div>
+            </div>
+
+            <div class="selection-section">
+                <h3>Sélectionner la taille de la carte</h3>
+                <div class="options-grid">
+                    <div
+                        class="option-box"
+                        *ngFor="let size of [mapSize.Size10x10, mapSize.Size15x15, mapSize.Size20x20]"
+                        [class.selected]="selectedSize === size"
+                        (click)="selectSize(size)"
+                    >
+                        {{ size }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-confirm yes" (click)="confirmCreate()">Confirmer</button>
+                <button class="btn-confirm no" (click)="closeCreateModal()">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>

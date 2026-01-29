@@ -1,4 +1,20 @@
-import { Coordinate } from "./coordinate.interface";
+import { Coordinate } from './coordinate.interface';
+
+export interface GameMapTemplate {
+    mapSize: string;
+    gameType: string;
+    tiles: number[][];
+}
+
+export interface GameMapCreationCall {
+    name: string;
+    description: string;
+    mapSize: string;
+    gameType: string;
+    tiles: number[][];
+    startPoints: Coordinate[];
+    flags?: Coordinate[];
+}
 
 export interface GameMap {
     id: string;
@@ -6,14 +22,24 @@ export interface GameMap {
     description: string;
     mapSize: string;
     gameType: string;
-    visibility: boolean;
+    isVisible: boolean;
     tiles: number[][];
     startPoints: Coordinate[];
-    flags: Coordinate[];
-    healthSanctuaries: Coordinate[];
-    combatSanctuaries: Coordinate[];
+    flags?: Coordinate[];
+    healthSanctuaries?: Coordinate[];
+    combatSanctuaries?: Coordinate[];
     lastModified?: Date;
     previewImage?: string;
+}
+
+export interface GameMapUpdateCall {
+    id: string;
+    isVisible?: boolean;
+    tiles?: number[][];
+    startPoints?: Coordinate[];
+    flags?: Coordinate[];
+    healthSanctuaries?: Coordinate[];
+    combatSanctuaries?: Coordinate[];
 }
 
 export interface GameMapInfo {
@@ -22,23 +48,25 @@ export interface GameMapInfo {
     description: string;
     mapSize: string;
     gameType: string;
-    visibility: boolean;
+    isVisible: boolean;
     lastModified?: Date;
 }
 
-export interface GameMapPreview {
-    id: string;
-    name: string;
-    previewImage?: string;
+export interface GameMapPreviewCall {
+    previewImage: string;
 }
 
-export interface GameMapCreationCall {
-    name: string;
-    description: string;
-    mapSize: string;
-    gameType: string;
+export interface GameMapPreviewResponse {
+    id: string;
+    previewImage: string;
 }
 
 export interface GameMapCreationResponse {
     id: string;
+}
+
+export interface GameMapFilters {
+    mapSize?: string;
+    gameType?: string;
+    isVisible?: boolean;
 }
