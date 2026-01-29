@@ -96,27 +96,14 @@ export class AdminPageComponent implements OnInit {
     }
 
     confirmCreate(): void {
-        const now = new Date();
-        const timestamp = now.toLocaleString('fr-CA', {
-            day: 'numeric',
-            month: 'numeric',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        });
-        const payload = {
-            gameType: this.selectedType,
-            mapSize: this.selectedSize,
-            name: `Nouveau niveau - ${timestamp}`,
-            description: 'Inserez une description ici',
-            isVisible: false,
-        };
-        this.gameService.createGame(payload).subscribe({
-            next: (res) => {
-                this.closeCreateModal();
-                this.router.navigate(['/edit', res.id]);
+        this.router.navigate(['/edit'], {
+            queryParams: {
+                gameType: this.selectedType,
+                mapSize: this.selectedSize,
             },
         });
+
+        this.closeCreateModal();
     }
 
     goToHome(): void {

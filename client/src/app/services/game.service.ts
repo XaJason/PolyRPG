@@ -11,10 +11,6 @@ export class GameService {
 
     constructor(private http: HttpClient) {}
 
-    createGame(gameData: { gameType: string; mapSize: string; name: string; description: string; isVisible: boolean }): Observable<{ id: string }> {
-        return this.http.post<{ id: string }>(this.apiUrl, gameData);
-    }
-
     getAllGames(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
     }
