@@ -15,6 +15,8 @@ const DEFAULT_DEFENSE = 4;
 
 const MAX_VALUE = 8;
 const RANDOM_MULTIPLICATOR = 1000;
+const MAX_USERNAME_LENGTH = 25;
+const MIN_USERNAME_LENGTH = 3;
 
 enum GameStyle {
   OFFENSIVE,
@@ -51,6 +53,7 @@ export class PlayerCreationComponent {
     (_, index) => index + MIN_AVATAR_ID,
   );
   selectedBonus: BonusAttribute | null = null;
+  usernameError: string = '';
 
   baseStats: PlayerStats = {
     health: DEFAULT_HEALTH,
@@ -97,8 +100,6 @@ export class PlayerCreationComponent {
     this.currentStats.style = mode;
   }
 
-  // AI use declaration
-  // Claude assisted in the development of this function
   getStatArray(value: number, attribute: BonusAttribute, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
     const array = [];
     const hasBonus = this.selectedBonus === attribute;
@@ -116,6 +117,26 @@ export class PlayerCreationComponent {
     return array;
   }
   
+  validateUsername(): void {
+    const username = this.currentStats.name;
+    if (!username || username.trim().length === 0) {
+      this.usernameError = 'Le nom d\'utilisateur ne peut pas être vide.';
+      return;
+    }
+    if (username.length < MIN_USERNAME_LENGTH) {
+      this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_USERNAME_LENGTH} caractères.`;
+      return;
+    }
+    if (username.length > MAX_USERNAME_LENGTH) {
+      this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${MAX_USERNAME_LENGTH} caractères.`;
+      return;
+    }
+    if (/^[A-Za-z0-9_]+$/.test(username)) {
+      this.usernameError = '';
+    } else {
+      this.usernameError = 'Le nom d\'utilisateur ne peut contenir que des lettres, chiffres et underscores.';
+    }
+  }
 
   generateRandomPlayer(): void {
     this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
@@ -126,6 +147,16 @@ export class PlayerCreationComponent {
 
     const modeOptions: GameStyle[] = [GameStyle.OFFENSIVE, GameStyle.DEFENSIVE];
     this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+    this.usernameError = '';
+  }
+
+  isCharacterValid(): boolean {
+    return (
+      this.currentStats.avatarNumber !== null &&
+      this.currentStats.style !== null &&
+      this.usernameError === '' &&
+      this.currentStats.name.trim().length > 0
+    );
   }
 
   private generateRandomName(): string {
@@ -140,6 +171,8 @@ export class PlayerCreationComponent {
   }
 
   joinGame(): void {
-    this.router.navigate(['/lobby']);
+    if (this.isCharacterValid()) {
+      this.router.navigate(['/lobby']);
+    }
   }
 }

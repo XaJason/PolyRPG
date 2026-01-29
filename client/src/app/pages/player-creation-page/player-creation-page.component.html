@@ -3,31 +3,22 @@
         <img src="assets/icons/home.svg" class="home-icon" (click)="goToHome()" />
     </div>
 
-    <div class="top-section">
-        <div class="avatar-display">
-            @if (currentStats.avatarNumber) {
-            <div class="selected-avatar-container">
-                <img [src]="'assets/avatars/full/avatar' + currentStats.avatarNumber + '.png'" class="selected-avatar-image" />
-            </div>
-            } @else {
-            <div class="no-avatar-selected">
-                <p>Sélectionner un avatar</p>
-            </div>
-            }
-        </div>
-
-        <!-- AI USE DECLARATION -->
-        <!-- Claude assisted in the development of this section -->
+    <div class="content-wrapper">
         <div class="stats-controls-container">
             <div class="stats-section">
                 <div class="player-name-section">
                     <input
                         type="text"
                         [(ngModel)]="currentStats.name"
-                        placeholder="Entrer le nom du joueur"
+                        (input)="validateUsername()"
+                        placeholder="Nom du joueur"
                         class="player-name-input"
-                        maxlength="20"
+                        [class.invalid]="usernameError"
+                        maxlength="25"
                     />
+                    @if (usernameError) {
+                    <p class="error-message">{{ usernameError }}</p>
+                    }
                 </div>
 
                 <div class="stats-rows">
@@ -48,8 +39,6 @@
                         </div>
                     </div>
 
-                    <!-- End of AI use -->
-
                     <div class="stat-row">
                         <div
                             class="stat-icon-container"
@@ -68,7 +57,7 @@
                     </div>
 
                     <div class="stat-row">
-                        <div class="stat-icon-container" matTooltip="{{ statDescriptions.health }}" matTooltipPosition="right">
+                        <div class="stat-icon-container" matTooltip="{{ statDescriptions.attack }}" matTooltipPosition="right">
                             <img src="assets/icons/attack.svg" class="stat-icon" />
                         </div>
                         <div class="stat-cubes">
@@ -92,12 +81,12 @@
 
                 <div class="mode-selection">
                     <div class="mode-option" [class.selected]="currentStats.style === 0" (click)="selectGameStyle(0)">
-                        <h3>Style Offensif</h3>
-                        <p class="mode-description">Dé à 6 faces pour l'attaque, 4 faces pour la défense</p>
+                        <h3>Offensif</h3>
+                        <p class="mode-description">Dé 6 faces attaque, 4 défense</p>
                     </div>
                     <div class="mode-option" [class.selected]="currentStats.style === 1" (click)="selectGameStyle(1)">
-                        <h3>Style Défensif</h3>
-                        <p class="mode-description">Dé à 4 faces pour l'attaque, 6 faces pour la défense</p>
+                        <h3>Défensif</h3>
+                        <p class="mode-description">Dé 4 faces attaque, 6 défense</p>
                     </div>
                 </div>
             </div>
@@ -105,28 +94,30 @@
             <div class="action-buttons">
                 <button class="random-button" (click)="generateRandomPlayer()">
                     <mat-icon>shuffle</mat-icon>
-                    <span>Personnage Aléatoire</span>
+                    <span>Aléatoire</span>
                 </button>
-                <button class="join-button" (click)="joinGame()">
+                <button class="join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
                     <mat-icon>play_arrow</mat-icon>
-                    <span>Rejoindre la Partie</span>
+                    <span>Rejoindre</span>
                 </button>
             </div>
         </div>
-    </div>
 
-    <div class="bottom-section">
-        <div class="avatar-grid">
-            <div class="avatar-row">
-                @for (avatarId of avatars.slice(0, 6); track avatarId) {
-                <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
-                    <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
-                </div>
-                }
+        <div class="avatar-display">
+            @if (currentStats.avatarNumber) {
+            <div class="selected-avatar-container">
+                <img [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'" class="selected-avatar-image" />
             </div>
+            } @else {
+            <div class="no-avatar-selected">
+                <p>Sélectionner un avatar</p>
+            </div>
+            }
+        </div>
 
-            <div class="avatar-row">
-                @for (avatarId of avatars.slice(6, 12); track avatarId) {
+        <div class="avatar-grid-container">
+            <div class="avatar-grid">
+                @for (avatarId of avatars; track avatarId) {
                 <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
                     <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
                 </div>
