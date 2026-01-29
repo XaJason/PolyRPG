@@ -1,4 +1,4 @@
-import {Coordinate} from "./coordinate.interface"
+import { Coordinate } from './coordinate.interface';
 
 export interface GameMapTemplate {
     mapSize: string;
@@ -40,7 +40,11 @@ export interface GameMapInfo {
     lastModified?: Date;
 }
 
-export interface GameMapPreview {
+export interface GameMapPreviewCall {
+    previewImage: string;
+}
+
+export interface GameMapPreviewResponse {
     id: string;
     previewImage: string;
 }

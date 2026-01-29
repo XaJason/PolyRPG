@@ -5,7 +5,7 @@ import { GameMapController } from './game-map.controller';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { Response } from 'express';
 import { HttpStatus } from '@nestjs/common';
 import { GameType } from '@common/enum/game-type.enum';
@@ -309,7 +309,7 @@ describe('GameMapController', () => {
     });
 
     it('getGameMapPreviewImage() should return OK with preview when found', async () => {
-        const preview: PreviewGameMapDto = { id: 'id', previewImage: 'img' };
+        const preview: GameMapPreviewResponseDto = { id: 'id', previewImage: 'img' };
         gameMapService.getGameMapPreviewImage.resolves(preview);
 
         const res = mockJsonResponse(HttpStatus.OK, preview);

@@ -2,7 +2,7 @@ import { CreateGameMapDto, CreateGameMapResponseDto } from '@app/model/dto/game-
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { CreatePreviewGameMapDto, PreviewGameMapDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
@@ -209,7 +209,7 @@ export class GameMapController {
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
     @Put('/:id/preview')
-    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: CreatePreviewGameMapDto, @Res() response: Response) {
+    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto, @Res() response: Response) {
         try {
             await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
             response.status(HttpStatus.CREATED).send();
@@ -224,7 +224,7 @@ export class GameMapController {
 
     @ApiOkResponse({
         description: 'Get preview image for a game map',
-        type: PreviewGameMapDto,
+        type: GameMapPreviewResponseDto,
     })
     @ApiNotFoundResponse({
         description: 'Return NOT_FOUND http status if game map with given id does not exist or has no preview image',
@@ -235,7 +235,7 @@ export class GameMapController {
     @Get('/:id/preview')
     async getGameMapPreviewImage(@Param('id') id: string, @Res() response: Response) {
         try {
-            const previewImageDto: PreviewGameMapDto = await this.gameMapService.getGameMapPreviewImage(id);
+            const previewImageDto: GameMapPreviewResponseDto = await this.gameMapService.getGameMapPreviewImage(id);
             response.status(HttpStatus.OK).json(previewImageDto);
         } catch (error) {
             const message: string = error.message ? error.message : error;

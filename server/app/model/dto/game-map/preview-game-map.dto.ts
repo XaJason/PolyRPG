@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsByteLength, IsNotEmpty, IsString } from 'class-validator';
-import { GameMapPreview } from '@common/interface/game-map.interface';
+import { GameMapPreviewResponse, GameMapPreviewCall } from '@common/interface/game-map.interface';
 import { IsBase64Image } from '@app/model/validator/is-base64-image.validator';
 
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000; // 500 KB
 
-export class CreatePreviewGameMapDto {
+export class GameMapPreviewCallDto implements GameMapPreviewCall {
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
@@ -16,7 +16,7 @@ export class CreatePreviewGameMapDto {
     previewImage: string;
 }
 
-export class PreviewGameMapDto extends CreatePreviewGameMapDto implements GameMapPreview {
+export class GameMapPreviewResponseDto extends GameMapPreviewCallDto implements GameMapPreviewResponse {
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
