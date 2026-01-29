@@ -8,26 +8,26 @@
 
                 <div class="menu-and-avatars-container">
                     <section class="menu-section">
-                        <button class="menu-button" (click)="onJoinGame()" disabled>
+                        <button class="menu-button" (click)="onJoinGame()" disabled aria-disabled="true">
                             <mat-icon>group_add</mat-icon>
                             <div class="button-text">
                                 <span class="button-title">Joindre une partie</span>
                             </div>
                         </button>
 
-                        <button class="menu-button" (click)="onCreateGame()">
+                        <a class="menu-button" routerLink="/new-game">
                             <mat-icon>add_circle</mat-icon>
                             <div class="button-text">
                                 <span class="button-title">Créer une partie</span>
                             </div>
-                        </button>
+                        </a>
 
-                        <button class="menu-button" (click)="onAdminGames()">
+                        <a class="menu-button" routerLink="/admin">
                             <mat-icon>settings</mat-icon>
                             <div class="button-text">
                                 <span class="button-title">Administrer les jeux</span>
                             </div>
-                        </button>
+                        </a>
                     </section>
 
                     <div class="avatars-decor">

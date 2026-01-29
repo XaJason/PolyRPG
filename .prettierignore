@@ -1,6 +1,16 @@
 *.ico
 .gitkeep
-src/assets/**
 *.svg
 *.otf
 *.ttf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.woff
+*.woff2
+*.eot
+
+# Client assets (prettier runs from client/ with ignore-path from repo root)
+client/src/assets/**

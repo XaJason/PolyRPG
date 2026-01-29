@@ -4,7 +4,7 @@ body {
     padding: 0;
 }
 
-// Design tokens/constants
+// Design tokens: variables and constants grouped by usage (spacing, colors, typography, etc.).
 
 // Spacing scale
 $space-xs: 0.5rem;
@@ -189,12 +189,16 @@ $border-width: 1px;
     border: none;
     border-radius: $radius-md;
     cursor: pointer;
+    text-decoration: none;
     font-size: $font-size-button;
     font-weight: bold;
     color: $color-button-text;
     font-family: $font-family-primary;
     transition: $transition-default;
     width: 100%;
+    min-height: 3.5rem;
+    box-sizing: border-box;
+    appearance: none;
 
     display: grid;
     grid-template-columns: auto 1fr auto;
