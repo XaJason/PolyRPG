@@ -1,12 +1,18 @@
-import { IsNotEmpty, IsNumber } from 'class-validator';
+import { IsInt, IsNotEmpty } from 'class-validator';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { Expose } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CoordinateDto implements Coordinate {
+    @ApiProperty()
     @IsNotEmpty()
-    @IsNumber()
+    @IsInt()
+    @Expose()
     x: number;
 
+    @ApiProperty()
     @IsNotEmpty()
-    @IsNumber()
+    @IsInt()
+    @Expose()
     y: number;
 }
