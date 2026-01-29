@@ -19,7 +19,7 @@ export class AdminPageComponent implements OnInit {
     pendingDeleteIds: Set<string> = new Set();
 
     showCreateModal = false;
-    selectedType: string = GameType.CLASSIC;
+    selectedType: GameType = GameType.CLASSIC;
     selectedSize: string = MapSize.Size10x10;
 
     gameType = GameType;
