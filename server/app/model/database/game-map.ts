@@ -48,6 +48,14 @@ export class GameMap {
 
     @ApiProperty()
     @Prop({ required: false })
+    healthSanctuaries?: Coordinate[];
+
+    @ApiProperty()
+    @Prop({ required: false })
+    combatSanctuaries?: Coordinate[];
+
+    @ApiProperty()
+    @Prop({ required: false })
     previewImage?: string;
 
     @ApiProperty()

@@ -49,6 +49,20 @@ export class CreateGameMapDto implements GameMapCreationCall {
     @ValidateNested({ each: true })
     @Type(() => CoordinateDto)
     flags?: Coordinate[];
+
+    @ApiProperty()
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    healthSanctuaries?: Coordinate[];
+
+    @ApiProperty()
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    combatSanctuaries?: Coordinate[];
 }
 
 export class CreateGameMapResponseDto implements GameMapCreationResponse {
