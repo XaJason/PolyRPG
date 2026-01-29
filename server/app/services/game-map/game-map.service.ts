@@ -74,9 +74,15 @@ export class GameMapService {
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
-        const errors = this.gameMapValidationService.validateGameMap(createGameMap);
-        if (errors.length > 0) {
-            return Promise.reject({ type: 'validation', errors });
+        const dtoErrors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        if (dtoErrors.length > 0) {
+            // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
+            return Promise.reject({ type: 'validation', errors: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')) });
+        }
+
+        const validationErrors = this.gameMapValidationService.validateGameMap(createGameMap);
+        if (validationErrors.length > 0) {
+            return Promise.reject({ type: 'validation', errors: validationErrors });
         }
         try {
             const existingMap = await this.getGameMapByName(createGameMap.name);
@@ -111,11 +117,24 @@ export class GameMapService {
     }
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
-        // TODO: Validate game map before updating
-        const errors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
-        if (errors.length > 0) {
-            return Promise.reject(`Update data is invalid : ${errors}`);
+        const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
+        if (dtoErrors.length > 0) {
+            // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
+            return Promise.reject({ type: 'validation', errors: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')) });
         }
+
+        // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
+        const existingGameMap = await this.getGameMap(gameMap.id);
+        if (!existingGameMap) {
+            return Promise.reject('Could not find game map');
+        }
+        const fullGameMap = { ...existingGameMap, ...gameMap };
+
+        const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
+        if (validationErrors.length > 0) {
+            return Promise.reject({ type: 'validation', errors: validationErrors });
+        }
+
         const filterQuery = { _id: gameMap.id };
         const updateData = { ...gameMap, lastModified: new Date() };
         try {
