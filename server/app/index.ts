@@ -7,7 +7,9 @@ const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
-    app.enableCors();
+    app.enableCors({
+        origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io'],
+    });
 
     const config = new DocumentBuilder()
         .setTitle('Cadriciel Serveur')
