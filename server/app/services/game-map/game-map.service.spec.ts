@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- The game map service has a lot of tests to do */
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
@@ -9,10 +10,8 @@ import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/mo
 import { SettingsDto } from '@app/model/dto/settings/settings.dto';
 import { SettingsService } from '@app/services/settings/settings.service';
 import settingsObject from '@assets/settings.json';
-import { GameType } from '@common/enum/game-type.enum';
-import { MapSize } from '@common/enum/map-size.enum';
-import { GameMapInfo } from '@common/interface/game-map.interface';
-import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
+import { SettingsDto } from '@app/model/dto/settings/settings.dto';
+import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -81,9 +80,7 @@ describe('GameMapServiceEndToEnd', () => {
                 gameType: expect.any(String),
                 isVisible: expect.any(Boolean),
             });
-            expect((map as GameMapDto).tiles).toBeUndefined();
-            expect((map as GameMapDto).startPoints).toBeUndefined();
-            expect((map as GameMapDto).flags).toBeUndefined();
+            ['tiles', 'startPoints', 'flags'].forEach((field) => expect(map).not.toHaveProperty(field));
         });
     });
 
@@ -109,6 +106,15 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMap() should return null if game map does not exist', async () => {
         expect(await service.getGameMap(getRandomId())).toBeNull();
+    });
+
+    it('getGameMap() should not return fields outside of GameMapDto', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const fetchedGameMap = await service.getGameMap(createdGameMap._id.toString());
+
+        expect(fetchedGameMap.previewImage).toBeUndefined();
     });
 
     it('getGameMapByName() return game map with the specified name', async () => {
@@ -174,9 +180,13 @@ describe('GameMapServiceEndToEnd', () => {
         const gameMap = getFakeGameMap();
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        const modifiedGameMap = { ...gameMap, description: getRandomString(), id: createdGameMap.id };
+        const modifiedGameMap: UpdateGameMapDto = {
+            id: createdGameMap._id.toString(),
+            description: 'Modified Description',
+        };
+
         await service.modifyGameMap(modifiedGameMap);
-        const gameMapFromDB = await gameMapModel.findOne({ name: gameMap.name });
+        const gameMapFromDB = await gameMapModel.findOne({ _id: createdGameMap._id });
 
         expect(gameMapFromDB.description).toEqual(modifiedGameMap.description);
     });
@@ -204,11 +214,23 @@ describe('GameMapServiceEndToEnd', () => {
 
         const createdGameMap2 = await gameMapModel.create(gameMap2);
         const gameMap2WithDuplicateName = {
-            ...gameMap2,
             name: gameMap1.name,
             id: createdGameMap2.id,
         };
         await expect(service.modifyGameMap(gameMap2WithDuplicateName)).rejects.toBeTruthy();
+    });
+
+    /** Claude Opus 4.5 has been used to reduce the test lengths with the implementation of it.each */
+    it.each([
+        ['mapSize', { mapSize: MapSize.Size15x15 }],
+        ['gameType', { gameType: GameType.CLASSIC }],
+        ['lastModified', { lastModified: new Date('2000-01-01') }],
+    ])('modifyGameMap() should fail if %s is updated', async (_, updates) => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const modifiedGameMap = { ...gameMap, ...updates, id: createdGameMap.id };
+        await expect(service.modifyGameMap(modifiedGameMap)).rejects.toBeTruthy();
     });
 
     it('setGameMapPreviewImage() should set the preview image of the game map', async () => {
@@ -420,6 +442,6 @@ const getRandomMapSize = (): MapSize => {
 const getRandomGameType = (): GameType => {
     const types = Object.values(GameType);
     const randomIndex = Math.floor(Math.random() * types.length);
-    return types[randomIndex];
+    return Object.values(GameType)[randomIndex];
 };
 const getRandomId = (): string => new mongoose.Types.ObjectId().toString();
