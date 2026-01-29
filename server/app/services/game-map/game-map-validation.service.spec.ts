@@ -2,6 +2,7 @@
 //TODO: Are we allowed to use magic numbers in tests?
 import { Test } from '@nestjs/testing';
 
+import { MapSize } from '@app/model/enum/map-size.enum';
 import { TileTypes } from '@app/model/enum/tile-types.enum';
 import { Coordinate } from '@app/model/type/coordinate.type';
 import { GameMapValidationService } from './game-map-validation.service';
@@ -78,6 +79,16 @@ describe('GameMapValidationService', () => {
         });
     });
 
+    describe('checkStartingPointsCount', () => {
+        it('should return true if all starting points have been placed', () => {
+            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.Size10x10)).toBe(true);
+        });
+
+        it('should return false if there are still starting points to be placed', () => {
+            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.Size15x15)).toBe(false);
+        });
+    });
+
     describe('areStartingPointsOnTerrain', () => {
         it('should return true for starting points on terrain', () => {
             expect(gameMapValidationService.areStartingPointsOnTerrain(STARTING_POINTS, GROUND_MAP)).toBe(true);
@@ -85,6 +96,10 @@ describe('GameMapValidationService', () => {
 
         it('should return false for starting points not on terrain', () => {
             expect(gameMapValidationService.areStartingPointsOnTerrain(STARTING_POINTS, WALL_MAP)).toBe(false);
+        });
+
+        it('should return false for out of bounds starting points', () => {
+            expect(gameMapValidationService.areStartingPointsOnTerrain(INVALID_STARTING_POINTS, GROUND_MAP)).toBe(false);
         });
     });
 
@@ -98,17 +113,13 @@ describe('GameMapValidationService', () => {
         });
     });
 
-    describe('getLandTileCount', () => {
-        it('should return the number of land tiles', () => {
-            expect(gameMapValidationService.getLandTileCount(GROUND_MAP)).toBe(100);
+    describe('areStartingPointsValid', () => {
+        it('should return true for valid starting points', () => {
+            expect(gameMapValidationService.areStartingPointsValid(STARTING_POINTS, GROUND_MAP, MapSize.Size10x10)).toBe(true);
         });
 
-        it('should return the number of land tiles', () => {
-            expect(gameMapValidationService.getLandTileCount(WALL_MAP)).toBe(0);
-        });
-
-        it('should return the number of land tiles', () => {
-            expect(gameMapValidationService.getLandTileCount(HALF_LAND_MAP)).toBe(50);
+        it('should return false for invalid starting points', () => {
+            expect(gameMapValidationService.areStartingPointsValid(INVALID_STARTING_POINTS, GROUND_MAP, MapSize.Size10x10)).toBe(false);
         });
     });
 
@@ -138,20 +149,6 @@ describe('GameMapValidationService', () => {
         });
     });
 
-    describe('findFirstLandTile', () => {
-        it('should return the first land tile', () => {
-            expect(gameMapValidationService.findFirstLandTile(GROUND_MAP)).toEqual({ x: 0, y: 0 });
-        });
-
-        it('should return null if no land tile is found', () => {
-            expect(gameMapValidationService.findFirstLandTile(WALL_MAP)).toEqual({ x: -1, y: -1 });
-        });
-
-        it('should return the first land tile', () => {
-            expect(gameMapValidationService.findFirstLandTile(HALF_LAND_MAP)).toEqual({ x: 0, y: 5 });
-        });
-    });
-
     describe('isGameMapConnected', () => {
         it('should return true for a connected map', () => {
             expect(gameMapValidationService.isGameMapConnected(GROUND_MAP)).toBe(true);
@@ -163,6 +160,10 @@ describe('GameMapValidationService', () => {
 
         it('should return true for a connected map', () => {
             expect(gameMapValidationService.isGameMapConnected(HALF_LAND_MAP)).toBe(true);
+        });
+
+        it('should return true for a map with no land tile', () => {
+            expect(gameMapValidationService.isGameMapConnected(WALL_MAP)).toBe(true);
         });
     });
 
@@ -221,5 +222,10 @@ describe('GameMapValidationService', () => {
     const STARTING_POINTS: Coordinate[] = [
         { x: 0, y: 0 },
         { x: 1, y: 1 },
+    ];
+
+    const INVALID_STARTING_POINTS: Coordinate[] = [
+        { x: 67, y: 67 },
+        { x: 21, y: 21 },
     ];
 });

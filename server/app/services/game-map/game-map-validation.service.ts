@@ -5,10 +5,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
-    isGameMapValid(): boolean {
-        return true;
-    }
-
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // Generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
@@ -34,7 +30,6 @@ export class GameMapValidationService {
         return tile === TileTypes.GROUND || tile === TileTypes.ICE || tile === TileTypes.WATER;
     }
 
-    // TODO: clarify what all the starting points must be placed means in this case since number of players can vary for 15x15 and 20x20 maps
     checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
         const startingPointsCount = MAP_SIZE_REQUIREMENTS[mapSize];
 
@@ -53,12 +48,10 @@ export class GameMapValidationService {
             const isStartingPointInMap = this.isCoordinateInMap(gameMap, startingPoint.y, startingPoint.x);
             if (!isStartingPointInMap) {
                 return false;
-                // TODO: throw error to be caught by front-end to see with Adrien
             }
             const startingPointTileType = gameMap[startingPoint.y][startingPoint.x];
             if (!this.isLandTile(startingPointTileType)) {
                 return false;
-                // TODO: throw error to be caught by front-end to see with Adrien
             }
         }
         return true;
@@ -72,43 +65,26 @@ export class GameMapValidationService {
         return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
     }
 
-    getLandTileCount(gameMap: TileTypes[][]): number {
-        let landTileCount = 0;
-        for (const row of gameMap) {
-            for (const tile of row) {
-                if (this.isLandTile(tile)) {
-                    ++landTileCount;
-                }
-            }
-        }
-        return landTileCount;
-    }
-
     isPassableTile(tile: TileTypes): boolean {
         return tile !== TileTypes.EMPTY && tile !== TileTypes.WALL;
     }
 
-    // Function generated with GitHub Copilot Agent (Claude Opus 4.5)
-    findFirstLandTile(gameMap: TileTypes[][]): Coordinate | null {
+    // Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
+    isGameMapConnected(gameMap: TileTypes[][]): boolean {
+        let firstLandTile: Coordinate | null = null;
+        let totalLandTileCount = 0;
+
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
                 if (this.isLandTile(gameMap[row][col])) {
-                    return { x: col, y: row };
+                    if (!firstLandTile) {
+                        firstLandTile = { x: col, y: row };
+                    }
+                    totalLandTileCount++;
                 }
             }
         }
-        return { x: -1, y: -1 };
-    }
 
-    // Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
-    isGameMapConnected(gameMap: TileTypes[][]): boolean {
-        const landTileCount = this.getLandTileCount(gameMap);
-
-        if (landTileCount === 0) {
-            return true;
-        }
-
-        const firstLandTile = this.findFirstLandTile(gameMap);
         if (!firstLandTile) {
             return true;
         }
@@ -147,6 +123,6 @@ export class GameMapValidationService {
             }
         }
 
-        return reachableLandTileCount === landTileCount;
+        return reachableLandTileCount === totalLandTileCount;
     }
 }
