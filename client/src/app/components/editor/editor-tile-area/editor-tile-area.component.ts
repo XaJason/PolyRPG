@@ -156,9 +156,9 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     private drawObjects(map: GameMap): void {
         this.drawObject(map.startPoints, this.objectTextures.get(ObjectToolType.StartingPoint));
-        this.drawObject(map.flags, this.objectTextures.get(ObjectToolType.Flag));
-        this.drawObject(map.healthSanctuaries, this.objectTextures.get(ObjectToolType.HealthSanctuary), 2);
-        this.drawObject(map.combatSanctuaries, this.objectTextures.get(ObjectToolType.CombatSanctuary), 2);
+        if (map.flags !== undefined) this.drawObject(map.flags, this.objectTextures.get(ObjectToolType.Flag));
+        if (map.healthSanctuaries !== undefined) this.drawObject(map.healthSanctuaries, this.objectTextures.get(ObjectToolType.HealthSanctuary), 2);
+        if (map.combatSanctuaries !== undefined) this.drawObject(map.combatSanctuaries, this.objectTextures.get(ObjectToolType.CombatSanctuary), 2);
     }
 
     private drawObject(objects: Coordinate[], texture: HTMLImageElement | undefined, tileSize: number = 1) {

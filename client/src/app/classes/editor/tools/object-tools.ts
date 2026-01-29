@@ -11,6 +11,9 @@ export abstract class ObjectTool extends EditorTool {
 
     private gameMapSubscription: Subscription;
 
+    // TODO: REPLACE WITH PROPER GameMap TYPE!!
+    protected readonly undefinedCoordinates: Coordinate[] = [{ x: -1, y: -1 }];
+
     constructor(
         protected objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
@@ -94,7 +97,8 @@ export class StartingPointTool extends ObjectTool {
 
 export class FlagTool extends ObjectTool {
     protected getObjectCoordinates(map: GameMap): Coordinate[] {
-        return map.flags;
+        if (map.flags) return map.flags;
+        else return this.undefinedCoordinates;
     }
 
     protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
