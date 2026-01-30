@@ -18,3 +18,55 @@ body {
     color: colors.$button-text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
 }
+
+/* Global dynamic background: two-video crossfade layer */
+.global-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0; /* sit behind content but above body */
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.global-bg__video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+    opacity: 1;
+    filter: brightness(0.65) saturate(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .global-bg__video,
+    .global-bg__video--visible {
+        transition: none;
+    }
+}
+
+/* Ensure app content sits above the video and allow pages to show the video through */
+app-root {
+    position: relative;
+    z-index: 1;
+}
+
+/* Make per-page main containers transparent so the global video is visible.
+   Add a subtle overlay for legibility. Use !important to override page-level rules. */
+.main-container {
+    background: transparent !important;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1; /* behind content inside main-container but above video */
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35));
+}
