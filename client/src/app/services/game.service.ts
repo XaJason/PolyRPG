@@ -43,9 +43,9 @@ export class GameService {
                         gamePreviews.set(game.id, imageData.previewImage);
                     }
                 },
-                error: (err) => {
-                    console.error(`Il y a eu une erreur lors du chargement de l'aperçu pour le jeu ${game.id}:`, err);
-                }
+                error: () => {
+                    // Error loading game preview
+                },
             });
         }
     }

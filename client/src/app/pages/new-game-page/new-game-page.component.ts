@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameService } from '@app/services/game.service';
-import { NavigationService } from "@app/services/navigation.service";
+import { NavigationService } from '@app/services/navigation.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
@@ -32,9 +32,9 @@ export class GameCreationComponent implements OnInit {
                 this.games = data.filter((game) => game.isVisible);
                 this.gameService.fetchImages(this.games, this.availableGames);
             },
-            error: (err) => {
-                console.error('Il y a eu une erreur lors du chargement des jeux:', err);
-            }
+            error: () => {
+                // Error loading games
+            },
         });
     }
 

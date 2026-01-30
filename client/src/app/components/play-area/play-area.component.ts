@@ -1,5 +1,4 @@
-import { Component, computed, effect, HostListener, inject, signal } from '@angular/core';
-import { TimeService } from '@app/services/time.service';
+import { Component, HostListener, signal } from '@angular/core';
 
 // TODO : Avoir un fichier séparé pour les constantes!
 export const DEFAULT_WIDTH = 200;
@@ -22,28 +21,10 @@ export enum MouseButton {
 })
 export class PlayAreaComponent {
     buttonPressed = '';
-    formattedTime = computed(() => {
-        const time = this.timeService.time();
-        const MAX_TIME = 60;
-        const minutes = Math.floor(time / MAX_TIME)
-            .toString()
-            .padStart(2, '0');
-        const seconds = (time % MAX_TIME).toString().padStart(2, '0');
-        return `${minutes}:${seconds}`;
-    });
+    formattedTime = signal('00:00');
     timerExpired = signal(false);
 
     private readonly timer = 5;
-
-    // Injection de dépendance hors du constructeur
-    // Équivalent à constructor(priate readonly timeService: TimeService)
-    private readonly timeService: TimeService = inject(TimeService);
-
-    constructor() {
-        effect(() => {
-            this.timerExpired.set(this.timeService.time() <= 2 && this.timeService.time() > 0);
-        });
-    }
 
     @HostListener('keydown', ['$event'])
     buttonDetect(event: KeyboardEvent) {
@@ -53,7 +34,8 @@ export class PlayAreaComponent {
     // TODO : déplacer ceci dans un service de gestion de la souris!
     mouseHitDetect(event: MouseEvent) {
         if (event.button === MouseButton.Left) {
-            this.timeService.startTimer(this.timer);
+            // TODO : Implement timer with TimeService when available
+            void this.timer;
         }
     }
 }

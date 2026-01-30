@@ -140,7 +140,7 @@
     transition:
         opacity 0.3s ease,
         visibility 0.3s;
-    
+
     p {
         margin: 8px 0;
         font-size: 0.95rem;
@@ -164,13 +164,13 @@
     font-family: 'Quicksand', sans-serif;
     transition: all 0.3s ease;
     text-align: center;
-    
+
     &:hover:not(:disabled) {
         background-color: white;
         transform: translateY(-2px);
         box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     }
-    
+
     &:disabled {
         opacity: 0.5;
         cursor: not-allowed;
@@ -192,7 +192,7 @@
     &:hover {
         background: rgba(255, 255, 255, 0.2);
     }
-    
+
     &.delete:hover {
         background: #d32f2f;
         border-color: #d32f2f;
@@ -238,7 +238,7 @@
     border-radius: 4px;
     font-size: 0.8rem;
     background: #ff4d4d;
-    
+
     &.visible {
         background: #4caf50;
     }
@@ -288,7 +288,7 @@
 
 .selection-section {
     margin-bottom: 1.5rem;
-    
+
     h3 {
         margin-bottom: 0.8rem;
         font-size: 1.1rem;
@@ -390,7 +390,7 @@ mat-icon {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    
+
     mat-icon {
         font-size: 1.2rem;
         width: 1.2rem;
@@ -424,4 +424,3 @@ mat-icon {
     font-size: 1.2rem;
     color: rgba(255, 255, 255, 0.6);
 }
-

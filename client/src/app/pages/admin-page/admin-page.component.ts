@@ -4,7 +4,7 @@ import { GameService } from '@app/services/game.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
-import { NavigationService} from "@app/services/navigation.service";
+import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-admin-page',
@@ -40,8 +40,8 @@ export class AdminPageComponent implements OnInit {
                 this.games = data;
                 this.gameService.fetchImages(this.games, this.gameImages);
             },
-            error: (err) => {
-                console.error('Il y a eu une erreur lors du chargement des jeux:', err);
+            error: () => {
+                // Error loading games
             },
         });
     }
