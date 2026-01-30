@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
+    /**Error messages in French because they're used directly in the frontend */
     static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
     static readonly errorMapNotConnected = 'Toutes les tuiles accessibles devraient être connectées entre elles.';
     static readonly errorSpawnPointNotOnTerrain = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
@@ -20,7 +21,6 @@ export class GameMapValidationService {
         return 'Les ' + count + ' points de départ devraient être placés.';
     }
 
-    /**Error messages in French because they're used directly in the frontend */
     validateGameMap(gameMap: CreateGameMapDto): string[] {
         const errors: string[] = [];
 
@@ -46,7 +46,7 @@ export class GameMapValidationService {
         return errors;
     }
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
-        // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
+        // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
@@ -103,31 +103,31 @@ export class GameMapValidationService {
         return tile !== TileType.WALL;
     }
 
-    // AI Declaration: Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
     isGameMapConnected(gameMap: TileType[][]): boolean {
-        let firstLandTile: Coordinate | null = null;
-        let totalLandTileCount = 0;
+        let firstPassableTile: Coordinate | null = null;
+        let totalPassableTileCount = 0;
 
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
-                if (this.isLandTile(gameMap[row][col])) {
-                    if (!firstLandTile) {
-                        firstLandTile = { x: col, y: row };
+                if (this.isPassableTile(gameMap[row][col])) {
+                    if (!firstPassableTile) {
+                        firstPassableTile = { x: col, y: row };
                     }
-                    totalLandTileCount++;
+                    totalPassableTileCount++;
                 }
             }
         }
 
-        if (!firstLandTile) {
+        if (!firstPassableTile) {
             return true;
         }
 
         const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
-        const queue: Coordinate[] = [firstLandTile];
-        visited[firstLandTile.y][firstLandTile.x] = true;
+        const stack: Coordinate[] = [firstPassableTile];
+        visited[firstPassableTile.y][firstPassableTile.x] = true;
 
-        let reachableLandTileCount = 0;
+        let reachablePassableTileCount = 0;
         const directions = [
             { row: -1, col: 0 },
             { row: 1, col: 0 },
@@ -135,13 +135,9 @@ export class GameMapValidationService {
             { row: 0, col: 1 },
         ];
 
-        while (queue.length > 0) {
-            const current = queue.shift() as Coordinate;
-            const currentTile = gameMap[current.y][current.x];
-
-            if (this.isLandTile(currentTile)) {
-                reachableLandTileCount++;
-            }
+        while (stack.length > 0) {
+            const current = stack.pop() as Coordinate;
+            reachablePassableTileCount++;
 
             for (const direction of directions) {
                 const newRow = current.y + direction.row;
@@ -150,12 +146,12 @@ export class GameMapValidationService {
                 if (this.isCoordinateInMap(gameMap, { x: newCol, y: newRow })) {
                     if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol])) {
                         visited[newRow][newCol] = true;
-                        queue.push({ x: newCol, y: newRow });
+                        stack.push({ x: newCol, y: newRow });
                     }
                 }
             }
         }
 
-        return reachableLandTileCount === totalLandTileCount;
+        return reachablePassableTileCount === totalPassableTileCount;
     }
 }

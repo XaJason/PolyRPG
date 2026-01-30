@@ -11,7 +11,6 @@
  * - Spawn points not on terrain: no spawn point should be on a wall or a door
  * - Duplicate spawn points: no spawn point should be duplicated
  */
-import { Test } from '@nestjs/testing';
 
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
@@ -63,16 +62,16 @@ const HALF_LAND_MAP: TileType[][] = [
 ];
 
 const DISCONNECTED_MAP: TileType[][] = [
+    [0, 2, 0, 1, 0, 1, 0, 1, 0, 2],
+    [2, 0, 1, 0, 1, 0, 1, 0, 2, 0],
     [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
     [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
     [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
     [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
     [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
     [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
-    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
-    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+    [0, 2, 0, 1, 0, 1, 0, 1, 0, 2],
+    [2, 0, 1, 0, 1, 0, 1, 0, 2, 0],
 ];
 
 const VALID_COORDINATES: Coordinate[] = [
@@ -96,16 +95,9 @@ const NON_INTEGER_COORDINATES: Coordinate[] = [
 ];
 
 describe('GameMapValidationService', () => {
-    let gameMapValidationService: GameMapValidationService;
+    const gameMapValidationService = new GameMapValidationService();
 
-    beforeAll(async () => {
-        const module = await Test.createTestingModule({
-            providers: [GameMapValidationService],
-        }).compile();
-
-        gameMapValidationService = module.get<GameMapValidationService>(GameMapValidationService);
-    });
-
+    // AI Usage Declaration: describe block generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
     describe('validateGameMap', () => {
         let validGameMap: CreateGameMapDto;
 
@@ -117,7 +109,6 @@ describe('GameMapValidationService', () => {
                 gameType: GameType.CLASSIC,
                 tiles: GROUND_MAP,
                 startPoints: VALID_COORDINATES,
-                flags: [],
             };
         });
 
@@ -133,7 +124,6 @@ describe('GameMapValidationService', () => {
 
         it('should return error when surface ratio is invalid', () => {
             validGameMap.tiles = WALL_MAP;
-
             const errors = gameMapValidationService.validateGameMap(validGameMap);
             expect(errors).toContain(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
         });
