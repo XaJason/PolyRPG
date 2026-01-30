@@ -10,7 +10,7 @@ export class GameMapValidationService {
     /**Error messages in French because they're used directly in the frontend */
     static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
     static readonly errorMapNotConnected = 'Toutes les tuiles accessibles devraient être connectées entre elles.';
-    static readonly errorSpawnPointNotOnTerrain = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
+    static readonly errorInvalidSpawnPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
     private readonly minimalLandTileRatio = 0.5;
 
     static getRatioError(ratio: number): string {
@@ -41,7 +41,7 @@ export class GameMapValidationService {
         }
 
         if (!this.areSpawnPointsPlacementValid(gameMap.startPoints, gameMap.tiles)) {
-            errors.push(GameMapValidationService.errorSpawnPointNotOnTerrain);
+            errors.push(GameMapValidationService.errorInvalidSpawnPointPlacement);
         }
         return errors;
     }

@@ -80,8 +80,13 @@ const VALID_COORDINATES: Coordinate[] = [
 ];
 
 const OUT_OF_BOUNDS_COORDINATES: Coordinate[] = [
-    { x: -67, y: -61 },
-    { x: 89, y: -420 },
+    { x: 67, y: 61 },
+    { x: 89, y: 420 },
+];
+
+const NEGATIVE_COORDINATES: Coordinate[] = [
+    { x: -1, y: -1 },
+    { x: -1, y: -2 },
 ];
 
 const DUPLICATE_COORDINATES: Coordinate[] = [
@@ -143,7 +148,7 @@ describe('GameMapValidationService', () => {
         it('should return error when spawn points are not on terrain', () => {
             validGameMap.startPoints = OUT_OF_BOUNDS_COORDINATES;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.errorSpawnPointNotOnTerrain);
+            expect(errors).toContain(GameMapValidationService.errorInvalidSpawnPointPlacement);
         });
 
         it('should return multiple errors when multiple validations fail', () => {
@@ -230,7 +235,11 @@ describe('GameMapValidationService', () => {
             expect(gameMapValidationService.areSpawnPointsPlacementValid(OUT_OF_BOUNDS_COORDINATES, GROUND_MAP)).toBe(false);
         });
 
-        it('should return false for floating point coordinates', () => {
+        it('should return false for spawn points with negative coordinates', () => {
+            expect(gameMapValidationService.areSpawnPointsPlacementValid(NEGATIVE_COORDINATES, GROUND_MAP)).toBe(false);
+        });
+
+        it('should return false for spawn points with floating point coordinates', () => {
             expect(gameMapValidationService.areSpawnPointsPlacementValid(NON_INTEGER_COORDINATES, GROUND_MAP)).toBe(false);
         });
     });
@@ -242,6 +251,10 @@ describe('GameMapValidationService', () => {
 
         it('should return false for an out of bounds coordinate', () => {
             expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, OUT_OF_BOUNDS_COORDINATES[0])).toBe(false);
+        });
+
+        it('should return false for a negative coordinate', () => {
+            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, NEGATIVE_COORDINATES[0])).toBe(false);
         });
 
         it('should return false for a floating point coordinate', () => {
