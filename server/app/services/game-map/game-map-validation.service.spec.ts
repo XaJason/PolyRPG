@@ -1,3 +1,16 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES
+ * - Empty or whitespace-only description: they are considered invalid as they're visually identical to no description
+ * - Exact boundary surface ratio: confirms the comparison operator is correct
+ * - Map full of walls: since there are no land tiles, all land tiles are accessible which means the traversal algorithm should not fail
+ * - Out of bounds coordinates: no coordinate should be outside the map
+ * - Floating point coordinates: no coordinate should be a floating point number
+ * - Spawn points not on terrain: no spawn point should be on a wall or a door
+ * - Duplicate spawn points: no spawn point should be duplicated
+ */
 import { Test } from '@nestjs/testing';
 
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
@@ -50,26 +63,36 @@ const HALF_LAND_MAP: TileType[][] = [
 ];
 
 const DISCONNECTED_MAP: TileType[][] = [
-    [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
-    [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
-    [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
-    [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
-    [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
-    [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
-    [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
-    [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
-    [0, -1, 0, -1, 0, -1, 0, -1, 0, -1],
-    [-1, 0, -1, 0, -1, 0, -1, 0, -1, 0],
+    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
 ];
 
-const STARTING_POINTS: Coordinate[] = [
-    { x: 0, y: 0 },
+const VALID_COORDINATES: Coordinate[] = [
     { x: 1, y: 1 },
+    { x: 1, y: 2 },
 ];
 
-const INVALID_STARTING_POINTS: Coordinate[] = [
-    { x: 67, y: 67 },
-    { x: 21, y: 21 },
+const OUT_OF_BOUNDS_COORDINATES: Coordinate[] = [
+    { x: -67, y: -61 },
+    { x: 89, y: -420 },
+];
+
+const DUPLICATE_COORDINATES: Coordinate[] = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+];
+
+const NON_INTEGER_COORDINATES: Coordinate[] = [
+    { x: 0.42, y: 0.911 },
+    { x: 0.67, y: 0.69 },
 ];
 
 describe('GameMapValidationService', () => {
@@ -93,7 +116,7 @@ describe('GameMapValidationService', () => {
                 mapSize: MapSize.SIZE_10X10,
                 gameType: GameType.CLASSIC,
                 tiles: GROUND_MAP,
-                startPoints: STARTING_POINTS,
+                startPoints: VALID_COORDINATES,
                 flags: [],
             };
         });
@@ -121,16 +144,16 @@ describe('GameMapValidationService', () => {
             expect(errors).toContain(GameMapValidationService.errorMapNotConnected);
         });
 
-        it('should return error when starting points count is wrong', () => {
+        it('should return error when spawn points count is wrong', () => {
             validGameMap.startPoints = [];
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[MapSize.SIZE_10X10].maxStartPoints));
+            expect(errors).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.SIZE_10X10].maxStartPoints));
         });
 
-        it('should return error when starting points are not on terrain', () => {
-            validGameMap.startPoints = INVALID_STARTING_POINTS;
+        it('should return error when spawn points are not on terrain', () => {
+            validGameMap.startPoints = OUT_OF_BOUNDS_COORDINATES;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.errorStartPointNotOnTerrain);
+            expect(errors).toContain(GameMapValidationService.errorSpawnPointNotOnTerrain);
         });
 
         it('should return multiple errors when multiple validations fail', () => {
@@ -170,10 +193,6 @@ describe('GameMapValidationService', () => {
     });
 
     describe('isLandTile', () => {
-        it('should return false for an empty tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.EMPTY)).toBe(false);
-        });
-
         it('should return true for a ground tile', () => {
             expect(gameMapValidationService.isLandTile(TileType.GROUND)).toBe(true);
         });
@@ -194,46 +213,53 @@ describe('GameMapValidationService', () => {
         });
     });
 
-    describe('checkStartingPointsCount', () => {
-        it('should return true if all starting points have been placed', () => {
-            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.SIZE_10X10)).toBe(true);
+    describe('isSpawnPointsCountValid', () => {
+        it('should return true if the number of spawn points is correct', () => {
+            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.SIZE_10X10)).toBe(true);
         });
 
-        it('should return false if there are still starting points to be placed', () => {
-            expect(gameMapValidationService.checkStartingPointsCount(STARTING_POINTS, MapSize.SIZE_15X15)).toBe(false);
+        it('should return false if there are still spawn points to be placed', () => {
+            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.SIZE_15X15)).toBe(false);
+        });
+
+        it('should return false if there are duplicate spawn points', () => {
+            expect(gameMapValidationService.isSpawnPointsCountValid(DUPLICATE_COORDINATES, MapSize.SIZE_10X10)).toBe(false);
         });
     });
 
-    describe('areStartingPointsOnTerrain', () => {
-        it('should return true for starting points on terrain', () => {
-            expect(gameMapValidationService.areStartingPointsOnTerrain(STARTING_POINTS, GROUND_MAP)).toBe(true);
+    describe('areSpawnPointsPlacementValid', () => {
+        it('should return true if all spawn points are on terrain', () => {
+            expect(gameMapValidationService.areSpawnPointsPlacementValid(VALID_COORDINATES, GROUND_MAP)).toBe(true);
         });
 
-        it('should return false for starting points not on terrain', () => {
-            expect(gameMapValidationService.areStartingPointsOnTerrain(STARTING_POINTS, WALL_MAP)).toBe(false);
+        it('should return false if a spawn point is not on terrain', () => {
+            expect(gameMapValidationService.areSpawnPointsPlacementValid(VALID_COORDINATES, WALL_MAP)).toBe(false);
         });
 
-        it('should return false for out of bounds starting points', () => {
-            expect(gameMapValidationService.areStartingPointsOnTerrain(INVALID_STARTING_POINTS, GROUND_MAP)).toBe(false);
+        it('should return false for out of bounds spawn points', () => {
+            expect(gameMapValidationService.areSpawnPointsPlacementValid(OUT_OF_BOUNDS_COORDINATES, GROUND_MAP)).toBe(false);
+        });
+
+        it('should return false for floating point coordinates', () => {
+            expect(gameMapValidationService.areSpawnPointsPlacementValid(NON_INTEGER_COORDINATES, GROUND_MAP)).toBe(false);
         });
     });
 
     describe('isCoordinateInMap', () => {
         it('should return true for a coordinate in the map', () => {
-            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, 0, 0)).toBe(true);
+            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, VALID_COORDINATES[0])).toBe(true);
         });
 
-        it('should return false for a coordinate not in the map', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, 67, 420)).toBe(false);
+        it('should return false for an out of bounds coordinate', () => {
+            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, OUT_OF_BOUNDS_COORDINATES[0])).toBe(false);
+        });
+
+        it('should return false for a floating point coordinate', () => {
+            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, NON_INTEGER_COORDINATES[0])).toBe(false);
         });
     });
 
     describe('isPassableTile', () => {
-        it('should return false for an empty tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.EMPTY)).toBe(false);
-        });
-
         it('should return true for a ground tile', () => {
             expect(gameMapValidationService.isPassableTile(TileType.GROUND)).toBe(true);
         });
@@ -262,10 +288,6 @@ describe('GameMapValidationService', () => {
 
         it('should return false for a disconnected map', () => {
             expect(gameMapValidationService.isGameMapConnected(DISCONNECTED_MAP)).toBe(false);
-        });
-
-        it('should return true for a connected map', () => {
-            expect(gameMapValidationService.isGameMapConnected(HALF_LAND_MAP)).toBe(true);
         });
 
         it('should return true for a map with no land tile', () => {
