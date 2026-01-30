@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { GameService } from '@app/services/game.service';
+import { NavigationService } from '@app/services/navigation.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
-import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-admin-page',

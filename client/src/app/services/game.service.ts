@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
-import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import { Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',

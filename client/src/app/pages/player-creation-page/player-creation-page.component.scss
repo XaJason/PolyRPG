@@ -249,6 +249,7 @@
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 }
@@ -256,10 +257,18 @@
 .selected-avatar-image {
     width: 100%;
     max-width: 100%;
-    max-height: 100%;
+    max-height: 70%;
     height: auto;
     object-fit: contain;
     filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+    margin-bottom: -6rem;
+}
+
+.podium-image {
+    width: 80%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
 }
 
 .no-avatar-selected {
@@ -320,7 +329,7 @@
     object-fit: cover;
     border-radius: 6px;
     transform-origin: center 5%;
-    transform: scale(2.5);
+    transform: scale(1.3);
 }
 
 mat-icon {
