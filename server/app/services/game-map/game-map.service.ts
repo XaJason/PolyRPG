@@ -21,7 +21,7 @@ import { validate } from 'class-validator';
 @Injectable()
 export class GameMapService {
     constructor(
-        @InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>,
+        @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
     ) {}
 

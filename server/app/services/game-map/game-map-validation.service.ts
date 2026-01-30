@@ -7,30 +7,41 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
+    static readonly errorDescriptionInvalid = "La description du jeu n'est pas valide.";
+    static readonly errorMapNotConnected = 'Toutes les tuiles de terrain devraient être accessibles.';
+    static readonly errorStartPointNotOnTerrain = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
     private readonly minimalLandTileRatio = 0.5;
+
+    static getRatioError(ratio: number): string {
+        return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
+    }
+
+    static getStartPointsCountError(count: number): string {
+        return 'Les ' + count + ' points de départ devraient être placés.';
+    }
 
     /**Error messages in French because they're used directly in the frontend */
     validateGameMap(gameMap: CreateGameMapDto): string[] {
         const errors: string[] = [];
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
-            errors.push("La description du jeu n'est pas valide.");
+            errors.push(GameMapValidationService.errorDescriptionInvalid);
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            errors.push('Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + this.minimalLandTileRatio);
+            errors.push(GameMapValidationService.getRatioError(this.minimalLandTileRatio));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
-            errors.push('Toutes les tuiles de terrain devraient être accessibles.');
+            errors.push(GameMapValidationService.errorMapNotConnected);
         }
 
         if (!this.checkStartingPointsCount(gameMap.startPoints, gameMap.mapSize)) {
-            errors.push('Les ' + MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints + ' points de départ devraient être placés.');
+            errors.push(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
         if (!this.areStartingPointsOnTerrain(gameMap.startPoints, gameMap.tiles)) {
-            errors.push('Chaque point de départ devrait être placé sur une tuile de terrain.');
+            errors.push(GameMapValidationService.errorStartPointNotOnTerrain);
         }
         return errors;
     }
