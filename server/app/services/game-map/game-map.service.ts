@@ -21,7 +21,7 @@ import { validate } from 'class-validator';
 @Injectable()
 export class GameMapService {
     constructor(
-        @InjectModel(GameMap.name) public gameMapModel: Model<GameMapDocument>,
+        @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
     ) {}
 
@@ -31,27 +31,27 @@ export class GameMapService {
                 excludeExtraneousValues: true,
             });
         } catch (error) {
-            return Promise.reject(`Failed to get game maps: ${error}`);
+            return Promise.reject(`Failed to get game maps: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    async getGameMap(id: string): Promise<GameMapDto> {
+    async getGameMap(id: string): Promise<GameMapDto | null> {
         try {
             return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }), {
                 excludeExtraneousValues: true,
             });
         } catch (error) {
-            return Promise.reject(`Failed to get game map: ${error}`);
+            return Promise.reject(`Failed to get game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    async getGameMapByName(name: string): Promise<GameMapDto> {
+    async getGameMapByName(name: string): Promise<GameMapDto | null> {
         try {
             return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }), {
                 excludeExtraneousValues: true,
             });
         } catch (error) {
-            return Promise.reject(`Failed to get game map by name: ${error}`);
+            return Promise.reject(`Failed to get game map by name: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -69,7 +69,7 @@ export class GameMapService {
 
             return template;
         } catch (error) {
-            return Promise.reject(`Failed to generate template game map: ${error}`);
+            return Promise.reject(`Failed to generate template game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -99,7 +99,7 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
         } catch (error) {
-            return Promise.reject(`Failed to insert game map: ${error}`);
+            return Promise.reject(`Failed to insert game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -112,7 +112,7 @@ export class GameMapService {
                 return Promise.reject('Could not find game map');
             }
         } catch (error) {
-            return Promise.reject(`Failed to delete game map: ${error}`);
+            return Promise.reject(`Failed to delete game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -143,7 +143,7 @@ export class GameMapService {
                 return Promise.reject('Could not find game map');
             }
         } catch (error) {
-            return Promise.reject(`Failed to update document: ${error}`);
+            return Promise.reject(`Failed to update document: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -159,7 +159,7 @@ export class GameMapService {
                 return Promise.reject('Could not find game map');
             }
         } catch (error) {
-            return Promise.reject(`Failed to set preview image: ${error}`);
+            return Promise.reject(`Failed to set preview image: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -174,7 +174,7 @@ export class GameMapService {
             }
             return plainToInstance(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Failed to get preview image: ${error}`);
+            return Promise.reject(`Failed to get preview image: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -193,7 +193,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
-            return Promise.reject(`Failed to get game maps by filter: ${error}`);
+            return Promise.reject(`Failed to get game maps by filter: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 }
