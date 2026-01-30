@@ -34,4 +34,19 @@ export class GameService {
             isVisible,
         });
     }
+
+    fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
+        for (const game of selectedGames) {
+            this.getMapPreview(game.id).subscribe({
+                next: (imageData) => {
+                    if (imageData.previewImage) {
+                        gamePreviews.set(game.id, imageData.previewImage);
+                    }
+                },
+                error: (err) => {
+                    console.error(`Il y a eu une erreur lors du chargement de l'aperçu pour le jeu ${game.id}:`, err);
+                }
+            });
+        }
+    }
 }
