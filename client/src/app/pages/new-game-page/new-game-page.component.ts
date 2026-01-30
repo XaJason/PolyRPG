@@ -32,6 +32,9 @@ export class GameCreationComponent implements OnInit {
                 this.games = data.filter((game) => game.isVisible);
                 this.gameService.fetchImages(this.games, this.availableGames);
             },
+            error: (err) => {
+                console.error('Il y a eu une erreur lors du chargement des jeux:', err);
+            }
         });
     }
 

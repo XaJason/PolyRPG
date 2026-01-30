@@ -48,7 +48,7 @@ type BonusAttribute = 'health' | 'speed' | 'attack' | 'defense';
 })
 
 export class PlayerCreationComponent {
-  avatars: number[] = Array.from(
+  readonly avatars: number[] = Array.from(
     { length: MAX_AVATAR_ID },
     (_, index) => index + MIN_AVATAR_ID,
   );
@@ -70,7 +70,7 @@ export class PlayerCreationComponent {
   };
 
   currentStats: PlayerInfo = { ...this.baseInfo };
-  statDescriptions = {
+  readonly statDescriptions = {
     health: 'Points de vie, détermine la survie en combat',
     speed: "Vitesse - détermine l'ordre des tours en combat",
     attack: 'Force - influence les dégâts infligés',

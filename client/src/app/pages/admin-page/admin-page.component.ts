@@ -40,6 +40,9 @@ export class AdminPageComponent implements OnInit {
                 this.games = data;
                 this.gameService.fetchImages(this.games, this.gameImages);
             },
+            error: (err) => {
+                console.error('Il y a eu une erreur lors du chargement des jeux:', err);
+            },
         });
     }
 
