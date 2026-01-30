@@ -4,7 +4,6 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
-import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { environment } from './environments/environment';
 import { PlayerCreationComponent } from '@app/pages/player-creation-page/player-creation-page.component';
@@ -18,7 +17,6 @@ if (environment.production) {
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
-    { path: 'game', component: GamePageComponent },
     { path: 'admin', component: AdminPageComponent },
     { path: 'player', component: PlayerCreationComponent },
     { path: 'new-game', component: GameCreationComponent },
