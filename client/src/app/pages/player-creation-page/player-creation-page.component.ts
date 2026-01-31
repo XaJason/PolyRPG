@@ -67,10 +67,10 @@ export class PlayerCreationComponent implements OnInit {
 
     currentStats: PlayerInfo = { ...this.baseInfo };
     readonly statDescriptions = {
-        health: 'Points de vie, détermine la survie en combat',
-        speed: "Vitesse - détermine l'ordre des tours en combat",
-        attack: 'Force - influence les dégâts infligés',
-        defense: 'Défense - réduit les dégâts reçus',
+        health: 'Vie: nombre de points de vie du personnage.',
+        speed: 'Rapidité: ordre des tours et points de mouvement par tour.',
+        attack: 'Attaque: force avec laquelle une attaque est faite (D4 ou D6).',
+        defense: "Défense: capacité à bloquer l'attaque (D4 ou D6).",
     };
 
     constructor(private navigationService: NavigationService) {}

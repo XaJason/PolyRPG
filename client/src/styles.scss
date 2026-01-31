@@ -19,11 +19,10 @@ body {
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
 }
 
-/* Global dynamic background: two-video crossfade layer */
 .global-bg {
     position: fixed;
     inset: 0;
-    z-index: 0; /* sit behind content but above body */
+    z-index: 0;
     pointer-events: none;
     overflow: hidden;
 }
@@ -49,14 +48,11 @@ body {
     }
 }
 
-/* Ensure app content sits above the video and allow pages to show the video through */
 app-root {
     position: relative;
     z-index: 1;
 }
 
-/* Make per-page main containers transparent so the global video is visible.
-   Add a subtle overlay for legibility. Use !important to override page-level rules. */
 .main-container {
     background: transparent !important;
     position: relative;
@@ -67,6 +63,35 @@ app-root {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: -1; /* behind content inside main-container but above video */
+    z-index: -1;
     background: linear-gradient(135deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35));
+}
+
+.attribute-tooltip {
+    max-width: 12rem !important;
+    min-width: 8rem;
+    white-space: normal !important;
+    word-wrap: break-word;
+    text-align: left;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    padding: 0.5rem 0.65rem !important;
+}
+
+.attribute-tooltip-health,
+.attribute-tooltip-speed {
+    max-width: 7rem !important;
+    min-width: 5rem;
+    margin-left: -0.5rem;
+}
+
+.attribute-tooltip-defense {
+    max-width: 6.5rem !important;
+    min-width: 5rem;
+    margin-left: -0.5rem;
+}
+
+.attribute-tooltip-attack {
+    max-width: 6.5rem !important;
+    min-width: 5rem;
 }
