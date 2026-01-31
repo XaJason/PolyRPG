@@ -142,6 +142,29 @@ export class GameMapController {
         response.status(HttpStatus.OK).send();
     }
 
+    @ApiOkResponse({
+        description: 'Set delete a game map by id',
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if id or new visibility data is invalid',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @Patch('/:id/visibility')
+    async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto, @Res() response: Response) {
+        try {
+            await this.gameMapService.setGameMapVisibility(id, body.isVisible);
+            response.status(HttpStatus.OK).send();
+        } catch (error) {
+            const message = getErrorMessage(error);
+            response.status(getErrorResponseCode(message)).json({ message });
+        }
+    }
+
     @ApiNoContentResponse({
         description: 'Delete a game map by id',
     })
