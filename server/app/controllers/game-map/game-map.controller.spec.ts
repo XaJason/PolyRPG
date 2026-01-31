@@ -12,6 +12,7 @@ import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
+import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibility.dto';
 
 describe('GameMapController', () => {
     let controller: GameMapController;
@@ -239,6 +240,38 @@ describe('GameMapController', () => {
         const res = mockJsonResponse(HttpStatus.CONFLICT, undefined, true);
 
         await controller.createGameMap(mockCreateGameMap, res);
+    });
+
+    it('setGameMapVisibility() should return OK on success', async () => {
+        gameMapService.setGameMapVisibility.resolves();
+
+        const res = mockSendResponse(HttpStatus.OK);
+
+        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
+    });
+
+    it('setGameMapVisibility() should return NOT_FOUND when game map not found', async () => {
+        gameMapService.setGameMapVisibility.rejects(new Error('could not find'));
+
+        const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
+
+        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
+    });
+
+    it('setGameMapVisibility() should return BAD_REQUEST when data invalid', async () => {
+        gameMapService.setGameMapVisibility.rejects(new Error('invalid'));
+
+        const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
+
+        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
+    });
+
+    it('setGameMapVisibility() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
+        gameMapService.setGameMapVisibility.rejects(new Error('some error'));
+
+        const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
+
+        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
     });
 
     it('deleteGameMap() should return NO_CONTENT on success', async () => {

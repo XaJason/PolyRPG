@@ -116,6 +116,17 @@ export class GameMapService {
         }
     }
 
+    async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
+        try {
+            const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
+            if (res.matchedCount === 0) {
+                return Promise.reject('Could not find game map');
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to change game map visibility: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
         const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
         if (dtoErrors.length > 0) {
