@@ -6,22 +6,29 @@
     <div class="content-wrapper">
         <div class="top-content">
             <div class="stats-controls-container">
-                <div class="stats-section">
-                <div class="player-name-section">
-                    <input
-                        type="text"
-                        [(ngModel)]="currentStats.name"
-                        (input)="validateUsername()"
-                        placeholder="Nom du joueur"
-                        class="player-name-input"
-                        [class.invalid]="usernameError"
-                        maxlength="25"
-                    />
-                    @if (usernameError) {
-                    <p class="error-message">{{ usernameError }}</p>
-                    }
+                <div class="name-and-actions-row">
+                    <div class="player-name-section">
+                        <input
+                            type="text"
+                            [(ngModel)]="currentStats.name"
+                            (input)="validateUsername()"
+                            placeholder="Nom du joueur"
+                            class="player-name-input"
+                            [class.invalid]="usernameError"
+                            maxlength="25"
+                        />
+                        @if (usernameError) {
+                        <p class="error-message">{{ usernameError }}</p>
+                        }
+                    </div>
+                    <div class="action-buttons">
+                        <button class="random-button" (click)="generateRandomPlayer()">
+                            <mat-icon>shuffle</mat-icon>
+                            <span>Aléatoire</span>
+                        </button>
+                    </div>
                 </div>
-
+                <div class="stats-section">
                 <div class="stats-rows">
                     <div class="stat-row">
                         <div
@@ -79,8 +86,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            </div>
 
-                <div class="mode-selection">
+            <div class="mode-selection">
                     <div class="mode-option" [class.selected]="currentStats.style === 0" (click)="selectGameStyle(0)">
                         <h3>Offensif</h3>
                         <p class="mode-description">Dé 6 faces attaque, 4 défense</p>
@@ -90,19 +99,6 @@
                         <p class="mode-description">Dé 4 faces attaque, 6 défense</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="action-buttons">
-                <button class="random-button" (click)="generateRandomPlayer()">
-                    <mat-icon>shuffle</mat-icon>
-                    <span>Aléatoire</span>
-                </button>
-                <button class="join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
-                    <mat-icon>play_arrow</mat-icon>
-                    <span>Rejoindre</span>
-                </button>
-            </div>
-        </div>
 
         <div class="avatar-display">
             @if (currentStats.avatarNumber) {
@@ -115,6 +111,13 @@
                 <p>Sélectionner un avatar</p>
             </div>
             }
+        </div>
+
+        <div class="join-button-container">
+            <button class="join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+                <mat-icon>play_arrow</mat-icon>
+                <span>Rejoindre</span>
+            </button>
         </div>
         </div>
 

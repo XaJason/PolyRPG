@@ -4,12 +4,13 @@
 @use '../../shared-styles' as *;
 
 $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row */
+$mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindre */
 
 .content-wrapper {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 52vh) auto;
-    gap: 0.75rem;
+    gap: 1.5rem;
     height: calc(100vh - 1.5rem);
     padding: 3.5rem 0.75rem 0.75rem 0.75rem;
     box-sizing: border-box;
@@ -30,18 +31,56 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     grid-row: 1;
 }
 
-.action-buttons {
-    grid-column: 1;
-    grid-row: 2;
+.name-and-actions-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.name-and-actions-row .player-name-section {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.name-and-actions-row .action-buttons {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.name-and-actions-row .random-button {
+    width: 100%;
 }
 
 .avatar-display {
     grid-column: 2;
-    grid-row: 1 / -1;
+    grid-row: 1;
     align-self: stretch;
     width: 100%;
     min-width: 0;
     min-height: 200px;
+}
+
+.mode-selection {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    margin-top: -0.75rem;
+}
+
+.join-button-container {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    margin-top: -0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
 }
 
 .avatar-grid-container {
@@ -54,6 +93,7 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     flex-direction: column;
     gap: 0.75rem;
     min-width: 0;
+    width: 100%;
     height: 100%;
 }
 
@@ -63,7 +103,11 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     padding: 1rem;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    box-sizing: border-box;
 }
 
 .player-name-section {
@@ -111,17 +155,22 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     flex-direction: column;
     gap: 0.75rem;
     margin-bottom: 1rem;
+    flex: 1;
+    min-height: 0;
 }
 
 .stat-row {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex: 1;
+    min-height: 0;
 }
 
 .stat-icon-container {
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    align-self: stretch;
     flex-shrink: 0;
     border: 2px solid transparent;
     border-radius: 6px;
@@ -129,6 +178,7 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     cursor: pointer;
     transition: all 0.3s ease;
     background-color: rgba(255, 255, 255, 0.1);
+    box-sizing: border-box;
 }
 
 .stat-icon-container:not(.disabled):hover {
@@ -154,19 +204,21 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
 
 .stat-cubes {
     display: flex;
-    gap: 0.2rem;
+    gap: 0.35rem;
     flex: 1;
     min-width: 0;
+    min-height: 0;
 }
 
 .stat-cube {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    aspect-ratio: 1;
     border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
+    border-radius: 4px;
     background-color: transparent;
     transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 .stat-cube.filled {
@@ -182,13 +234,15 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
 
 .mode-selection {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 0.75rem;
-    margin-top: 0.75rem;
-    max-width: $attribute-row-width;
+    flex-shrink: 0;
 }
 
 .mode-option {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: $mode-button-height;
     padding: 0.75rem;
     background-color: rgba(195, 195, 195, 0.3);
     border: 2px solid transparent;
@@ -196,6 +250,7 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     cursor: pointer;
     transition: all 0.3s ease;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .mode-option:hover {
@@ -225,7 +280,6 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
     flex-direction: row;
     gap: 0.75rem;
     width: 100%;
-    max-width: $attribute-row-width;
 }
 
 .random-button,
@@ -261,6 +315,8 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
 .join-button {
     background-color: #4a90e2;
     color: white;
+    min-height: $mode-button-height;
+    box-sizing: border-box;
 }
 
 .join-button:hover:not(:disabled) {
@@ -317,18 +373,28 @@ $attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row 
 }
 
 .no-avatar-selected {
+    width: 100%;
+    height: 100%;
+    min-height: 32vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     font-size: 1.3rem;
     color: rgba(255, 255, 255, 0.5);
     font-style: italic;
+}
+
+.no-avatar-selected p {
+    margin: 0;
 }
 .avatar-grid-container {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 220px;
-    margin-top: -0.25rem;
+    height: 138px;
+    margin-top: calc(1.5rem + 24px);
     padding: 0.5rem;
     box-sizing: border-box;
 }
