@@ -165,6 +165,29 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
     });
 
+    it('setGameMapVisibility() should set the visibility of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const newVisibility = !gameMap.isVisible;
+        await service.setGameMapVisibility(createdGameMap._id.toString(), newVisibility);
+        const gameMapFromDB = await gameMapModel.findOne({ _id: createdGameMap._id });
+
+        expect(gameMapFromDB.isVisible).toBe(newVisibility);
+    });
+
+    it('setGameMapVisibility() should fail if game map does not exist', async () => {
+        await expect(service.setGameMapVisibility('NOT AN ID', true)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapVisibility() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const gameMap = getFakeGameMap();
+        const gameMapWithId = { ...gameMap, id: getRandomId() };
+
+        await expect(service.setGameMapVisibility(gameMapWithId.id, true)).rejects.toBeTruthy();
+    });
+
     it('modifyGameMap() should modify the game map', async () => {
         const gameMap = getFakeGameMap();
         const createdGameMap = await gameMapModel.create(gameMap);
