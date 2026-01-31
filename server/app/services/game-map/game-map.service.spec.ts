@@ -429,13 +429,7 @@ describe('GameMapServiceEndToEnd', () => {
 
 const getFakeGameMap = (): GameMap => {
     const gameType: GameType = getRandomGameType();
-    const flags =
-        gameType === GameType.CTF
-            ? [
-                  { x: 0, y: 1 },
-                  { x: 1, y: 0 },
-              ]
-            : [];
+    const flags = gameType === GameType.CTF ? [{ x: 0, y: 1 }] : [];
     return {
         name: getRandomString(),
         description: getRandomString(),
