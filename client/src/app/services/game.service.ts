@@ -29,8 +29,7 @@ export class GameService {
     }
 
     updateVisibility(id: string, isVisible: boolean): Observable<void> {
-        return this.http.put<void>(`${this.apiUrl}/${id}`, {
-            id,
+        return this.http.patch<void>(`${this.apiUrl}/${id}/visibility`, {
             isVisible,
         });
     }
