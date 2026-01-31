@@ -3,8 +3,8 @@
 
 @use '../../shared-styles' as *;
 
-$attribute-row-width: 21rem; /* icon + gap + 10 cubes + gaps, matches .stat-row */
-$mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindre */
+$attribute-row-width: 21rem;
+$mode-button-height: 4.25rem;
 
 .content-wrapper {
     display: grid;
@@ -366,10 +366,11 @@ $mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindr
 }
 
 .podium-image {
-    width: 90%;
+    width: 65%;
     max-width: 100%;
     height: auto;
     object-fit: contain;
+    margin-top: -24px;
 }
 
 .no-avatar-selected {
@@ -401,8 +402,8 @@ $mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindr
 
 .avatar-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr); /* 6 columns */
-    grid-template-rows: repeat(2, 1fr); /* 2 rows */
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, 1fr);
     gap: 0.75rem;
     width: 100%;
     height: 100%;
@@ -411,13 +412,12 @@ $mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindr
 
 .avatar-item {
     width: 100%;
-    /* make each item square based on its width */
     aspect-ratio: 1 / 1;
     cursor: pointer;
     transition: all 0.18s ease;
     border: 3px solid transparent;
     border-radius: 10px;
-    padding: 0; /* remove inner padding so image can fill box */
+    padding: 0;
     background-color: rgba(255, 255, 255, 0.06);
     overflow: hidden;
     box-sizing: border-box;
@@ -432,16 +432,40 @@ $mode-button-height: 4.25rem; /* same height for Offensif/Défensif and Rejoindr
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
+.avatar-item {
+    position: relative;
+    z-index: 0;
+}
+
 .avatar-item.selected {
+    z-index: 10;
     border-color: #d4af37;
     background-color: rgba(212, 175, 55, 0.18);
     transform: translateY(-4px);
 }
 
+/* Top row (behind): more faded when one is selected */
+.avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n+6) {
+    opacity: 0.35;
+}
+
+/* Bottom row (front): slightly more opaque than top row */
+.avatar-grid.has-selection .avatar-item:not(.selected):nth-child(n+7) {
+    opacity: 0.55;
+}
+
+.avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n+6):hover {
+    opacity: 0.6;
+}
+
+.avatar-grid.has-selection .avatar-item:not(.selected):nth-child(n+7):hover {
+    opacity: 0.75;
+}
+
 .avatar-thumbnail {
     width: 100%;
     height: 100%;
-    object-fit: contain; /* preserve head and full avatar */
+    object-fit: contain;
     border-radius: 6px;
 }
 
