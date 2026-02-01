@@ -30,7 +30,7 @@ import { GameMapService } from './services/game-map/game-map.service';
                         generalGateway.emitGameUpdate();
                     });
 
-                    const queryMethods = ['updateOne', 'findOneAndUpdate', 'deleteOne', 'findOneAndDelete'] as const;
+                    const queryMethods = ['updateOne', 'deleteOne', 'findOneAndDelete'] as const;
 
                     queryMethods.forEach((method) => {
                         schema.post(method, () => {
