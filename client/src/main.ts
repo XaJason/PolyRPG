@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
+import { RoutePath } from '@app/enum/routes.enum';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
@@ -15,13 +16,13 @@ if (environment.production) {
 }
 
 const routes: Routes = [
-    { path: '', redirectTo: '/home', pathMatch: 'full' },
-    { path: 'home', component: MainPageComponent },
-    { path: 'admin', component: AdminPageComponent },
-    { path: 'player', component: PlayerCreationComponent },
-    { path: 'new-game', component: GameCreationComponent },
-    { path: 'lobby', component: GameLobbyComponent },
-    { path: '**', redirectTo: '/home' },
+    { path: '', redirectTo: `/${RoutePath.Home}`, pathMatch: 'full' },
+    { path: RoutePath.Home, component: MainPageComponent },
+    { path: RoutePath.Admin, component: AdminPageComponent },
+    { path: RoutePath.Player, component: PlayerCreationComponent },
+    { path: RoutePath.NewGame, component: GameCreationComponent },
+    { path: RoutePath.Lobby, component: GameLobbyComponent },
+    { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 
 enableProfiling();
