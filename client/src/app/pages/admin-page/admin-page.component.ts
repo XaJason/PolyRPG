@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameService } from '@app/services/game.service';
@@ -8,8 +9,6 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-
-const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
     selector: 'app-admin-page',
@@ -41,22 +40,24 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.loadGames();
 
         this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-            const currentId = this.pendingDeleteId;
-
             this.gameService.getAllGames().subscribe({
                 next: (newData: GameMapInfo[]) => {
-                    if (currentId) {
-                        const exists = newData.some((game) => game.id === currentId);
-                        if (!exists) {
-                            alert('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
-                            this.pendingDeleteId = '';
-                        }
-                    }
+                    this.handleAlreadyDeletedMap(newData);
                     this.games = newData;
                     this.fetchImages();
                 },
             });
         });
+    }
+
+    private handleAlreadyDeletedMap(newData: GameMapInfo[]): void {
+        if (!this.pendingDeleteId) return;
+
+        const exists = newData.some((game) => game.id === this.pendingDeleteId);
+        if (exists) return;
+
+        alert('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
+        this.pendingDeleteId = '';
     }
 
     ngOnDestroy(): void {
@@ -98,7 +99,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
         this.gameService.deleteGame(id).subscribe({
             error: (err) => {
-                if (err.status === HTTP_STATUS_NOT_FOUND) {
+                if (err.status === HttpStatusCode.NotFound) {
                     alert('Ce jeu a déjà été supprimé par un autre utilisateur.');
                 }
                 this.loadGames();
