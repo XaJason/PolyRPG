@@ -89,6 +89,8 @@ $mode-button-height: 4.25rem;
 
 .name-and-actions-row .random-button {
     width: 100%;
+    padding: 0.7rem 0.8rem;
+    box-sizing: border-box;
 }
 
 .avatar-display {
@@ -105,6 +107,9 @@ $mode-button-height: 4.25rem;
     grid-row: 2;
     align-self: center;
     margin-top: -0.75rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .join-button-container {
