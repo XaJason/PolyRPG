@@ -1,3 +1,4 @@
+import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
 import { Module, Logger } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { GameMapService } from './services/game-map/game-map.service';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+        GeneralGatewayModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -17,7 +19,30 @@ import { GameMapService } from './services/game-map/game-map.service';
                 uri: config.get<string>('DATABASE_CONNECTION_STRING'), // Loaded from .env
             }),
         }),
-        MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
+        MongooseModule.forFeatureAsync([
+            {
+                name: GameMap.name,
+                imports: [GeneralGatewayModule],
+                useFactory: (generalGateway: GeneralGateway) => {
+                    const schema = gameMapSchema;
+
+                    schema.post('save', () => {
+                        generalGateway.emitGameUpdate();
+                    });
+
+                    const queryMethods = ['updateOne', 'findOneAndUpdate', 'deleteOne', 'findOneAndDelete'] as const;
+
+                    queryMethods.forEach((method) => {
+                        schema.post(method, () => {
+                            generalGateway.emitGameUpdate();
+                        });
+                    });
+
+                    return schema;
+                },
+                inject: [GeneralGateway],
+            },
+        ]),
     ],
     controllers: [GameMapController],
     providers: [GameMapService, GameMapValidationService, GeneralGateway, Logger],
