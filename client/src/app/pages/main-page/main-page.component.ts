@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
@@ -10,7 +10,7 @@ const DEFAULT_TEAM_NUMBER = 202;
     styleUrls: ['./main-page.component.scss'],
     imports: [MatIconModule, RouterLink],
 })
-export class MainPageComponent implements OnInit, AfterViewInit {
+export class MainPageComponent implements AfterViewInit {
     @ViewChild('bgVideo') bgVideo?: ElementRef<HTMLVideoElement>;
     readonly teamNumber = DEFAULT_TEAM_NUMBER;
     readonly teamMembers: string[] = [
@@ -21,10 +21,6 @@ export class MainPageComponent implements OnInit, AfterViewInit {
         'Christophe Salamé',
         'Jason Xa',
     ];
-
-    ngOnInit(): void {
-        // Placeholder
-    }
 
     ngAfterViewInit(): void {
         const videoElement = this.bgVideo?.nativeElement;
