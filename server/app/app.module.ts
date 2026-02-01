@@ -1,5 +1,6 @@
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
-import { Logger, Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
@@ -19,6 +20,6 @@ import { GameMapService } from './services/game-map/game-map.service';
         MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
     ],
     controllers: [GameMapController],
-    providers: [GameMapService, GameMapValidationService, Logger],
+    providers: [GameMapService, GameMapValidationService, GeneralGateway, Logger],
 })
 export class AppModule {}

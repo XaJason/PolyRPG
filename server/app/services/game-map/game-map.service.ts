@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
@@ -30,6 +31,7 @@ export class GameMapService {
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
+        private readonly generalGateway: GeneralGateway,
     ) {}
 
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
@@ -106,6 +108,7 @@ export class GameMapService {
             };
 
             const created = await this.gameMapModel.create(gameMap);
+            this.generalGateway.emitGameUpdate();
             return created._id.toString();
         } catch (error) {
             return Promise.reject(`Failed to insert game map: ${error instanceof Error ? error.message : String(error)}`);
@@ -121,6 +124,7 @@ export class GameMapService {
             const res = await this.gameMapModel.deleteOne({
                 _id: id,
             });
+            this.generalGateway.emitGameUpdate();
             if (res.deletedCount === 0) {
                 return Promise.reject({ type: ErrorType.NOT_FOUND, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
@@ -178,6 +182,7 @@ export class GameMapService {
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NOT_FOUND, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
+            this.generalGateway.emitGameUpdate();
         } catch (error) {
             return Promise.reject(`Failed to modify game map: ${error instanceof Error ? error.message : String(error)}`);
         }
