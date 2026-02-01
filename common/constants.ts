@@ -1,6 +1,13 @@
 import { TileType } from "./enum/tile-type.enum";
 import { MapSizesInfos } from "./interface/map-sizes-infos.interface";
 
+export const DEFAULT_DEFENSE = 4;
+export const MAX_VALUE = 8;
+export const RANDOM_MULTIPLICATOR = 1000;
+export const MAX_USERNAME_LENGTH = 25;
+export const MIN_USERNAME_LENGTH = 3;
+export const MAX_RANDOM_NAME_NUMBER = 10000;
+
 export const NAME_MAX_LENGTH = 25;
 export const DESCRIPTION_MAX_LENGTH = 200;
 

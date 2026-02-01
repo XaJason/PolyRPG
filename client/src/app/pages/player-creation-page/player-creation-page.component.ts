@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DEFAULT_DEFENSE, MAX_RANDOM_NAME_NUMBER, MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
 import { NavigationService } from '@app/services/navigation.service';
 
 const MIN_AVATAR_ID = 1;
@@ -11,12 +12,6 @@ const MAX_AVATAR_ID = 12;
 const DEFAULT_HEALTH = 6;
 const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
-const DEFAULT_DEFENSE = 4;
-
-const MAX_VALUE = 8;
-const MAX_USERNAME_LENGTH = 25;
-const MIN_USERNAME_LENGTH = 3;
-const MAX_RANDOM_NAME_NUMBER = 10000;
 
 enum GameStyle {
     OFFENSIVE,
