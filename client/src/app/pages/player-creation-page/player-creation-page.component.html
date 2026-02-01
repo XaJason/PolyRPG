@@ -137,7 +137,7 @@
 
         <div class="avatar-grid-container">
             <div class="avatar-grid" [class.has-selection]="currentStats.avatarNumber">
-                @for (avatarId of avatars; track avatarId) {
+                @for (avatarId of displayAvatars; track avatarId) {
                 <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
                     <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
                 </div>
