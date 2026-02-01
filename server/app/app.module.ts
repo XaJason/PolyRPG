@@ -7,6 +7,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
+import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
     imports: [
@@ -23,23 +24,7 @@ import { GameMapService } from './services/game-map/game-map.service';
             {
                 name: GameMap.name,
                 imports: [GeneralGatewayModule],
-                useFactory: (generalGateway: GeneralGateway) => {
-                    const schema = gameMapSchema;
-
-                    schema.post('save', () => {
-                        generalGateway.emitGameUpdate();
-                    });
-
-                    const queryMethods = ['updateOne', 'deleteOne', 'findOneAndDelete'] as const;
-
-                    queryMethods.forEach((method) => {
-                        schema.post(method, () => {
-                            generalGateway.emitGameUpdate();
-                        });
-                    });
-
-                    return schema;
-                },
+                useFactory: (generalGateway: GeneralGateway) => setupSchemaHooks(gameMapSchema, generalGateway),
                 inject: [GeneralGateway],
             },
         ]),
