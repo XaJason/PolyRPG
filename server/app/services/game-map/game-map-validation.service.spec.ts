@@ -117,45 +117,45 @@ describe('GameMapValidationService', () => {
             };
         });
 
-        it('should return empty array for a valid game map', () => {
-            expect(gameMapValidationService.validateGameMap(validGameMap)).toEqual([]);
+        it('should return null for a valid game map', () => {
+            expect(gameMapValidationService.validateGameMap(validGameMap)).toBeNull();
         });
 
         it('should return error when description is invalid', () => {
             validGameMap.description = '';
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.errorDescriptionInvalid);
+            expect(errors.messages).toContain(GameMapValidationService.errorDescriptionInvalid);
         });
 
         it('should return error when surface ratio is invalid', () => {
             validGameMap.tiles = WALL_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
+            expect(errors.messages).toContain(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
         });
 
         it('should return error when map is not connected', () => {
             validGameMap.tiles = DISCONNECTED_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.errorMapNotConnected);
+            expect(errors.messages).toContain(GameMapValidationService.errorMapNotConnected);
         });
 
         it('should return error when spawn points count is wrong', () => {
             validGameMap.startPoints = [];
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.SIZE_10X10].maxStartPoints));
+            expect(errors.messages).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.SIZE_10X10].maxStartPoints));
         });
 
         it('should return error when spawn points are not on terrain', () => {
             validGameMap.startPoints = OUT_OF_BOUNDS_COORDINATES;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors).toContain(GameMapValidationService.errorInvalidSpawnPointPlacement);
+            expect(errors.messages).toContain(GameMapValidationService.errorInvalidSpawnPointPlacement);
         });
 
         it('should return multiple errors when multiple validations fail', () => {
             validGameMap.description = '';
             validGameMap.tiles = WALL_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.length).toBeGreaterThan(1);
+            expect(errors.messages.length).toBeGreaterThan(1);
         });
     });
 

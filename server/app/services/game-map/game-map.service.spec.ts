@@ -26,7 +26,7 @@ describe('GameMapServiceEndToEnd', () => {
     let connection: Connection;
 
     const mockValidationService = {
-        validateGameMap: jest.fn().mockReturnValue([]),
+        validateGameMap: jest.fn().mockReturnValue(null),
     };
     const mockGeneralGateway = {
         handleMessage: jest.fn(),
@@ -326,12 +326,13 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.getGameMapPreviewImage('NOT AN ID')).rejects.toBeTruthy();
     });
 
-    it('getGameMapPreviewImage() should fail if game map has no preview image set', async () => {
+    it('getGameMapPreviewImage() should return null if game map has no preview image set', async () => {
         const gameMap = getFakeGameMap();
         gameMap.previewImage = '';
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        await expect(service.getGameMapPreviewImage(createdGameMap._id.toString())).rejects.toBeTruthy();
+        const previewFromService = await service.getGameMapPreviewImage(createdGameMap._id.toString());
+        expect(previewFromService).toBeNull();
     });
 
     it('deleteGameMap() should delete the game map', async () => {
