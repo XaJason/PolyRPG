@@ -29,11 +29,9 @@ export class GameCreationComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.loadGames();
-        this.socketService.onReloadRequested$
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(() => {
-                this.loadGames();
-            });
+        this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.loadGames();
+        });
     }
 
     ngOnDestroy(): void {
