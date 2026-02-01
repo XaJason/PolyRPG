@@ -6,7 +6,7 @@
       "rootDir": "..",
       "forceConsistentCasingInFileNames": true,
       "strict": true,
-      "strictPropertyInitialization": false,
+      "strictPropertyInitialization": true,
       "esModuleInterop": true,
       "noImplicitReturns": true,
       "noImplicitAny": true,
