@@ -43,7 +43,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
             this.gameService.getAllGames().subscribe({
                 next: (newData: GameMapInfo[]) => {
                     this.handleAlreadyDeletedMap(newData);
-                    this.games = newData;
+                    this.games = newData || [];
                     this.fetchImages();
                 },
             });
@@ -68,13 +68,15 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     loadGames(): void {
         this.gameService.getAllGames().subscribe({
             next: (data: GameMapInfo[]) => {
-                this.games = data;
+                this.games = data || [];
                 this.fetchImages();
             },
         });
     }
 
     fetchImages(): void {
+        this.gameImages = {};
+        if (this.games.length === 0) return;
         for (const game of this.games) {
             this.gameService.getMapPreview(game.id).subscribe({
                 next: (imageData) => {
