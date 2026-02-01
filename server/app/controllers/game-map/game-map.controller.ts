@@ -6,7 +6,6 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { getErrorMessage, getErrorResponseCode } from '@app/utils/error-handler.util';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
@@ -34,8 +33,8 @@ export class GameMapController {
         type: GameMapInfoDto,
         isArray: true,
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if request failed',
+    @ApiNoContentResponse({
+        description: 'Return NO_CONTENT http status if no game maps are found',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
@@ -50,26 +49,20 @@ export class GameMapController {
         @Query('isVisible') isVisible: boolean,
         @Res() response: Response,
     ) {
-        try {
-            const filters: GameMapFilters = {};
-            if (gameType) filters.gameType = gameType;
-            if (mapSize) filters.mapSize = mapSize;
-            if (isVisible !== undefined) filters.isVisible = isVisible;
+        const filters: GameMapFilters = {};
+        if (gameType) filters.gameType = gameType;
+        if (mapSize) filters.mapSize = mapSize;
+        if (isVisible !== undefined) filters.isVisible = isVisible;
 
-            const gameMaps: GameMapInfoDto[] = Object.keys(filters).length
-                ? await this.gameMapService.getGameMapsByFilter(filters)
-                : await this.gameMapService.getAllGameMaps();
+        const gameMaps: GameMapInfoDto[] = Object.keys(filters).length
+            ? await this.gameMapService.getGameMapsByFilter(filters)
+            : await this.gameMapService.getAllGameMaps();
 
-            if (gameMaps.length === 0) {
-                response.status(HttpStatus.NOT_FOUND).json({ message: 'No game maps found matching the given criteria' });
-                return;
-            }
-
-            response.status(HttpStatus.OK).json(gameMaps);
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
+        if (gameMaps.length === 0) {
+            return response.status(HttpStatus.NO_CONTENT);
         }
+
+        response.status(HttpStatus.OK).json(gameMaps);
     }
 
     @ApiOkResponse({
@@ -86,13 +79,8 @@ export class GameMapController {
     @ApiQuery({ name: 'gameType', required: true, type: String })
     @Get('/template')
     async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType, @Res() response: Response) {
-        try {
-            const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
-            response.status(HttpStatus.OK).json(templateMap);
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
+        response.status(HttpStatus.OK).json(templateMap);
     }
 
     @ApiOkResponse({
@@ -107,17 +95,11 @@ export class GameMapController {
     })
     @Get('/:id')
     async getGameMap(@Param('id') id: string, @Res() response: Response) {
-        try {
-            const gameMap: GameMapDto = await this.gameMapService.getGameMap(id);
-            if (!gameMap) {
-                response.status(HttpStatus.NOT_FOUND).json({ message: `Game map with id ${id} not found` });
-                return;
-            }
-            response.status(HttpStatus.OK).json(gameMap);
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
+        const gameMap: GameMapDto = await this.gameMapService.getGameMap(id);
+        if (!gameMap) {
+            return response.status(HttpStatus.NOT_FOUND);
         }
+        response.status(HttpStatus.OK).json(gameMap);
     }
 
     @ApiCreatedResponse({
@@ -135,17 +117,8 @@ export class GameMapController {
     })
     @Post('/')
     async createGameMap(@Body() createGameMapDto: CreateGameMapDto, @Res() response: Response) {
-        try {
-            const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
-            response.status(HttpStatus.CREATED).json({ id: newGameMapId });
-        } catch (error) {
-            if (error?.type === 'validation') {
-                response.status(HttpStatus.BAD_REQUEST).json({ errors: error.errors });
-                return;
-            }
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
+        response.status(HttpStatus.CREATED).json({ id: newGameMapId });
     }
 
     @ApiOkResponse({
@@ -162,13 +135,8 @@ export class GameMapController {
     })
     @Patch('/:id/visibility')
     async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto, @Res() response: Response) {
-        try {
-            await this.gameMapService.setGameMapVisibility(id, body.isVisible);
-            response.status(HttpStatus.OK).send();
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        await this.gameMapService.setGameMapVisibility(id, body.isVisible);
+        response.status(HttpStatus.OK).send();
     }
 
     @ApiNoContentResponse({
@@ -182,13 +150,8 @@ export class GameMapController {
     })
     @Delete('/:id')
     async deleteGameMap(@Param('id') id: string, @Res() response: Response) {
-        try {
-            await this.gameMapService.deleteGameMap(id);
-            response.status(HttpStatus.NO_CONTENT).send();
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        await this.gameMapService.deleteGameMap(id);
+        response.status(HttpStatus.NO_CONTENT);
     }
 
     @ApiOkResponse({
@@ -205,15 +168,10 @@ export class GameMapController {
     })
     @Put('/:id')
     async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto, @Res() response: Response) {
-        try {
-            updateGameMapDto.id = id;
-            updateGameMapDto.isVisible = false;
-            await this.gameMapService.modifyGameMap(updateGameMapDto);
-            response.status(HttpStatus.OK).send();
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        updateGameMapDto.id = id;
+        updateGameMapDto.isVisible = false;
+        await this.gameMapService.modifyGameMap(updateGameMapDto);
+        response.status(HttpStatus.OK);
     }
 
     @ApiCreatedResponse({
@@ -230,13 +188,8 @@ export class GameMapController {
     })
     @Put('/:id/preview')
     async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto, @Res() response: Response) {
-        try {
-            await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
-            response.status(HttpStatus.CREATED).send();
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
+        response.status(HttpStatus.CREATED);
     }
 
     @ApiOkResponse({
@@ -249,14 +202,17 @@ export class GameMapController {
     @ApiNoContentResponse({
         description: 'Return NO_CONTENT http status if game map has no preview image',
     })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
     @Get('/:id/preview')
     async getGameMapPreviewImage(@Param('id') id: string, @Res() response: Response) {
-        try {
-            const previewImageDto: GameMapPreviewResponseDto = await this.gameMapService.getGameMapPreviewImage(id);
-            response.status(HttpStatus.OK).json(previewImageDto);
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
+        const previewImageDto: GameMapPreviewResponseDto = await this.gameMapService.getGameMapPreviewImage(id);
+
+        if (!previewImageDto) {
+            return response.status(HttpStatus.NO_CONTENT);
         }
+
+        response.status(HttpStatus.OK).json(previewImageDto);
     }
 }
