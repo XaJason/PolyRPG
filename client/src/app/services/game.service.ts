@@ -4,6 +4,9 @@ import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
 
+/** 1x1 transparent PNG – used when preview fails so template never gets undefined. */
+const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -44,7 +47,7 @@ export class GameService {
                     }
                 },
                 error: () => {
-                    // Error loading game preview
+                    gamePreviews.set(game.id, FALLBACK_PREVIEW);
                 },
             });
         }
