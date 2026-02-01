@@ -114,9 +114,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe(() => {
-            game.isVisible = newVisibility;
-        });
+        this.gameService.updateVisibility(game.id, newVisibility).subscribe();
     }
 
     openCreateModal(): void {

@@ -123,6 +123,7 @@ export class GameMapService {
     async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
         try {
             const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
+            this.generalGateway.emitGameUpdate();
             if (res.matchedCount === 0) {
                 return Promise.reject('Could not find game map');
             }
