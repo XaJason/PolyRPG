@@ -275,28 +275,12 @@ describe('GameMapController', () => {
         await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
     });
 
-    it('setGameMapVisibility() should return NOT_FOUND when game map not found', async () => {
+    it('setGameMapVisibility() should throw when game map not found', async () => {
         gameMapService.setGameMapVisibility.rejects(new Error('could not find'));
 
-        const res = mockJsonResponse(HttpStatus.NOT_FOUND, undefined, true);
+        const res = {} as Response;
 
-        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
-    });
-
-    it('setGameMapVisibility() should return BAD_REQUEST when data invalid', async () => {
-        gameMapService.setGameMapVisibility.rejects(new Error('invalid'));
-
-        const res = mockJsonResponse(HttpStatus.BAD_REQUEST, undefined, true);
-
-        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
-    });
-
-    it('setGameMapVisibility() should return INTERNAL_SERVER_ERROR on unexpected error', async () => {
-        gameMapService.setGameMapVisibility.rejects(new Error('some error'));
-
-        const res = mockJsonResponse(HttpStatus.INTERNAL_SERVER_ERROR, undefined, true);
-
-        await controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res);
+        await expect(controller.setGameMapVisibility('id', { isVisible: true } as GameMapVisibilityDto, res)).rejects.toThrow('could not find');
     });
 
     it('deleteGameMap() should return NO_CONTENT on success', async () => {

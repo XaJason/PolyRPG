@@ -156,13 +156,8 @@ export class GameMapController {
     })
     @Patch('/:id/visibility')
     async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto, @Res() response: Response) {
-        try {
-            await this.gameMapService.setGameMapVisibility(id, body.isVisible);
-            response.status(HttpStatus.OK).send();
-        } catch (error) {
-            const message = getErrorMessage(error);
-            response.status(getErrorResponseCode(message)).json({ message });
-        }
+        await this.gameMapService.setGameMapVisibility(id, body.isVisible);
+        response.status(HttpStatus.OK).send();
     }
 
     @ApiNoContentResponse({
