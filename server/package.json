@@ -9,8 +9,8 @@
         "format": "prettier --config ../.prettierrc.yaml --write \"app/**/*\"",
         "start": "rimraf out && nest start --watch",
         "start:debug": "rimraf out && nest start --watch --debug",
-        "lint": "eslint --config eslint.config.mjs \"./app/**/*.ts\"",
-        "lint:fix": "eslint --config eslint.config.mjs \"./app/**/*.ts\" --fix",
+        "lint": "eslint --cache --concurrency auto --config eslint.config.mjs \"./app/**/*.ts\"",
+        "lint:fix": "eslint --cache --concurrency auto --config eslint.config.mjs \"./app/**/*.ts\" --fix",
         "test": "jest",
         "coverage": "jest --coverage",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
