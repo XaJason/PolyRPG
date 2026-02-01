@@ -9,8 +9,7 @@ export function getErrorObject(error: unknown): ErrorSchema {
 
     if (error instanceof BadRequestException) {
         errorObject.type = ErrorType.VALIDATION;
-        const badRequest = error as BadRequestException;
-        const response = badRequest.getResponse() as { message: string[] };
+        const response = error.getResponse() as { message: string[] };
         errorObject.messages = response.message;
     } else if (error instanceof Error) errorObject.message = error.message;
     else if (typeof error === 'string') errorObject.message = error;
