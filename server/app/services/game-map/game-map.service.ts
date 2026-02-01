@@ -140,6 +140,7 @@ export class GameMapService {
             }
 
             const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
+            this.generalGateway.emitGameUpdate();
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NOT_FOUND, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
