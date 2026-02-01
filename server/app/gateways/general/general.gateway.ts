@@ -1,5 +1,5 @@
 import { GameEvents } from '@common/enum/game-events.enum';
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import {
     SubscribeMessage,
     WebSocketGateway,
@@ -9,8 +9,14 @@ import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({ cors: { origin: '*' }, namespace: '/' })
 @Injectable()
-export class GeneralGateway {
+export class GeneralGateway implements OnModuleDestroy {
     @WebSocketServer() private server: Server;
+
+    onModuleDestroy() {
+        if (this.server && typeof this.server.close === 'function') {
+            this.server.close();
+        }
+    }
 
     @SubscribeMessage('joinAdminRoom')
     handleJoinAdmin(socket: Socket) {
