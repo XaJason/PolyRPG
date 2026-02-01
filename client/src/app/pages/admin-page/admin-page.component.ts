@@ -40,25 +40,23 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.loadGames();
 
-        this.socketService.onReloadRequested$
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(() => {
-                const currentId = this.pendingDeleteId;
+        this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            const currentId = this.pendingDeleteId;
 
-                this.gameService.getAllGames().subscribe({
-                    next: (newData: GameMapInfo[]) => {
-                        if (currentId) {
-                            const exists = newData.some(game => game.id === currentId);
-                            if (!exists) {
-                                alert('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
-                                this.pendingDeleteId = '';
-                            }
+            this.gameService.getAllGames().subscribe({
+                next: (newData: GameMapInfo[]) => {
+                    if (currentId) {
+                        const exists = newData.some((game) => game.id === currentId);
+                        if (!exists) {
+                            alert('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
+                            this.pendingDeleteId = '';
                         }
-                        this.games = newData;
-                        this.fetchImages();
-                    },
-                });
+                    }
+                    this.games = newData;
+                    this.fetchImages();
+                },
             });
+        });
     }
 
     ngOnDestroy(): void {

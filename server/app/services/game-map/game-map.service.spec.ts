@@ -439,9 +439,9 @@ const getFakeGameMap = (): GameMap => {
     const flags =
         gameType === GameType.CTF
             ? [
-                { x: 0, y: 1 },
-                { x: 1, y: 0 },
-            ]
+                  { x: 0, y: 1 },
+                  { x: 1, y: 0 },
+              ]
             : [];
     return {
         name: getRandomString(),
