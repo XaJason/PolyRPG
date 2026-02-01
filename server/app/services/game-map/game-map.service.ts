@@ -129,6 +129,10 @@ export class GameMapService {
 
     async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.VALIDATION, message: 'Invalid game map ID format.' } as ErrorSchema);
+            }
+
             const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
