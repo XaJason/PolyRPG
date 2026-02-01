@@ -14,7 +14,6 @@ import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, NAME_MAX_LE
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
-import { INestApplication } from '@nestjs/common';
 import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
@@ -25,9 +24,13 @@ describe('GameMapServiceEndToEnd', () => {
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
-    let app: INestApplication;
+
     const mockValidationService = {
         validateGameMap: jest.fn().mockReturnValue([]),
+    };
+    const mockGeneralGateway = {
+        handleMessage: jest.fn(),
+        server: { emit: jest.fn() },
     };
 
     beforeAll(async () => {
@@ -42,11 +45,13 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService, GeneralGateway, { provide: GameMapValidationService, useValue: mockValidationService }],
+            providers: [
+                GameMapService,
+                { provide: GeneralGateway, useValue: mockGeneralGateway },
+                { provide: GameMapValidationService, useValue: mockValidationService },
+            ],
         }).compile();
 
-        app = module.createNestApplication();
-        await app.init();
         service = module.get<GameMapService>(GameMapService);
         gameMapModel = module.get<Model<GameMapDocument>>(getModelToken(GameMap.name));
         connection = await module.get(getConnectionToken());
@@ -63,9 +68,6 @@ describe('GameMapServiceEndToEnd', () => {
     afterAll(async () => {
         await connection.close();
         await mongoServer.stop({ doCleanup: true });
-        if (app) {
-            await app.close();
-        }
     });
 
     it('getAllGameMaps() return all game maps in database', async () => {
