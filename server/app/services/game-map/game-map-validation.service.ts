@@ -1,5 +1,7 @@
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { ErrorSchema } from '@app/model/schema/error.schema';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -21,29 +23,34 @@ export class GameMapValidationService {
         return 'Les ' + count + ' points de départ devraient être placés.';
     }
 
-    validateGameMap(gameMap: CreateGameMapDto): string[] {
-        const errors: string[] = [];
+    validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
+        const messages: string[] = [];
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
-            errors.push(GameMapValidationService.errorDescriptionInvalid);
+            messages.push(GameMapValidationService.errorDescriptionInvalid);
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            errors.push(GameMapValidationService.getRatioError(this.minimalLandTileRatio));
+            messages.push(GameMapValidationService.getRatioError(this.minimalLandTileRatio));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
-            errors.push(GameMapValidationService.errorMapNotConnected);
+            messages.push(GameMapValidationService.errorMapNotConnected);
         }
 
         if (!this.isSpawnPointsCountValid(gameMap.startPoints, gameMap.mapSize)) {
-            errors.push(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
+            messages.push(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
         if (!this.areSpawnPointsPlacementValid(gameMap.startPoints, gameMap.tiles)) {
-            errors.push(GameMapValidationService.errorInvalidSpawnPointPlacement);
+            messages.push(GameMapValidationService.errorInvalidSpawnPointPlacement);
         }
-        return errors;
+        return messages.length > 0
+            ? ({
+                  type: ErrorType.VALIDATION,
+                  messages,
+              } as ErrorSchema)
+            : null;
     }
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
