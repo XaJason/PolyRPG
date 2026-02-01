@@ -9,9 +9,16 @@ import { Server, Socket } from 'socket.io';
 export class GeneralGateway implements OnModuleDestroy {
     @WebSocketServer() private server: Server;
 
-    onModuleDestroy() {
-        if (this.server && typeof this.server.close === 'function') {
-            this.server.close();
+    async onModuleDestroy(): Promise<void> {
+        if (this.server) {
+            return new Promise((resolve, reject) => {
+                this.server.close((err) => {
+                    if (err) {
+                        return reject(err);
+                    }
+                    resolve();
+                });
+            });
         }
     }
 
