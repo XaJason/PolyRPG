@@ -1,3 +1,5 @@
 export enum GameEvents {
-    RequestReload = 'requestReload',
+    REQUEST_RELOAD = 'requestReload',
+    JOIN_ADMIN_ROOM = 'joinAdminRoom',
+
 }

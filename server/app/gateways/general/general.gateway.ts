@@ -1,4 +1,5 @@
 import { GameEvents } from '@common/enum/game-events.enum';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
@@ -14,12 +15,12 @@ export class GeneralGateway implements OnModuleDestroy {
         }
     }
 
-    @SubscribeMessage('joinAdminRoom')
+    @SubscribeMessage(GameEvents.JOIN_ADMIN_ROOM)
     handleJoinAdmin(socket: Socket) {
-        socket.join('admin-room');
+        socket.join(SocketRooms.ADMIN_ROOM);
     }
 
     emitGameUpdate() {
-        this.server.to('admin-room').emit(GameEvents.RequestReload);
+        this.server.to(SocketRooms.ADMIN_ROOM).emit(GameEvents.REQUEST_RELOAD);
     }
 }

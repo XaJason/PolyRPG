@@ -23,12 +23,12 @@ export class SocketService {
     }
 
     private setupListeners() {
-        this.socket.on(GameEvents.RequestReload, () => {
+        this.socket.on(GameEvents.REQUEST_RELOAD, () => {
             this.reloadSubject.next();
         });
 
         this.socket.on('connect', () => {
-            this.socket.emit('joinAdminRoom');
+            this.socket.emit(GameEvents.JOIN_ADMIN_ROOM);
         });
     }
 }
