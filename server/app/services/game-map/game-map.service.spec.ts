@@ -20,7 +20,6 @@ import { GameMapService } from './game-map.service';
 
 import { GameMap } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-// import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
