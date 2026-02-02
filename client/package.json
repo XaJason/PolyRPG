@@ -24,6 +24,7 @@
     "@angular/platform-browser-dynamic": "21.0.5",
     "@angular/router": "21.0.5",
     "@tailwindcss/postcss": "^4.1.18",
+    "jest": "^30.2.0",
     "rxjs": "7.8.1",
     "socket.io-client": "4.8.1",
     "tslib": "2.4.0",
