@@ -445,10 +445,13 @@ $mode-button-height: 4.25rem;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap: 0.75rem;
-    width: 100%;
+    gap: 0.75rem 1rem;
+
+    width: calc(100% + 1.4rem);
+    max-width: calc(100% + 1.4rem);
     height: 100%;
-    max-width: 100%;
+    margin-left: -0.625rem;
+    margin-right: -0.625rem;
 }
 
 .avatar-item {
@@ -479,6 +482,16 @@ $mode-button-height: 4.25rem;
     border-color: #d4af37;
     background-color: rgba(212, 175, 55, 0.18);
     transform: translateY(-4px);
+}
+
+/* Back row (top): shift right so front row sits relatively left */
+.avatar-grid .avatar-item:nth-child(-n + 6) {
+    margin-left: 2rem;
+}
+
+/* Front row (bottom): shift slightly left */
+.avatar-grid .avatar-item:nth-child(n + 7) {
+    margin-left: -1rem;
 }
 
 /* Top row (behind): more faded when one is selected */
