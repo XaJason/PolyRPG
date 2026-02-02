@@ -19,6 +19,7 @@ export class GameCreationComponent implements OnInit, OnDestroy {
     hoveredGame: string | null = null;
     games: GameMapInfo[] = [];
     availableGames: Map<string, string> = new Map();
+    loadError: string | null = null;
     private destroy$ = new Subject<void>();
 
     constructor(
@@ -40,13 +41,15 @@ export class GameCreationComponent implements OnInit, OnDestroy {
     }
 
     loadGames(): void {
+        this.loadError = null;
         this.gameService.getAllGames().subscribe({
             next: (data) => {
                 this.games = data.filter((game) => game.isVisible);
                 this.gameService.fetchImages(this.games, this.availableGames);
             },
             error: () => {
-                // Error loading games
+                this.games = [];
+                this.loadError = 'Impossible de charger les parties. Veuillez réessayer plus tard.';
             },
         });
     }

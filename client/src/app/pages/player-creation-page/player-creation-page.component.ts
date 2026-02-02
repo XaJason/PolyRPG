@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationService } from '@app/services/navigation.service';
-import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
+import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { BonusAttribute, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 
@@ -95,7 +95,7 @@ export class PlayerCreationComponent implements OnInit {
             this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${MAX_USERNAME_LENGTH} caractères.`;
             return;
         }
-        if (/^[A-Za-z0-9_]+$/.test(username)) {
+        if (USERNAME_VALID_PATTERN.test(username)) {
             this.usernameError = '';
         } else {
             this.usernameError = "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";

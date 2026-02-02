@@ -20,3 +20,12 @@
 .games-grid {
     grid-template-columns: repeat(3, 1fr);
 }
+
+.load-error {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    font-size: 1.2rem;
+    color: #ff6b6b;
+    font-weight: 600;
+}

@@ -9,7 +9,11 @@
     </div>
 
     <div class="games-grid">
-        @if (games.length === 0) {
+        @if (loadError) {
+        <div class="load-error">
+            <p>{{ loadError }}</p>
+        </div>
+        } @else if (games.length === 0) {
         <div class="no-games">
             <p>Aucune partie disponible pour le moment</p>
         </div>
