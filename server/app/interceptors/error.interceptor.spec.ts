@@ -8,11 +8,11 @@
  */
 
 import { Test } from '@nestjs/testing';
+import * as errorHandler from '@app/utils/error-handler.util';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { throwError } from 'rxjs';
 import { ErrorInterceptor } from './error.interceptor';
-import { ErrorType } from '@common/enum/error-type.enum';
-import * as errorHandler from '@app/utils/error-handler.util';
 
 describe('ErrorInterceptor', () => {
     let interceptor: ErrorInterceptor;
@@ -38,7 +38,7 @@ describe('ErrorInterceptor', () => {
         jest.clearAllMocks();
     });
 
-    function setupMocks(error: object, statusCode: number) {
+    function setupMocks(error: unknown, statusCode: number) {
         mockCallHandler = { handle: jest.fn().mockReturnValue(throwError(() => error)) };
         mockContext = {
             switchToHttp: jest.fn().mockReturnValue({
@@ -48,7 +48,7 @@ describe('ErrorInterceptor', () => {
         jest.spyOn(errorHandler, 'getErrorResponseCode').mockReturnValue(statusCode);
     }
 
-    function expectedErrorResponse(done: jest.DoneCallback, errorObject: object, statusCode: number) {
+    function expectedErrorResponse(done: jest.DoneCallback, errorObject: Record<string, unknown>, statusCode: number) {
         return {
             error: (err: HttpException) => {
                 expect(err.getStatus()).toBe(statusCode);
