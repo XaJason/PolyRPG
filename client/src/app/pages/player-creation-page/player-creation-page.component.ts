@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { BonusAttribute, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -14,27 +16,6 @@ const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 10000;
-
-export enum GameStyle {
-    OFFENSIVE = 0,
-    DEFENSIVE = 1,
-}
-
-interface PlayerStats {
-    health: number;
-    speed: number;
-    attack: number;
-    defense: number;
-}
-
-interface PlayerInfo {
-    stats: PlayerStats;
-    avatarNumber: number | null;
-    style: GameStyle | null;
-    name: string;
-}
-
-type BonusAttribute = 'health' | 'speed' | 'attack' | 'defense';
 
 @Component({
     selector: 'app-player-creation',
