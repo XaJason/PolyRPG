@@ -21,7 +21,7 @@ describe('ErrorInterceptor', () => {
         loggerErrorSpy = jest.spyOn(interceptor['logger'], 'error').mockImplementation();
 
         jest.spyOn(errorHandler, 'getErrorObject').mockReturnValue({
-            type: ErrorType.INTERNAL,
+            type: ErrorType.Internal,
         });
         jest.spyOn(errorHandler, 'getErrorResponseCode').mockReturnValue(HttpStatus.INTERNAL_SERVER_ERROR);
     });
@@ -53,7 +53,7 @@ describe('ErrorInterceptor', () => {
 
     it('should handle error with ErrorSchema type', (done) => {
         const testError = {
-            type: ErrorType.CONFLICT,
+            type: ErrorType.Conflict,
             message: 'sample conflict error',
             messages: ['Conflict occurred'],
         };
@@ -66,7 +66,7 @@ describe('ErrorInterceptor', () => {
     it('should convert unknown error to ErrorSchema', (done) => {
         const testError = new Error('Unknown error');
         const errorSchema = {
-            type: ErrorType.INTERNAL,
+            type: ErrorType.Internal,
             message: 'Unknown error',
         };
 
@@ -78,7 +78,7 @@ describe('ErrorInterceptor', () => {
 
     it('should mask internal error message', (done) => {
         const testError = {
-            type: ErrorType.INTERNAL,
+            type: ErrorType.Internal,
             message: 'Some internal error message',
         };
 
@@ -88,7 +88,7 @@ describe('ErrorInterceptor', () => {
             expectedErrorResponse(
                 done,
                 {
-                    type: ErrorType.INTERNAL,
+                    type: ErrorType.Internal,
                     message: interceptor.internalErrorMessage,
                 },
                 HttpStatus.INTERNAL_SERVER_ERROR,

@@ -21,7 +21,7 @@ export class ErrorInterceptor implements NestInterceptor {
 
                 this.logger.error(`${method} ${url} - Status: ${statusCode} - Error: ${errorObject.message || errorObject.messages}`, error.stack);
 
-                if (errorObject.type === ErrorType.INTERNAL) {
+                if (errorObject.type === ErrorType.Internal) {
                     errorObject.message = this.internalErrorMessage;
                 }
 

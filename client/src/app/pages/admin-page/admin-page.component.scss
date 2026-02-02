@@ -1,111 +1,11 @@
-.home-icon-container {
-    position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    z-index: 10;
-}
+/* AI USE DECLARATION */
+/* The style of this page was made with the help of Claude */
 
-.home-icon {
-    width: 48px;
-    height: 48px;
-    cursor: pointer;
-    transition:
-        transform 0.3s ease,
-        filter 0.3s ease;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
+@use '@app/shared-styles' as *;
 
-.home-icon:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
-}
-
-.main-container {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #9e6a6a 0%, #772828 100%);
-    color: white;
-    padding: 2rem;
-    font-family: 'Quicksand', sans-serif;
-}
-
-.header-section {
-    text-align: center;
-    margin-bottom: 3rem;
-}
-
-.title {
-    font-size: 3rem;
-    font-weight: bold;
-    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-}
-
-.create-game-btn {
-    padding: 10px 20px;
-    background: #4caf50;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: transform 0.2s;
-    &:hover {
-        transform: scale(1.05);
-    }
-}
-
-.games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.game-card {
-    position: relative;
-    height: 350px;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-
-    &:hover {
-        .game-background {
-            filter: brightness(0.25) blur(2px);
-        }
-        .game-details {
-            opacity: 0;
-            visibility: hidden;
-        }
-        .description-overlay {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-    }
-}
-
-.game-background {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    filter: brightness(0.4);
-    transition: all 0.4s ease-in-out;
-}
-
-.game-overlay {
-    position: absolute;
-    inset: 0;
-    padding: 1.5rem;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
-    z-index: 1;
-}
-
-.game-info {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
+/* ============================================
+   ADMIN GAMES SPECIFIC STYLES
+   ============================================ */
 
 .card-header {
     display: flex;
@@ -114,47 +14,9 @@
     margin-bottom: 1rem;
 }
 
-.status-indicator {
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    background: #ff4d4d;
-    &.visible {
-        background: #4caf50;
-    }
-}
-
 .content-body {
     position: relative;
     flex-grow: 1;
-}
-
-.game-details {
-    transition:
-        opacity 0.3s ease,
-        visibility 0.3s;
-    p {
-        margin: 8px 0;
-        font-size: 0.95rem;
-    }
-}
-
-.description-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px);
-    transition: all 0.4s ease-in-out;
-
-    .description-text {
-        font-size: 1rem;
-        line-height: 1.5;
-        font-style: italic;
-        color: #f0f0f0;
-    }
 }
 
 .action-bar {
@@ -162,25 +24,6 @@
     gap: 10px;
     padding-top: 15px;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-action {
-    flex: 1;
-    padding: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s;
-
-    &:hover {
-        background: rgba(255, 255, 255, 0.2);
-    }
-    &.delete:hover {
-        background: #d32f2f;
-        border-color: #d32f2f;
-    }
 }
 
 .delete-confirmation-msg {
@@ -200,35 +43,6 @@
     }
 }
 
-.btn-confirm {
-    flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 4px;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        filter 0.2s;
-
-    &.yes {
-        background: #4caf50;
-        &:hover {
-            filter: brightness(1.1);
-            transform: translateY(-2px);
-        }
-    }
-
-    &.no {
-        background: #f44336;
-        &:hover {
-            filter: brightness(1.1);
-            transform: translateY(-2px);
-        }
-    }
-}
-
 .game-card.confirm-mode {
     .game-background {
         filter: brightness(0.2) blur(4px);
@@ -241,84 +55,20 @@
     }
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(5px);
+/* Admin-specific game card hover behavior */
+.game-card:hover {
+    .game-background {
+        filter: brightness(0.25) blur(2px);
     }
-    to {
+
+    .game-details {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .description-overlay {
         opacity: 1;
+        visibility: visible;
         transform: translateY(0);
     }
-}
-
-//CREATION NOUVELLE GAME
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    backdrop-filter: blur(5px);
-}
-
-.modal-content {
-    background: #2c2c2c;
-    padding: 2.5rem;
-    border-radius: 20px;
-    width: 90%;
-    max-width: 500px;
-    border: 1px solid #444;
-}
-
-.modal-title {
-    text-align: center;
-    margin-bottom: 2rem;
-    color: #fff;
-}
-
-.selection-section {
-    margin-bottom: 1.5rem;
-    h3 {
-        margin-bottom: 0.8rem;
-        font-size: 1.1rem;
-        color: #ccc;
-    }
-}
-
-.options-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 1rem;
-}
-
-.option-box {
-    padding: 1rem;
-    background: #3d3d3d;
-    border: 2px solid transparent;
-    border-radius: 12px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-weight: bold;
-
-    &:hover {
-        background: #4a4a4a;
-        transform: translateY(-2px);
-    }
-
-    &.selected {
-        background: #4caf50;
-        border-color: #fff;
-        color: white;
-        box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
-    }
-}
-
-.modal-actions {
-    display: flex;
-    gap: 1rem;
-    margin-top: 2rem;
 }

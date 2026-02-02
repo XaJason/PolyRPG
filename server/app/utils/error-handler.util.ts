@@ -4,11 +4,11 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
 
 export function getErrorObject(error: unknown): ErrorSchema {
     const errorObject: ErrorSchema = {
-        type: ErrorType.INTERNAL,
+        type: ErrorType.Internal,
     };
 
     if (error instanceof BadRequestException) {
-        errorObject.type = ErrorType.VALIDATION;
+        errorObject.type = ErrorType.Validation;
         const response = error.getResponse() as { message: string[] };
         errorObject.messages = response.message;
     } else if (error instanceof Error) errorObject.message = error.message;
@@ -19,11 +19,11 @@ export function getErrorObject(error: unknown): ErrorSchema {
 
 export function getErrorResponseCode(errorType: ErrorType): number {
     switch (errorType) {
-        case ErrorType.NOT_FOUND:
+        case ErrorType.NotFound:
             return HttpStatus.NOT_FOUND;
-        case ErrorType.VALIDATION:
+        case ErrorType.Validation:
             return HttpStatus.BAD_REQUEST;
-        case ErrorType.CONFLICT:
+        case ErrorType.Conflict:
             return HttpStatus.CONFLICT;
         default:
             return HttpStatus.INTERNAL_SERVER_ERROR;

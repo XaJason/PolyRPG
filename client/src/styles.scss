@@ -18,3 +18,81 @@ body {
     color: colors.$button-text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
 }
+
+.global-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.global-bg__video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+    opacity: 1;
+    filter: brightness(0.65) saturate(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .global-bg__video,
+    .global-bg__video--visible {
+        transition: none;
+    }
+}
+
+app-root {
+    position: relative;
+    z-index: 1;
+}
+
+app-root .main-container {
+    background: transparent;
+    position: relative;
+}
+
+app-root .main-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35));
+}
+
+.mat-mdc-tooltip.attribute-tooltip {
+    max-width: 12rem;
+    min-width: 8rem;
+    white-space: normal;
+    word-wrap: break-word;
+    text-align: left;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    padding: 0.5rem 0.65rem;
+    background-color: rgba(40, 40, 40, 0.97);
+    color: #f5f5f5;
+    margin-left: 0.5rem;
+}
+
+.mat-mdc-tooltip.attribute-tooltip-health,
+.mat-mdc-tooltip.attribute-tooltip-speed {
+    max-width: 7rem;
+    min-width: 5rem;
+}
+
+.mat-mdc-tooltip.attribute-tooltip-defense {
+    max-width: 6.5rem;
+    min-width: 5rem;
+}
+
+.mat-mdc-tooltip.attribute-tooltip-attack {
+    max-width: 6.5rem;
+    min-width: 5rem;
+}

@@ -55,7 +55,7 @@ export class CreateGameMapDto implements GameMapCreationCall {
     startPoints: Coordinate[];
 
     @ApiProperty()
-    @ValidateIf((o) => o.gameType === GameType.CTF, { groups: ['ctf', 'other'] })
+    @ValidateIf((o) => o.gameType === GameType.Ctf, { groups: ['ctf', 'other'] })
     @IsNotEmpty({ message: 'flags are required when gameType is CTF', groups: ['ctf'] })
     @IsOptional({ groups: ['other'] })
     @IsArray()

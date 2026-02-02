@@ -22,12 +22,12 @@ export class GeneralGateway implements OnModuleDestroy {
         }
     }
 
-    @SubscribeMessage(GameEvents.JOIN_ADMIN_ROOM)
+    @SubscribeMessage(GameEvents.JoinAdminRoom)
     handleJoinAdmin(socket: Socket) {
-        socket.join(SocketRooms.ADMIN_ROOM);
+        socket.join(SocketRooms.AdminRoom);
     }
 
     emitGameUpdate() {
-        this.server.to(SocketRooms.ADMIN_ROOM).emit(GameEvents.REQUEST_RELOAD);
+        this.server.to(SocketRooms.AdminRoom).emit(GameEvents.RequestReload);
     }
 }
