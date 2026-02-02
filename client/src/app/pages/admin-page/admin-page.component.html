@@ -9,7 +9,7 @@
 
     <div class="games-grid">
         <div *ngFor="let game of games" class="game-card" [class.confirm-mode]="pendingDeleteId === game.id">
-            <div class="game-background" [style.background-image]="'url(' + gameImages[game.id] + ')'"></div>
+            <div class="game-background" [style.background-image]="'url(' + gameImages.get(game.id) + ')'"></div>
 
             <div class="game-overlay">
                 <div class="game-info">

@@ -19,7 +19,7 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
-    gameImages: Record<string, string> = {};
+    gameImages: Map<string, string> = new Map();
     pendingDeleteId: string = '';
 
     showCreateModal = false;
@@ -75,17 +75,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     fetchImages(): void {
-        this.gameImages = {};
-        if (this.games.length === 0) return;
-        for (const game of this.games) {
-            this.gameService.getMapPreview(game.id).subscribe({
-                next: (imageData) => {
-                    if (imageData && imageData.previewImage) {
-                        this.gameImages[game.id] = imageData.previewImage;
-                    }
-                },
-            });
-        }
+        this.gameImages.clear();
+        this.gameService.fetchImages(this.games, this.gameImages);
     }
 
     requestDelete(id: string): void {
