@@ -3,8 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
+import { NavigationService } from '@app/services/navigation.service';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -14,8 +14,6 @@ const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 10000;
-
-const AVATAR_GRID_COLUMNS = 6;
 
 enum GameStyle {
     OFFENSIVE,
@@ -82,19 +80,6 @@ export class PlayerCreationComponent implements OnInit {
 
     goToHome(): void {
         this.navigationService.goHome();
-    }
-
-    /** Display order for the avatar grid. When a back-row avatar (1–6) is selected, it is swapped with its front-row counterpart (7–12) so it appears in the front row. */
-    get displayAvatars(): number[] {
-        const order = [...this.avatars];
-        const selected = this.currentStats.avatarNumber;
-        if (selected != null && selected >= 1 && selected <= AVATAR_GRID_COLUMNS) {
-            const col = selected - 1;
-            const backIdx = col;
-            const frontIdx = AVATAR_GRID_COLUMNS + col;
-            [order[backIdx], order[frontIdx]] = [order[frontIdx], order[backIdx]];
-        }
-        return order;
     }
 
     selectAvatar(avatarId: number): void {
