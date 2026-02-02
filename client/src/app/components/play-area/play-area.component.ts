@@ -1,5 +1,4 @@
-import { Component, HostListener, signal } from '@angular/core';
-import { MouseButton } from '@common/enum/mouse-button.enum';
+import { Component, HostListener } from '@angular/core';
 
 @Component({
     selector: 'app-play-area',
@@ -9,17 +8,9 @@ import { MouseButton } from '@common/enum/mouse-button.enum';
 })
 export class PlayAreaComponent {
     buttonPressed = '';
-    formattedTime = signal('00:00');
-    timerExpired = signal(false);
 
     @HostListener('keydown', ['$event'])
     buttonDetect(event: KeyboardEvent) {
         this.buttonPressed = event.key;
-    }
-
-    mouseHitDetect(event: MouseEvent) {
-        if (event.button === MouseButton.Left) {
-            // Timer logic to be implemented
-        }
     }
 }
