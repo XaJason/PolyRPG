@@ -30,6 +30,6 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         ]),
     ],
     controllers: [GameMapController],
-    providers: [GameMapService, GameMapValidationService, GeneralGateway, Logger],
+    providers: [GameMapService, GameMapValidationService, Logger],
 })
 export class AppModule {}
