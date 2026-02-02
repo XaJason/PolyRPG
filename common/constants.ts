@@ -7,6 +7,7 @@ export const MIN_USERNAME_LENGTH = 3;
 export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
 export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
+export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 
 export const DEFAULT_WIDTH = 200;
 export const DEFAULT_HEIGHT = 200;
