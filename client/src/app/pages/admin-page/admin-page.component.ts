@@ -23,8 +23,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     pendingDeleteId: string = '';
 
     showCreateModal = false;
-    selectedType: GameType = GameType.CLASSIC;
-    selectedSize: MapSize = MapSize.SIZE_10X10;
+    selectedType: GameType = GameType.Classic;
+    selectedSize: MapSize = MapSize.Size10X10;
 
     gameType = GameType;
     mapSize = MapSize;

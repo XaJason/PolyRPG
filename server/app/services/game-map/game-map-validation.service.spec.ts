@@ -110,8 +110,8 @@ describe('GameMapValidationService', () => {
             validGameMap = {
                 name: 'Valid Map',
                 description: 'Valid Description',
-                mapSize: MapSize.SIZE_10X10,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size10X10,
+                gameType: GameType.Classic,
                 tiles: GROUND_MAP,
                 startPoints: VALID_COORDINATES,
             };
@@ -142,7 +142,7 @@ describe('GameMapValidationService', () => {
         it('should return error when spawn points count is wrong', () => {
             validGameMap.startPoints = [];
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.SIZE_10X10].maxStartPoints));
+            expect(errors.messages).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.Size10X10].maxStartPoints));
         });
 
         it('should return error when spawn points are not on terrain', () => {
@@ -189,36 +189,36 @@ describe('GameMapValidationService', () => {
 
     describe('isLandTile', () => {
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.GROUND)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.Ground)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.WALL)).toBe(false);
+            expect(gameMapValidationService.isLandTile(TileType.Wall)).toBe(false);
         });
         it('should return false for a door tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.DOOR)).toBe(false);
+            expect(gameMapValidationService.isLandTile(TileType.Door)).toBe(false);
         });
 
         it('should return true for an ice tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.ICE)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.Ice)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.WATER)).toBe(true);
+            expect(gameMapValidationService.isLandTile(TileType.Water)).toBe(true);
         });
     });
 
     describe('isSpawnPointsCountValid', () => {
         it('should return true if the number of spawn points is correct', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.SIZE_10X10)).toBe(true);
+            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.Size10X10)).toBe(true);
         });
 
         it('should return false if there are still spawn points to be placed', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.SIZE_15X15)).toBe(false);
+            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.Size15X15)).toBe(false);
         });
 
         it('should return false if there are duplicate spawn points', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(DUPLICATE_COORDINATES, MapSize.SIZE_10X10)).toBe(false);
+            expect(gameMapValidationService.isSpawnPointsCountValid(DUPLICATE_COORDINATES, MapSize.Size10X10)).toBe(false);
         });
     });
 
@@ -264,23 +264,23 @@ describe('GameMapValidationService', () => {
 
     describe('isPassableTile', () => {
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.GROUND)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.Ground)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.WALL)).toBe(false);
+            expect(gameMapValidationService.isPassableTile(TileType.Wall)).toBe(false);
         });
 
         it('should return true for a door tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.DOOR)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.Door)).toBe(true);
         });
 
         it('should return true for a ice tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.ICE)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.Ice)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.WATER)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(TileType.Water)).toBe(true);
         });
     });
 

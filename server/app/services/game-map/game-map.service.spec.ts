@@ -156,8 +156,8 @@ describe('GameMapServiceEndToEnd', () => {
     });
 
     it('getTemplateGameMap() should return a template game map with default tile types', async () => {
-        const mapSize = MapSize.SIZE_10X10;
-        const gameType = GameType.CTF;
+        const mapSize = MapSize.Size10X10;
+        const gameType = GameType.Ctf;
         const template = await service.getTemplateGameMap(mapSize, gameType);
 
         expect(template).toBeDefined();
@@ -172,7 +172,7 @@ describe('GameMapServiceEndToEnd', () => {
     });
 
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
-        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
+        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.Ctf)).rejects.toBeTruthy();
     });
 
     it('setGameMapVisibility() should set the visibility of the game map', async () => {
@@ -263,8 +263,8 @@ describe('GameMapServiceEndToEnd', () => {
 
     /** Claude Opus 4.5 has been used to reduce the test lengths with the implementation of it.each */
     it.each([
-        ['mapSize', { mapSize: MapSize.SIZE_15X15 }],
-        ['gameType', { gameType: GameType.CLASSIC }],
+        ['mapSize', { mapSize: MapSize.Size15X15 }],
+        ['gameType', { gameType: GameType.Classic }],
         ['lastModified', { lastModified: new Date('2000-01-01') }],
     ])('modifyGameMap() should fail if %s is updated', async (_, updates) => {
         const gameMap = getFakeGameMap();
@@ -382,29 +382,29 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapsByFilter() should filter by map size, game type and isVisible', async () => {
         const gameMap1 = getFakeGameMap();
-        gameMap1.mapSize = MapSize.SIZE_10X10;
-        gameMap1.gameType = GameType.CTF;
+        gameMap1.mapSize = MapSize.Size10X10;
+        gameMap1.gameType = GameType.Ctf;
         gameMap1.isVisible = true;
 
         const gameMap2 = getFakeGameMap();
-        gameMap2.mapSize = MapSize.SIZE_20X20;
-        gameMap2.gameType = GameType.CTF;
+        gameMap2.mapSize = MapSize.Size20X20;
+        gameMap2.gameType = GameType.Ctf;
         gameMap2.isVisible = false;
 
         await gameMapModel.create(gameMap1);
         await gameMapModel.create(gameMap2);
 
         const filteredMaps = await service.getGameMapsByFilter({
-            mapSize: MapSize.SIZE_10X10,
-            gameType: GameType.CTF,
+            mapSize: MapSize.Size10X10,
+            gameType: GameType.Ctf,
             isVisible: true,
         });
 
         expect(filteredMaps.length).toBe(1);
         expect(filteredMaps[0]).toMatchObject({
             name: gameMap1.name,
-            mapSize: MapSize.SIZE_10X10,
-            gameType: GameType.CTF,
+            mapSize: MapSize.Size10X10,
+            gameType: GameType.Ctf,
             isVisible: true,
         });
     });
@@ -423,15 +423,15 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapsByFilter() should return an empty array if no map matches the filter', async () => {
         const gameMap1 = getFakeGameMap();
-        gameMap1.mapSize = MapSize.SIZE_10X10;
+        gameMap1.mapSize = MapSize.Size10X10;
 
         const gameMap2 = getFakeGameMap();
-        gameMap2.mapSize = MapSize.SIZE_20X20;
+        gameMap2.mapSize = MapSize.Size20X20;
 
         await gameMapModel.create(gameMap1);
         await gameMapModel.create(gameMap2);
 
-        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.SIZE_15X15 });
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size15X15 });
 
         expect(filteredMaps.length).toBe(0);
     });
@@ -440,7 +440,7 @@ describe('GameMapServiceEndToEnd', () => {
 const getFakeGameMap = (): GameMap => {
     const gameType: GameType = getRandomGameType();
     const flags =
-        gameType === GameType.CTF
+        gameType === GameType.Ctf
             ? [
                   { x: 0, y: 1 },
                   { x: 1, y: 0 },

@@ -11,7 +11,7 @@ export const DESCRIPTION_MAX_LENGTH = 200;
 export const DEFAULT_WIDTH = 200;
 export const DEFAULT_HEIGHT = 200;
 
-export const DEFAULT_TILE_TYPE: TileType = TileType.GROUND;
+export const DEFAULT_TILE_TYPE: TileType = TileType.Ground;
 
 export const MAP_SIZES_INFOS: MapSizesInfos = {
     '10x10': {

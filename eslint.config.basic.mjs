@@ -119,7 +119,7 @@ export default (tsParser, tsPlugin) => [
                     "selector": "typeLike"
                 },
                 {
-                    "format": ["UPPER_CASE"],
+                    "format": ["PascalCase"],
                     "selector": "enumMember"
                 }
             ]

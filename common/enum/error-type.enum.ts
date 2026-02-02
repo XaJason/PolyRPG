@@ -1,6 +1,6 @@
 export enum ErrorType {
-    NOT_FOUND = 'not_found',
-    CONFLICT = 'conflict',
-    VALIDATION = 'validation',
-    INTERNAL = 'internal',
+    NotFound = 'not_found',
+    Conflict = 'conflict',
+    Validation = 'validation',
+    Internal = 'internal',
 }

@@ -41,7 +41,7 @@ export class PlayerCreationComponent implements OnInit {
     baseInfo: PlayerInfo = {
         stats: { ...this.baseStats },
         avatarNumber: null,
-        style: GameStyle.OFFENSIVE,
+        style: GameStyle.Offensive,
         name: '',
     };
 
@@ -56,7 +56,7 @@ export class PlayerCreationComponent implements OnInit {
     constructor(private navigationService: NavigationService) {}
 
     ngOnInit(): void {
-        const modeOptions: GameStyle[] = [GameStyle.OFFENSIVE, GameStyle.DEFENSIVE];
+        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
         this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
         this.usernameError = '';
     }

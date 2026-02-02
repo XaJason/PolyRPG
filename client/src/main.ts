@@ -16,13 +16,13 @@ if (environment.production) {
 }
 
 const routes: Routes = [
-    { path: '', redirectTo: `/${RoutePath.HOME}`, pathMatch: 'full' },
-    { path: RoutePath.HOME, component: MainPageComponent },
-    { path: RoutePath.ADMIN, component: AdminPageComponent },
-    { path: RoutePath.PLAYER, component: PlayerCreationComponent },
-    { path: RoutePath.NEW_GAME, component: GameCreationComponent },
-    { path: RoutePath.LOBBY, component: GameLobbyComponent },
-    { path: '**', redirectTo: `/${RoutePath.HOME}` },
+    { path: '', redirectTo: `/${RoutePath.Home}`, pathMatch: 'full' },
+    { path: RoutePath.Home, component: MainPageComponent },
+    { path: RoutePath.Admin, component: AdminPageComponent },
+    { path: RoutePath.Player, component: PlayerCreationComponent },
+    { path: RoutePath.NewGame, component: GameCreationComponent },
+    { path: RoutePath.Lobby, component: GameLobbyComponent },
+    { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 
 enableProfiling();

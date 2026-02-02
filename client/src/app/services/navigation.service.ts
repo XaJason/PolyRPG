@@ -11,23 +11,23 @@ export class NavigationService {
     constructor(private router: Router) {}
 
     goHome(): void {
-        this.router.navigate(['/', RoutePath.HOME]);
+        this.router.navigate(['/', RoutePath.Home]);
     }
 
     goToLobby(): void {
-        this.router.navigate(['/', RoutePath.LOBBY]);
+        this.router.navigate(['/', RoutePath.Lobby]);
     }
 
     goToCreatePlayer(): void {
-        this.router.navigate(['/', RoutePath.PLAYER]);
+        this.router.navigate(['/', RoutePath.Player]);
     }
 
     goToEdit(id: string): void {
-        this.router.navigate(['/', RoutePath.EDIT, id]);
+        this.router.navigate(['/', RoutePath.Edit, id]);
     }
 
     goToCreate(gameType: GameType, mapSize: MapSize): void {
-        this.router.navigate(['/', RoutePath.EDIT], {
+        this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
                 gameType,
                 mapSize,

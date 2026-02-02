@@ -21,8 +21,8 @@ describe('GameMapController', () => {
     const mockCreateGameMap: CreateGameMapDto = {
         name: 'Test Map',
         description: 'A map for testing',
-        mapSize: MapSize.SIZE_15X15,
-        gameType: GameType.CLASSIC,
+        mapSize: MapSize.Size15X15,
+        gameType: GameType.Classic,
         tiles: [
             [0, 0],
             [0, 0],
@@ -80,16 +80,16 @@ describe('GameMapController', () => {
                 id: '1',
                 name: 'map1',
                 description: 'desc1',
-                mapSize: MapSize.SIZE_15X15,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size15X15,
+                gameType: GameType.Classic,
                 isVisible: true,
             },
             {
                 id: '2',
                 name: 'map2',
                 description: 'desc2',
-                mapSize: MapSize.SIZE_15X15,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size15X15,
+                gameType: GameType.Classic,
                 isVisible: true,
             },
         ];
@@ -122,8 +122,8 @@ describe('GameMapController', () => {
                 id: '1',
                 name: 'map1',
                 description: 'desc',
-                mapSize: MapSize.SIZE_15X15,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size15X15,
+                gameType: GameType.Classic,
                 isVisible: true,
             },
         ];
@@ -131,11 +131,11 @@ describe('GameMapController', () => {
 
         const res = mockJsonResponse(HttpStatus.OK, fakeGameMaps);
 
-        await controller.getAllGameMaps(GameType.CLASSIC, MapSize.SIZE_15X15, true, res);
+        await controller.getAllGameMaps(GameType.Classic, MapSize.Size15X15, true, res);
         expect(gameMapService.getGameMapsByFilter.calledOnce).toBe(true);
         expect(gameMapService.getGameMapsByFilter.firstCall.args[0]).toEqual({
-            gameType: GameType.CLASSIC,
-            mapSize: MapSize.SIZE_15X15,
+            gameType: GameType.Classic,
+            mapSize: MapSize.Size15X15,
             isVisible: true,
         });
     });
@@ -145,8 +145,8 @@ describe('GameMapController', () => {
             id: 'id1',
             name: 'map',
             description: 'desc',
-            mapSize: MapSize.SIZE_15X15,
-            gameType: GameType.CLASSIC,
+            mapSize: MapSize.Size15X15,
+            gameType: GameType.Classic,
             isVisible: true,
             tiles: [[0]],
             startPoints: [],
@@ -176,8 +176,8 @@ describe('GameMapController', () => {
     });
 
     it('getTemplateGameMap() should return template map on success', async () => {
-        const mapSize = MapSize.SIZE_15X15;
-        const gameType = GameType.CLASSIC;
+        const mapSize = MapSize.Size15X15;
+        const gameType = GameType.Classic;
         const fakeTemplate: GameMapTemplateDto = {
             mapSize,
             gameType,
@@ -192,7 +192,7 @@ describe('GameMapController', () => {
 
     it('getTemplateGameMap() should throw on invalid map size', async () => {
         const invalidMapSize = 'InvalidSize' as MapSize;
-        const gameType = GameType.CLASSIC;
+        const gameType = GameType.Classic;
         gameMapService.getTemplateGameMap.rejects(new Error('invalid map size'));
 
         const res = {} as Response;
@@ -201,12 +201,12 @@ describe('GameMapController', () => {
     });
 
     it('getTemplateGameMap() should throw on unexpected error', async () => {
-        const gameType = GameType.CLASSIC;
+        const gameType = GameType.Classic;
         gameMapService.getTemplateGameMap.rejects(new Error('some error'));
 
         const res = {} as Response;
 
-        await expect(controller.getTemplateGameMap(MapSize.SIZE_15X15, gameType, res)).rejects.toThrow('some error');
+        await expect(controller.getTemplateGameMap(MapSize.Size15X15, gameType, res)).rejects.toThrow('some error');
     });
 
     it('createGameMap() should return CREATED with new id on success', async () => {
