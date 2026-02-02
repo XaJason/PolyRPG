@@ -61,10 +61,10 @@
             <div class="selection-section">
                 <h3>Sélectionner le mode de jeu</h3>
                 <div class="options-grid">
-                    <div class="option-box" [class.selected]="selectedType === gameType.CLASSIC" (click)="selectType(gameType.CLASSIC)">
+                    <div class="option-box" [class.selected]="selectedType === gameType.Classic" (click)="selectType(gameType.Classic)">
                         Classique
                     </div>
-                    <div class="option-box" [class.selected]="selectedType === gameType.CTF" (click)="selectType(gameType.CTF)">
+                    <div class="option-box" [class.selected]="selectedType === gameType.Ctf" (click)="selectType(gameType.Ctf)">
                         Capture du Drapeau
                     </div>
                 </div>
@@ -75,7 +75,7 @@
                 <div class="options-grid">
                     <div
                         class="option-box"
-                        *ngFor="let size of [mapSize.SIZE_10X10, mapSize.SIZE_15X15, mapSize.SIZE_20X20]"
+                        *ngFor="let size of [mapSize.Size10X10, mapSize.Size15X15, mapSize.Size20X20]"
                         [class.selected]="selectedSize === size"
                         (click)="selectSize(size)"
                     >
