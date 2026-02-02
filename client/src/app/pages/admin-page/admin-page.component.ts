@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { GameService } from '@app/services/game.service';
+import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -32,6 +32,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     constructor(
         private gameService: GameService,
+        private navigationService: NavigationService,
         private socketService: SocketService,
     ) {}
 

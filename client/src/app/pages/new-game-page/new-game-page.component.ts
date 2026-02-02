@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameService } from '@app/services/game.service';
+import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
@@ -22,6 +23,7 @@ export class GameCreationComponent implements OnInit, OnDestroy {
 
     constructor(
         private gameService: GameService,
+        private navigationService: NavigationService,
         private socketService: SocketService,
     ) {}
 
