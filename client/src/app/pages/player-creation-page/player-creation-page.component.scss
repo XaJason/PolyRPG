@@ -3,22 +3,100 @@
 
 @use '../../shared-styles' as *;
 
+/* Layout & spacing */
+$header-top: 1.5rem;
+$header-left: 0.5rem;
+$content-gap: 1.5rem;
+$content-padding-top: 3.5rem;
+$content-padding-horizontal: 0.75rem;
+$content-padding-bottom: 0.75rem;
+$top-content-gap: 1rem;
+$spacing-sm: 0.75rem;
+$spacing-md: 1rem;
+$spacing-lg: 1.5rem;
+
+/* Controls */
 $attribute-row-width: 21rem;
 $mode-button-height: 4.25rem;
+$back-button-size: 48px;
+$back-button-icon-size: 32px;
+$back-button-hover-scale: 1.1;
+$back-button-shadow-y: 2px;
+$back-button-shadow-blur: 4px;
+$back-button-shadow-opacity: 0.3;
+$back-button-hover-shadow-y: 4px;
+$back-button-hover-shadow-blur: 8px;
+$back-button-hover-shadow-opacity: 0.4;
+
+/* Transitions & z-index */
+$transition-fast: 0.18s ease;
+$transition-normal: 0.3s ease;
+$z-index-header: 10;
+$z-index-selected: 10;
+
+/* Border radius */
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 10px;
+
+/* Stats & inputs */
+$stat-icon-size: 2.5rem;
+$stat-cube-gap: 0.35rem;
+$stat-section-bg-opacity: 0.1;
+$input-padding-y: 0.6rem;
+$input-padding-x: 0.8rem;
+$input-font-size: 1rem;
+$input-border-width: 2px;
+$error-message-font-size: 0.8rem;
+$error-message-margin-top: 0.4rem;
+
+/* Avatar display */
+$avatar-display-min-height: 200px;
+$avatar-selected-min-height-vh: 32vh;
+$avatar-selected-max-height-vh: 52vh;
+$avatar-selected-margin-bottom: -4rem;
+$podium-width-percent: 65%;
+$podium-margin-top: -24px;
+$content-top-max-height-vh: 52vh;
+
+/* Avatar grid */
+$avatar-bottom-row-gap-half: 0.375rem;
+$avatar-bottom-row-offset: calc(-50% - #{$avatar-bottom-row-gap-half});
+$avatar-right-nudge: 4.05rem;
+$avatar-up-nudge: -0.75rem;
+$avatar-grid-height: 138px;
+$avatar-grid-margin-top-offset: 24px;
+$avatar-grid-columns: 6;
+$avatar-grid-rows: 2;
+$avatar-item-border-width: 3px;
+$avatar-hover-lift: -4px;
+$avatar-float-distance: 4px;
+$avatar-float-duration: 2.5s;
+$avatar-shadow-y: 4px;
+$avatar-shadow-blur: 8px;
+$avatar-shadow-opacity: 0.35;
+$avatar-hover-shadow-y: 6px;
+$avatar-hover-shadow-blur: 16px;
+$avatar-hover-shadow-opacity: 0.35;
+$avatar-selection-opacity-faded: 0.35;
+$avatar-selection-opacity-bottom: 0.65;
+$avatar-selection-opacity-faded-hover: 0.6;
+$avatar-selection-opacity-bottom-hover: 0.82;
+$avatar-selected-bg-opacity: 0.18;
 
 .player-creation-header {
     position: absolute;
-    top: 1.5rem;
-    left: 0.5rem;
-    z-index: 10;
+    top: $header-top;
+    left: $header-left;
+    z-index: $z-index-header;
 }
 
 .player-creation-header .back-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: $back-button-size;
+    height: $back-button-size;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -26,29 +104,29 @@ $mode-button-height: 4.25rem;
     color: black;
     cursor: pointer;
     transition:
-        transform 0.3s ease,
-        filter 0.3s ease;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        transform $transition-normal,
+        filter $transition-normal;
+    filter: drop-shadow(0 $back-button-shadow-y $back-button-shadow-blur rgba(0, 0, 0, $back-button-shadow-opacity));
 }
 
 .player-creation-header .back-button:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    transform: scale($back-button-hover-scale);
+    filter: drop-shadow(0 $back-button-hover-shadow-y $back-button-hover-shadow-blur rgba(0, 0, 0, $back-button-hover-shadow-opacity));
 }
 
 .player-creation-header .back-button mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
+    font-size: $back-button-icon-size;
+    width: $back-button-icon-size;
+    height: $back-button-icon-size;
 }
 
 .content-wrapper {
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 52vh) auto;
-    gap: 1.5rem;
-    height: calc(100vh - 1.5rem);
-    padding: 3.5rem 0.75rem 0.75rem 0.75rem;
+    grid-template-rows: minmax(0, $content-top-max-height-vh) auto;
+    gap: $content-gap;
+    height: calc(100vh - #{$header-top});
+    padding: $content-padding-top $content-padding-horizontal $content-padding-bottom $content-padding-horizontal;
     box-sizing: border-box;
 }
 
@@ -58,7 +136,7 @@ $mode-button-height: 4.25rem;
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr auto;
-    gap: 1rem;
+    gap: $top-content-gap;
     min-width: 0;
 }
 
@@ -71,9 +149,9 @@ $mode-button-height: 4.25rem;
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.75rem;
+    gap: $spacing-sm;
     width: 100%;
-    margin-bottom: 0.75rem;
+    margin-bottom: $spacing-sm;
 }
 
 .name-and-actions-row .player-name-section {
@@ -89,7 +167,7 @@ $mode-button-height: 4.25rem;
 
 .name-and-actions-row .random-button {
     width: 100%;
-    padding: 0.7rem 0.8rem;
+    padding: 0.7rem $input-padding-x;
     box-sizing: border-box;
 }
 
@@ -99,14 +177,14 @@ $mode-button-height: 4.25rem;
     align-self: stretch;
     width: 100%;
     min-width: 0;
-    min-height: 200px;
+    min-height: $avatar-display-min-height;
 }
 
 .mode-selection {
     grid-column: 1;
     grid-row: 2;
     align-self: center;
-    margin-top: -0.75rem;
+    margin-top: -#{$spacing-sm};
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -116,7 +194,7 @@ $mode-button-height: 4.25rem;
     grid-column: 2;
     grid-row: 2;
     align-self: center;
-    margin-top: -0.75rem;
+    margin-top: -#{$spacing-sm};
     display: flex;
     align-items: center;
     justify-content: center;
@@ -132,16 +210,16 @@ $mode-button-height: 4.25rem;
 .stats-controls-container {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: $spacing-sm;
     min-width: 0;
     width: 100%;
     height: 100%;
 }
 
 .stats-section {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 1rem;
+    background-color: rgba(255, 255, 255, $stat-section-bg-opacity);
+    border-radius: $radius-lg;
+    padding: $spacing-md;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -152,20 +230,20 @@ $mode-button-height: 4.25rem;
 }
 
 .player-name-section {
-    margin-bottom: 1rem;
+    margin-bottom: $spacing-md;
 }
 
 .player-name-input {
     width: 100%;
-    padding: 0.6rem 0.8rem;
-    font-size: 1rem;
+    padding: $input-padding-y $input-padding-x;
+    font-size: $input-font-size;
     font-weight: bold;
     background-color: rgba(255, 255, 255, 0.9);
-    border: 2px solid transparent;
-    border-radius: 6px;
+    border: $input-border-width solid transparent;
+    border-radius: $radius-md;
     color: #333;
     font-family: 'Quicksand', sans-serif;
-    transition: border-color 0.3s ease;
+    transition: border-color $transition-normal;
     box-sizing: border-box;
 }
 
@@ -185,8 +263,8 @@ $mode-button-height: 4.25rem;
 
 .error-message {
     color: #ff6b6b;
-    font-size: 0.8rem;
-    margin-top: 0.4rem;
+    font-size: $error-message-font-size;
+    margin-top: $error-message-margin-top;
     margin-bottom: 0;
     font-weight: 600;
 }
@@ -194,8 +272,8 @@ $mode-button-height: 4.25rem;
 .stats-rows {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
     flex: 1;
     min-height: 0;
 }
@@ -203,22 +281,22 @@ $mode-button-height: 4.25rem;
 .stat-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: $spacing-sm;
     flex: 1;
     min-height: 0;
 }
 
 .stat-icon-container {
-    width: 2.5rem;
-    min-width: 2.5rem;
+    width: $stat-icon-size;
+    min-width: $stat-icon-size;
     align-self: stretch;
     flex-shrink: 0;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    padding: 4px;
+    border: $input-border-width solid transparent;
+    border-radius: $radius-md;
+    padding: $radius-sm;
     cursor: pointer;
-    transition: all 0.3s ease;
-    background-color: rgba(255, 255, 255, 0.1);
+    transition: all $transition-normal;
+    background-color: rgba(255, 255, 255, $stat-section-bg-opacity);
     box-sizing: border-box;
 }
 
@@ -234,7 +312,7 @@ $mode-button-height: 4.25rem;
 
 .stat-icon-container.disabled {
     cursor: default;
-    opacity: 0.7;
+    opacity: 0.7; /* disabled state opacity - keep literal for clarity */
 }
 
 .stat-icon {
@@ -245,7 +323,7 @@ $mode-button-height: 4.25rem;
 
 .stat-cubes {
     display: flex;
-    gap: 0.35rem;
+    gap: $stat-cube-gap;
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -255,10 +333,10 @@ $mode-button-height: 4.25rem;
     flex: 1 1 0;
     min-width: 0;
     aspect-ratio: 1;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 4px;
+    border: $input-border-width solid rgba(255, 255, 255, 0.3);
+    border-radius: $radius-sm;
     background-color: transparent;
-    transition: all 0.3s ease;
+    transition: all $transition-normal;
     box-sizing: border-box;
 }
 
@@ -270,13 +348,13 @@ $mode-button-height: 4.25rem;
 .stat-cube.bonus {
     background-color: #d4af37;
     border-color: #b8941f;
-    box-shadow: 0 0 6px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 $radius-md rgba(212, 175, 55, 0.5);
 }
 
 .mode-selection {
     display: flex;
     flex-direction: row;
-    gap: 0.75rem;
+    gap: $spacing-sm;
     flex-shrink: 0;
 }
 
@@ -284,19 +362,19 @@ $mode-button-height: 4.25rem;
     flex: 1 1 0;
     min-width: 0;
     min-height: $mode-button-height;
-    padding: 0.75rem;
+    padding: $spacing-sm;
     background-color: rgba(195, 195, 195, 0.3);
-    border: 2px solid transparent;
-    border-radius: 6px;
+    border: $input-border-width solid transparent;
+    border-radius: $radius-md;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all $transition-normal;
     text-align: center;
     box-sizing: border-box;
 }
 
 .mode-option:hover {
     background-color: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px);
+    transform: translateY(-2px); /* subtle hover lift */
 }
 
 .mode-option.selected {
@@ -306,7 +384,7 @@ $mode-button-height: 4.25rem;
 
 .mode-option h3 {
     margin: 0 0 0.3rem 0;
-    font-size: 1rem;
+    font-size: $input-font-size;
     font-weight: bold;
 }
 
@@ -319,7 +397,7 @@ $mode-button-height: 4.25rem;
 .action-buttons {
     display: flex;
     flex-direction: row;
-    gap: 0.75rem;
+    gap: $spacing-sm;
     width: 100%;
 }
 
@@ -327,14 +405,14 @@ $mode-button-height: 4.25rem;
 .join-button {
     flex: 1 1 0;
     min-width: 0;
-    padding: 0.75rem 1rem;
+    padding: $spacing-sm $spacing-md;
     border: none;
-    border-radius: 6px;
+    border-radius: $radius-md;
     font-size: 0.95rem;
     font-weight: bold;
     font-family: 'Quicksand', sans-serif;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all $transition-normal;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -397,27 +475,27 @@ $mode-button-height: 4.25rem;
 .selected-avatar-image {
     width: 100%;
     max-width: 100%;
-    min-height: 32vh;
-    max-height: 52vh;
+    min-height: $avatar-selected-min-height-vh;
+    max-height: $avatar-selected-max-height-vh;
     height: auto;
     object-fit: contain;
     object-position: bottom;
     filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
-    margin-bottom: -4rem;
+    margin-bottom: $avatar-selected-margin-bottom;
 }
 
 .podium-image {
-    width: 65%;
+    width: $podium-width-percent;
     max-width: 100%;
     height: auto;
     object-fit: contain;
-    margin-top: -24px;
+    margin-top: $podium-margin-top;
 }
 
 .no-avatar-selected {
     width: 100%;
     height: 100%;
-    min-height: 32vh;
+    min-height: $avatar-selected-min-height-vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -430,17 +508,14 @@ $mode-button-height: 4.25rem;
 .no-avatar-selected p {
     margin: 0;
 }
-$avatar-bottom-row-offset: calc(-50% - 0.375rem);
-$avatar-right-nudge: 4.05rem;
-$avatar-up-nudge: -0.75rem;
 
 .avatar-grid-container {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 138px;
-    margin-top: calc(1.5rem + 24px);
+    height: $avatar-grid-height;
+    margin-top: calc(#{$content-gap} + #{$avatar-grid-margin-top-offset});
     padding: 0.5rem 0.1rem;
     box-sizing: border-box;
 }
@@ -451,15 +526,15 @@ $avatar-up-nudge: -0.75rem;
         transform: translateY(0);
     }
     50% {
-        transform: translateY(-4px);
+        transform: translateY(-#{$avatar-float-distance});
     }
 }
 
 .avatar-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: repeat($avatar-grid-columns, 1fr);
+    grid-template-rows: repeat($avatar-grid-rows, 1fr);
+    gap: $spacing-sm;
     width: 100%;
     height: 100%;
     max-width: 100%;
@@ -479,9 +554,9 @@ $avatar-up-nudge: -0.75rem;
     width: 100%;
     aspect-ratio: 1 / 1;
     cursor: pointer;
-    transition: all 0.18s ease;
-    border: 3px solid transparent;
-    border-radius: 10px;
+    transition: all $transition-fast;
+    border: $avatar-item-border-width solid transparent;
+    border-radius: $radius-lg;
     padding: 0;
     background-color: transparent;
     overflow: hidden;
@@ -492,50 +567,50 @@ $avatar-up-nudge: -0.75rem;
 }
 
 .avatar-item:hover:not(.selected) {
-    transform: translateX($avatar-right-nudge) translateY(calc(-4px + #{$avatar-up-nudge}));
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    transform: translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge}));
+    box-shadow: 0 $avatar-hover-shadow-y $avatar-hover-shadow-blur rgba(0, 0, 0, $avatar-hover-shadow-opacity);
 }
 
 .avatar-item:nth-child(n + 7):hover:not(.selected) {
-    transform: translateX($avatar-bottom-row-offset) translateX($avatar-right-nudge) translateY(calc(-4px + #{$avatar-up-nudge}));
+    transform: translateX($avatar-bottom-row-offset) translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge}));
 }
 
 .avatar-item.selected {
-    z-index: 10;
+    z-index: $z-index-selected;
     border-color: #d4af37;
-    background-color: rgba(212, 175, 55, 0.18);
-    transform: translateX($avatar-right-nudge) translateY(calc(-4px + #{$avatar-up-nudge}));
+    background-color: rgba(212, 175, 55, $avatar-selected-bg-opacity);
+    transform: translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge}));
 }
 
 .avatar-item:nth-child(n + 7).selected {
-    transform: translateX($avatar-bottom-row-offset) translateX($avatar-right-nudge) translateY(calc(-4px + #{$avatar-up-nudge}));
+    transform: translateX($avatar-bottom-row-offset) translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge}));
 }
 
 /* Top row (behind): more faded when one is selected */
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n + 6) {
-    opacity: 0.35;
+    opacity: $avatar-selection-opacity-faded;
 }
 
 /* Bottom row (front): slightly more opaque than top row */
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(n + 7) {
-    opacity: 0.65;
+    opacity: $avatar-selection-opacity-bottom;
 }
 
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n + 6):hover {
-    opacity: 0.6;
+    opacity: $avatar-selection-opacity-faded-hover;
 }
 
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(n + 7):hover {
-    opacity: 0.82;
+    opacity: $avatar-selection-opacity-bottom-hover;
 }
 
 .avatar-thumbnail {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    border-radius: 6px;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
-    animation: avatar-float 2.5s ease-in-out infinite;
+    border-radius: $radius-md;
+    filter: drop-shadow(0 $avatar-shadow-y $avatar-shadow-blur rgba(0, 0, 0, $avatar-shadow-opacity));
+    animation: avatar-float $avatar-float-duration ease-in-out infinite;
 }
 
 mat-icon {

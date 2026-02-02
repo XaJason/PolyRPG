@@ -3,8 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
 import { NavigationService } from '@app/services/navigation.service';
+import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH } from '@common/constants';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -15,9 +15,9 @@ const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 10000;
 
-enum GameStyle {
-    OFFENSIVE,
-    DEFENSIVE,
+export enum GameStyle {
+    OFFENSIVE = 0,
+    DEFENSIVE = 1,
 }
 
 interface PlayerStats {
@@ -44,6 +44,8 @@ type BonusAttribute = 'health' | 'speed' | 'attack' | 'defense';
     styleUrls: ['./player-creation-page.component.scss'],
 })
 export class PlayerCreationComponent implements OnInit {
+    readonly gameStyle = GameStyle;
+    readonly maxUsernameLength = MAX_USERNAME_LENGTH;
     readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     selectedBonus: BonusAttribute | null = null;
     usernameError: string = '';

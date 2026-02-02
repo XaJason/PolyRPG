@@ -17,7 +17,7 @@
                             placeholder="Nom du joueur"
                             class="player-name-input"
                             [class.invalid]="usernameError"
-                            maxlength="25"
+                            [attr.maxlength]="maxUsernameLength"
                         />
                         @if (usernameError) {
                         <p class="error-message">{{ usernameError }}</p>
@@ -104,11 +104,11 @@
             </div>
 
             <div class="mode-selection">
-                <div class="mode-option" [class.selected]="currentStats.style === 0" (click)="selectGameStyle(0)">
+                <div class="mode-option" [class.selected]="currentStats.style === gameStyle.OFFENSIVE" (click)="selectGameStyle(gameStyle.OFFENSIVE)">
                     <h3>Offensif</h3>
                     <p class="mode-description">Dé 6 faces attaque, 4 défense</p>
                 </div>
-                <div class="mode-option" [class.selected]="currentStats.style === 1" (click)="selectGameStyle(1)">
+                <div class="mode-option" [class.selected]="currentStats.style === gameStyle.DEFENSIVE" (click)="selectGameStyle(gameStyle.DEFENSIVE)">
                     <h3>Défensif</h3>
                     <p class="mode-description">Dé 4 faces attaque, 6 défense</p>
                 </div>

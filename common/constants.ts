@@ -1,15 +1,13 @@
 import { TileType } from "./enum/tile-type.enum";
 import { MapSizesInfos } from "./interface/map-sizes-infos.interface";
 
-export const MAX_VALUE = 8;
+export const NAME_MAX_LENGTH = 25;
 export const MAX_USERNAME_LENGTH = 25;
 export const MIN_USERNAME_LENGTH = 3;
-
-export const NAME_MAX_LENGTH = 25;
+export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
 
 export const DEFAULT_TILE_TYPE: TileType = TileType.GROUND;
-export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000; // 500 KB
 
 export const MAP_SIZES_INFOS: MapSizesInfos = {
     "10x10": {
