@@ -29,7 +29,7 @@ describe('ErrorInterceptor', () => {
         jest.clearAllMocks();
     });
 
-    function setupMocks(error, statusCode: number) {
+    function setupMocks(error: object, statusCode: number) {
         mockCallHandler = { handle: jest.fn().mockReturnValue(throwError(() => error)) };
         mockContext = {
             switchToHttp: jest.fn().mockReturnValue({
@@ -39,7 +39,7 @@ describe('ErrorInterceptor', () => {
         jest.spyOn(errorHandler, 'getErrorResponseCode').mockReturnValue(statusCode);
     }
 
-    function expectedErrorResponse(done: jest.DoneCallback, errorObject, statusCode: number) {
+    function expectedErrorResponse(done: jest.DoneCallback, errorObject: object, statusCode: number) {
         return {
             error: (err: HttpException) => {
                 expect(err.getStatus()).toBe(statusCode);

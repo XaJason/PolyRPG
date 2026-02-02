@@ -1,3 +1,7 @@
+/**
+ * TEST STRATEGY
+ */
+
 /* eslint-disable max-lines -- The game map service has a lot of tests to do */
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';

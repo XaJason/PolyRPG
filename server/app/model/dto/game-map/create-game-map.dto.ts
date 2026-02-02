@@ -3,12 +3,12 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsEnum, IsNotEmpty, IsOptional, Is
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
-import { Coordinate } from '@app/model/type/coordinate.type';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
 import { Expose, Transform, Type } from 'class-transformer';
 import { TileType } from '@common/enum/tile-type.enum';
 import { IsTileMatrix } from '@app/model/validator/is-tile-matrix.validator';
 import { DESCRIPTION_MAX_LENGTH, MAX_FLAGS_PER_MAP, NAME_MAX_LENGTH } from '@common/constants';
+import { Coordinate } from '@common/interface/coordinate.interface';
 
 export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()

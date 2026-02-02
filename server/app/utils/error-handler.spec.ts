@@ -1,3 +1,12 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES
+ * - Unknown error types
+ * - Errors as strings
+ */
+
 import { ErrorType } from '@common/enum/error-type.enum';
 import { getErrorObject, getErrorResponseCode } from './error-handler.util';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
