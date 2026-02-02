@@ -21,6 +21,7 @@
         "backend",
         "services",
         "game-map",
-        "config"
+        "config",
+        "test"
     ],
 }
