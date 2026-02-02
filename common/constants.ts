@@ -14,22 +14,22 @@ export const DEFAULT_HEIGHT = 200;
 export const DEFAULT_TILE_TYPE: TileType = TileType.GROUND;
 
 export const MAP_SIZES_INFOS: MapSizesInfos = {
-    "10x10": {
-      "name": "Small",
-      "size": 10,
-      "maxStartPoints": 2,
-      "maxSanctuaries": 1
+    '10x10': {
+        name: 'Small',
+        size: 10,
+        maxStartPoints: 2,
+        maxSanctuaries: 1,
     },
-    "15x15": {
-      "name": "Medium",
-      "size": 15,
-      "maxStartPoints": 4,
-      "maxSanctuaries":2
+    '15x15': {
+        name: 'Medium',
+        size: 15,
+        maxStartPoints: 4,
+        maxSanctuaries: 2,
     },
-    "20x20": {
-      "name": "Large",
-      "size": 20,
-      "maxStartPoints": 6,
-      "maxSanctuaries": 4
-    }
-}
+    '20x20': {
+        name: 'Large',
+        size: 20,
+        maxStartPoints: 6,
+        maxSanctuaries: 4,
+    },
+};
