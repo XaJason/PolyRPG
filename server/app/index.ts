@@ -1,4 +1,5 @@
 import { AppModule } from '@app/app.module';
+import { ErrorInterceptor } from '@app/interceptors/error.interceptor';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -7,6 +8,7 @@ const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
+    app.useGlobalInterceptors(new ErrorInterceptor());
     app.enableCors({
         origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io'],
     });

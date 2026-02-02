@@ -8,8 +8,8 @@
     </div>
 
     <div class="games-grid">
-        <div *ngFor="let game of games" class="game-card" [class.confirm-mode]="pendingDeleteIds.has(game.id)">
-            <div class="game-background" [style.background-image]="'url(' + gameImages.get(game.id) + ')'"></div>
+        <div *ngFor="let game of games" class="game-card" [class.confirm-mode]="pendingDeleteId === game.id">
+            <div class="game-background" [style.background-image]="'url(' + gameImages[game.id] + ')'"></div>
 
             <div class="game-overlay">
                 <div class="game-info">
@@ -21,33 +21,33 @@
                     </div>
 
                     <div class="content-body">
-                        <div class="game-details" *ngIf="!pendingDeleteIds.has(game.id)">
+                        <div class="game-details" *ngIf="pendingDeleteId !== game.id">
                             <p><strong>Taille:</strong> {{ game.mapSize }}</p>
                             <p><strong>Mode:</strong> {{ game.gameType }}</p>
                             <p><strong>Dernière modification:</strong> {{ game.lastModified | date: 'mediumDate' }}</p>
                         </div>
 
-                        <div class="delete-confirmation-msg" *ngIf="pendingDeleteIds.has(game.id)">
+                        <div class="delete-confirmation-msg" *ngIf="pendingDeleteId === game.id">
                             <p>Êtes-vous sûr de vouloir supprimer ce jeu?</p>
                         </div>
 
-                        <div class="description-overlay" *ngIf="!pendingDeleteIds.has(game.id)">
+                        <div class="description-overlay" *ngIf="pendingDeleteId !== game.id">
                             <p class="description-text">{{ game.description }}</p>
                         </div>
                     </div>
 
                     <div class="action-bar">
-                        <ng-container *ngIf="!pendingDeleteIds.has(game.id)">
+                        <ng-container *ngIf="pendingDeleteId !== game.id">
                             <button class="btn-action" title="Edit the game" (click)="editGame(game.id)">Modifier</button>
                             <button class="btn-action" (click)="toggleVisibility(game)" title="Toggle visibility">
                                 {{ game.isVisible ? 'Masquer' : 'Afficher' }}
                             </button>
-                            <button class="btn-action delete" (click)="requestDelete(game.id)" title="Supprimer">Delete</button>
+                            <button class="btn-action delete" (click)="requestDelete(game.id)" title="Delete">Supprimer</button>
                         </ng-container>
 
-                        <ng-container *ngIf="pendingDeleteIds.has(game.id)">
+                        <ng-container *ngIf="pendingDeleteId === game.id">
                             <button class="btn-confirm yes" (click)="confirmDelete(game.id)">Oui</button>
-                            <button class="btn-confirm no" (click)="cancelDelete(game.id)">Non</button>
+                            <button class="btn-confirm no" (click)="cancelDelete()">Non</button>
                         </ng-container>
                     </div>
                 </div>

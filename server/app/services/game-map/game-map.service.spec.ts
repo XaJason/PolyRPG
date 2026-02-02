@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
 import { GameMapService } from './game-map.service';
 
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
@@ -23,8 +24,13 @@ describe('GameMapServiceEndToEnd', () => {
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
+
     const mockValidationService = {
-        validateGameMap: jest.fn().mockReturnValue([]),
+        validateGameMap: jest.fn().mockReturnValue(null),
+    };
+    const mockGeneralGateway = {
+        handleMessage: jest.fn(),
+        server: { emit: jest.fn() },
     };
 
     beforeAll(async () => {
@@ -39,7 +45,11 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService, { provide: GameMapValidationService, useValue: mockValidationService }],
+            providers: [
+                GameMapService,
+                { provide: GeneralGateway, useValue: mockGeneralGateway },
+                { provide: GameMapValidationService, useValue: mockValidationService },
+            ],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
@@ -163,6 +173,29 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
         await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapVisibility() should set the visibility of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const newVisibility = !gameMap.isVisible;
+        await service.setGameMapVisibility(createdGameMap._id.toString(), newVisibility);
+        const gameMapFromDB = await gameMapModel.findOne({ _id: createdGameMap._id });
+
+        expect(gameMapFromDB.isVisible).toBe(newVisibility);
+    });
+
+    it('setGameMapVisibility() should fail if game map does not exist', async () => {
+        await expect(service.setGameMapVisibility('NOT AN ID', true)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapVisibility() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const gameMap = getFakeGameMap();
+        const gameMapWithId = { ...gameMap, id: getRandomId() };
+
+        await expect(service.setGameMapVisibility(gameMapWithId.id, true)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should modify the game map', async () => {
@@ -293,12 +326,13 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.getGameMapPreviewImage('NOT AN ID')).rejects.toBeTruthy();
     });
 
-    it('getGameMapPreviewImage() should fail if game map has no preview image set', async () => {
+    it('getGameMapPreviewImage() should return null if game map has no preview image set', async () => {
         const gameMap = getFakeGameMap();
         gameMap.previewImage = '';
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        await expect(service.getGameMapPreviewImage(createdGameMap._id.toString())).rejects.toBeTruthy();
+        const previewFromService = await service.getGameMapPreviewImage(createdGameMap._id.toString());
+        expect(previewFromService).toBeNull();
     });
 
     it('deleteGameMap() should delete the game map', async () => {

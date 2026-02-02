@@ -16,7 +16,9 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { plainToInstance } from 'class-transformer';
-import { validate } from 'class-validator';
+import { isMongoId, validate } from 'class-validator';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { ErrorSchema } from '@app/model/schema/error.schema';
 
 @Injectable()
 export class GameMapService {
@@ -27,31 +29,32 @@ export class GameMapService {
 
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
-            return plainToInstance(GameMapInfoDto, await this.gameMapModel.find({}).lean({ virtuals: ['id'] }), {
-                excludeExtraneousValues: true,
-            });
+            const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
+            return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
-            return Promise.reject(`Failed to get game maps: ${error}`);
+            return Promise.reject(`Failed to get game maps: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    async getGameMap(id: string): Promise<GameMapDto> {
+    async getGameMap(id: string): Promise<GameMapDto | null> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] }), {
-                excludeExtraneousValues: true,
-            });
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.VALIDATION, message: 'Invalid game map ID format.' } as ErrorSchema);
+            }
+
+            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
+            return plainToInstance(GameMapDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
-            return Promise.reject(`Failed to get game map: ${error}`);
+            return Promise.reject(`Failed to get game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    async getGameMapByName(name: string): Promise<GameMapDto> {
+    async getGameMapByName(name: string): Promise<GameMapDto | null> {
         try {
-            return plainToInstance(GameMapDto, await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] }), {
-                excludeExtraneousValues: true,
-            });
+            const gameMap = await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] });
+            return plainToInstance(GameMapDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
-            return Promise.reject(`Failed to get game map by name: ${error}`);
+            return Promise.reject(`Failed to get game map by name: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -59,7 +62,7 @@ export class GameMapService {
         try {
             const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
-            if (!mapSizeConstant) return Promise.reject(`Invalid map size: ${mapSize}`);
+            if (!mapSizeConstant) return Promise.reject({ type: ErrorType.VALIDATION, message: `Invalid map size: ${mapSize}` } as ErrorSchema);
 
             const template: GameMapTemplateDto = {
                 mapSize,
@@ -69,7 +72,7 @@ export class GameMapService {
 
             return template;
         } catch (error) {
-            return Promise.reject(`Failed to generate template game map: ${error}`);
+            return Promise.reject(`Failed to generate template game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -77,17 +80,21 @@ export class GameMapService {
         const dtoErrors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
-            return Promise.reject({ type: 'validation', errors: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')) });
+            return Promise.reject({
+                type: ErrorType.VALIDATION,
+                messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
+            } as ErrorSchema);
         }
 
         const validationErrors = this.gameMapValidationService.validateGameMap(createGameMap);
-        if (validationErrors.length > 0) {
-            return Promise.reject({ type: 'validation', errors: validationErrors });
+        if (validationErrors) {
+            return Promise.reject(validationErrors);
         }
+
         try {
             const existingMap = await this.getGameMapByName(createGameMap.name);
             if (existingMap) {
-                return Promise.reject('Failed: A game map with this name already exists');
+                return Promise.reject({ type: ErrorType.CONFLICT, message: 'A game map with the same name already exists.' } as ErrorSchema);
             }
 
             const gameMap: GameMap = {
@@ -99,20 +106,39 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
         } catch (error) {
-            return Promise.reject(`Failed to insert game map: ${error}`);
+            return Promise.reject(`Failed to insert game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
     async deleteGameMap(id: string): Promise<void> {
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.VALIDATION, message: 'Invalid game map ID format.' } as ErrorSchema);
+            }
+
             const res = await this.gameMapModel.deleteOne({
                 _id: id,
             });
             if (res.deletedCount === 0) {
-                return Promise.reject('Could not find game map');
+                return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map to delete.' } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to delete game map: ${error}`);
+            return Promise.reject(`Failed to delete game map: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+
+    async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
+        try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.VALIDATION, message: 'Invalid game map ID format.' } as ErrorSchema);
+            }
+
+            const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
+            if (res.matchedCount === 0) {
+                return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
+            }
+        } catch (error) {
+            return Promise.reject(`Failed to change game map visibility: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -120,19 +146,22 @@ export class GameMapService {
         const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
-            return Promise.reject({ type: 'validation', errors: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')) });
+            return Promise.reject({
+                type: ErrorType.VALIDATION,
+                messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
+            } as ErrorSchema);
         }
 
         // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
         const existingGameMap = await this.getGameMap(gameMap.id);
         if (!existingGameMap) {
-            return Promise.reject('Could not find game map');
+            return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
         }
         const fullGameMap = { ...existingGameMap, ...gameMap };
 
         const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
-        if (validationErrors.length > 0) {
-            return Promise.reject({ type: 'validation', errors: validationErrors });
+        if (validationErrors) {
+            return Promise.reject(validationErrors);
         }
 
         const filterQuery = { _id: gameMap.id };
@@ -140,10 +169,10 @@ export class GameMapService {
         try {
             const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
-                return Promise.reject('Could not find game map');
+                return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to update document: ${error}`);
+            return Promise.reject(`Failed to update document: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -151,30 +180,37 @@ export class GameMapService {
         try {
             const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview));
             if (errors.length > 0) {
-                return Promise.reject(`Preview image data is invalid : ${errors}`);
+                return Promise.reject({
+                    type: ErrorType.VALIDATION,
+                    messages: errors.map((e) => Object.values(e.constraints || {}).join(', ')),
+                } as ErrorSchema);
             }
 
             const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
             if (res.matchedCount === 0) {
-                return Promise.reject('Could not find game map');
+                return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to set preview image: ${error}`);
+            return Promise.reject(`Failed to set preview image: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto> {
+    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto | null> {
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.VALIDATION, message: 'Invalid game map ID format.' } as ErrorSchema);
+            }
+
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             if (!gameMap) {
-                return Promise.reject('Could not find game map');
+                return Promise.reject({ type: ErrorType.NOT_FOUND, message: 'Could not find game map' } as ErrorSchema);
             }
             if (!gameMap.previewImage) {
-                return Promise.reject('Game map does not have a preview image');
+                return null;
             }
             return plainToInstance(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Failed to get preview image: ${error}`);
+            return Promise.reject(`Failed to get preview image: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -193,7 +229,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
-            return Promise.reject(`Failed to get game maps by filter: ${error}`);
+            return Promise.reject(`Failed to get game maps by filter: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 }

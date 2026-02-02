@@ -8,8 +8,8 @@
     "format": "prettier --config ../.prettierrc.yaml --ignore-path ../.prettierignore --write \"src/**/*\"",
     "test": "ng test",
     "coverage": "ng test --code-coverage --source-map=true",
-    "lint": "eslint --config eslint.config.mjs \"src/**/*.ts\"",
-    "lint:fix": "eslint --config eslint.config.mjs \"src/**/*.ts\" --fix"
+    "lint": "eslint --cache --concurrency auto --config eslint.config.mjs \"src/**/*.ts\"",
+    "lint:fix": "eslint --cache --concurrency auto --config eslint.config.mjs \"src/**/*.ts\" --fix"
   },
   "private": true,
   "dependencies": {

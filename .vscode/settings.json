@@ -20,6 +20,8 @@
         "pre-commit",
         "backend",
         "services",
-        "game-map"
+        "game-map",
+        "config",
+        "test"
     ],
 }
