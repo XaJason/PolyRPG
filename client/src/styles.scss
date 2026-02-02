@@ -76,19 +76,20 @@ app-root {
     font-size: 0.8rem;
     line-height: 1.35;
     padding: 0.5rem 0.65rem !important;
+    background-color: rgba(40, 40, 40, 0.97) !important;
+    color: #f5f5f5 !important;
+    margin-left: 0.5rem !important;
 }
 
 .attribute-tooltip-health,
 .attribute-tooltip-speed {
     max-width: 7rem !important;
     min-width: 5rem;
-    margin-left: -0.5rem;
 }
 
 .attribute-tooltip-defense {
     max-width: 6.5rem !important;
     min-width: 5rem;
-    margin-left: -0.5rem;
 }
 
 .attribute-tooltip-attack {
