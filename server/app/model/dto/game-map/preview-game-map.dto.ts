@@ -3,8 +3,7 @@ import { IsByteLength, IsMongoId, IsNotEmpty, IsString } from 'class-validator';
 import { GameMapPreviewResponse, GameMapPreviewCall } from '@common/interface/game-map.interface';
 import { IsBase64Image } from '@app/model/validator/is-base64-image.validator';
 import { Expose } from 'class-transformer';
-
-export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000; // 500 KB
+import { MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@common/constants';
 
 export class GameMapPreviewCallDto implements GameMapPreviewCall {
     @ApiProperty()
