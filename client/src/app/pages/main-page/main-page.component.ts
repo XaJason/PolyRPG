@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { LoggerService } from '@app/services/logger.service';
 
 const DEFAULT_TEAM_NUMBER = 202;
 
@@ -12,6 +13,8 @@ const DEFAULT_TEAM_NUMBER = 202;
 })
 export class MainPageComponent implements AfterViewInit {
     @ViewChild('bgVideo') bgVideo?: ElementRef<HTMLVideoElement>;
+
+    constructor(private readonly logger: LoggerService) {}
     readonly teamNumber = DEFAULT_TEAM_NUMBER;
     readonly teamMembers: string[] = [
         'Jean Gabriel Bergeron',
@@ -25,24 +28,22 @@ export class MainPageComponent implements AfterViewInit {
     ngAfterViewInit(): void {
         const videoElement = this.bgVideo?.nativeElement;
         if (videoElement) {
-            // Enable proper looping
             videoElement.loop = true;
             videoElement.muted = true;
 
-            // Attempt to play with graceful fallback
             const playPromise = videoElement.play();
             if (playPromise !== undefined) {
                 playPromise
                     .then(() => {
-                        // playback started
+                        // Dynamic background video playback started
                     })
-                    .catch(() => {
-                        // Retry play on user interaction
+                    .catch((err) => {
+                        this.logger.error('Dynamic background video autoplay failed, waiting for user interaction', err);
                         document.addEventListener(
                             'click',
                             () => {
-                                videoElement.play().catch(() => {
-                                    // Silently fail
+                                videoElement.play().catch((retryErr) => {
+                                    this.logger.error('Dynamic background video play after user interaction failed', retryErr);
                                 });
                             },
                             { once: true },
