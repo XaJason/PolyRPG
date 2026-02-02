@@ -64,26 +64,22 @@ export class GameMapService {
     }
 
     async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
-        try {
-            const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
+        const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
-            if (!mapSizeConstant)
-                return Promise.reject({ type: ErrorType.VALIDATION, message: GameMapService.invalidMapSizeMessage(mapSize) } as ErrorSchema);
+        if (!mapSizeConstant)
+            return Promise.reject({ type: ErrorType.VALIDATION, message: GameMapService.invalidMapSizeMessage(mapSize) } as ErrorSchema);
 
-            const template: GameMapTemplateDto = {
-                mapSize,
-                gameType,
-                tiles: Array.from({ length: mapSizeConstant.size }, () => Array.from({ length: mapSizeConstant.size }, () => DEFAULT_TILE_TYPE)),
-            };
+        const template: GameMapTemplateDto = {
+            mapSize,
+            gameType,
+            tiles: Array.from({ length: mapSizeConstant.size }, () => Array.from({ length: mapSizeConstant.size }, () => DEFAULT_TILE_TYPE)),
+        };
 
-            return template;
-        } catch (error) {
-            return Promise.reject(`Failed to generate template game map: ${error instanceof Error ? error.message : String(error)}`);
-        }
+        return template;
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
-        const dtoErrors = await validate(plainToInstance(CreateGameMapDto, createGameMap));
+        const dtoErrors = await validate(plainToInstance(CreateGameMapDto, createGameMap, { excludeExtraneousValues: true }));
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
             return Promise.reject({
@@ -149,7 +145,7 @@ export class GameMapService {
     }
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
-        const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap));
+        const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap, { excludeExtraneousValues: true }));
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
             return Promise.reject({
@@ -170,21 +166,26 @@ export class GameMapService {
             return Promise.reject(validationErrors);
         }
 
+        const existingNameGameMap = await this.getGameMapByName(gameMap.name);
+        if (existingNameGameMap && existingNameGameMap.id !== gameMap.id) {
+            return Promise.reject({ type: ErrorType.CONFLICT, message: GameMapService.duplicateGameMapNameMessage } as ErrorSchema);
+        }
+
         const filterQuery = { _id: gameMap.id };
-        const updateData = { ...gameMap, lastModified: new Date() };
+        const updateData = { ...gameMap, lastModified: new Date(), isVisible: false };
         try {
             const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NOT_FOUND, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to update document: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Failed to modify game map: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
     async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
         try {
-            const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview));
+            const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview, { excludeExtraneousValues: true }));
             if (errors.length > 0) {
                 return Promise.reject({
                     type: ErrorType.VALIDATION,
@@ -214,7 +215,7 @@ export class GameMapService {
             if (!gameMap.previewImage) {
                 return null;
             }
-            return plainToInstance(GameMapPreviewResponseDto, gameMap);
+            return plainToInstance(GameMapPreviewResponseDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get preview image: ${error instanceof Error ? error.message : String(error)}`);
         }

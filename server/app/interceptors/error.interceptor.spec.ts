@@ -1,3 +1,12 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES:
+ * - Handling of different error types
+ * - Masking of internal error messages
+ */
+
 import { Test } from '@nestjs/testing';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { throwError } from 'rxjs';

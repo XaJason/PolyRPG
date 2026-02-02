@@ -1,3 +1,13 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES:
+ * - Handling of all controller methods
+ * - Valid and invalid inputs
+ * - Service layer exceptions
+ */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';

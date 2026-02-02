@@ -130,6 +130,9 @@ export class GameMapController {
     @ApiNotFoundResponse({
         description: 'Return NOT_FOUND http status if game map with given id does not exist',
     })
+    @ApiConflictResponse({
+        description: 'Return CONFLICT http status if new game map name already exists',
+    })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
