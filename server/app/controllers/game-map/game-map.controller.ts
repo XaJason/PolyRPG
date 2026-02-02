@@ -59,7 +59,7 @@ export class GameMapController {
             : await this.gameMapService.getAllGameMaps();
 
         if (gameMaps.length === 0) {
-            return response.status(HttpStatus.NO_CONTENT);
+            return response.status(HttpStatus.NO_CONTENT).json([]);
         }
 
         response.status(HttpStatus.OK).json(gameMaps);

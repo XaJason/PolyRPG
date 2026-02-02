@@ -1,11 +1,11 @@
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import { TileType } from '@common/enum/tile-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
-import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
-import { Coordinate } from '@common/interface/coordinate.interface';
-import { GameType } from '@common/enum/game-type.enum';
 
 export type GameMapDocument = GameMap & Document;
 

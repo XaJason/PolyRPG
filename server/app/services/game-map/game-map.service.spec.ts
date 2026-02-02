@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
 import { GameMapService } from './game-map.service';
 
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
@@ -23,8 +24,13 @@ describe('GameMapServiceEndToEnd', () => {
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
+
     const mockValidationService = {
         validateGameMap: jest.fn().mockReturnValue(null),
+    };
+    const mockGeneralGateway = {
+        handleMessage: jest.fn(),
+        server: { emit: jest.fn() },
     };
 
     beforeAll(async () => {
@@ -39,7 +45,11 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService, { provide: GameMapValidationService, useValue: mockValidationService }],
+            providers: [
+                GameMapService,
+                { provide: GeneralGateway, useValue: mockGeneralGateway },
+                { provide: GameMapValidationService, useValue: mockValidationService },
+            ],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
