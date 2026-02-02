@@ -7,6 +7,9 @@ export const MIN_USERNAME_LENGTH = 3;
 export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
 
+export const DEFAULT_WIDTH = 200;
+export const DEFAULT_HEIGHT = 200;
+
 export const DEFAULT_TILE_TYPE: TileType = TileType.GROUND;
 
 export const MAP_SIZES_INFOS: MapSizesInfos = {

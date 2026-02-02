@@ -3,7 +3,7 @@
 
 @use '../../shared-styles' as *;
 
-/* Layout & spacing */
+/* Layout and spacing */
 $header-top: 1.5rem;
 $header-left: 0.5rem;
 $content-gap: 1.5rem;
@@ -312,7 +312,7 @@ $avatar-selected-bg-opacity: 0.18;
 
 .stat-icon-container.disabled {
     cursor: default;
-    opacity: 0.7; /* disabled state opacity - keep literal for clarity */
+    opacity: 0.7;
 }
 
 .stat-icon {
@@ -586,12 +586,9 @@ $avatar-selected-bg-opacity: 0.18;
     transform: translateX($avatar-bottom-row-offset) translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge}));
 }
 
-/* Top row (behind): more faded when one is selected */
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n + 6) {
     opacity: $avatar-selection-opacity-faded;
 }
-
-/* Bottom row (front): slightly more opaque than top row */
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(n + 7) {
     opacity: $avatar-selection-opacity-bottom;
 }
