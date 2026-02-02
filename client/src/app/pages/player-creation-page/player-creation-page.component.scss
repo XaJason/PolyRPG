@@ -6,19 +6,37 @@
 $attribute-row-width: 21rem;
 $mode-button-height: 4.25rem;
 
+/* Back icon in gap from left edge to where title starts; title aligned with name input (2.75rem) */
 .player-creation-header {
     position: absolute;
     top: 1.5rem;
     left: 0.5rem;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
 }
 
+/* Same line; no margin so title starts at 0.5rem + 2.25rem = 2.75rem (aligned with name input) */
+.player-creation-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    color: black;
+    font-family: 'Quicksand', sans-serif;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Fits in space from left (2rem) to where title starts (2.75rem) = 0.75rem = 12px; use min to keep tap target */
 .player-creation-header .back-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
+    width: 2.25rem;
+    min-width: 2.25rem;
     height: 48px;
+    flex-shrink: 0;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -484,14 +502,25 @@ $mode-button-height: 4.25rem;
     transform: translateY(-4px);
 }
 
-/* Back row (top): shift right so front row sits relatively left */
+/* Back row (top): shift right, smaller and dimmer for depth */
 .avatar-grid .avatar-item:nth-child(-n + 6) {
     margin-left: 2rem;
+    transform: scale(0.9);
+    filter: brightness(0.88);
 }
 
 /* Front row (bottom): shift slightly left */
 .avatar-grid .avatar-item:nth-child(n + 7) {
     margin-left: -1rem;
+}
+
+/* Back row: keep scale on hover/selected */
+.avatar-grid .avatar-item:nth-child(-n + 6):hover:not(.selected) {
+    transform: scale(0.9) translateY(-4px);
+}
+
+.avatar-grid .avatar-item:nth-child(-n + 6).selected {
+    transform: scale(0.9) translateY(-4px);
 }
 
 /* Top row (behind): more faded when one is selected */
@@ -517,6 +546,13 @@ $mode-button-height: 4.25rem;
     height: 100%;
     object-fit: contain;
     border-radius: 6px;
+    /* Stronger shadow on front row for clear depth */
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+/* Softer, smaller shadow for back row (further away) */
+.avatar-grid .avatar-item:nth-child(-n + 6) .avatar-thumbnail {
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.28));
 }
 
 mat-icon {
