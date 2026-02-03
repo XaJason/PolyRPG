@@ -1,0 +1,50 @@
+@if (isVisible) {
+  <div class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="modal-title">Créer un nouveau jeu</h2>
+
+      <div class="selection-section">
+        <h3>Sélectionner le mode de jeu</h3>
+
+        <div class="options-grid">
+          <div
+            class="option-box"
+            [class.selected]="selectedType === gameType.Classic"
+            (click)="selectType(gameType.Classic)"
+          >
+            Classique
+          </div>
+
+          <div
+            class="option-box"
+            [class.selected]="selectedType === gameType.Ctf"
+            (click)="selectType(gameType.Ctf)"
+          >
+            Capture du Drapeau
+          </div>
+        </div>
+      </div>
+
+      <div class="selection-section">
+        <h3>Sélectionner la taille de la carte</h3>
+
+        <div class="options-grid">
+          @for (size of availableSizes; track size) {
+            <div
+              class="option-box"
+              [class.selected]="selectedSize === size"
+              (click)="selectSize(size)"
+            >
+              {{ size }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-confirm no" (click)="onCancel()">Annuler</button>
+        <button class="btn-confirm yes" (click)="onConfirm()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+}

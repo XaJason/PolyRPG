@@ -1,12 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { GameService } from '@app/services/game.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { GameService } from '@app/services/game.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
+import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -15,11 +18,11 @@ import { takeUntil } from 'rxjs/operators';
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, HomeButtonComponent, AdminGameCardComponent, GameModalComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
-    gameImages: Map<string, string> = new Map();
+    gameImages: Record<string, string> = {};
     pendingDeleteId: string = '';
 
     showCreateModal = false;
@@ -31,8 +34,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
 
     constructor(
-        private gameService: GameService,
         private navigationService: NavigationService,
+        private gameService: GameService,
         private socketService: SocketService,
     ) {}
 
@@ -75,8 +78,17 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     fetchImages(): void {
-        this.gameImages.clear();
-        this.gameService.fetchImages(this.games, this.gameImages);
+        this.gameImages = {};
+        if (this.games.length === 0) return;
+        for (const game of this.games) {
+            this.gameService.getMapPreview(game.id).subscribe({
+                next: (imageData) => {
+                    if (imageData && imageData.previewImage) {
+                        this.gameImages[game.id] = imageData.previewImage;
+                    }
+                },
+            });
+        }
     }
 
     requestDelete(id: string): void {
@@ -100,6 +112,10 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         });
     }
 
+    editGame(id: string): void {
+        this.navigationService.goToEdit(id);
+    }
+
     toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
         this.gameService.updateVisibility(game.id, newVisibility).subscribe();
@@ -108,6 +124,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     openCreateModal(): void {
         this.showCreateModal = true;
     }
+    
     closeCreateModal(): void {
         this.showCreateModal = false;
     }
@@ -122,9 +139,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     confirmCreate(): void {
         this.navigationService.goToCreate(this.selectedType, this.selectedSize);
         this.closeCreateModal();
-    }
-    editGame(id: string): void {
-        this.navigationService.goToEdit(id);
     }
 
     goToHome(): void {

@@ -1,74 +1,64 @@
-/* AI USE DECLARATION */
-/* The style of this page was made with the help of Claude */
-
-@use '@app/shared-styles' as *;
-
-/* ============================================
-   ADMIN GAMES SPECIFIC STYLES
-   ============================================ */
-
-.card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1rem;
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 2rem;
+  box-sizing: border-box;
 }
 
-.content-body {
-    position: relative;
-    flex-grow: 1;
+.header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 2rem;
+  text-align: center;
 }
 
-.action-bar {
-    display: flex;
-    gap: 10px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+.title {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 2.4rem;
+  font-weight: bold;
+  color: white;
+  margin: 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.delete-confirmation-msg {
-    height: 100%;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: 10px;
-    animation: fadeIn 0.3s ease;
-
-    p {
-        color: #ff4d4d;
-        font-weight: bold;
-        font-size: 1.1rem;
-        text-align: center;
-        width: 100%;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    }
+.create-game-btn {
+  padding: 1.25rem;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-family: 'Quicksand', sans-serif;
+  font-weight: bold;
+  background-color: rgba(195, 195, 195, 195);
+  color: rgb(51, 51, 51);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 12rem;
 }
 
-.game-card.confirm-mode {
-    .game-background {
-        filter: brightness(0.2) blur(4px);
-    }
-
-    &:hover {
-        .description-overlay {
-            display: none;
-        }
-    }
+.create-game-btn:hover:not(:disabled) {
+  background-color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
-/* Admin-specific game card hover behavior */
-.game-card:hover {
-    .game-background {
-        filter: brightness(0.25) blur(2px);
-    }
+.create-game-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: rgba(255, 255, 255, 0.7);
+}
 
-    .game-details {
-        opacity: 0;
-        visibility: hidden;
-    }
-
-    .description-overlay {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-    }
+.games-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 1.5rem;
+  width: 100%;
+  min-height: 100vh;
+  padding: 2rem;
 }

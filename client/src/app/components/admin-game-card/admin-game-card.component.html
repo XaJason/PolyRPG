@@ -1,0 +1,66 @@
+<div class="game-card" [class.confirm-mode]="isPendingDelete">
+  <div
+    class="game-background"
+    [style.background-image]="'url(' + imageUrl + ')'"
+  ></div>
+
+  <div class="game-overlay">
+    <div class="game-info">
+      <div class="card-header">
+        <h2 class="game-name">{{ game.name }}</h2>
+
+        <div class="status-indicator" [class.visible]="game.isVisible">
+          {{ game.isVisible ? 'Affiché' : 'Masqué' }}
+        </div>
+      </div>
+
+      <div class="content-body">
+        @if (!isPendingDelete) {
+          <div class="game-details">
+            <p><strong>Taille:</strong> {{ game.mapSize }}</p>
+            <p><strong>Mode:</strong> {{ game.gameType }}</p>
+            <p>
+              <strong>Dernière modification:</strong>
+              {{ game.lastModified | date: 'mediumDate' }}
+            </p>
+          </div>
+
+          <div class="description-overlay">
+            <p class="description-text">{{ game.description }}</p>
+          </div>
+        } @else {
+          <div class="delete-confirmation-msg">
+            <p>Êtes-vous sûr de vouloir supprimer ce jeu?</p>
+          </div>
+        }
+      </div>
+
+      <div class="action-bar">
+        @if (!isPendingDelete) {
+          <button class="btn-action" title="Edit the game" (click)="onEdit()">
+            Modifier
+          </button>
+
+          <button
+            class="btn-action"
+            title="Toggle visibility"
+            (click)="onToggleVisibility()"
+          >
+            {{ game.isVisible ? 'Masquer' : 'Afficher' }}
+          </button>
+
+          <button
+            class="btn-action delete"
+            title="Supprimer"
+            (click)="onRequestDelete()"
+          >
+            Delete
+          </button>
+        } @else {
+          <button class="btn-confirm yes" (click)="onConfirmDelete()">Oui</button>
+          <button class="btn-confirm no" (click)="onCancelDelete()">Non</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

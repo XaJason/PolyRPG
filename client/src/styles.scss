@@ -13,6 +13,15 @@ body {
     padding: 0;
 }
 
+.main-container {
+    min-height: 100vh;
+    color: white;
+    padding: 2rem;
+    font-family: 'Quicksand', sans-serif;
+    position: relative;
+    box-sizing: border-box;
+}
+
 body {
     background: linear-gradient(135deg, colors.$gradient-start-color 0%, colors.$gradient-stop-color 100%);
     color: colors.$button-text-color;
@@ -45,6 +54,17 @@ body {
     .global-bg__video,
     .global-bg__video--visible {
         transition: none;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
     }
 }
 

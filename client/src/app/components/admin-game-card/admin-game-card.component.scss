@@ -1,0 +1,217 @@
+/* AI USE DECLARATION */
+/* The style of this page was made with the help of Claude */
+
+.game-card {
+    position: relative;
+    aspect-ratio: 1/1;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+
+        .game-background {
+            filter: brightness(0.25) blur(2px);
+        }
+
+        .game-details {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .description-overlay {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    }
+
+    &.confirm-mode {
+        .game-background {
+            filter: brightness(0.2) blur(4px);
+        }
+
+        &:hover {
+            .description-overlay {
+                display: none;
+            }
+        }
+    }
+}
+
+.game-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.4);
+    transition: filter 0.3s ease;
+}
+
+.game-overlay {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: 20px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7));
+}
+
+.game-info {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.game-name {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.status-indicator {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    background-color: rgba(255, 77, 77, 0.8);
+    color: white;
+
+    &.visible {
+        background-color: rgba(76, 175, 80, 0.8);
+    }
+}
+
+.content-body {
+    position: relative;
+    flex-grow: 1;
+}
+
+.game-details {
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+
+    p {
+        margin: 8px 0;
+        font-size: 0.95rem;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+}
+
+.description-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+
+    .description-text {
+        font-size: 1rem;
+        line-height: 1.6;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+}
+
+.delete-confirmation-msg {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 10px;
+    animation: fadeIn 0.3s ease;
+
+    p {
+        color: #ff4d4d;
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-align: center;
+        width: 100%;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+}
+
+.action-bar {
+    display: flex;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-action {
+    flex: 1;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    &.delete {
+        background-color: rgba(255, 77, 77, 0.6);
+
+        &:hover {
+            background-color: rgba(255, 77, 77, 0.8);
+        }
+    }
+}
+
+.btn-confirm {
+    flex: 1;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+
+    &.yes {
+        background-color: #ff4d4d;
+        color: white;
+
+        &:hover {
+            background-color: #ff1a1a;
+        }
+    }
+
+    &.no {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

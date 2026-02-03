@@ -1,0 +1,44 @@
+<div
+  class="game-card"
+  [class.hovered]="isHovered"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()"
+  (click)="onClick()"
+>
+  <div
+    class="game-background"
+    [style.background-image]="'url(' + imageUrl + ')'"
+  ></div>
+
+  <div class="game-overlay">
+    @if (!isHovered) {
+      <div class="game-info">
+        <h3 class="game-name">{{ game.name }}</h3>
+
+        <div class="game-details">
+          <div class="detail-row">
+            <mat-icon>category</mat-icon>
+            <span>Type : {{ game.gameType }}</span>
+          </div>
+
+          <div class="detail-row">
+            <mat-icon>grid_on</mat-icon>
+            <span>Taille : {{ game.mapSize }}</span>
+          </div>
+
+          @if (game.description) {
+            <div class="detail-row description">
+              <mat-icon>info</mat-icon>
+              <span>{{ game.description }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="create-game-overlay">
+        <mat-icon class="create-icon">add_circle</mat-icon>
+        <span class="create-text">Créer une partie</span>
+      </div>
+    }
+  </div>
+</div>
