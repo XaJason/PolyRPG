@@ -7,7 +7,7 @@ import { NavigationService } from '@app/services/navigation.service';
     standalone: true,
     imports: [CommonModule],
     templateUrl: './lobby-page.component.html',
-    styleUrls: ['./lobby-page.component.css'],
+    styleUrls: ['./lobby-page.component.scss'],
 })
 export class GameLobbyComponent {
     constructor(private navigationService: NavigationService) {}
