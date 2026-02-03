@@ -1,4 +1,4 @@
-import { ValidatorConstraint, ValidatorConstraintInterface, registerDecorator, ValidatorOptions } from 'class-validator';
+import { ValidatorConstraint, ValidatorConstraintInterface, registerDecorator, ValidationOptions } from 'class-validator';
 
 @ValidatorConstraint({ name: 'IsBase64Image', async: false })
 export class Base64ImageValidator implements ValidatorConstraintInterface {
@@ -13,7 +13,7 @@ export class Base64ImageValidator implements ValidatorConstraintInterface {
 }
 
 // eslint-disable-next-line @typescript-eslint/naming-convention -- Decorator will follow class-validator naming convention (PascalCase, ex: IsEmail)
-export function IsBase64Image(validationOptions?: ValidatorOptions) {
+export function IsBase64Image(validationOptions?: ValidationOptions) {
     return function (object: object, propertyName: string) {
         registerDecorator({
             name: 'isBase64Image',

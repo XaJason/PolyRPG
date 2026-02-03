@@ -15,6 +15,8 @@ export const DEFAULT_HEIGHT = 200;
 
 export const DEFAULT_TILE_TYPE: TileType = TileType.Ground;
 
+export const MAX_FLAGS_PER_MAP = 1;
+
 export const MAP_SIZES_INFOS: MapSizesInfos = {
   '10x10': {
     name: 'Small',
