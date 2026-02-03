@@ -19,7 +19,7 @@ const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 
 // Popup configuration
 const HORIZONTAL_POSITION: MatSnackBarHorizontalPosition = 'end';
-const VERTICAL_POSITION: MatSnackBarVerticalPosition = 'bottom';
+const VERTICAL_POSITION: MatSnackBarVerticalPosition = 'top';
 const DURATION = 5000;
 
 const NAME_INPUT_MAX_LENGTH = 25;

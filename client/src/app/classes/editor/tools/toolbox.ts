@@ -81,17 +81,25 @@ export class ToolBox {
         return false;
     }
 
+    private isObjectToolActive(): boolean {
+        return this.objectTools.includes(this.activeTool as ObjectTool);
+    }
+
     placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
         if (!this.activeTool) return ToolResult.UNCHANGED;
-        if (this.objectTools.includes(this.activeTool as ObjectTool)) {
+        if (this.isObjectToolActive()) {
             if (isDragging) return ToolResult.UNCHANGED;
             if (this.isObjectOverlapping(map, point)) {
                 return ToolResult.IMPOSSIBLE;
             }
         }
 
-        if (this.activeTool) return this.activeTool.placeTile(map, point);
-        else return ToolResult.UNCHANGED;
+        const result = this.activeTool.placeTile(map, point);
+        if (this.isObjectToolActive() && (this.activeTool as ObjectTool).remainingObjectsCount() === 0) {
+            this.activeTool.setActive(false);
+            this.activeTool = null;
+        }
+        return result;
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {

@@ -1,27 +1,49 @@
 @use 'colors';
+@use 'mixins';
+@use 'sass:color';
+
+:host {
+    width: 100%;
+}
 
 .tool-button {
+    width: 100%;
     position: relative;
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    padding: 0.25rem;
+    padding: 0.5rem;
     border: 0.25rem solid transparent;
     border-radius: 0.5rem;
-    background-color: #f5f5f5;
+    background-color: colors.$tile-background-color;
+    gap: 0.5rem;
     cursor: pointer;
-    transition: 0.3s ease;
+    font-size: 1rem;
+    font-weight: 500;
+    color: colors.$tile-text-color;
+    text-align: center;
+    justify-content: space-between;
 
-    &:hover:not(:disabled) {
-        background-color: #e0e0e0;
+    @include mixins.border(colors.$tile-background-color);
+    &:not(.disabled) {
+        @include mixins.button-hover(colors.$tile-background-color);
     }
 
     &.selected {
-        border-color: colors.$gradient-start-color;
+        background-color: colors.$tile-selected-background-color;
+        color: colors.$tile-selected-text-color;
+        @include mixins.border(colors.$tile-selected-background-color);
+        &:not(.disabled) {
+            @include mixins.button-hover(colors.$tile-selected-background-color);
+        }
     }
 
     &.disabled {
         opacity: 0.5;
+        background-color: color.scale(colors.$tile-background-color, $saturation: -100%, $lightness: 10%);
+        color: color.scale(colors.$tile-text-color, $saturation: -100%, $lightness: 10%);
+        @include mixins.border(color.scale(colors.$tile-background-color, $saturation: -100%, $lightness: 10%));
 
         &:not(.selected) {
             cursor: not-allowed;
@@ -31,19 +53,26 @@
     img {
         display: block;
         object-fit: fill;
+        border-radius: 0.25rem;
+        pointer-events: none;
+    }
+
+    span {
+        flex-grow: 1;
     }
 }
 
 .counter-badge {
     position: absolute;
-    top: -0.625rem;
+    top: -0.5rem;
     right: -0.625rem;
-    min-width: 1.5rem;
-    height: 1.25rem;
-    padding: 0 0.25rem;
+    min-width: 1.25rem;
+    height: 1rem;
+    padding: 0 0.125rem;
     border-radius: 1rem;
-    background-color: colors.$gradient-start-color;
-    color: white;
+    background-color: color.scale(colors.$tile-selected-background-color, $saturation: 20%);
+    color: color.scale(colors.$tile-selected-text-color, $lightness: 10%);
+    @include mixins.border(color.scale(colors.$tile-selected-background-color, $saturation: 20%));
     font-size: 0.75rem;
     font-weight: bold;
     text-align: center;
@@ -52,6 +81,8 @@
     display: flex;
 
     &.empty {
-        background-color: colors.$button-background-color;
+        background-color: color.scale(colors.$tile-selected-background-color, $saturation: -100%, $lightness: 10%);
+        color: color.scale(colors.$tile-selected-text-color, $saturation: -100%, $lightness: 10%);
+        @include mixins.border(color.scale(colors.$tile-selected-background-color, $saturation: -100%, $lightness: 10%));
     }
 }

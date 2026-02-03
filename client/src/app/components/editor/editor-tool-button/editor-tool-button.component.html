@@ -6,6 +6,7 @@
     matTooltip="{{ tile.name }}: {{ tile.description }}"
 >
     <img [ngSrc]="tile.textureUrl" alt="{{ tile.name }}" width="64" height="64" />
+    <span>{{ tile.name }}</span>
     @if (remainingCount !== undefined) {
     <span class="counter-badge" [class.empty]="remainingCount() === 0">{{ remainingCount() }}</span>
     }
