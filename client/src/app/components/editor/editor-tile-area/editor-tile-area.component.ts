@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, inject, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { TerrainTile } from '@app/interfaces/core/tiles';
@@ -7,8 +7,7 @@ import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-
-const DEFAULT_COORDINATE: Coordinate = { x: -1, y: -1 };
+import { fromEvent } from 'rxjs/internal/observable/fromEvent';
 
 @Component({
     selector: 'app-editor-tile-area',
@@ -27,7 +26,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private gridSize: number = 0;
     private tilePixelDimension: number = 0;
 
-    private previousTile: Coordinate = DEFAULT_COORDINATE;
+    private previousTile: Coordinate | null = null;
 
     // Textures
     private terrainTextures: Map<TileType, HTMLImageElement> = new Map();
@@ -40,6 +39,12 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.gridSize = this.editorService.getMapConfig().size;
 
         this.loadTextures().then(() => this.onTexturesLoaded());
+
+        fromEvent(window, 'resize')
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                this.onResize();
+            });
     }
 
     ngOnDestroy(): void {
@@ -115,7 +120,6 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.draw(gameMap));
     }
 
-    @HostListener('window:resize')
     onResize(): void {
         this.updateCanvasMetrics();
         this.draw(this.editorService.getGameMap());
@@ -186,7 +190,8 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
             });
     }
 
-    private draggingOverSameTile(point: Coordinate, isDragging: boolean) {
+    private isDraggingOverSameTile(point: Coordinate, isDragging: boolean) {
+        if (this.previousTile === null) return false;
         return isDragging && this.previousTile.x === point.x && this.previousTile.y === point.y;
     }
 
@@ -207,7 +212,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         const point: Coordinate = this.getMapCoordinate(event);
 
-        if (this.draggingOverSameTile(point, isDragging)) return;
+        if (this.isDraggingOverSameTile(point, isDragging)) return;
 
         this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging);
 
