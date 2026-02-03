@@ -1,33 +1,32 @@
 @if (isVisible) {
   <div class="modal-overlay">
-    <div class="modal-content">
+    <div class="modal-content card">
       <h2 class="modal-title">Créer un nouveau jeu</h2>
-
+      
       <div class="selection-section">
-        <h3>Sélectionner le mode de jeu</h3>
-
+        <h3 class="section-title">Sélectionner le mode de jeu</h3>
         <div class="options-grid">
           <div
             class="option-box"
             [class.selected]="selectedType === gameType.Classic"
             (click)="selectType(gameType.Classic)"
           >
-            Classique
+            <mat-icon>sports_esports</mat-icon>
+            <span>Classique</span>
           </div>
-
           <div
             class="option-box"
             [class.selected]="selectedType === gameType.Ctf"
             (click)="selectType(gameType.Ctf)"
           >
-            Capture du Drapeau
+            <mat-icon>flag</mat-icon>
+            <span>Capture du Drapeau</span>
           </div>
         </div>
       </div>
 
       <div class="selection-section">
-        <h3>Sélectionner la taille de la carte</h3>
-
+        <h3 class="section-title">Sélectionner la taille de la carte</h3>
         <div class="options-grid">
           @for (size of availableSizes; track size) {
             <div
@@ -35,7 +34,8 @@
               [class.selected]="selectedSize === size"
               (click)="selectSize(size)"
             >
-              {{ size }}
+              <mat-icon>grid_on</mat-icon>
+              <span>{{ size }}</span>
             </div>
           }
         </div>

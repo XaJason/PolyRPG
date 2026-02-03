@@ -137,7 +137,7 @@ describe('AdminPageComponent', () => {
 
             expect(gameServiceSpy.getMapPreview).toHaveBeenCalledWith('1');
             expect(gameServiceSpy.getMapPreview).toHaveBeenCalledWith('2');
-            expect(component.gameImages['1']).toBe('data:image/png;base64,test');
+            expect(component.gameImages.get(mockGameMap.id)).toBe('data:image/png;base64,test');
         });
     });
 

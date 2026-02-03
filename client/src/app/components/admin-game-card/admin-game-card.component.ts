@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
     styleUrls: ['./admin-game-card.component.scss'],
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, MatIconModule],
 })
 export class AdminGameCardComponent {
     @Input() game!: GameMapInfo;
@@ -19,6 +20,8 @@ export class AdminGameCardComponent {
     @Output() requestDelete = new EventEmitter<string>();
     @Output() confirmDelete = new EventEmitter<string>();
     @Output() cancelDelete = new EventEmitter<string>();
+
+    isHovered = false;
 
     onEdit(): void {
         this.edit.emit(this.game.id);

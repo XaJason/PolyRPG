@@ -17,7 +17,7 @@
     @for (game of games; track game.id) {
     <app-admin-game-card
         [game]="game"
-        [imageUrl]="gameImages[game.id] || ''"
+        [imageUrl]="gameImages.get(game.id) || ''"
         [isPendingDelete]="pendingDeleteId === game.id"
         (edit)="editGame(game.id)"
         (toggleVisibility)="toggleVisibility(game)"

@@ -10,7 +10,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
   templateUrl: './new-game-card.component.html',
   styleUrls: ['./new-game-card.component.scss'],
 })
-export class GameCardComponent {
+export class NewGameCardComponent {
   @Input({ required: true }) game!: GameMapInfo;
   @Input() imageUrl = '';
   @Input() isHovered = false;

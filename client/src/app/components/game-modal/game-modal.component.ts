@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface GameSelection {
     type: GameType;
@@ -13,7 +14,7 @@ export interface GameSelection {
     templateUrl: './game-modal.component.html',
     styleUrls: ['./game-modal.component.scss'],
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, MatIconModule],
 })
 export class GameModalComponent {
     @Input() isVisible: boolean = false;

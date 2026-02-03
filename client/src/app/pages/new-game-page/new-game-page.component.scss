@@ -1,29 +1,118 @@
-/* AI USE DECLARATION */
-/* The style of this page was made with the help of Claude */
+@use 'colors';
+@use 'mixins';
 
-.game-card.hovered {
-    .game-background {
-        filter: brightness(0.3);
-    }
-
-    .game-overlay {
-        background: linear-gradient(135deg, rgba(46, 125, 50, 0.85) 0%, rgba(27, 94, 32, 0.9) 100%);
-    }
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
 }
 
-.game-card {
-    aspect-ratio: 1;
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: 2rem;
+  box-sizing: border-box;
+  gap: 2rem;
+}
+
+.header-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.title {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: white;
+  margin: 0;
+  opacity: 0.9;
 }
 
 .games-grid {
-    grid-template-columns: repeat(3, 1fr);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1400px;
+  padding: 0;
+}
+
+.no-games {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem 2rem;
+  
+  p {
+    font-size: 1.2rem;
+    color: colors.$text-color;
+    font-weight: 500;
+    opacity: 0.8;
+    margin: 0;
+  }
 }
 
 .load-error {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 4rem 2rem;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem 2rem;
+  
+  p {
     font-size: 1.2rem;
     color: #ff6b6b;
     font-weight: 600;
+    margin: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .main-container {
+    padding: 1rem;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  }
+}
+
+@media (min-width: 1600px) {
+  .games-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1600px;
+  }
 }
