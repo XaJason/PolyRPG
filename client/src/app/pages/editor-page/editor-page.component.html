@@ -35,9 +35,9 @@
                     @for (tile of editorService.getTerrainTiles(); track tile.type) { @if(tile.type !== defaultTileType) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="editorService.getTerrainToolActive(tile.type)"
+                        [isActive]="editorService.getToolBox().getTerrainToolActive(tile.type)"
                         [remainingCount]="undefined"
-                        (toolClicked)="editorService.selectTerrainTool(tile.type)"
+                        (toolClicked)="editorService.getToolBox().setActiveTerrainTool(tile.type)"
                     ></app-editor-tool-button>
                     }}
                 </div>
@@ -48,9 +48,9 @@
                     @for (tile of editorService.getObjectTiles(); track tile.type) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="editorService.getObjectToolActive(tile.type)"
-                        [remainingCount]="editorService.getObjectToolRemainingCount(tile.type)"
-                        (toolClicked)="editorService.selectObjectTool(tile.type)"
+                        [isActive]="editorService.getToolBox().getObjectToolActive(tile.type)"
+                        [remainingCount]="editorService.getToolBox().getObjectToolRemainingCount(tile.type)"
+                        (toolClicked)="editorService.getToolBox().setActiveObjectTool(tile.type)"
                     ></app-editor-tool-button>
                     }
                 </div>

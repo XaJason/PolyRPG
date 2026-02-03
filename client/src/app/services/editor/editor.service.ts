@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
@@ -64,22 +64,6 @@ export class EditorService {
 
     constructor(private readonly http: HttpClient) {}
 
-    fetchExistingGameMap(id: string): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.baseUrl}/game-map/${id}`);
-    }
-
-    fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.baseUrl}/game-map/template`, { params: { gameType, mapSize } });
-    }
-
-    setCreatingNewLevel(state: boolean): void {
-        this.creatingNewLevel = state;
-    }
-
-    isCreatingNewLevel(): boolean {
-        return this.creatingNewLevel;
-    }
-
     initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewLevel()) {
             this.gameMap = {
@@ -123,36 +107,32 @@ export class EditorService {
         });
     }
 
+    fetchExistingGameMap(id: string): Observable<GameMap> {
+        return this.http.get<GameMap>(`${this.baseUrl}/game-map/${id}`);
+    }
+
+    fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
+        return this.http.get<GameMap>(`${this.baseUrl}/game-map/template`, { params: { gameType, mapSize } });
+    }
+
+    setCreatingNewLevel(state: boolean): void {
+        this.creatingNewLevel = state;
+    }
+
+    isCreatingNewLevel(): boolean {
+        return this.creatingNewLevel;
+    }
+
     getTerrainTiles(): TerrainTile[] {
         return this.terrainTiles;
-    }
-
-    setActiveTerrainTool(tileType: TileType): void {
-        this.toolBox.setActiveTerrainTool(tileType);
-    }
-
-    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
-        return this.toolBox.getTerrainToolActive(tileType);
     }
 
     getObjectTiles(): ObjectTile[] {
         return this.objectTiles;
     }
 
-    setActiveObjectTool(objectType: ObjectToolType): void {
-        this.toolBox.setActiveObjectTool(objectType);
-    }
-
-    getObjectToolActive(objectType: ObjectToolType): Signal<boolean> | undefined {
-        return this.toolBox.getObjectToolActive(objectType);
-    }
-
-    getObjectToolRemainingCount(objectType: ObjectToolType): Signal<number> | undefined {
-        return this.toolBox.getObjectToolRemainingCount(objectType);
-    }
-
-    getGameMap$(): Observable<GameMap> {
-        return this.gameMapSubject.asObservable();
+    getToolBox(): ToolBox {
+        return this.toolBox;
     }
 
     getGameMap(): GameMap {
@@ -163,17 +143,9 @@ export class EditorService {
         return this.mapConfig;
     }
 
-    updateGameMap(map: GameMap): void {
+    private updateGameMap(map: GameMap): void {
         this.gameMap = map;
         this.gameMapSubject.next(this.gameMap);
-    }
-
-    selectTerrainTool(tileType: TileType) {
-        this.toolBox.setActiveTerrainTool(tileType);
-    }
-
-    selectObjectTool(objectType: ObjectToolType) {
-        this.toolBox.setActiveObjectTool(objectType);
     }
 
     private leftClick(point: Coordinate, fromDrag: boolean) {
@@ -190,6 +162,24 @@ export class EditorService {
         if (isRightClickDown) this.rightClick(point, isShiftDown);
         else if (isLeftClickDown) this.leftClick(point, isDragging);
     }
+
+    isInputValid(): boolean {
+        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
+        else return false;
+    }
+
+    updateFields(name: string, description: string): void {
+        this.gameMap.name = name;
+        this.gameMap.description = description;
+
+        this.updateGameMap(this.gameMap);
+    }
+
+    sanitizeInput(input: string): string {
+        return input.trim();
+    }
+
+    // TODO: Move to other service
 
     private updateMap(): Observable<Message> {
         const updateCall: GameMapUpdateCall = {
@@ -215,24 +205,8 @@ export class EditorService {
         return this.http.post<GameMapCreationResponse>(`${this.baseUrl}/game-map/`, creationCall);
     }
 
-    sendPreview(previewImage: string): Observable<Message> {
+    private sendPreview(previewImage: string): Observable<Message> {
         return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/preview`, { previewImage });
-    }
-
-    isInputValid(): boolean {
-        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
-        else return false;
-    }
-
-    updateFields(name: string, description: string): void {
-        this.gameMap.name = name;
-        this.gameMap.description = description;
-
-        this.updateGameMap(this.gameMap);
-    }
-
-    sanitizeInput(input: string): string {
-        return input.trim();
     }
 
     saveLevel(name: string, description: string, previewImage: string): Observable<Message> {
