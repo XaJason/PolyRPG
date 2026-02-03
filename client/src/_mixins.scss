@@ -12,6 +12,12 @@
     }
 }
 
+@mixin disabled($foreground-color, $base-color) {
+    background-color: color.scale($base-color, $saturation: -100%, $lightness: 10%);
+    color: color.scale($foreground-color, $saturation: -100%, $lightness: 10%);
+    @include border(color.scale($base-color, $saturation: -100%, $lightness: 10%));
+}
+
 @mixin border-focus($base-color) {
     box-shadow: 0 0 0.5rem color.scale($base-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
     @include border(color.scale($base-color, $lightness: 20%));

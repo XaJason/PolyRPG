@@ -41,9 +41,7 @@
 
     &.disabled {
         opacity: 0.5;
-        background-color: color.scale(colors.$tile-background-color, $saturation: -100%, $lightness: 10%);
-        color: color.scale(colors.$tile-text-color, $saturation: -100%, $lightness: 10%);
-        @include mixins.border(color.scale(colors.$tile-background-color, $saturation: -100%, $lightness: 10%));
+        @include mixins.disabled(colors.$tile-text-color, colors.$tile-background-color);
 
         &:not(.selected) {
             cursor: not-allowed;
@@ -81,8 +79,6 @@
     display: flex;
 
     &.empty {
-        background-color: color.scale(colors.$tile-selected-background-color, $saturation: -100%, $lightness: 10%);
-        color: color.scale(colors.$tile-selected-text-color, $saturation: -100%, $lightness: 10%);
-        @include mixins.border(color.scale(colors.$tile-selected-background-color, $saturation: -100%, $lightness: 10%));
+        @include mixins.disabled(colors.$tile-selected-text-color, colors.$tile-selected-background-color);
     }
 }
