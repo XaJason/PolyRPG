@@ -157,10 +157,10 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 if (this.context && texture) {
                     this.context.drawImage(
                         texture,
-                        j * this.tilePixelDimension,
-                        i * this.tilePixelDimension,
-                        this.tilePixelDimension,
-                        this.tilePixelDimension,
+                        Math.floor(j * this.tilePixelDimension),
+                        Math.floor(i * this.tilePixelDimension),
+                        Math.ceil(this.tilePixelDimension),
+                        Math.ceil(this.tilePixelDimension),
                     );
                 }
             }
@@ -177,10 +177,10 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 if (this.context) {
                     this.context.drawImage(
                         texture,
-                        object.x * this.tilePixelDimension,
-                        object.y * this.tilePixelDimension,
-                        this.tilePixelDimension * tileSize,
-                        this.tilePixelDimension * tileSize,
+                        Math.floor(object.x * this.tilePixelDimension),
+                        Math.floor(object.y * this.tilePixelDimension),
+                        Math.ceil(this.tilePixelDimension * tileSize),
+                        Math.ceil(this.tilePixelDimension * tileSize),
                     );
                 }
             });
