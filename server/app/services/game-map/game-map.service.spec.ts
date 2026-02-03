@@ -4,8 +4,8 @@
  *
  * EDGE CASES:
  * - Invalid MongoDB IDs
- * - Non-existent game maps (NOT_FOUND)
- * - Duplicate names (CONFLICT)
+ * - Non-existent game maps (NotFound)
+ * - Duplicate names (Conflict)
  * - Validation errors
  * - Database errors
  * - Image to large
@@ -41,7 +41,7 @@ const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 
 const getFakeGameMap = (): GameMap => {
     const gameType: GameType = getRandomGameType();
-    const flags = gameType === GameType.CTF ? [{ x: 0, y: 1 }] : [];
+    const flags = gameType === GameType.Ctf ? [{ x: 0, y: 1 }] : [];
     return {
         name: getRandomString(),
         description: getRandomString(),
@@ -60,13 +60,13 @@ const getFakeGameMap = (): GameMap => {
 
 const getFakeCreateGameMapDto = (): CreateGameMapDto => {
     const gameType: GameType = getRandomGameType();
-    const flags = gameType === GameType.CTF ? [{ x: 0, y: 1 }] : [];
+    const flags = gameType === GameType.Ctf ? [{ x: 0, y: 1 }] : [];
     return {
         name: getRandomString(),
         description: getRandomString(),
-        mapSize: MapSize.SIZE_10X10,
+        mapSize: MapSize.Size10X10,
         gameType,
-        tiles: Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => TileType.GROUND)),
+        tiles: Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => TileType.Ground)),
         startPoints: [
             { x: 0, y: 0 },
             { x: 1, y: 1 },
@@ -183,9 +183,9 @@ describe('GameMapService', () => {
     });
 
     describe('getGameMap', () => {
-        it('should reject with VALIDATION error for invalid MongoDB ID', async () => {
+        it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMap('invalid-id')).rejects.toEqual({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 message: GameMapService.badMapIdFormatMessage,
             } as ErrorSchema);
         });
@@ -261,11 +261,11 @@ describe('GameMapService', () => {
             },
         );
 
-        it('should reject with VALIDATION error for invalid map size', async () => {
+        it('should reject with Validation error for invalid map size', async () => {
             const invalidSize = 'INVALID_SIZE' as MapSize;
 
-            await expect(service.getTemplateGameMap(invalidSize, GameType.CLASSIC)).rejects.toEqual({
-                type: ErrorType.VALIDATION,
+            await expect(service.getTemplateGameMap(invalidSize, GameType.Classic)).rejects.toEqual({
+                type: ErrorType.Validation,
                 message: GameMapService.invalidMapSizeMessage(invalidSize),
             } as ErrorSchema);
         });
@@ -340,7 +340,7 @@ describe('GameMapService', () => {
             jest.useRealTimers();
         });
 
-        it('should reject with CONFLICT when map name already exists', async () => {
+        it('should reject with Conflict when map name already exists', async () => {
             const createDto = getFakeCreateGameMapDto();
             const existingMap = getFakeGameMapDto();
 
@@ -348,7 +348,7 @@ describe('GameMapService', () => {
             mockLean.mockResolvedValue(existingMap);
 
             await expect(service.addGameMap(createDto)).rejects.toEqual({
-                type: ErrorType.CONFLICT,
+                type: ErrorType.Conflict,
                 message: GameMapService.duplicateGameMapNameMessage,
             } as ErrorSchema);
 
@@ -358,7 +358,7 @@ describe('GameMapService', () => {
         it('should reject with validation errors from validation service', async () => {
             const createDto = getFakeCreateGameMapDto();
             const validationError: ErrorSchema = {
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 messages: ['Validation failed'],
             };
 
@@ -380,7 +380,7 @@ describe('GameMapService', () => {
             } as CreateGameMapDto;
 
             await expect(service.addGameMap(invalidDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(mockGameMapModel.create).not.toHaveBeenCalled();
@@ -401,7 +401,7 @@ describe('GameMapService', () => {
             createDto.name = getRandomString().repeat(NAME_MAX_LENGTH);
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(mockGameMapModel.create).not.toHaveBeenCalled();
@@ -412,7 +412,7 @@ describe('GameMapService', () => {
             createDto.description = getRandomString().repeat(DESCRIPTION_MAX_LENGTH + 1);
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(mockGameMapModel.create).not.toHaveBeenCalled();
@@ -428,21 +428,21 @@ describe('GameMapService', () => {
             expect(mockGameMapModel.deleteOne).toHaveBeenCalledWith({ _id: validId });
         });
 
-        it('should reject with VALIDATION error for invalid MongoDB ID', async () => {
+        it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.deleteGameMap('invalid-id')).rejects.toEqual({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 message: GameMapService.badMapIdFormatMessage,
             } as ErrorSchema);
 
             expect(mockGameMapModel.deleteOne).not.toHaveBeenCalled();
         });
 
-        it('should reject with NOT_FOUND when map does not exist', async () => {
+        it('should reject with NotFound when map does not exist', async () => {
             const validId = getRandomId();
             mockGameMapModel.deleteOne.mockResolvedValue({ deletedCount: 0 });
 
             await expect(service.deleteGameMap(validId)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
 
@@ -466,21 +466,21 @@ describe('GameMapService', () => {
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: validId }, { isVisible });
         });
 
-        it('should reject with VALIDATION error for invalid MongoDB ID', async () => {
+        it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.setGameMapVisibility('invalid-id', true)).rejects.toEqual({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 message: GameMapService.badMapIdFormatMessage,
             } as ErrorSchema);
 
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
 
-        it('should reject with NOT_FOUND when map does not exist', async () => {
+        it('should reject with NotFound when map does not exist', async () => {
             const validId = getRandomId();
             mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 0 });
 
             await expect(service.setGameMapVisibility(validId, true)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
 
@@ -520,7 +520,7 @@ describe('GameMapService', () => {
             };
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(plainToInstance).toHaveBeenCalledWith(UpdateGameMapDto, updateDto, { excludeExtraneousValues: true });
@@ -538,7 +538,7 @@ describe('GameMapService', () => {
             mockLean.mockResolvedValue(null);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
@@ -551,7 +551,7 @@ describe('GameMapService', () => {
                 name: 'Updated Name',
             };
             const validationError: ErrorSchema = {
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 messages: ['Validation failed'],
             };
 
@@ -577,7 +577,7 @@ describe('GameMapService', () => {
             mockValidationService.validateGameMap.mockReturnValue(null);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
-                type: ErrorType.CONFLICT,
+                type: ErrorType.Conflict,
                 message: GameMapService.duplicateGameMapNameMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ name: updateDto.name });
@@ -632,7 +632,7 @@ describe('GameMapService', () => {
             jest.useRealTimers();
         });
 
-        it('should reject with NOT_FOUND when database update affects no documents', async () => {
+        it('should reject with NotFound when database update affects no documents', async () => {
             const existingMap = getFakeGameMapDto();
             const updateDto: UpdateGameMapDto = {
                 id: existingMap.id,
@@ -644,7 +644,7 @@ describe('GameMapService', () => {
             mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 0 });
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: existingMap.id }, expect.any(Object));
@@ -672,7 +672,7 @@ describe('GameMapService', () => {
             };
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
@@ -686,7 +686,7 @@ describe('GameMapService', () => {
             };
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
 
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
@@ -707,7 +707,7 @@ describe('GameMapService', () => {
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: validId }, { previewImage: previewDto.previewImage });
         });
 
-        it('should reject with NOT_FOUND when map does not exist', async () => {
+        it('should reject with NotFound when map does not exist', async () => {
             const validId = getRandomId();
             const previewDto: GameMapPreviewResponseDto = {
                 id: validId,
@@ -717,7 +717,7 @@ describe('GameMapService', () => {
             mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 0 });
 
             await expect(service.setGameMapPreviewImage(previewDto)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: validId }, { previewImage: previewDto.previewImage });
@@ -730,7 +730,7 @@ describe('GameMapService', () => {
             } as GameMapPreviewResponseDto;
 
             await expect(service.setGameMapPreviewImage(invalidDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
             expect(plainToInstance).toHaveBeenCalledWith(GameMapPreviewResponseDto, invalidDto, { excludeExtraneousValues: true });
             expect(validate).toHaveBeenCalled();
@@ -745,7 +745,7 @@ describe('GameMapService', () => {
             };
 
             await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatchObject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
             });
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
@@ -781,20 +781,20 @@ describe('GameMapService', () => {
             expect(result?.previewImage).toBe(mockMap.previewImage);
         });
 
-        it('should reject with VALIDATION error for invalid MongoDB ID', async () => {
+        it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMapPreviewImage('invalid-id')).rejects.toEqual({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 message: GameMapService.badMapIdFormatMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).not.toHaveBeenCalled();
         });
 
-        it('should reject with NOT_FOUND when map does not exist', async () => {
+        it('should reject with NotFound when map does not exist', async () => {
             const validId = getRandomId();
             mockLean.mockResolvedValue(null);
 
             await expect(service.getGameMapPreviewImage(validId)).rejects.toEqual({
-                type: ErrorType.NOT_FOUND,
+                type: ErrorType.NotFound,
                 message: GameMapService.gameMapNotFoundMessage,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ _id: validId });
@@ -826,24 +826,24 @@ describe('GameMapService', () => {
     describe('getGameMapsByFilter', () => {
         it('should return filtered game maps by mapSize', async () => {
             const mockMaps = [getFakeGameMap()];
-            const filters: GameMapFilters = { mapSize: MapSize.SIZE_10X10 };
+            const filters: GameMapFilters = { mapSize: MapSize.Size10X10 };
             mockLean.mockResolvedValue(mockMaps);
 
             const result = await service.getGameMapsByFilter(filters);
 
-            expect(mockGameMapModel.find).toHaveBeenCalledWith({ mapSize: MapSize.SIZE_10X10 });
+            expect(mockGameMapModel.find).toHaveBeenCalledWith({ mapSize: MapSize.Size10X10 });
             expect(plainToInstance).toHaveBeenCalledWith(GameMapInfoDto, mockMaps, { excludeExtraneousValues: true });
             expect(result).toHaveLength(1);
         });
 
         it('should return filtered game maps by gameType', async () => {
             const mockMaps = [getFakeGameMap()];
-            const filters: GameMapFilters = { gameType: GameType.CLASSIC };
+            const filters: GameMapFilters = { gameType: GameType.Classic };
             mockLean.mockResolvedValue(mockMaps);
 
             const result = await service.getGameMapsByFilter(filters);
 
-            expect(mockGameMapModel.find).toHaveBeenCalledWith({ gameType: GameType.CLASSIC });
+            expect(mockGameMapModel.find).toHaveBeenCalledWith({ gameType: GameType.Classic });
             expect(plainToInstance).toHaveBeenCalledWith(GameMapInfoDto, mockMaps, { excludeExtraneousValues: true });
             expect(result).toHaveLength(1);
         });
@@ -863,8 +863,8 @@ describe('GameMapService', () => {
         it('should combine multiple filters', async () => {
             const mockMaps = [getFakeGameMap()];
             const filters: GameMapFilters = {
-                mapSize: MapSize.SIZE_10X10,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size10X10,
+                gameType: GameType.Classic,
                 isVisible: true,
             };
             mockLean.mockResolvedValue(mockMaps);
@@ -872,8 +872,8 @@ describe('GameMapService', () => {
             const result = await service.getGameMapsByFilter(filters);
 
             expect(mockGameMapModel.find).toHaveBeenCalledWith({
-                mapSize: MapSize.SIZE_10X10,
-                gameType: GameType.CLASSIC,
+                mapSize: MapSize.Size10X10,
+                gameType: GameType.Classic,
                 isVisible: true,
             });
             expect(plainToInstance).toHaveBeenCalledWith(GameMapInfoDto, mockMaps, { excludeExtraneousValues: true });

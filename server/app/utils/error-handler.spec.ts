@@ -13,7 +13,7 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
 
 describe('ErrorHandler', () => {
     describe('getErrorObject', () => {
-        it('should return INTERNAL error with a message for an Error', () => {
+        it('should return Internal error with a message for an Error', () => {
             const message = 'An error occurred';
             const error = new Error(message);
             const result = getErrorObject(error);
@@ -23,7 +23,7 @@ describe('ErrorHandler', () => {
             });
         });
 
-        it('should return INTERNAL error with a message for string error', () => {
+        it('should return Internal error with a message for string error', () => {
             const message = 'A string error';
             const result = getErrorObject(message);
             expect(result).toEqual({
@@ -32,7 +32,7 @@ describe('ErrorHandler', () => {
             });
         });
 
-        it('should return VALIDATION error with messages for BadRequestException', () => {
+        it('should return Validation error with messages for BadRequestException', () => {
             const messages = ['Invalid input'];
             const badRequest = new BadRequestException(messages);
             const result = getErrorObject(badRequest);
@@ -42,11 +42,11 @@ describe('ErrorHandler', () => {
             });
         });
 
-        it('should return INTERNAL error with no message for unknown error type', () => {
+        it('should return Internal error with no message for unknown error type', () => {
             const unknownError = { someField: 'someValue' };
             const result = getErrorObject(unknownError);
             expect(result).toEqual({
-                type: ErrorType.INTERNAL,
+                type: ErrorType.Internal,
             });
         });
     });

@@ -83,7 +83,7 @@ export class GameMapController {
         type: GameMapDto,
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
@@ -95,7 +95,7 @@ export class GameMapController {
 
         if (gameMap) return gameMap;
 
-        return Promise.reject({ type: ErrorType.NOT_FOUND, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+        return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
     }
 
     @ApiCreatedResponse({
@@ -106,7 +106,7 @@ export class GameMapController {
         description: 'Return BAD_REQUEST http status if creation data is invalid',
     })
     @ApiConflictResponse({
-        description: 'Return CONFLICT http status if a game map with the same name already exists',
+        description: 'Return Conflict http status if a game map with the same name already exists',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
@@ -125,10 +125,10 @@ export class GameMapController {
         description: 'Return BAD_REQUEST http status if id or new visibility data is invalid',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiConflictResponse({
-        description: 'Return CONFLICT http status if new game map name already exists',
+        description: 'Return Conflict http status if new game map name already exists',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
@@ -143,7 +143,7 @@ export class GameMapController {
         description: 'Delete a game map by id',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
@@ -158,7 +158,7 @@ export class GameMapController {
         description: 'Modify an existing game map',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if update data is invalid',
@@ -178,7 +178,7 @@ export class GameMapController {
         description: 'Set preview image for a game map',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if preview image data is invalid',
@@ -197,7 +197,7 @@ export class GameMapController {
         type: GameMapPreviewResponseDto,
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist or has no preview image',
+        description: 'Return NotFound http status if game map with given id does not exist or has no preview image',
     })
     @ApiNoContentResponse({
         description: 'Return NO_CONTENT http status if game map has no preview image',

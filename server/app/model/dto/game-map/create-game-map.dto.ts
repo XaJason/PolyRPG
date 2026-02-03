@@ -57,8 +57,8 @@ export class CreateGameMapDto implements GameMapCreationCall {
     startPoints: Coordinate[];
 
     @ApiProperty()
-    @ValidateIf((o) => o.gameType === GameType.CTF, { groups: ['ctf', 'other'] })
-    @IsNotEmpty({ message: 'Les drapeaux sont requis lorsque le type de jeu est CTF', groups: ['ctf'] })
+    @ValidateIf((o) => o.gameType === GameType.Ctf, { groups: ['ctf', 'other'] })
+    @IsNotEmpty({ message: 'Les drapeaux sont requis lorsque le type de jeu est Ctf', groups: ['ctf'] })
     @IsOptional({ groups: ['other'] })
     @IsArray()
     @ArrayMaxSize(MAX_FLAGS_PER_MAP, { message: `Il doit y avoir au plus ${MAX_FLAGS_PER_MAP} drapeaux.`, groups: ['ctf'] })

@@ -106,7 +106,7 @@ describe('GameMapController', () => {
         ];
         gameMapService.getGameMapsByFilter.resolves(fakeGameMaps);
 
-        expect(await controller.getAllGameMaps(GameType.CLASSIC, MapSize.SIZE_15X15, true)).toEqual(fakeGameMaps);
+        expect(await controller.getAllGameMaps(GameType.Classic, MapSize.Size15X15, true)).toEqual(fakeGameMaps);
         expect(gameMapService.getGameMapsByFilter.calledOnce).toBe(true);
         expect(gameMapService.getGameMapsByFilter.firstCall.args[0]).toEqual({
             gameType: GameType.Classic,
@@ -132,7 +132,7 @@ describe('GameMapController', () => {
         expect(await controller.getGameMap('id1')).toEqual(fakeGameMap);
     });
 
-    it('getGameMap() should return NOT_FOUND when game map not found', async () => {
+    it('getGameMap() should return NotFound when game map not found', async () => {
         gameMapService.getGameMap.resolves(null);
 
         expect(await controller.getGameMap('non-existent-id')).toBeNull();
@@ -169,7 +169,7 @@ describe('GameMapController', () => {
         const gameType = GameType.Classic;
         gameMapService.getTemplateGameMap.rejects(new Error('some error'));
 
-        await expect(controller.getTemplateGameMap(MapSize.SIZE_15X15, gameType)).rejects.toThrow('some error');
+        await expect(controller.getTemplateGameMap(MapSize.Size15X15, gameType)).rejects.toThrow('some error');
     });
 
     it('createGameMap() should return CREATED with new id on success', async () => {
