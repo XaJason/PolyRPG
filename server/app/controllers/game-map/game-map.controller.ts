@@ -93,9 +93,9 @@ export class GameMapController {
     async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
         const gameMap = await this.gameMapService.getGameMap(id);
 
-        if (gameMap) return gameMap;
+        if (gameMap === null) return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
 
-        return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+        return gameMap;
     }
 
     @ApiCreatedResponse({

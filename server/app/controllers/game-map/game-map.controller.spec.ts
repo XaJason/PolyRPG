@@ -21,6 +21,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibility.dto';
+import { ErrorType } from '@common/enum/error-type.enum';
 
 describe('GameMapController', () => {
     let controller: GameMapController;
@@ -132,10 +133,13 @@ describe('GameMapController', () => {
         expect(await controller.getGameMap('id1')).toEqual(fakeGameMap);
     });
 
-    it('getGameMap() should return NotFound when game map not found', async () => {
+    it('getGameMap() should reject with NotFound error when game map not found', async () => {
         gameMapService.getGameMap.resolves(null);
 
-        expect(await controller.getGameMap('non-existent-id')).toBeNull();
+        await expect(controller.getGameMap('non-existent-id')).rejects.toEqual({
+            type: ErrorType.NotFound,
+            message: GameMapService.gameMapNotFoundMessage,
+        });
     });
 
     it('getGameMap() should throw when service throws', async () => {
