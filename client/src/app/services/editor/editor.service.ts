@@ -40,14 +40,6 @@ const TERRAIN_TILES: TerrainTile[] = [
         description: "Outil Eau: Placer une tuile eau à l'endroit spécifié.",
         type: TileType.WATER,
     },
-    {
-        textureUrl: 'assets/tiles/closed_door.png',
-        alternateTextureUrl: 'assets/tiles/open_door.png',
-        name: 'Porte',
-        description: "Outil Porte: Placer une tuile porte à l'endroit spécifié.",
-        type: TileType.DOOR,
-        alternateType: TileType.DOOR_OPEN,
-    },
 ];
 
 @Injectable({
@@ -121,43 +113,14 @@ export class EditorService {
     private initializeValidTiles(): void {
         this.objectTiles = [];
 
-        this.objectTiles.push(
-            {
-                textureUrl: 'assets/tiles/start.png',
-                name: 'Point de départ',
-                description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.mapConfig.maxStartPoints,
-                tileSize: 1,
-                type: ObjectToolType.StartingPoint,
-            },
-            {
-                textureUrl: 'assets/tiles/health_sanctuary.png',
-                name: 'Sanctuaire de santé',
-                description: "Outil Sanctuaire de santé: Placer un sanctuaire de santé à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.mapConfig.maxSanctuaries,
-                tileSize: 2,
-                type: ObjectToolType.HealthSanctuary,
-            },
-            {
-                textureUrl: 'assets/tiles/combat_sanctuary.png',
-                name: 'Sanctuaire de combat',
-                description: "Outil Sanctuaire de combat: Placer un sanctuaire de combat à l'endroit spécifié, jusqu'à épuisement.",
-                maxInstances: this.mapConfig.maxSanctuaries,
-                tileSize: 2,
-                type: ObjectToolType.CombatSanctuary,
-            },
-        );
-
-        if (this.gameMap.gameType === GameType.CTF) {
-            this.objectTiles.push({
-                textureUrl: 'assets/tiles/flag.png',
-                name: 'Drapeau',
-                description: "Outil Drapeau: Placer un drapeau à l'endroit spécifié.",
-                maxInstances: 1,
-                tileSize: 1,
-                type: ObjectToolType.Flag,
-            });
-        }
+        this.objectTiles.push({
+            textureUrl: 'assets/tiles/start.png',
+            name: 'Point de départ',
+            description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+            maxInstances: this.mapConfig.maxStartPoints,
+            tileSize: 1,
+            type: ObjectToolType.StartingPoint,
+        });
     }
 
     getTerrainTiles(): TerrainTile[] {

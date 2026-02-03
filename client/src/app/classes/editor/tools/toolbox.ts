@@ -6,9 +6,8 @@ import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
-import { FlagTool, ObjectTool, StartingPointTool } from './object-tools';
-import { CombatSanctuaryTool, HealthSanctuaryTool } from './sanctuary-tools';
-import { DefaultTerrainTool, DoorTool, TerrainTool } from './terrain-tools';
+import { ObjectTool, StartingPointTool } from './object-tools';
+import { DefaultTerrainTool, TerrainTool } from './terrain-tools';
 import { EditorTool, ToolResult } from './tool';
 
 export class ToolBox {
@@ -31,14 +30,7 @@ export class ToolBox {
         for (const tile of terrainTiles) {
             if (tile.type === DEFAULT_TILE_TYPE) continue;
 
-            let tool: TerrainTool;
-
-            if (tile.type === TileType.DOOR) {
-                tool = new DoorTool(tile);
-            } else {
-                tool = new DefaultTerrainTool(tile);
-            }
-
+            const tool: TerrainTool = new DefaultTerrainTool(tile);
             this.terrainTools.push(tool);
         }
     }
@@ -51,15 +43,8 @@ export class ToolBox {
                 case ObjectToolType.StartingPoint:
                     tool = new StartingPointTool(tile, gameMap$);
                     break;
-                case ObjectToolType.Flag:
-                    tool = new FlagTool(tile, gameMap$);
-                    break;
-                case ObjectToolType.HealthSanctuary:
-                    tool = new HealthSanctuaryTool(tile, gameMap$);
-                    break;
-                case ObjectToolType.CombatSanctuary:
-                    tool = new CombatSanctuaryTool(tile, gameMap$);
-                    break;
+                default:
+                    continue;
             }
 
             this.objectTools.push(tool);

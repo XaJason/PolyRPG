@@ -96,15 +96,3 @@ export class StartingPointTool extends ObjectTool {
         return map;
     }
 }
-
-export class FlagTool extends ObjectTool {
-    protected getObjectCoordinates(map: GameMap): Coordinate[] {
-        if (map.flags) return map.flags;
-        else return [];
-    }
-
-    protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
-        map.flags = objects;
-        return map;
-    }
-}
