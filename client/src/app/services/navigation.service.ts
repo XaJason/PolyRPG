@@ -22,6 +22,10 @@ export class NavigationService {
         this.router.navigate(['/', RoutePath.Player]);
     }
 
+    goToAdmin(): void {
+        this.router.navigate(['/', RoutePath.Admin]);
+    }
+
     goToEdit(id: string): void {
         this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
