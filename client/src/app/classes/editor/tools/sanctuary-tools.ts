@@ -5,7 +5,7 @@ import { ObjectTool } from './object-tools';
 export class HealthSanctuaryTool extends ObjectTool {
     protected getObjectCoordinates(map: GameMap): Coordinate[] {
         if (map.healthSanctuaries) return map.healthSanctuaries;
-        else return this.undefinedCoordinates;
+        else return [];
     }
 
     protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
@@ -17,7 +17,7 @@ export class HealthSanctuaryTool extends ObjectTool {
 export class CombatSanctuaryTool extends ObjectTool {
     protected getObjectCoordinates(map: GameMap): Coordinate[] {
         if (map.combatSanctuaries) return map.combatSanctuaries;
-        else return this.undefinedCoordinates;
+        else return [];
     }
 
     protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
