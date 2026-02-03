@@ -21,7 +21,6 @@ body {
     background-color: colors.$background-color;
     color: colors.$text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
-    overflow: hidden;
 }
 
 .card {
@@ -172,6 +171,7 @@ textarea {
     color: colors.$button-text-color;
     font-size: 1.25rem;
     font-weight: 600;
+    white-space: pre-line;
 }
 
 .mdc-snackbar__label {
