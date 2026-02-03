@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, inject, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { TerrainTile } from '@app/interfaces/core/tiles';
@@ -7,9 +7,6 @@ import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-
-const WIDTH = 800;
-const HEIGHT = 800;
 
 const DEFAULT_COORDINATE: Coordinate = { x: -1, y: -1 };
 
@@ -20,9 +17,6 @@ const DEFAULT_COORDINATE: Coordinate = { x: -1, y: -1 };
     styleUrl: './editor-tile-area.component.scss',
 })
 export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
-    protected readonly width = WIDTH;
-    protected readonly height = HEIGHT;
-
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
     private editorService = inject(EditorService);
@@ -44,7 +38,6 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.context = this.canvas.nativeElement.getContext('2d');
 
         this.gridSize = this.editorService.getMapConfig().size;
-        this.tilePixelDimension = this.width / this.gridSize;
 
         this.loadTextures().then(() => this.onTexturesLoaded());
     }
@@ -116,9 +109,34 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     private onTexturesLoaded() {
         this.texturesLoaded = true;
+        this.updateCanvasMetrics();
         this.draw(this.editorService.getGameMap());
 
         this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.draw(gameMap));
+    }
+
+    @HostListener('window:resize')
+    onResize(): void {
+        this.updateCanvasMetrics();
+        this.draw(this.editorService.getGameMap());
+    }
+
+    // AI Declaration: AI assisted code used to properly scale canvas on resize
+    private updateCanvasMetrics(): void {
+        if (!this.context) return;
+
+        const clientRect = this.canvas.nativeElement.getBoundingClientRect();
+        const devicePixelRatio = window.devicePixelRatio || 1;
+
+        const canvasWidth = Math.max(1, Math.floor(clientRect.width * devicePixelRatio));
+        const canvasHeight = Math.max(1, Math.floor(clientRect.height * devicePixelRatio));
+
+        this.canvas.nativeElement.width = canvasWidth;
+        this.canvas.nativeElement.height = canvasHeight;
+
+        this.context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+        this.tilePixelDimension = clientRect.width / this.gridSize;
     }
 
     private draw(gameMap: GameMap): void {

@@ -1,7 +1,5 @@
 <canvas
     #editorCanvas
-    [width]="width"
-    [height]="height"
     (mousemove)="handleMouse($event, true)"
     (mousedown)="handleMouse($event, false)"
     (contextmenu)="$event.preventDefault()"
