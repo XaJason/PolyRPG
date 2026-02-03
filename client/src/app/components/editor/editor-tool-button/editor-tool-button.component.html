@@ -3,7 +3,7 @@
     [class.selected]="isActive ? isActive() : false"
     [class.disabled]="remainingCount !== undefined && remainingCount() === 0"
     (click)="onClick()"
-    matTooltip="{{ tile.name }}: {{ tile.description }}"
+    matTooltip="{{ tile.description }}"
 >
     <img [ngSrc]="tile.textureUrl" alt="{{ tile.name }}" width="64" height="64" />
     <span>{{ tile.name }}</span>
