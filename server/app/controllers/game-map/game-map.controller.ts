@@ -9,7 +9,7 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
-import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Put, Query, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
     ApiConflictResponse,
@@ -21,7 +21,9 @@ import {
     ApiQuery,
     ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { ErrorSchema } from '@app/model/schema/error.schema';
 
 @ApiTags('Game Map')
 @Controller('game-map')
@@ -42,27 +44,20 @@ export class GameMapController {
     @ApiQuery({ name: 'gameType', required: false, type: String })
     @ApiQuery({ name: 'mapSize', required: false, type: String })
     @ApiQuery({ name: 'isVisible', required: false, type: Boolean })
+    @UseInterceptors(NoContentInterceptor)
+    @HttpCode(HttpStatus.OK)
     @Get('/')
     async getAllGameMaps(
         @Query('gameType') gameType: string,
         @Query('mapSize') mapSize: string,
         @Query('isVisible') isVisible: boolean,
-        @Res() response: Response,
-    ) {
+    ): Promise<GameMapInfoDto[]> {
         const filters: GameMapFilters = {};
         if (gameType) filters.gameType = gameType;
         if (mapSize) filters.mapSize = mapSize;
         if (isVisible !== undefined) filters.isVisible = isVisible;
 
-        const gameMaps: GameMapInfoDto[] = Object.keys(filters).length
-            ? await this.gameMapService.getGameMapsByFilter(filters)
-            : await this.gameMapService.getAllGameMaps();
-
-        if (gameMaps.length === 0) {
-            return response.status(HttpStatus.NO_CONTENT).json([]);
-        }
-
-        response.status(HttpStatus.OK).json(gameMaps);
+        return Object.keys(filters).length ? await this.gameMapService.getGameMapsByFilter(filters) : await this.gameMapService.getAllGameMaps();
     }
 
     @ApiOkResponse({
@@ -77,10 +72,10 @@ export class GameMapController {
     })
     @ApiQuery({ name: 'mapSize', required: true, type: String })
     @ApiQuery({ name: 'gameType', required: true, type: String })
+    @HttpCode(HttpStatus.OK)
     @Get('/template')
-    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType, @Res() response: Response) {
-        const templateMap: GameMapTemplateDto = await this.gameMapService.getTemplateGameMap(mapSize, gameType);
-        response.status(HttpStatus.OK).json(templateMap);
+    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType): Promise<GameMapTemplateDto> {
+        return this.gameMapService.getTemplateGameMap(mapSize, gameType);
     }
 
     @ApiOkResponse({
@@ -88,18 +83,19 @@ export class GameMapController {
         type: GameMapDto,
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.OK)
     @Get('/:id')
-    async getGameMap(@Param('id') id: string, @Res() response: Response) {
-        const gameMap: GameMapDto = await this.gameMapService.getGameMap(id);
-        if (!gameMap) {
-            return response.status(HttpStatus.NOT_FOUND);
-        }
-        response.status(HttpStatus.OK).json(gameMap);
+    async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
+        const gameMap = await this.gameMapService.getGameMap(id);
+
+        if (gameMap === null) return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+
+        return gameMap;
     }
 
     @ApiCreatedResponse({
@@ -110,15 +106,16 @@ export class GameMapController {
         description: 'Return BAD_REQUEST http status if creation data is invalid',
     })
     @ApiConflictResponse({
-        description: 'Return CONFLICT http status if a game map with the same name already exists',
+        description: 'Return Conflict http status if a game map with the same name already exists',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    async createGameMap(@Body() createGameMapDto: CreateGameMapDto, @Res() response: Response) {
+    async createGameMap(@Body() createGameMapDto: CreateGameMapDto): Promise<CreateGameMapResponseDto> {
         const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
-        response.status(HttpStatus.CREATED).json({ id: newGameMapId });
+        return { id: newGameMapId };
     }
 
     @ApiOkResponse({
@@ -128,37 +125,40 @@ export class GameMapController {
         description: 'Return BAD_REQUEST http status if id or new visibility data is invalid',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
+    })
+    @ApiConflictResponse({
+        description: 'Return Conflict http status if new game map name already exists',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.OK)
     @Patch('/:id/visibility')
-    async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto, @Res() response: Response) {
+    async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto): Promise<void> {
         await this.gameMapService.setGameMapVisibility(id, body.isVisible);
-        response.status(HttpStatus.OK).send();
     }
 
     @ApiNoContentResponse({
         description: 'Delete a game map by id',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
-    async deleteGameMap(@Param('id') id: string, @Res() response: Response) {
+    async deleteGameMap(@Param('id') id: string): Promise<void> {
         await this.gameMapService.deleteGameMap(id);
-        response.status(HttpStatus.NO_CONTENT);
     }
 
     @ApiOkResponse({
         description: 'Modify an existing game map',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if update data is invalid',
@@ -166,19 +166,19 @@ export class GameMapController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.OK)
     @Put('/:id')
-    async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto, @Res() response: Response) {
+    async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto): Promise<void> {
         updateGameMapDto.id = id;
         updateGameMapDto.isVisible = false;
         await this.gameMapService.modifyGameMap(updateGameMapDto);
-        response.status(HttpStatus.OK);
     }
 
     @ApiCreatedResponse({
         description: 'Set preview image for a game map',
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist',
+        description: 'Return NotFound http status if game map with given id does not exist',
     })
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if preview image data is invalid',
@@ -186,10 +186,10 @@ export class GameMapController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @HttpCode(HttpStatus.CREATED)
     @Put('/:id/preview')
-    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto, @Res() response: Response) {
+    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto): Promise<void> {
         await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
-        response.status(HttpStatus.CREATED);
     }
 
     @ApiOkResponse({
@@ -197,7 +197,7 @@ export class GameMapController {
         type: GameMapPreviewResponseDto,
     })
     @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if game map with given id does not exist or has no preview image',
+        description: 'Return NotFound http status if game map with given id does not exist or has no preview image',
     })
     @ApiNoContentResponse({
         description: 'Return NO_CONTENT http status if game map has no preview image',
@@ -205,14 +205,10 @@ export class GameMapController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
+    @UseInterceptors(NoContentInterceptor)
+    @HttpCode(HttpStatus.OK)
     @Get('/:id/preview')
-    async getGameMapPreviewImage(@Param('id') id: string, @Res() response: Response) {
-        const previewImageDto: GameMapPreviewResponseDto = await this.gameMapService.getGameMapPreviewImage(id);
-
-        if (!previewImageDto) {
-            return response.status(HttpStatus.NO_CONTENT);
-        }
-
-        response.status(HttpStatus.OK).json(previewImageDto);
+    async getGameMapPreviewImage(@Param('id') id: string): Promise<GameMapPreviewResponseDto> {
+        return this.gameMapService.getGameMapPreviewImage(id);
     }
 }

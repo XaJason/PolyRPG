@@ -1,8 +1,17 @@
-import { ErrorSchema } from '@app/model/schema/error.schema';
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES:
+ * - Handling of different error types
+ * - Masking of internal error messages
+ */
+
+import { Test } from '@nestjs/testing';
 import * as errorHandler from '@app/utils/error-handler.util';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { ErrorSchema } from '@app/model/schema/error.schema';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { throwError } from 'rxjs';
 import { ErrorInterceptor } from './error.interceptor';
 
