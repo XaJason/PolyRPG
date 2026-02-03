@@ -91,7 +91,7 @@ export class GameMapController {
     @HttpCode(HttpStatus.OK)
     @Get('/:id')
     async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
-        const gameMap = this.gameMapService.getGameMap(id);
+        const gameMap = await this.gameMapService.getGameMap(id);
 
         if (gameMap) return gameMap;
 
