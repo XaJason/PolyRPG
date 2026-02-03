@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';

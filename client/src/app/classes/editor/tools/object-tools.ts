@@ -1,5 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
-import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';

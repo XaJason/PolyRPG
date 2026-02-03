@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';

@@ -1,4 +1,4 @@
-import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
+import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 
 export interface Tile {

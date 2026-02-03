@@ -3,7 +3,7 @@ import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@an
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
-import { RoutePath } from '@app/enum/routes.enum';
+import { RoutePath } from '@app/enums/routes.enum';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
