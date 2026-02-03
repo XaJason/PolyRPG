@@ -151,7 +151,6 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     private drawObjects(map: GameMap): void {
         this.drawObject(map.startPoints, this.objectTextures.get(ObjectToolType.StartingPoint));
-        if (map.flags !== undefined) this.drawObject(map.flags, this.objectTextures.get(ObjectToolType.Flag));
     }
 
     private drawObject(objects: Coordinate[], texture: HTMLImageElement | undefined, tileSize: number = 1) {
