@@ -69,6 +69,9 @@ export interface GameMapCreationResponse {
     id: string;
 }
 
+export interface GameMapChangeVisibilityCall {
+    isVisible: boolean;
+}
 export interface GameMapFilters {
     mapSize?: string;
     gameType?: string;

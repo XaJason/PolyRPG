@@ -12,33 +12,33 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { Message } from '@common/interface/message.interface';
+import { environment } from '@env/environment';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
-import { environment } from 'src/environments/environment';
 
 const TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/grass.png',
         name: 'Gazon',
         description: "Outil Gazon: Placer une tuile gazon à l'endroit spécifié.",
-        type: TileType.GROUND,
+        type: TileType.Ground,
     },
     {
         textureUrl: 'assets/tiles/brick.png',
         name: 'Mur',
         description: "Outil Mur: Placer une tuile mur à l'endroit spécifié.",
-        type: TileType.WALL,
+        type: TileType.Wall,
     },
     {
         textureUrl: 'assets/tiles/ice.png',
         name: 'Glace',
         description: "Outil Glace: Placer une tuile glace à l'endroit spécifié.",
-        type: TileType.ICE,
+        type: TileType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
         name: 'Eau',
         description: "Outil Eau: Placer une tuile eau à l'endroit spécifié.",
-        type: TileType.WATER,
+        type: TileType.Water,
     },
 ];
 
@@ -46,7 +46,7 @@ const TERRAIN_TILES: TerrainTile[] = [
     providedIn: 'root',
 })
 export class EditorService {
-    private readonly baseUrl: string = environment.serverUrl;
+    private readonly apiUrl: string = environment.serverUrl;
     private readonly storedMapKey: string = 'initialMap';
 
     private gameMap: GameMap;
@@ -62,7 +62,13 @@ export class EditorService {
 
     private mapConfig: MapSizeSetting;
 
-    constructor(private readonly http: HttpClient) {}
+    constructor(private readonly http: HttpClient) {
+        this.gameMap = {} as GameMap;
+        this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
+        this.gameMap$ = this.gameMapSubject.asObservable();
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
+        this.mapConfig = {} as MapSizeSetting;
+    }
 
     initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewLevel()) {
@@ -108,11 +114,11 @@ export class EditorService {
     }
 
     fetchExistingGameMap(id: string): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.baseUrl}/game-map/${id}`);
+        return this.http.get<GameMap>(`${this.apiUrl}/game-map/${id}`);
     }
 
     fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.baseUrl}/game-map/template`, { params: { gameType, mapSize } });
+        return this.http.get<GameMap>(`${this.apiUrl}/game-map/template`, { params: { gameType, mapSize } });
     }
 
     setCreatingNewLevel(state: boolean): void {
@@ -186,7 +192,6 @@ export class EditorService {
             id: this.gameMap.id,
             name: this.gameMap.name,
             description: this.gameMap.description,
-            isVisible: this.gameMap.isVisible,
             tiles: this.gameMap.tiles,
             startPoints: this.gameMap.startPoints,
             flags: this.gameMap.flags,
@@ -194,7 +199,7 @@ export class EditorService {
             combatSanctuaries: this.gameMap.combatSanctuaries,
         };
 
-        return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/`, updateCall);
+        return this.http.put<Message>(`${this.apiUrl}/game-map/${this.gameMap.id}/`, updateCall);
     }
 
     private createMap(): Observable<GameMapCreationResponse> {
@@ -202,11 +207,11 @@ export class EditorService {
             ...this.gameMap,
         };
 
-        return this.http.post<GameMapCreationResponse>(`${this.baseUrl}/game-map/`, creationCall);
+        return this.http.post<GameMapCreationResponse>(`${this.apiUrl}/game-map/`, creationCall);
     }
 
     private sendPreview(previewImage: string): Observable<Message> {
-        return this.http.put<Message>(`${this.baseUrl}/game-map/${this.gameMap.id}/preview`, { previewImage });
+        return this.http.put<Message>(`${this.apiUrl}/game-map/${this.gameMap.id}/preview`, { previewImage });
     }
 
     saveLevel(name: string, description: string, previewImage: string): Observable<Message> {

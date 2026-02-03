@@ -20,7 +20,7 @@ export class ToolBox {
         terrainTiles: TerrainTile[],
         objectTiles: ObjectTile[],
         gameMap$: Observable<GameMap>,
-        private defaultTerrain: TileType = TileType.GROUND,
+        private defaultTerrain: TileType = TileType.Ground,
     ) {
         this.initializeTerrainTools(terrainTiles);
         this.initializeObjectTools(objectTiles, gameMap$);

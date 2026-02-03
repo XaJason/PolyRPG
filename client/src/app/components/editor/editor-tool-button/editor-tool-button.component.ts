@@ -11,7 +11,7 @@ import { Tile } from '@app/interfaces/core/tiles';
     styleUrl: './editor-tool-button.component.scss',
 })
 export class EditorToolButtonComponent {
-    @Input() tile: Tile;
+    @Input() tile!: Tile;
     @Input() isActive: Signal<boolean> | undefined;
     @Input() remainingCount: Signal<number> | undefined;
 

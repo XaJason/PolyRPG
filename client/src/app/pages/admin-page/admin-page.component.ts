@@ -1,10 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { HttpStatusCode } from '@angular/common/http';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { GameService } from '@app/services/game.service';
+import { NavigationService } from '@app/services/navigation.service';
+import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
     selector: 'app-admin-page',
@@ -13,76 +17,92 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     standalone: true,
     imports: [CommonModule],
 })
-export class AdminPageComponent implements OnInit {
+export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
-    gameImages: Record<string, string> = {};
-    pendingDeleteIds: Set<string> = new Set();
+    gameImages: Map<string, string> = new Map();
+    pendingDeleteId: string = '';
 
     showCreateModal = false;
-    selectedType: GameType = GameType.CLASSIC;
-    selectedSize: MapSize = MapSize.SIZE_10X10;
+    selectedType: GameType = GameType.Classic;
+    selectedSize: MapSize = MapSize.Size10X10;
 
     gameType = GameType;
     mapSize = MapSize;
+    private destroy$ = new Subject<void>();
 
     constructor(
-        private router: Router,
         private gameService: GameService,
+        private navigationService: NavigationService,
+        private socketService: SocketService,
     ) {}
 
     ngOnInit(): void {
         this.loadGames();
+
+        this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.gameService.getAllGames().subscribe({
+                next: (newData: GameMapInfo[]) => {
+                    this.handleAlreadyDeletedMap(newData);
+                    this.games = newData || [];
+                    this.fetchImages();
+                },
+            });
+        });
+    }
+
+    private handleAlreadyDeletedMap(newData: GameMapInfo[]): void {
+        if (!this.pendingDeleteId) return;
+
+        const exists = newData.some((game) => game.id === this.pendingDeleteId);
+        if (exists) return;
+
+        alert('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
+        this.pendingDeleteId = '';
+    }
+
+    ngOnDestroy(): void {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     loadGames(): void {
         this.gameService.getAllGames().subscribe({
             next: (data: GameMapInfo[]) => {
-                this.games = data;
+                this.games = data || [];
                 this.fetchImages();
             },
         });
     }
 
     fetchImages(): void {
-        for (const game of this.games) {
-            this.gameService.getMapPreview(game.id).subscribe({
-                next: (imageData) => {
-                    if (imageData && imageData.previewImage) {
-                        this.gameImages[game.id] = imageData.previewImage;
-                    }
-                },
-            });
-        }
+        this.gameImages.clear();
+        this.gameService.fetchImages(this.games, this.gameImages);
     }
 
     requestDelete(id: string): void {
-        this.pendingDeleteIds.add(id);
+        this.pendingDeleteId = id;
     }
 
-    cancelDelete(id: string): void {
-        this.pendingDeleteIds.delete(id);
+    cancelDelete(): void {
+        this.pendingDeleteId = '';
     }
 
     confirmDelete(id: string): void {
-        this.gameService.deleteGame(id).subscribe(() => {
-            this.games = this.games.filter((game) => game.id !== id);
-            this.pendingDeleteIds.delete(id);
-        });
-    }
+        this.pendingDeleteId = '';
 
-    editGame(id: string): void {
-        this.router.navigate(['/editor'], {
-            queryParams: {
-                id,
+        this.gameService.deleteGame(id).subscribe({
+            error: (err) => {
+                if (err.status === HttpStatusCode.NotFound) {
+                    alert('Ce jeu a déjà été supprimé par un autre utilisateur.');
+                }
+                this.loadGames();
             },
         });
     }
 
     toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe(() => {
-            game.isVisible = newVisibility;
-        });
+        this.gameService.updateVisibility(game.id, newVisibility).subscribe();
     }
 
     openCreateModal(): void {
@@ -100,17 +120,14 @@ export class AdminPageComponent implements OnInit {
     }
 
     confirmCreate(): void {
-        this.router.navigate(['/editor'], {
-            queryParams: {
-                gameType: this.selectedType,
-                mapSize: this.selectedSize,
-            },
-        });
-
+        this.navigationService.goToCreate(this.selectedType, this.selectedSize);
         this.closeCreateModal();
+    }
+    editGame(id: string): void {
+        this.navigationService.goToEdit(id);
     }
 
     goToHome(): void {
-        this.router.navigate(['/home']);
+        this.navigationService.goHome();
     }
 }

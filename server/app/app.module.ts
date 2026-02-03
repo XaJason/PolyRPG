@@ -1,14 +1,18 @@
-import { Logger, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
-import { ChatGateway } from '@app/gateways/chat/chat.gateway';
+import { Logger, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
+import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
+import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+        GeneralGatewayModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -16,9 +20,16 @@ import { GameMapService } from './services/game-map/game-map.service';
                 uri: config.get<string>('DATABASE_CONNECTION_STRING'), // Loaded from .env
             }),
         }),
-        MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
+        MongooseModule.forFeatureAsync([
+            {
+                name: GameMap.name,
+                imports: [GeneralGatewayModule],
+                useFactory: (generalGateway: GeneralGateway) => setupSchemaHooks(gameMapSchema, generalGateway),
+                inject: [GeneralGateway],
+            },
+        ]),
     ],
     controllers: [GameMapController],
-    providers: [ChatGateway, GameMapService, Logger],
+    providers: [GameMapService, GameMapValidationService, Logger],
 })
 export class AppModule {}

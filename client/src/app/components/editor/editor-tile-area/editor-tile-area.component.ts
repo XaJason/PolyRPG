@@ -2,7 +2,7 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, Vi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObjectToolType } from '@app/enums/editor/tools/object-tool-type';
 import { TerrainTile } from '@app/interfaces/core/tiles';
-import { EditorService } from '@app/services/editor/editor.service';
+import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';

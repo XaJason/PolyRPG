@@ -6,7 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
-import { EditorService } from '@app/services/editor/editor.service';
+import { EditorService } from '@app/services/editor.service';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { GameMap } from '@common/interface/game-map.interface';
 

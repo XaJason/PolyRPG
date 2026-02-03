@@ -1,4 +1,7 @@
+import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { ErrorSchema } from '@app/model/schema/error.schema';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -6,13 +9,55 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
+    /**Error messages in French because they're used directly in the frontend */
+    static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
+    static readonly errorMapNotConnected = 'Toutes les tuiles accessibles devraient être connectées entre elles.';
+    static readonly errorInvalidSpawnPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
+    private readonly minimalLandTileRatio = 0.5;
+
+    static getRatioError(ratio: number): string {
+        return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
+    }
+
+    static getSpawnPointsCountError(count: number): string {
+        return 'Les ' + count + ' points de départ devraient être placés.';
+    }
+
+    validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
+        const messages: string[] = [];
+
+        if (!this.isGameMapDescriptionValid(gameMap.description)) {
+            messages.push(GameMapValidationService.errorDescriptionInvalid);
+        }
+
+        if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
+            messages.push(GameMapValidationService.getRatioError(this.minimalLandTileRatio));
+        }
+
+        if (!this.isGameMapConnected(gameMap.tiles)) {
+            messages.push(GameMapValidationService.errorMapNotConnected);
+        }
+
+        if (!this.isSpawnPointsCountValid(gameMap.startPoints, gameMap.mapSize)) {
+            messages.push(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
+        }
+
+        if (!this.areSpawnPointsPlacementValid(gameMap.startPoints, gameMap.tiles)) {
+            messages.push(GameMapValidationService.errorInvalidSpawnPointPlacement);
+        }
+        return messages.length > 0
+            ? ({
+                  type: ErrorType.Validation,
+                  messages,
+              } as ErrorSchema)
+            : null;
+    }
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
-        // AI Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
+        // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
     isGameMapSurfaceRatioValid(gameMap: TileType[][]): boolean {
-        const minimalLandTileRatio = 0.5;
         let totalTileCount = 0;
         let landTileCount = 0;
         for (const row of gameMap) {
@@ -23,76 +68,73 @@ export class GameMapValidationService {
                 }
             }
         }
-        return landTileCount / totalTileCount > minimalLandTileRatio;
+        return landTileCount / totalTileCount > this.minimalLandTileRatio;
     }
 
     isLandTile(tile: TileType): boolean {
-        return tile === TileType.GROUND || tile === TileType.ICE || tile === TileType.WATER;
+        return tile === TileType.Ground || tile === TileType.Ice || tile === TileType.Water;
     }
 
-    checkStartingPointsCount(startingPoints: Coordinate[], mapSize: MapSize): boolean {
-        const startingPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
+    isSpawnPointsCountValid(spawnPoints: Coordinate[], mapSize: MapSize): boolean {
+        const spawnPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
-        const uniqueStartingPointKeys = new Set<string>();
+        const uniqueSpawnPointKeys = new Set<string>();
 
-        for (const startingPoint of startingPoints) {
-            uniqueStartingPointKeys.add(`${startingPoint.x},${startingPoint.y}`);
+        for (const spawnPoint of spawnPoints) {
+            uniqueSpawnPointKeys.add(`${spawnPoint.x},${spawnPoint.y}`);
         }
 
-        return uniqueStartingPointKeys.size === startingPointsCount;
+        return uniqueSpawnPointKeys.size === spawnPointsCount && spawnPoints.length === spawnPointsCount;
     }
 
-    areStartingPointsOnTerrain(startingPoints: Coordinate[], gameMap: TileType[][]): boolean {
-        for (const startingPoint of startingPoints) {
-            const isStartingPointInMap = this.isCoordinateInMap(gameMap, startingPoint.y, startingPoint.x);
-            if (!isStartingPointInMap) {
+    areSpawnPointsPlacementValid(spawnPoints: Coordinate[], gameMap: TileType[][]): boolean {
+        for (const spawnPoint of spawnPoints) {
+            const isSpawnPointInMap = this.isCoordinateInMap(gameMap, spawnPoint);
+            if (!isSpawnPointInMap) {
                 return false;
             }
-            const startingPointTileType = gameMap[startingPoint.y][startingPoint.x];
-            if (!this.isLandTile(startingPointTileType)) {
+            const spawnPointTileType = gameMap[spawnPoint.y][spawnPoint.x];
+            if (!this.isLandTile(spawnPointTileType)) {
                 return false;
             }
         }
         return true;
     }
 
-    isCoordinateInMap(gameMap: TileType[][], row: number, col: number): boolean {
-        return row >= 0 && row < gameMap.length && col >= 0 && col < gameMap[row].length;
-    }
-
-    areStartingPointsValid(startingPoints: Coordinate[], gameMap: TileType[][], mapSize: MapSize): boolean {
-        return this.checkStartingPointsCount(startingPoints, mapSize) && this.areStartingPointsOnTerrain(startingPoints, gameMap);
+    isCoordinateInMap(gameMap: TileType[][], coordinate: Coordinate): boolean {
+        const { x, y } = coordinate;
+        return Number.isInteger(x) && Number.isInteger(y) && y >= 0 && y < gameMap.length && x >= 0 && x < gameMap[y].length;
     }
 
     isPassableTile(tile: TileType): boolean {
-        return tile !== TileType.EMPTY && tile !== TileType.WALL;
+        return tile !== TileType.Wall;
     }
 
-    // AI Declaration: Function generated with GitHub Copilot Agent (Claude Opus 4.5), adapted to our needs
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
     isGameMapConnected(gameMap: TileType[][]): boolean {
-        let firstLandTile: Coordinate | null = null;
-        let totalLandTileCount = 0;
+        let firstPassableTile: Coordinate | null = null;
+        let totalPassableTileCount = 0;
 
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
-                if (this.isLandTile(gameMap[row][col])) {
-                    if (!firstLandTile) {
-                        firstLandTile = { x: col, y: row };
+                if (this.isPassableTile(gameMap[row][col])) {
+                    if (!firstPassableTile) {
+                        firstPassableTile = { x: col, y: row };
                     }
-                    totalLandTileCount++;
+                    totalPassableTileCount++;
                 }
             }
         }
 
-        if (!firstLandTile) {
+        if (!firstPassableTile) {
             return true;
         }
 
         const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
-        const queue: Coordinate[] = [firstLandTile];
-        visited[firstLandTile.y][firstLandTile.x] = true;
+        const stack: Coordinate[] = [firstPassableTile];
+        visited[firstPassableTile.y][firstPassableTile.x] = true;
 
-        let reachableLandTileCount = 0;
+        let reachablePassableTileCount = 0;
         const directions = [
             { row: -1, col: 0 },
             { row: 1, col: 0 },
@@ -100,27 +142,23 @@ export class GameMapValidationService {
             { row: 0, col: 1 },
         ];
 
-        while (queue.length > 0) {
-            const current = queue.shift() as Coordinate;
-            const currentTile = gameMap[current.y][current.x];
-
-            if (this.isLandTile(currentTile)) {
-                reachableLandTileCount++;
-            }
+        while (stack.length > 0) {
+            const current = stack.pop() as Coordinate;
+            reachablePassableTileCount++;
 
             for (const direction of directions) {
                 const newRow = current.y + direction.row;
                 const newCol = current.x + direction.col;
 
-                if (this.isCoordinateInMap(gameMap, newRow, newCol)) {
+                if (this.isCoordinateInMap(gameMap, { x: newCol, y: newRow })) {
                     if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol])) {
                         visited[newRow][newCol] = true;
-                        queue.push({ x: newCol, y: newRow });
+                        stack.push({ x: newCol, y: newRow });
                     }
                 }
             }
         }
 
-        return reachableLandTileCount === totalLandTileCount;
+        return reachablePassableTileCount === totalPassableTileCount;
     }
 }

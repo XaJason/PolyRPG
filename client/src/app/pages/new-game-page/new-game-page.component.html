@@ -9,7 +9,11 @@
     </div>
 
     <div class="games-grid">
-        @if (games.length === 0) {
+        @if (loadError) {
+        <div class="load-error">
+            <p>{{ loadError }}</p>
+        </div>
+        } @else if (games.length === 0) {
         <div class="no-games">
             <p>Aucune partie disponible pour le moment</p>
         </div>
@@ -21,13 +25,12 @@
             (mouseleave)="onGameLeave()"
             (click)="createGame()"
         >
-            <div class="game-background" [style.background-image]="'url(' + loadImage(game.id) + ')'"></div>
+            <div class="game-background" [style.background-image]="'url(' + availableGames.get(game.id) + ')'"></div>
 
             <div class="game-overlay">
                 @if (hoveredGame !== game.id) {
                 <div class="game-info">
                     <h3 class="game-name">{{ game.name }}</h3>
-
                     <div class="game-details">
                         <div class="detail-row">
                             <mat-icon>category</mat-icon>

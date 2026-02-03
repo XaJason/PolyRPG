@@ -4,15 +4,17 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Connection, Model } from 'mongoose';
 import { GameMapService } from './game-map.service';
 
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, GameMapDocument, gameMapSchema } from '@app/model/database/game-map';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto, MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, NAME_MAX_LENGTH } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MongooseModule, getConnectionToken, getModelToken } from '@nestjs/mongoose';
-import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS, NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH } from '@common/constants';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const TEST_STRING_LENGTH = 1000;
@@ -22,6 +24,14 @@ describe('GameMapServiceEndToEnd', () => {
     let gameMapModel: Model<GameMapDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
+
+    const mockValidationService = {
+        validateGameMap: jest.fn().mockReturnValue(null),
+    };
+    const mockGeneralGateway = {
+        handleMessage: jest.fn(),
+        server: { emit: jest.fn() },
+    };
 
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
@@ -35,7 +45,11 @@ describe('GameMapServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: GameMap.name, schema: gameMapSchema }]),
             ],
-            providers: [GameMapService],
+            providers: [
+                GameMapService,
+                { provide: GeneralGateway, useValue: mockGeneralGateway },
+                { provide: GameMapValidationService, useValue: mockValidationService },
+            ],
         }).compile();
 
         service = module.get<GameMapService>(GameMapService);
@@ -142,8 +156,8 @@ describe('GameMapServiceEndToEnd', () => {
     });
 
     it('getTemplateGameMap() should return a template game map with default tile types', async () => {
-        const mapSize = MapSize.SIZE_10X10;
-        const gameType = GameType.CTF;
+        const mapSize = MapSize.Size10X10;
+        const gameType = GameType.Ctf;
         const template = await service.getTemplateGameMap(mapSize, gameType);
 
         expect(template).toBeDefined();
@@ -158,7 +172,30 @@ describe('GameMapServiceEndToEnd', () => {
     });
 
     it('getTemplateGameMap() should fail if map size is invalid', async () => {
-        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.CTF)).rejects.toBeTruthy();
+        await expect(service.getTemplateGameMap('INVALID_SIZE' as MapSize, GameType.Ctf)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapVisibility() should set the visibility of the game map', async () => {
+        const gameMap = getFakeGameMap();
+        const createdGameMap = await gameMapModel.create(gameMap);
+
+        const newVisibility = !gameMap.isVisible;
+        await service.setGameMapVisibility(createdGameMap._id.toString(), newVisibility);
+        const gameMapFromDB = await gameMapModel.findOne({ _id: createdGameMap._id });
+
+        expect(gameMapFromDB.isVisible).toBe(newVisibility);
+    });
+
+    it('setGameMapVisibility() should fail if game map does not exist', async () => {
+        await expect(service.setGameMapVisibility('NOT AN ID', true)).rejects.toBeTruthy();
+    });
+
+    it('setGameMapVisibility() should fail if mongo query failed', async () => {
+        jest.spyOn(gameMapModel, 'updateOne').mockRejectedValue('');
+        const gameMap = getFakeGameMap();
+        const gameMapWithId = { ...gameMap, id: getRandomId() };
+
+        await expect(service.setGameMapVisibility(gameMapWithId.id, true)).rejects.toBeTruthy();
     });
 
     it('modifyGameMap() should modify the game map', async () => {
@@ -226,8 +263,8 @@ describe('GameMapServiceEndToEnd', () => {
 
     /** Claude Opus 4.5 has been used to reduce the test lengths with the implementation of it.each */
     it.each([
-        ['mapSize', { mapSize: MapSize.SIZE_15X15 }],
-        ['gameType', { gameType: GameType.CLASSIC }],
+        ['mapSize', { mapSize: MapSize.Size15X15 }],
+        ['gameType', { gameType: GameType.Classic }],
         ['lastModified', { lastModified: new Date('2000-01-01') }],
     ])('modifyGameMap() should fail if %s is updated', async (_, updates) => {
         const gameMap = getFakeGameMap();
@@ -289,12 +326,13 @@ describe('GameMapServiceEndToEnd', () => {
         await expect(service.getGameMapPreviewImage('NOT AN ID')).rejects.toBeTruthy();
     });
 
-    it('getGameMapPreviewImage() should fail if game map has no preview image set', async () => {
+    it('getGameMapPreviewImage() should return null if game map has no preview image set', async () => {
         const gameMap = getFakeGameMap();
         gameMap.previewImage = '';
         const createdGameMap = await gameMapModel.create(gameMap);
 
-        await expect(service.getGameMapPreviewImage(createdGameMap._id.toString())).rejects.toBeTruthy();
+        const previewFromService = await service.getGameMapPreviewImage(createdGameMap._id.toString());
+        expect(previewFromService).toBeNull();
     });
 
     it('deleteGameMap() should delete the game map', async () => {
@@ -344,29 +382,29 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapsByFilter() should filter by map size, game type and isVisible', async () => {
         const gameMap1 = getFakeGameMap();
-        gameMap1.mapSize = MapSize.SIZE_10X10;
-        gameMap1.gameType = GameType.CTF;
+        gameMap1.mapSize = MapSize.Size10X10;
+        gameMap1.gameType = GameType.Ctf;
         gameMap1.isVisible = true;
 
         const gameMap2 = getFakeGameMap();
-        gameMap2.mapSize = MapSize.SIZE_20X20;
-        gameMap2.gameType = GameType.CTF;
+        gameMap2.mapSize = MapSize.Size20X20;
+        gameMap2.gameType = GameType.Ctf;
         gameMap2.isVisible = false;
 
         await gameMapModel.create(gameMap1);
         await gameMapModel.create(gameMap2);
 
         const filteredMaps = await service.getGameMapsByFilter({
-            mapSize: MapSize.SIZE_10X10,
-            gameType: GameType.CTF,
+            mapSize: MapSize.Size10X10,
+            gameType: GameType.Ctf,
             isVisible: true,
         });
 
         expect(filteredMaps.length).toBe(1);
         expect(filteredMaps[0]).toMatchObject({
             name: gameMap1.name,
-            mapSize: MapSize.SIZE_10X10,
-            gameType: GameType.CTF,
+            mapSize: MapSize.Size10X10,
+            gameType: GameType.Ctf,
             isVisible: true,
         });
     });
@@ -385,15 +423,15 @@ describe('GameMapServiceEndToEnd', () => {
 
     it('getGameMapsByFilter() should return an empty array if no map matches the filter', async () => {
         const gameMap1 = getFakeGameMap();
-        gameMap1.mapSize = MapSize.SIZE_10X10;
+        gameMap1.mapSize = MapSize.Size10X10;
 
         const gameMap2 = getFakeGameMap();
-        gameMap2.mapSize = MapSize.SIZE_20X20;
+        gameMap2.mapSize = MapSize.Size20X20;
 
         await gameMapModel.create(gameMap1);
         await gameMapModel.create(gameMap2);
 
-        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.SIZE_15X15 });
+        const filteredMaps = await service.getGameMapsByFilter({ mapSize: MapSize.Size15X15 });
 
         expect(filteredMaps.length).toBe(0);
     });
@@ -402,7 +440,7 @@ describe('GameMapServiceEndToEnd', () => {
 const getFakeGameMap = (): GameMap => {
     const gameType: GameType = getRandomGameType();
     const flags =
-        gameType === GameType.CTF
+        gameType === GameType.Ctf
             ? [
                   { x: 0, y: 1 },
                   { x: 1, y: 0 },

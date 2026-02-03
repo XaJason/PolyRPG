@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-game-lobby',
@@ -10,9 +10,9 @@ import { CommonModule } from '@angular/common';
     styleUrls: ['./lobby-page.component.css'],
 })
 export class GameLobbyComponent {
-    constructor(private router: Router) {}
+    constructor(private navigationService: NavigationService) {}
 
     goToHome(): void {
-        this.router.navigate(['/']);
+        this.navigationService.goHome();
     }
 }
