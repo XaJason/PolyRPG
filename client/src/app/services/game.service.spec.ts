@@ -15,8 +15,8 @@ describe('GameService', () => {
             providers: [
                 GameService,
                 provideHttpClient(),
-                provideHttpClientTesting()
-            ]
+                provideHttpClientTesting(),
+            ],
         });
         service = TestBed.inject(GameService);
         httpMock = TestBed.inject(HttpTestingController);
@@ -34,8 +34,8 @@ describe('GameService', () => {
                 description: 'Test game',
                 mapSize: '10x10',
                 gameType: 'Quiz',
-                isVisible: true 
-            }
+                isVisible: true, 
+            },
         ];
 
         service.getAllGames().subscribe(games => {

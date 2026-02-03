@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AdminPageComponent } from './admin-page.component';
-import { NavigationService } from '@app/services/navigation.service';
 import { GameService } from '@app/services/game.service';
+import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
-import { of, Subject } from 'rxjs';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { GameMapInfo } from '@common/interface/game-map.interface';
+import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
+import { of, Subject } from 'rxjs';
+import { AdminPageComponent } from './admin-page.component';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
@@ -21,8 +21,8 @@ describe('AdminPageComponent', () => {
             id: '1',
             name: 'Test Game 1',
             description: 'Description 1',
-            mapSize: MapSize.SIZE_10X10,
-            gameType: GameType.CLASSIC,
+            mapSize: MapSize.Size10X10,
+            gameType: GameType.Classic,
             isVisible: true,
             lastModified: new Date(),
         },
@@ -30,12 +30,25 @@ describe('AdminPageComponent', () => {
             id: '2',
             name: 'Test Game 2',
             description: 'Description 2',
-            mapSize: MapSize.SIZE_15X15,
-            gameType: GameType.CLASSIC,
+            mapSize: MapSize.Size15X15,
+            gameType: GameType.Classic,
             isVisible: false,
             lastModified: new Date(),
         },
     ];
+
+    const mockGameMap: GameMap = {
+        id: 'test-id',
+        name: 'Test Map',
+        description: 'Test description',
+        mapSize: 'SMALL',
+        gameType: 'CLASSIC',
+        isVisible: true,
+        tiles: [[0]],
+        startPoints: [{ x: 0, y: 0 }],
+        previewImage: 'data:image/png;base64,test',
+    };
+
 
     beforeEach(async () => {
         reloadSubject = new Subject<void>();
@@ -78,9 +91,8 @@ describe('AdminPageComponent', () => {
         it('should load games on initialization', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
             gameServiceSpy.getMapPreview.and.returnValue(
-                of({ previewImage: 'data:image/png;base64,test' } as any)
+                of(mockGameMap),
             );
-
             component.ngOnInit();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
@@ -89,10 +101,11 @@ describe('AdminPageComponent', () => {
 
         it('should subscribe to socket reload requests', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
-            gameServiceSpy.getMapPreview.and.returnValue(of({ previewImage: 'test' } as any));
+            gameServiceSpy.getMapPreview.and.returnValue(
+                of(mockGameMap),
+            );
 
             component.ngOnInit();
-
             reloadSubject.next();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalledTimes(2);
@@ -103,7 +116,7 @@ describe('AdminPageComponent', () => {
         it('should call getAllGames and fetch images', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
             gameServiceSpy.getMapPreview.and.returnValue(
-                of({ previewImage: 'data:image/png;base64,test' } as any)
+                of(mockGameMap),
             );
 
             component.loadGames();
@@ -117,7 +130,7 @@ describe('AdminPageComponent', () => {
         it('should fetch preview images for all games', () => {
             component.games = mockGames;
             gameServiceSpy.getMapPreview.and.returnValue(
-                of({ previewImage: 'data:image/png;base64,test' } as any)
+                of(mockGameMap),
             );
 
             component.fetchImages();
@@ -147,7 +160,7 @@ describe('AdminPageComponent', () => {
             component['handleAlreadyDeletedMap']([mockGames[1]]);
 
             expect(window.alert).toHaveBeenCalledWith(
-                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.'
+                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.',
             );
             expect(component.pendingDeleteId).toBe('');
         });
@@ -160,14 +173,14 @@ describe('AdminPageComponent', () => {
         });
 
         it('should navigate to create with selected type and size', () => {
-            component.selectedType = GameType.CLASSIC;
-            component.selectedSize = MapSize.SIZE_15X15;
+            component.selectedType = GameType.Classic;
+            component.selectedSize = MapSize.Size15X15;
 
             component.confirmCreate();
 
             expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(
-                GameType.CLASSIC,
-                MapSize.SIZE_15X15
+                GameType.Classic,
+                MapSize.Size15X15,
             );
         });
     });
@@ -181,13 +194,13 @@ describe('AdminPageComponent', () => {
 
     describe('selection methods', () => {
         it('should select game type', () => {
-            component.selectType(GameType.CLASSIC);
-            expect(component.selectedType).toBe(GameType.CLASSIC);
+            component.selectType(GameType.Classic);
+            expect(component.selectedType).toBe(GameType.Classic);
         });
 
         it('should select map size', () => {
-            component.selectSize(MapSize.SIZE_15X15);
-            expect(component.selectedSize).toBe(MapSize.SIZE_15X15);
+            component.selectSize(MapSize.Size15X15);
+            expect(component.selectedSize).toBe(MapSize.Size15X15);
         });
     });
 });

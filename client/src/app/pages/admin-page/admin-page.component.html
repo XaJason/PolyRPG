@@ -6,11 +6,11 @@
     <button class="create-game-btn" (click)="openCreateModal()">
       Créer un nouveau jeu
     </button>
-    <game-modal
+    <app-game-modal
       [isVisible]="showCreateModal"
       (confirm)="confirmCreate()"
       (cancel)="closeCreateModal()"
-    ></game-modal>
+    ></app-game-modal>
   </div>
 
     <div class="games-grid">

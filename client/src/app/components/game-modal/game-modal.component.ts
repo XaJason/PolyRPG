@@ -9,7 +9,7 @@ export interface GameSelection {
 }
 
 @Component({
-    selector: 'game-modal',
+    selector: 'app-game-modal',
     templateUrl: './game-modal.component.html',
     styleUrls: ['./game-modal.component.scss'],
     standalone: true,
@@ -21,7 +21,7 @@ export class GameModalComponent {
     @Output() cancel = new EventEmitter<void>();
 
     selectedType: GameType = GameType.Classic;
-    selectedSize: MapSize = MapSize.Size10X10
+    selectedSize: MapSize = MapSize.Size10X10;
 
     gameType = GameType;
     mapSize = MapSize;
