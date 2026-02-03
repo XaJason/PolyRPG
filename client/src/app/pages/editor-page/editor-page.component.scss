@@ -2,6 +2,9 @@
 @use 'sass:color';
 @use 'mixins';
 
+$sidebar-min-width: 320px;
+$sidebar-max-width: 400px;
+
 :host {
     display: flex;
     flex-direction: row;
@@ -14,13 +17,13 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    max-width: 400px;
+    flex: 0 0 clamp($sidebar-min-width, 25vw, $sidebar-max-width);
     height: 100%;
 }
-
 .main-content {
-    flex-grow: 1;
     display: flex;
+    flex-grow: 1;
+    min-width: 0;
     flex-direction: column;
     height: 100%;
 }
@@ -75,6 +78,7 @@
     border-radius: 0.5rem;
     font-size: 1rem;
     font-weight: 500;
+    min-width: none;
     @include mixins.border(colors.$keybind-background-color);
 }
 
