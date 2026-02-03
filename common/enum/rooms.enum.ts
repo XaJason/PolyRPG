@@ -1,3 +1,3 @@
 export enum SocketRooms {
-    ADMIN_ROOM = 'admin-room',
+    AdminRoom = 'admin-room',
 }

@@ -1,7 +1,7 @@
 export enum TileType {
-    GROUND = 0,
-    WALL = 1,
-    DOOR = 2,
-    ICE = 3,
-    WATER = 4,
+    Ground = 0,
+    Wall = 1,
+    Door = 2,
+    Ice = 3,
+    Water = 4,
 }

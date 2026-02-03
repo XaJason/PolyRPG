@@ -47,7 +47,7 @@ export class GameMapValidationService {
         }
         return messages.length > 0
             ? ({
-                  type: ErrorType.VALIDATION,
+                  type: ErrorType.Validation,
                   messages,
               } as ErrorSchema)
             : null;
@@ -72,7 +72,7 @@ export class GameMapValidationService {
     }
 
     isLandTile(tile: TileType): boolean {
-        return tile === TileType.GROUND || tile === TileType.ICE || tile === TileType.WATER;
+        return tile === TileType.Ground || tile === TileType.Ice || tile === TileType.Water;
     }
 
     isSpawnPointsCountValid(spawnPoints: Coordinate[], mapSize: MapSize): boolean {
@@ -107,7 +107,7 @@ export class GameMapValidationService {
     }
 
     isPassableTile(tile: TileType): boolean {
-        return tile !== TileType.WALL;
+        return tile !== TileType.Wall;
     }
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)

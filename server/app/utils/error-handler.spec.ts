@@ -18,7 +18,7 @@ describe('ErrorHandler', () => {
             const error = new Error(message);
             const result = getErrorObject(error);
             expect(result).toEqual({
-                type: ErrorType.INTERNAL,
+                type: ErrorType.Internal,
                 message,
             });
         });
@@ -27,7 +27,7 @@ describe('ErrorHandler', () => {
             const message = 'A string error';
             const result = getErrorObject(message);
             expect(result).toEqual({
-                type: ErrorType.INTERNAL,
+                type: ErrorType.Internal,
                 message,
             });
         });
@@ -37,7 +37,7 @@ describe('ErrorHandler', () => {
             const badRequest = new BadRequestException(messages);
             const result = getErrorObject(badRequest);
             expect(result).toEqual({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 messages,
             });
         });
@@ -53,10 +53,10 @@ describe('ErrorHandler', () => {
 
     describe('getErrorResponseCode', () => {
         it.each([
-            { type: ErrorType.NOT_FOUND, expectedStatus: HttpStatus.NOT_FOUND },
-            { type: ErrorType.CONFLICT, expectedStatus: HttpStatus.CONFLICT },
-            { type: ErrorType.VALIDATION, expectedStatus: HttpStatus.BAD_REQUEST },
-            { type: ErrorType.INTERNAL, expectedStatus: HttpStatus.INTERNAL_SERVER_ERROR },
+            { type: ErrorType.NotFound, expectedStatus: HttpStatus.NOT_FOUND },
+            { type: ErrorType.Conflict, expectedStatus: HttpStatus.CONFLICT },
+            { type: ErrorType.Validation, expectedStatus: HttpStatus.BAD_REQUEST },
+            { type: ErrorType.Internal, expectedStatus: HttpStatus.INTERNAL_SERVER_ERROR },
         ])('should map error type %s to status code %d', ({ type, expectedStatus }) => {
             const testError = {
                 type,

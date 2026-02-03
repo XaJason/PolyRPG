@@ -83,7 +83,7 @@ export class GameMapService {
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
             return Promise.reject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
             } as ErrorSchema);
         }
@@ -149,7 +149,7 @@ export class GameMapService {
         if (dtoErrors.length > 0) {
             // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
             return Promise.reject({
-                type: ErrorType.VALIDATION,
+                type: ErrorType.Validation,
                 messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
             } as ErrorSchema);
         }
@@ -188,7 +188,7 @@ export class GameMapService {
             const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview, { excludeExtraneousValues: true }));
             if (errors.length > 0) {
                 return Promise.reject({
-                    type: ErrorType.VALIDATION,
+                    type: ErrorType.Validation,
                     messages: errors.map((e) => Object.values(e.constraints || {}).join(', ')),
                 } as ErrorSchema);
             }
