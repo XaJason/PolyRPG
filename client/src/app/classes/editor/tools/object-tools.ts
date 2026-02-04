@@ -50,14 +50,6 @@ export abstract class ObjectTool extends EditorTool {
         }
     }
 
-    getTileSize(): number {
-        return this.objectTile.tileSize;
-    }
-
-    getType(): ObjectToolType {
-        return this.objectTile.type;
-    }
-
     protected abstract getObjectCoordinates(map: GameMap): Coordinate[];
     protected abstract setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap;
 
@@ -83,6 +75,14 @@ export abstract class ObjectTool extends EditorTool {
     private recalculateRemainingCount(map: GameMap): void {
         const placedCount = this.getObjectCoordinates(map).length;
         this.remainingObjects.set(this.objectTile.maxInstances - placedCount);
+    }
+
+    getTileSize(): number {
+        return this.objectTile.tileSize;
+    }
+
+    getType(): ObjectToolType {
+        return this.objectTile.type;
     }
 }
 

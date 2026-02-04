@@ -24,10 +24,6 @@ export abstract class EditorTool {
         return this.activeSignal.asReadonly();
     }
 
-    textureUrl(): string {
-        return this.tile.textureUrl;
-    }
-
     getName(): string {
         return this.tile.name;
     }

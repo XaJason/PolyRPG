@@ -51,23 +51,14 @@ export class ToolBox {
         }
     }
 
-    private isObjectOverlapping(map: GameMap, point: Coordinate): boolean {
-        for (const tool of this.objectTools) {
-            const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
-            if (
-                tool.containsObjectWithin(map, point, {
-                    x: point.x + activeObjectTool.getTileSize() - 1,
-                    y: point.y + activeObjectTool.getTileSize() - 1,
-                })
-            )
-                return true;
+    placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
+        if (!this.activeTool) return ToolResult.UNCHANGED;
+
+        if (this.isObjectToolActive()) {
+            return this.placeObject(map, point, isDragging);
+        } else {
+            return this.activeTool.placeTile(map, point);
         }
-
-        return false;
-    }
-
-    private isObjectToolActive(): boolean {
-        return this.objectTools.includes(this.activeTool as ObjectTool);
     }
 
     private placeObject(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
@@ -89,14 +80,28 @@ export class ToolBox {
         return result;
     }
 
-    placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
-        if (!this.activeTool) return ToolResult.UNCHANGED;
-
-        if (this.isObjectToolActive()) {
-            return this.placeObject(map, point, isDragging);
-        } else {
-            return this.activeTool.placeTile(map, point);
+    private isObjectOverlapping(map: GameMap, point: Coordinate): boolean {
+        for (const tool of this.objectTools) {
+            const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+            if (
+                tool.containsObjectWithin(map, point, {
+                    x: point.x + activeObjectTool.getTileSize() - 1,
+                    y: point.y + activeObjectTool.getTileSize() - 1,
+                })
+            )
+                return true;
         }
+
+        return false;
+    }
+
+    private isObjectToolActive(): boolean {
+        return this.objectTools.includes(this.activeTool as ObjectTool);
+    }
+
+    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
+        if (isShiftDown) return this.removeObject(map, point);
+        else return this.removeTerrain(map, point);
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {
@@ -120,16 +125,7 @@ export class ToolBox {
         return modified ? ToolResult.OK : ToolResult.UNCHANGED;
     }
 
-    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
-        if (isShiftDown) return this.removeObject(map, point);
-        else return this.removeTerrain(map, point);
-    }
-
-    getTerrainTools(): TerrainTool[] {
-        return this.terrainTools;
-    }
-
-    private attemptToSetTool(tool: EditorTool): boolean {
+    private isValidToolSelection(tool: EditorTool): boolean {
         if (this.activeTool !== null) {
             if (this.activeTool === tool) {
                 this.activeTool.setActive(false);
@@ -147,28 +143,32 @@ export class ToolBox {
         const tool = this.terrainTools.find((type) => type.getType() === tileType);
         if (!tool) return;
 
-        if (this.attemptToSetTool(tool)) {
+        if (this.isValidToolSelection(tool)) {
             tool.setActive(true);
             this.activeTool = tool;
         }
-    }
-
-    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
-        return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
-    }
-
-    getObjectTools(): ObjectTool[] {
-        return this.objectTools;
     }
 
     setActiveObjectTool(objectType: ObjectToolType) {
         const tool = this.objectTools.find((type) => type.getType() === objectType);
         if (!tool) return;
 
-        if (this.attemptToSetTool(tool) && tool.remainingObjectsCount() > 0) {
+        if (this.isValidToolSelection(tool) && tool.remainingObjectsCount() > 0) {
             tool.setActive(true);
             this.activeTool = tool;
         }
+    }
+
+    getTerrainTools(): TerrainTool[] {
+        return this.terrainTools;
+    }
+
+    getObjectTools(): ObjectTool[] {
+        return this.objectTools;
+    }
+
+    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
+        return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
 
     getObjectToolActive(objectType: ObjectToolType): Signal<boolean> | undefined {

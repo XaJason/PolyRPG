@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
@@ -46,7 +46,10 @@ const TERRAIN_TILES: TerrainTile[] = [
     providedIn: 'root',
 })
 export class EditorService {
+    private readonly httpClient = inject(HttpClient);
+
     private readonly apiUrl: string = environment.serverUrl;
+    private readonly gameMapApiUrl: string = `${this.apiUrl}/game-map`;
     private readonly storedMapKey: string = 'initialMap';
 
     private gameMap: GameMap;
@@ -58,11 +61,11 @@ export class EditorService {
 
     private toolBox: ToolBox;
 
-    private creatingNewLevel: boolean = false;
+    private creatingNewMap: boolean = false;
 
     private mapConfig: MapSizeSetting;
 
-    constructor(private readonly http: HttpClient) {
+    constructor() {
         this.gameMap = {} as GameMap;
         this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
         this.gameMap$ = this.gameMapSubject.asObservable();
@@ -71,7 +74,7 @@ export class EditorService {
     }
 
     initialize(fetchedMap: GameMap): void {
-        if (this.isCreatingNewLevel()) {
+        if (this.isCreatingNewMap()) {
             this.gameMap = {
                 id: '',
                 name: '',
@@ -92,15 +95,15 @@ export class EditorService {
 
         this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
 
-        this.initializeValidTiles();
+        this.initializeAvailableTiles();
 
         this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
 
-        // Store the initial level for future reinitializations
+        // Store the initial map for future reinitializations
         sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
     }
 
-    private initializeValidTiles(): void {
+    private initializeAvailableTiles(): void {
         this.objectTiles = [];
 
         this.objectTiles.push({
@@ -114,19 +117,123 @@ export class EditorService {
     }
 
     fetchExistingGameMap(id: string): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.apiUrl}/game-map/${id}`);
+        return this.httpClient.get<GameMap>(`${this.apiUrl}/game-map/${id}`);
     }
 
     fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.apiUrl}/game-map/template`, { params: { gameType, mapSize } });
+        return this.httpClient.get<GameMap>(`${this.apiUrl}/game-map/template`, { params: { gameType, mapSize } });
     }
 
-    setCreatingNewLevel(state: boolean): void {
-        this.creatingNewLevel = state;
+    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean) {
+        if (isRightClickDown) this.rightClick(point, isShiftDown);
+        else if (isLeftClickDown) this.leftClick(point, isDragging);
     }
 
-    isCreatingNewLevel(): boolean {
-        return this.creatingNewLevel;
+    private leftClick(point: Coordinate, isDragging: boolean) {
+        const result = this.toolBox.placeTile(this.gameMap, point, isDragging);
+        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+    }
+
+    private rightClick(point: Coordinate, isShiftDown: boolean) {
+        const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
+        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+    }
+
+    isInputValid(): boolean {
+        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
+        else return false;
+    }
+
+    sanitizeInput(input: string): string {
+        return input.trim();
+    }
+
+    updateFields(name: string, description: string): void {
+        this.gameMap.name = name;
+        this.gameMap.description = description;
+
+        this.updateGameMap(this.gameMap);
+    }
+
+    saveMap(name: string, description: string, mapPreviewImage: string): Observable<Message> {
+        if (this.creatingNewMap) {
+            return this.requestNewMap().pipe(
+                switchMap((response: GameMapCreationResponse) => {
+                    this.onNewMapCreated(response.id);
+
+                    return this.sendMapPreview(mapPreviewImage);
+                }),
+                catchError((err) => {
+                    return throwError(() => err);
+                }),
+            );
+        } else {
+            return this.sendMapUpdate().pipe(
+                switchMap(() => {
+                    return this.sendMapPreview(mapPreviewImage);
+                }),
+                catchError((err) => {
+                    return throwError(() => err);
+                }),
+            );
+        }
+    }
+
+    private requestNewMap(): Observable<GameMapCreationResponse> {
+        const creationCall: GameMapCreationCall = {
+            ...this.gameMap,
+        };
+
+        return this.httpClient.post<GameMapCreationResponse>(`${this.gameMapApiUrl}/`, creationCall);
+    }
+
+    private onNewMapCreated(id: string): void {
+        this.gameMap.id = id;
+        this.updateGameMap(this.gameMap);
+
+        this.setCreatingNewMap(false);
+    }
+
+    private sendMapUpdate(): Observable<Message> {
+        const updateCall: GameMapUpdateCall = {
+            id: this.gameMap.id,
+            name: this.gameMap.name,
+            description: this.gameMap.description,
+            tiles: this.gameMap.tiles,
+            startPoints: this.gameMap.startPoints,
+            flags: this.gameMap.flags,
+            healthSanctuaries: this.gameMap.healthSanctuaries,
+            combatSanctuaries: this.gameMap.combatSanctuaries,
+        };
+
+        return this.httpClient.put<Message>(`${this.gameMapApiUrl}/${this.gameMap.id}/`, updateCall);
+    }
+
+    private sendMapPreview(previewImage: string): Observable<Message> {
+        return this.httpClient.put<Message>(`${this.gameMapApiUrl}/${this.gameMap.id}/preview`, { previewImage });
+    }
+
+    reinitializeMap(): [string, string] {
+        const initialMap: string | null = sessionStorage.getItem(this.storedMapKey);
+
+        if (initialMap) {
+            this.updateGameMap(JSON.parse(initialMap) as GameMap);
+        }
+
+        return [this.gameMap.name, this.gameMap.description];
+    }
+
+    private updateGameMap(map: GameMap): void {
+        this.gameMap = map;
+        this.gameMapSubject.next(this.gameMap);
+    }
+
+    setCreatingNewMap(state: boolean): void {
+        this.creatingNewMap = state;
+    }
+
+    isCreatingNewMap(): boolean {
+        return this.creatingNewMap;
     }
 
     getTerrainTiles(): TerrainTile[] {
@@ -147,107 +254,5 @@ export class EditorService {
 
     getMapConfig(): MapSizeSetting {
         return this.mapConfig;
-    }
-
-    private updateGameMap(map: GameMap): void {
-        this.gameMap = map;
-        this.gameMapSubject.next(this.gameMap);
-    }
-
-    private leftClick(point: Coordinate, fromDrag: boolean) {
-        const result = this.toolBox.placeTile(this.gameMap, point, fromDrag);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
-    }
-
-    private rightClick(point: Coordinate, isShiftDown: boolean) {
-        const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
-    }
-
-    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean) {
-        if (isRightClickDown) this.rightClick(point, isShiftDown);
-        else if (isLeftClickDown) this.leftClick(point, isDragging);
-    }
-
-    isInputValid(): boolean {
-        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
-        else return false;
-    }
-
-    updateFields(name: string, description: string): void {
-        this.gameMap.name = name;
-        this.gameMap.description = description;
-
-        this.updateGameMap(this.gameMap);
-    }
-
-    sanitizeInput(input: string): string {
-        return input.trim();
-    }
-
-    // TODO: Move to other service
-
-    private updateMap(): Observable<Message> {
-        const updateCall: GameMapUpdateCall = {
-            id: this.gameMap.id,
-            name: this.gameMap.name,
-            description: this.gameMap.description,
-            tiles: this.gameMap.tiles,
-            startPoints: this.gameMap.startPoints,
-            flags: this.gameMap.flags,
-            healthSanctuaries: this.gameMap.healthSanctuaries,
-            combatSanctuaries: this.gameMap.combatSanctuaries,
-        };
-
-        return this.http.put<Message>(`${this.apiUrl}/game-map/${this.gameMap.id}/`, updateCall);
-    }
-
-    private createMap(): Observable<GameMapCreationResponse> {
-        const creationCall: GameMapCreationCall = {
-            ...this.gameMap,
-        };
-
-        return this.http.post<GameMapCreationResponse>(`${this.apiUrl}/game-map/`, creationCall);
-    }
-
-    private sendPreview(previewImage: string): Observable<Message> {
-        return this.http.put<Message>(`${this.apiUrl}/game-map/${this.gameMap.id}/preview`, { previewImage });
-    }
-
-    saveLevel(name: string, description: string, previewImage: string): Observable<Message> {
-        if (this.creatingNewLevel) {
-            return this.createMap().pipe(
-                switchMap((response: GameMapCreationResponse) => {
-                    this.gameMap.id = response.id;
-                    this.updateGameMap(this.gameMap);
-
-                    this.setCreatingNewLevel(false);
-
-                    return this.sendPreview(previewImage);
-                }),
-                catchError((err) => {
-                    return throwError(() => err);
-                }),
-            );
-        } else {
-            return this.updateMap().pipe(
-                switchMap(() => {
-                    return this.sendPreview(previewImage);
-                }),
-                catchError((err) => {
-                    return throwError(() => err);
-                }),
-            );
-        }
-    }
-
-    reinitializeLevel(): [string, string] {
-        const initialMap: string | null = sessionStorage.getItem(this.storedMapKey);
-
-        if (initialMap) {
-            this.updateGameMap(JSON.parse(initialMap) as GameMap);
-        }
-
-        return [this.gameMap.name, this.gameMap.description];
     }
 }

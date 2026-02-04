@@ -115,14 +115,14 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private onTexturesLoaded() {
         this.texturesLoaded = true;
         this.updateCanvasMetrics();
-        this.draw(this.editorService.getGameMap());
+        this.drawCanvas(this.editorService.getGameMap());
 
-        this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.draw(gameMap));
+        this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.drawCanvas(gameMap));
     }
 
     onResize(): void {
         this.updateCanvasMetrics();
-        this.draw(this.editorService.getGameMap());
+        this.drawCanvas(this.editorService.getGameMap());
     }
 
     // AI Declaration: AI assisted code used to properly scale canvas on resize
@@ -143,7 +143,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.tilePixelDimension = clientRect.width / this.gridSize;
     }
 
-    private draw(gameMap: GameMap): void {
+    private drawCanvas(gameMap: GameMap): void {
         if (!this.context || !this.texturesLoaded) return;
 
         this.drawTerrain(gameMap);
@@ -158,7 +158,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 const tile: TileType = tiles[i][j];
                 const texture = this.terrainTextures.get(tile);
 
-                if (this.context && texture) {
+                if (this.context !== null && texture !== undefined) {
                     this.context.drawImage(
                         texture,
                         Math.floor(j * this.tilePixelDimension),
@@ -176,30 +176,19 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     private drawObject(objects: Coordinate[], texture: HTMLImageElement | undefined, tileSize: number = 1) {
-        if (texture)
-            objects.forEach((object) => {
-                if (this.context) {
-                    this.context.drawImage(
-                        texture,
-                        Math.floor(object.x * this.tilePixelDimension),
-                        Math.floor(object.y * this.tilePixelDimension),
-                        Math.ceil(this.tilePixelDimension * tileSize),
-                        Math.ceil(this.tilePixelDimension * tileSize),
-                    );
-                }
-            });
-    }
+        if (texture === undefined) return;
 
-    private isDraggingOverSameTile(point: Coordinate, isDragging: boolean) {
-        if (this.previousTile === null) return false;
-        return isDragging && this.previousTile.x === point.x && this.previousTile.y === point.y;
-    }
-
-    private getMapCoordinate(event: MouseEvent): Coordinate {
-        return {
-            x: Math.min(Math.max(Math.floor(event.offsetX / this.tilePixelDimension), 0), this.gridSize - 1),
-            y: Math.min(Math.max(Math.floor(event.offsetY / this.tilePixelDimension), 0), this.gridSize - 1),
-        };
+        objects.forEach((object) => {
+            if (this.context !== null) {
+                this.context.drawImage(
+                    texture,
+                    Math.floor(object.x * this.tilePixelDimension),
+                    Math.floor(object.y * this.tilePixelDimension),
+                    Math.ceil(this.tilePixelDimension * tileSize),
+                    Math.ceil(this.tilePixelDimension * tileSize),
+                );
+            }
+        });
     }
 
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
@@ -219,7 +208,19 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.previousTile = point;
     }
 
-    getPreviewImage(): string {
+    private isDraggingOverSameTile(point: Coordinate, isDragging: boolean) {
+        if (this.previousTile === null) return false;
+        return isDragging && this.previousTile.x === point.x && this.previousTile.y === point.y;
+    }
+
+    private getMapCoordinate(event: MouseEvent): Coordinate {
+        return {
+            x: Math.min(Math.max(Math.floor(event.offsetX / this.tilePixelDimension), 0), this.gridSize - 1),
+            y: Math.min(Math.max(Math.floor(event.offsetY / this.tilePixelDimension), 0), this.gridSize - 1),
+        };
+    }
+
+    createMapPreviewImage(): string {
         const scaledCanvas = document.createElement('canvas');
         scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
         scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
