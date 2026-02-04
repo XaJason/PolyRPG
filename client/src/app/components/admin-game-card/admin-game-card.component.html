@@ -13,7 +13,6 @@
           class="status-badge" 
           [class.visible]="game.isVisible"
           (click)="onToggleVisibility()"
-          matTooltip="Basculer la visibilité"
         >
           <mat-icon>{{ game.isVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
           <span>{{ game.isVisible ? 'Visible' : 'Caché' }}</span>
