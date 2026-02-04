@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpStatusCode } from '@angular/common/http';
 import { GameService } from '@app/services/game.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
-import { of, Subject } from 'rxjs';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+import { of, Subject, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 
 describe('AdminPageComponent', () => {
@@ -37,25 +38,12 @@ describe('AdminPageComponent', () => {
         },
     ];
 
-    const mockGameMap: GameMap = {
-        id: 'test-id',
-        name: 'Test Map',
-        description: 'Test description',
-        mapSize: 'SMALL',
-        gameType: 'CLASSIC',
-        isVisible: true,
-        tiles: [[0]],
-        startPoints: [{ x: 0, y: 0 }],
-        previewImage: 'data:image/png;base64,test',
-    };
-
-
     beforeEach(async () => {
         reloadSubject = new Subject<void>();
 
         gameServiceSpy = jasmine.createSpyObj('GameService', [
             'getAllGames',
-            'getMapPreview',
+            'fetchImages',
             'deleteGame',
             'updateVisibility',
         ]);
@@ -90,54 +78,72 @@ describe('AdminPageComponent', () => {
     describe('ngOnInit', () => {
         it('should load games on initialization', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
-            gameServiceSpy.getMapPreview.and.returnValue(
-                of(mockGameMap),
-            );
+            
             component.ngOnInit();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
             expect(component.games).toEqual(mockGames);
+            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
         });
 
         it('should subscribe to socket reload requests', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
-            gameServiceSpy.getMapPreview.and.returnValue(
-                of(mockGameMap),
-            );
 
             component.ngOnInit();
             reloadSubject.next();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalledTimes(2);
+            expect(gameServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
         });
     });
 
     describe('loadGames', () => {
         it('should call getAllGames and fetch images', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
-            gameServiceSpy.getMapPreview.and.returnValue(
-                of(mockGameMap),
-            );
 
             component.loadGames();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
-            expect(gameServiceSpy.getMapPreview).toHaveBeenCalledTimes(2);
+            expect(component.games).toEqual(mockGames);
+            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
         });
     });
 
     describe('fetchImages', () => {
-        it('should fetch preview images for all games', () => {
+        it('should clear gameImages and call fetchImages on service', () => {
             component.games = mockGames;
-            gameServiceSpy.getMapPreview.and.returnValue(
-                of(mockGameMap),
-            );
+            component.gameImages.set('old-id', 'old-image');
 
             component.fetchImages();
 
-            expect(gameServiceSpy.getMapPreview).toHaveBeenCalledWith('1');
-            expect(gameServiceSpy.getMapPreview).toHaveBeenCalledWith('2');
-            expect(component.gameImages.get(mockGameMap.id)).toBe('data:image/png;base64,test');
+            expect(component.gameImages.size).toBe(0);
+            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+        });
+    });
+
+    describe('delete operations', () => {
+        it('should delete game and clear pendingDeleteId on confirmDelete', () => {
+            gameServiceSpy.deleteGame.and.returnValue(of(void 0));
+            component.pendingDeleteId = '1';
+
+            component.confirmDelete('1');
+
+            expect(component.pendingDeleteId).toBe('');
+            expect(gameServiceSpy.deleteGame).toHaveBeenCalledWith('1');
+        });
+
+        it('should handle NotFound error on confirmDelete', () => {
+            const error = { status: HttpStatusCode.NotFound };
+            gameServiceSpy.deleteGame.and.returnValue(throwError(() => error));
+            gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
+            spyOn(window, 'alert');
+
+            component.confirmDelete('1');
+
+            expect(window.alert).toHaveBeenCalledWith(
+                'Ce jeu a déjà été supprimé par un autre utilisateur.'
+            );
+            expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
         });
     });
 
@@ -160,9 +166,31 @@ describe('AdminPageComponent', () => {
             component['handleAlreadyDeletedMap']([mockGames[1]]);
 
             expect(window.alert).toHaveBeenCalledWith(
-                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.',
+                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.'
             );
             expect(component.pendingDeleteId).toBe('');
+        });
+
+        it('should not alert if pending delete game still exists', () => {
+            component.pendingDeleteId = '1';
+            spyOn(window, 'alert');
+
+            component['handleAlreadyDeletedMap'](mockGames);
+
+            expect(window.alert).not.toHaveBeenCalled();
+            expect(component.pendingDeleteId).toBe('1');
+        });
+    });
+
+    describe('selection methods', () => {
+        it('should select game type', () => {
+            component.selectType(GameType.Classic);
+            expect(component.selectedType).toBe(GameType.Classic);
+        });
+
+        it('should select map size', () => {
+            component.selectSize(MapSize.Size15X15);
+            expect(component.selectedSize).toBe(MapSize.Size15X15);
         });
     });
 
@@ -180,27 +208,14 @@ describe('AdminPageComponent', () => {
 
             expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(
                 GameType.Classic,
-                MapSize.Size15X15,
+                MapSize.Size15X15
             );
-        });
-    });
-
-    describe('modal management', () => {
-        it('should open create modal', () => {
-            component.openCreateModal();
-            expect(component.showCreateModal).toBe(true);
-        });
-    });
-
-    describe('selection methods', () => {
-        it('should select game type', () => {
-            component.selectType(GameType.Classic);
-            expect(component.selectedType).toBe(GameType.Classic);
+            expect(component.showCreateModal).toBe(false);
         });
 
-        it('should select map size', () => {
-            component.selectSize(MapSize.Size15X15);
-            expect(component.selectedSize).toBe(MapSize.Size15X15);
+        it('should navigate to edit game', () => {
+            component.editGame('test-id');
+            expect(navigationServiceSpy.goToEdit).toHaveBeenCalledWith('test-id');
         });
     });
 });

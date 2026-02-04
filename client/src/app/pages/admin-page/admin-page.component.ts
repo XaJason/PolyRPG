@@ -10,7 +10,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component'
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 
 @Component({
