@@ -11,6 +11,7 @@ import { fromEvent } from 'rxjs/internal/observable/fromEvent';
 
 @Component({
     selector: 'app-editor-tile-area',
+    standalone: true,
     imports: [],
     templateUrl: './editor-tile-area.component.html',
     styleUrl: './editor-tile-area.component.scss',
