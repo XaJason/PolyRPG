@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ToolResult } from '@app/classes/editor/tools/tool';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';

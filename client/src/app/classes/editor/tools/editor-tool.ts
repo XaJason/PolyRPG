@@ -1,13 +1,8 @@
 import { signal, Signal, WritableSignal } from '@angular/core';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { Tile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-
-export enum ToolResult {
-    OK,
-    UNCHANGED,
-    IMPOSSIBLE,
-}
 
 export abstract class EditorTool {
     private activeSignal: WritableSignal<boolean> = signal(false);

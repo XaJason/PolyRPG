@@ -12,7 +12,7 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { GameCreationComponent } from '@app/pages/new-game-page/new-game-page.component';
 import { PlayerCreationComponent } from '@app/pages/player-creation-page/player-creation-page.component';
 import { editorPageResolver } from '@app/resolvers/editor-page.resolver';
-import { environment } from './environments/environment';
+import { environment } from '@env/environment';
 
 if (environment.production) {
     enableProdMode();

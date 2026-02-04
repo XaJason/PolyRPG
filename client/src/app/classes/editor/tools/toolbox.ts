@@ -1,14 +1,15 @@
 import { Signal } from '@angular/core';
+import { EditorTool } from '@app/classes/editor/tools/editor-tool';
+import { ObjectTool, StartingPointTool } from '@app/classes/editor/tools/object-tools';
+import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terrain-tools';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { TileType } from '@common/enum/tile-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
-import { ObjectTool, StartingPointTool } from './object-tools';
-import { DefaultTerrainTool, TerrainTool } from './terrain-tools';
-import { EditorTool, ToolResult } from './tool';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];

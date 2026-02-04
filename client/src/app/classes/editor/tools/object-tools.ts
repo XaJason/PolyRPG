@@ -1,10 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
+import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable, Subscription } from 'rxjs';
-import { EditorTool, ToolResult } from './tool';
 
 export abstract class ObjectTool extends EditorTool {
     private remainingObjects: WritableSignal<number> = signal(0);
