@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
@@ -17,6 +18,8 @@ import { fromEvent } from 'rxjs/internal/observable/fromEvent';
     styleUrl: './editor-tile-area.component.scss',
 })
 export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
+    @Output() tilePlacementResult = new EventEmitter<ToolResult>();
+
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
     private editorService = inject(EditorService);
@@ -204,7 +207,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         if (this.isDraggingOverSameTile(point, isDragging)) return;
 
-        this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging);
+        this.tilePlacementResult.emit(this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
 
         this.previousTile = point;
     }

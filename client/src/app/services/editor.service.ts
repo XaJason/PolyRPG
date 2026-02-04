@@ -124,19 +124,25 @@ export class EditorService {
         return this.httpClient.get<GameMap>(`${this.apiUrl}/game-map/template`, { params: { gameType, mapSize } });
     }
 
-    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean) {
-        if (isRightClickDown) this.rightClick(point, isShiftDown);
-        else if (isLeftClickDown) this.leftClick(point, isDragging);
+    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean): ToolResult {
+        if (isRightClickDown) return this.rightClick(point, isShiftDown);
+        else if (isLeftClickDown) return this.leftClick(point, isDragging);
+
+        return ToolResult.UNCHANGED;
     }
 
-    private leftClick(point: Coordinate, isDragging: boolean) {
+    private leftClick(point: Coordinate, isDragging: boolean): ToolResult {
         const result = this.toolBox.placeTile(this.gameMap, point, isDragging);
         if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+
+        return result;
     }
 
-    private rightClick(point: Coordinate, isShiftDown: boolean) {
+    private rightClick(point: Coordinate, isShiftDown: boolean): ToolResult {
         const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
         if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+
+        return result;
     }
 
     isInputValid(): boolean {
