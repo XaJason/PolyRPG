@@ -1,14 +1,12 @@
 @use 'colors';
 @use 'sass:color';
 @use 'mixins';
-
-$sidebar-min-width: 320px;
-$sidebar-max-width: 400px;
+@use 'constants';
 
 :host {
     display: flex;
     flex-direction: row;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
     flex-grow: 1;
     height: 100%;
 }
@@ -16,8 +14,8 @@ $sidebar-max-width: 400px;
 .sidebar {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    flex: 0 0 clamp($sidebar-min-width, 25vw, $sidebar-max-width);
+    gap: constants.$space-sm;
+    flex: 0 0 clamp(constants.$sidebar-min-width, 25vw, constants.$sidebar-max-width);
     height: 100%;
 }
 .main-content {
@@ -31,7 +29,7 @@ $sidebar-max-width: 400px;
 .grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
+    gap: constants.$space-sm;
     justify-items: stretch;
 
     & > *:last-child:nth-child(odd) {
@@ -42,7 +40,7 @@ $sidebar-max-width: 400px;
 .sidebar-content {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
     flex-grow: 1;
     overflow-y: auto;
     justify-content: space-between;
@@ -50,22 +48,22 @@ $sidebar-max-width: 400px;
 
 .inline-button-group {
     display: flex;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
 }
 
 .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.5rem;
-    border-radius: 0.5rem;
+    gap: constants.$space-xs;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-sm;
     @include mixins.border(colors.$tile-background-color);
     background-color: colors.$tile-background-color;
 }
 
 .keybind-group {
     display: flex;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
     align-items: center;
 }
 
@@ -73,10 +71,10 @@ $sidebar-max-width: 400px;
     font-weight: 600;
     background-color: colors.$keybind-background-color;
     color: colors.$keybind-text-color;
-    padding: 0.25rem 0.5rem;
+    padding: constants.$space-xs constants.$space-sm;
     width: fit-content;
-    border-radius: 0.5rem;
-    font-size: 1rem;
+    border-radius: constants.$radius-sm;
+    font-size: constants.$font-size-sm;
     font-weight: 500;
     min-width: none;
     @include mixins.border(colors.$keybind-background-color);

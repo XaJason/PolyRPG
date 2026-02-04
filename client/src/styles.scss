@@ -2,6 +2,7 @@
 @use '@angular/material' as mat;
 @use 'colors';
 @use 'mixins';
+@use 'constants';
 
 // Recommendation AI pour éviter des problèmes de débordement du UI
 *,
@@ -17,7 +18,7 @@ body {
 
 body {
     margin: 0;
-    padding: 0.5rem;
+    padding: constants.$space-sm;
     background-color: colors.$background-color;
     color: colors.$text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
@@ -26,14 +27,14 @@ body {
 .card {
     background-color: colors.$card-background-color;
     color: colors.$text-color;
-    border-radius: 1rem;
-    padding: 0.5rem;
+    border-radius: constants.$radius-md;
+    padding: constants.$space-sm;
     display: flex;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
     @include mixins.border(colors.$card-background-color);
 
     .title {
-        font-size: 1.25rem;
+        font-size: constants.$font-size-md;
         font-weight: 600;
         letter-spacing: 0.0625rem;
     }
@@ -41,8 +42,8 @@ body {
     .content {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        font-size: 1rem;
+        gap: constants.$space-sm;
+        font-size: constants.$font-size-sm;
         font-weight: 500;
     }
 }
@@ -53,7 +54,7 @@ body {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    gap: 0.5rem;
+    gap: constants.$space-sm;
 }
 
 .row {
@@ -73,35 +74,15 @@ textarea {
     transition: all 0.3s ease;
 }
 
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-
-    .title-group {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.75rem;
-
-        .title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            letter-spacing: 0.0625rem;
-        }
-    }
-}
-
 input,
 textarea {
     width: 100%;
     resize: none;
-    padding: 0.5rem;
-    border-radius: 0.5rem;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-sm;
     background-color: colors.$input-background-color;
     color: colors.$text-color;
-    font-size: 1rem;
+    font-size: constants.$font-size-sm;
     font-weight: 500;
     @include mixins.border(colors.$input-background-color);
 
@@ -111,14 +92,34 @@ textarea {
     }
 }
 
+.top-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: constants.$space-md;
+
+    .title-group {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+
+        .title {
+            font-size: constants.$font-size-lg;
+            font-weight: 600;
+            letter-spacing: 0.0625rem;
+        }
+    }
+}
+
 .icon-button {
-    padding: 0.25rem;
+    padding: constants.$space-xs;
     background-color: colors.$button-background-color;
     @include mixins.border(colors.$button-background-color);
-    border-radius: 0.5rem;
+    border-radius: constants.$radius-sm;
     cursor: pointer;
     color: colors.$button-text-color;
-    gap: 0.5rem;
+    gap: constants.$space-xs;
     text-align: center;
     display: flex;
     flex-direction: row;
@@ -129,8 +130,8 @@ textarea {
 
     span {
         font-weight: 600;
-        font-size: 1rem;
-        margin-right: 0.25rem;
+        font-size: constants.$font-size-sm;
+        margin-right: constants.$space-xs;
     }
 }
 
@@ -145,14 +146,14 @@ textarea {
     @include mat.tooltip-overrides(
         (
             container-color: colors.$tooltip-background-color,
-            container-shape: 1rem,
+            container-shape: constants.$radius-md,
         )
     );
 
     @include mat.snack-bar-overrides(
         (
             container-color: colors.$button-background-color,
-            container-shape: 1rem,
+            container-shape: constants.$radius-md,
             supporting-text-weight: 600,
         )
     );
@@ -169,11 +170,11 @@ textarea {
     @include mixins.border(colors.$button-background-color);
     background-color: colors.$button-background-color;
     color: colors.$button-text-color;
-    font-size: 1.25rem;
+    font-size: constants.$font-size-md;
     font-weight: 600;
     white-space: pre-line;
 }
 
 .mdc-snackbar__label {
-    padding: 0.5rem 1rem;
+    padding: constants.$space-sm constants.$space-md;
 }

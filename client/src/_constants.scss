@@ -1,0 +1,27 @@
+// General values
+$value-xs: 0.25rem;
+$value-sm: 0.5rem;
+$value-md: 1rem;
+$value-lg: 2rem;
+
+// Gaps and paddings
+$space-xs: $value-xs;
+$space-sm: $value-sm;
+$space-md: $value-md;
+$space-lg: $value-lg;
+
+// Border radius
+$radius-xs: $value-xs;
+$radius-sm: $value-sm;
+$radius-md: $value-md;
+$radius-lg: $value-lg;
+
+// Font sizes
+$font-size-xs: 0.75rem;
+$font-size-sm: 1rem;
+$font-size-md: 1.25rem;
+$font-size-lg: 1.5rem;
+
+// Min/max widths for pages with a left sidebar
+$sidebar-min-width: 320px;
+$sidebar-max-width: 400px;
