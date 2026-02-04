@@ -10,17 +10,17 @@ import { GameType } from '@common/enum/game-type.enum';
 export class GameMapTemplateDto implements GameMapTemplate {
     @ApiProperty()
     @Expose()
-    @IsEnum(MapSize)
+    @IsEnum(MapSize, { message: `La taille de la carte doit être une valeur de ${Object.values(MapSize).join(', ')}.` })
     mapSize: MapSize;
 
     @ApiProperty()
     @Expose()
-    @IsEnum(GameType)
+    @IsEnum(GameType, { message: `Le type de jeu doit être une valeur de ${Object.values(GameType).join(', ')}.` })
     gameType: GameType;
 
     @ApiProperty()
     @Expose()
-    @IsArray()
-    @IsTileMatrix()
+    @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
+    @IsTileMatrix({ message: 'La matrice de tuiles est invalide.' })
     tiles: TileType[][];
 }

@@ -1,7 +1,11 @@
-$color-purple-900: #0c0016;
-$color-purple-700: #231632;
-$color-purple-600: #2c2144;
-$color-purple-500: #382b54;
-$color-purple-300: #4c3e6a;
-$color-purple-200: #dfcfff;
-$color-purple-100: #eee6ff;
+@use 'sass:color';
+
+$base-color: #382b54;
+
+$color-900: color.adjust($base-color, $lightness: -18%);
+$color-700: color.adjust($base-color, $lightness: -12%);
+$color-600: color.adjust($base-color, $lightness: -6%);
+$color-500: $base-color;
+$color-300: color.adjust($base-color, $lightness: 10%);
+$color-200: color.adjust($base-color, $lightness: 55%);
+$color-100: color.adjust($base-color, $lightness: 62%);

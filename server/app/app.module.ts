@@ -1,7 +1,7 @@
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
-import { Logger, Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';

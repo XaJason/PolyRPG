@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { RoutePath } from '@app/enums/routes.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { RoutePath } from '@app/enum/routes.enum';
 
 @Injectable({
     providedIn: 'root',
@@ -22,8 +22,16 @@ export class NavigationService {
         this.router.navigate(['/', RoutePath.Player]);
     }
 
+    goToAdmin(): void {
+        this.router.navigate(['/', RoutePath.Admin]);
+    }
+
     goToEdit(id: string): void {
-        this.router.navigate(['/', RoutePath.Edit, id]);
+        this.router.navigate(['/', RoutePath.Edit], {
+            queryParams: {
+                id,
+            },
+        });
     }
 
     goToCreate(gameType: GameType, mapSize: MapSize): void {
