@@ -55,6 +55,8 @@ export class ToolBox {
     placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
         if (!this.activeTool) return ToolResult.UNCHANGED;
 
+        this.removeObject(map, point);
+
         if (this.isObjectToolActive()) {
             return this.placeObject(map, point, isDragging);
         } else {
@@ -69,9 +71,9 @@ export class ToolBox {
         const remainingCount = activeObjectTool.remainingObjectsCount();
 
         if (isDragging) return ToolResult.UNCHANGED;
-        if (this.isObjectOverlapping(map, point)) {
-            return ToolResult.IMPOSSIBLE;
-        }
+
+        if (this.isObjectOverlapping(map, point)) return ToolResult.IMPOSSIBLE;
+        if (!this.isOverlappingDefaultTerrain(map, point)) return ToolResult.IMPOSSIBLE;
 
         const result = this.activeTool.placeTile(map, point);
         if (remainingCount === 1) {
@@ -94,6 +96,18 @@ export class ToolBox {
         }
 
         return false;
+    }
+
+    private isOverlappingDefaultTerrain(map: GameMap, point: Coordinate): boolean {
+        const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+
+        for (let i = point.x; i < point.x + activeObjectTool.getTileSize(); i++) {
+            for (let j = point.y; j < point.y + activeObjectTool.getTileSize(); j++) {
+                if (map.tiles[j][i] !== this.defaultTerrain) return false;
+            }
+        }
+
+        return true;
     }
 
     private isObjectToolActive(): boolean {

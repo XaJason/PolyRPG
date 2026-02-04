@@ -7,6 +7,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
@@ -17,6 +18,7 @@ import { GameMap } from '@common/interface/game-map.interface';
 // Popup messages
 const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description valide à votre niveau.';
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
+const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
 
 const ERROR_TYPE_MESSAGES = {
     [ErrorType.NotFound]: 'Niveau non trouvé',
@@ -113,6 +115,14 @@ export class EditorPageComponent implements OnInit {
 
         this.mapNameInput.set(initialName);
         this.mapDescriptionInput.set(initialDescription);
+    }
+
+    protected onTilePlacementResult(result: ToolResult): void {
+        if (result === ToolResult.IMPOSSIBLE) {
+            this.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
+        } else {
+            this.snackBar.dismiss();
+        }
     }
 
     private showPopup(message: string) {
