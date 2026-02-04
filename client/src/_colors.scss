@@ -1,3 +1,5 @@
+@use 'palette';
+
 $gradient-start-color: #772828;
 $gradient-stop-color: #9e6a6a;
 $button-background-color: #c3c3c3;
@@ -6,3 +8,21 @@ $brick-color: #ed1c24;
 $ice-color: #d9d9d9;
 $grass-color: #25b34b;
 $water-color: #50bff3;
+
+$background-color: palette.$color-900;
+$card-background-color: palette.$color-700;
+$text-color: palette.$color-200;
+$button-background-color: palette.$color-500;
+$button-text-color: palette.$color-200;
+$input-background-color: palette.$color-500;
+
+$tooltip-background-color: palette.$color-500;
+$tooltip-text-color: palette.$color-200;
+
+$tile-background-color: palette.$color-600;
+$tile-text-color: palette.$color-200;
+$tile-selected-background-color: palette.$color-300;
+$tile-selected-text-color: palette.$color-100;
+
+$keybind-background-color: palette.$color-300;
+$keybind-text-color: palette.$color-100;

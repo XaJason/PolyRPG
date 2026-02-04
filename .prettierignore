@@ -11,6 +11,7 @@
 *.woff
 *.woff2
 *.eot
+.DS_Store
 
 # Client assets (prettier runs from client/ with ignore-path from repo root)
 client/src/assets/**

@@ -1,8 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { PartialType } from '@nestjs/mapped-types';
 import { ApiProperty, OmitType } from '@nestjs/swagger';
-import { IsEmpty, IsMongoId, IsNotEmpty } from 'class-validator';
 import { Exclude, Expose } from 'class-transformer';
+import { IsEmpty, IsMongoId, IsNotEmpty } from 'class-validator';
 
 export class UpdateGameMapDto extends PartialType(OmitType(GameMapDto, ['mapSize', 'gameType', 'lastModified', 'isVisible'] as const)) {
     @ApiProperty()
