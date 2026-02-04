@@ -3,6 +3,7 @@
 
 @use 'colors';
 @use 'mixins';
+@use 'constants';
 @use 'sass:color';
 
 :host {
@@ -15,15 +16,15 @@
   width: 100%;
   aspect-ratio: 1/1;
   max-height: 400px;
-  border-radius: 1rem;
+  border-radius: constants.$radius-md;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   @include mixins.border(colors.$card-background-color);
 
   &:hover {
-    transform: translateY(-0.25rem);
-    box-shadow: 0 0.5rem 1rem color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
+    transform: translateY(-#{constants.$value-xs});
+    box-shadow: 0 constants.$space-sm constants.$space-md color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
 
     .game-background {
       filter: brightness(0.3) blur(2px);
@@ -53,8 +54,8 @@
   position: relative;
   z-index: 1;
   height: 100%;
-  padding: 1rem;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7));
+  padding: constants.$space-md;
+  background: linear-gradient(to bottom, colors.$shade-dark-30, colors.$shade-dark-70);
   transition: background 0.3s ease;
   display: flex;
   align-items: center;
@@ -67,7 +68,7 @@
   display: flex;
   flex-direction: column;
   color: colors.$text-color;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
 }
 
 .card-header {
@@ -77,10 +78,10 @@
 }
 
 .game-name {
-  font-size: 1.5rem;
+  font-size: constants.$font-size-lg;
   font-weight: 600;
   margin: 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 4px colors.$shade-dark-80;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -92,7 +93,7 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
   justify-content: space-between;
   overflow: hidden;
   min-height: 0;
@@ -105,10 +106,10 @@
 
   p {
     margin: 0;
-    font-size: 1rem;
+    font-size: constants.$font-size-sm;
     font-weight: 500;
     line-height: 1.5;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 1px 3px colors.$shade-dark-80;
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
@@ -119,25 +120,25 @@
 .info-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
 }
 
 .info-pill {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
+  gap: constants.$space-xs;
+  padding: constants.$space-xs constants.$space-sm;
+  border-radius: constants.$radius-sm;
   background-color: colors.$tile-background-color;
   color: colors.$tile-text-color;
-  font-size: 0.875rem;
+  font-size: constants.$font-size-xxs;
   font-weight: 500;
   @include mixins.border(colors.$tile-background-color);
 
   mat-icon {
-    font-size: 1rem;
-    width: 1rem;
-    height: 1rem;
+    font-size: constants.$font-size-sm;
+    width: constants.$font-size-sm;
+    height: constants.$font-size-sm;
   }
 
   span {
@@ -150,7 +151,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: constants.$space-md;
   animation: fadeIn 0.3s ease;
 
   .create-icon {
@@ -158,14 +159,14 @@
     width: 4rem;
     height: 4rem;
     color: colors.$text-color;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 2px 8px colors.$shade-dark-80;
   }
 
   .create-text {
-    font-size: 1.5rem;
+    font-size: constants.$font-size-lg;
     font-weight: 600;
     color: colors.$text-color;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 2px 4px colors.$shade-dark-80;
   }
 }
 

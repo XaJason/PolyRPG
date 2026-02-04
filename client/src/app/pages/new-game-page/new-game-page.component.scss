@@ -1,5 +1,6 @@
 @use 'colors';
 @use 'mixins';
+@use 'constants';
 
 :host {
   display: block;
@@ -13,9 +14,9 @@
   align-items: center;
   width: 100%;
   min-height: 100vh;
-  padding: 2rem;
+  padding: constants.$space-lg;
   box-sizing: border-box;
-  gap: 2rem;
+  gap: constants.$space-lg;
 }
 
 .header-wrapper {
@@ -28,17 +29,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
   text-align: center;
 }
 
 .title {
   font-family: 'Quicksand', sans-serif;
-  font-size: 2.4rem;
+  font-size: constants.$font-size-xxl;
   font-weight: 600;
   color: white;
   margin: 0;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 2px 2px 4px colors.$shade-dark-30;
 }
 
 .subtitle {
@@ -61,8 +62,8 @@
 .no-games {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 4rem 2rem;
-  
+  padding: 4rem constants.$space-lg;
+
   p {
     font-size: 1.2rem;
     color: colors.$text-color;
@@ -75,11 +76,11 @@
 .load-error {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 4rem 2rem;
-  
+  padding: 4rem constants.$space-lg;
+
   p {
     font-size: 1.2rem;
-    color: #ff6b6b;
+    color: colors.$error-color;
     font-weight: 600;
     margin: 0;
   }
@@ -88,19 +89,19 @@
 @media (max-width: 768px) {
   .games-grid {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
+    gap: constants.$space-md;
   }
 
   .main-container {
-    padding: 1rem;
+    padding: constants.$space-md;
   }
 
   .title {
-    font-size: 2rem;
+    font-size: constants.$font-size-xl;
   }
 
   .subtitle {
-    font-size: 1rem;
+    font-size: constants.$font-size-sm;
   }
 }
 

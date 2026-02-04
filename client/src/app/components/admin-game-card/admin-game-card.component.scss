@@ -3,6 +3,7 @@
 
 @use 'colors';
 @use 'mixins';
+@use 'constants';
 @use 'sass:color';
 
 :host {
@@ -15,22 +16,22 @@
   width: 100%;
   max-height: 300px;
   aspect-ratio: 1/1;
-  border-radius: 1rem;
+  border-radius: constants.$radius-md;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   @include mixins.border(colors.$card-background-color);
 
   &:hover:not(.confirm-mode) {
-    transform: translateY(-0.25rem);
-    box-shadow: 0 0.5rem 1rem color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
+    transform: translateY(-#{constants.$value-xs});
+    box-shadow: 0 constants.$space-sm constants.$space-md color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
 
     .game-background {
       filter: brightness(0.25) blur(2px);
     }
 
     .game-overlay {
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.8));
+      background: linear-gradient(to bottom, colors.$shade-dark-40, colors.$shade-dark-80);
     }
   }
 
@@ -57,8 +58,8 @@
   position: relative;
   z-index: 1;
   height: 100%;
-  padding: 1rem;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7));
+  padding: constants.$space-md;
+  background: linear-gradient(to bottom, colors.$shade-dark-30, colors.$shade-dark-70);
   transition: background 0.3s ease;
 }
 
@@ -67,21 +68,21 @@
   display: flex;
   flex-direction: column;
   color: colors.$text-color;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
 }
 
 .game-name {
-  font-size: 1.5rem;
+  font-size: constants.$font-size-lg;
   font-weight: 600;
   margin: 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 4px colors.$shade-dark-80;
   flex-grow: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -93,11 +94,11 @@
 .status-badge {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.75rem;
+  gap: constants.$space-xs;
+  padding: constants.$space-xs 0.75rem;
   border: none;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  border-radius: constants.$radius-sm;
+  font-size: constants.$font-size-xxs;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -105,33 +106,33 @@
   font-family: 'Quicksand', sans-serif;
 
   &.visible {
-    background-color: color.scale(#4caf50, $alpha: -20%);
+    background-color: color.scale(colors.$status-visible-color, $alpha: -20%);
     color: colors.$text-color;
-    @include mixins.border(color.scale(#4caf50, $alpha: -20%));
+    @include mixins.border(color.scale(colors.$status-visible-color, $alpha: -20%));
 
     &:hover {
-      background-color: color.scale(#4caf50, $alpha: -10%);
-      box-shadow: 0 0 0.5rem color.scale(#4caf50, $lightness: 30%, $alpha: -30%);
-      @include mixins.border(color.scale(#4caf50, $alpha: -10%));
+      background-color: color.scale(colors.$status-visible-color, $alpha: -10%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$status-visible-color, $lightness: 30%, $alpha: -30%);
+      @include mixins.border(color.scale(colors.$status-visible-color, $alpha: -10%));
     }
   }
 
   &:not(.visible) {
-    background-color: color.scale(#ff4d4d, $alpha: -20%);
+    background-color: color.scale(colors.$status-hidden-color, $alpha: -20%);
     color: colors.$text-color;
-    @include mixins.border(color.scale(#ff4d4d, $alpha: -20%));
+    @include mixins.border(color.scale(colors.$status-hidden-color, $alpha: -20%));
 
     &:hover {
-      background-color: color.scale(#ff4d4d, $alpha: -10%);
-      box-shadow: 0 0 0.5rem color.scale(#ff4d4d, $lightness: 30%, $alpha: -30%);
-      @include mixins.border(color.scale(#ff4d4d, $alpha: -10%));
+      background-color: color.scale(colors.$status-hidden-color, $alpha: -10%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$status-hidden-color, $lightness: 30%, $alpha: -30%);
+      @include mixins.border(color.scale(colors.$status-hidden-color, $alpha: -10%));
     }
   }
 
   mat-icon {
-    font-size: 1rem;
-    width: 1rem;
-    height: 1rem;
+    font-size: constants.$font-size-sm;
+    width: constants.$font-size-sm;
+    height: constants.$font-size-sm;
   }
 }
 
@@ -139,7 +140,7 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
   overflow: hidden;
   min-height: 0;
 }
@@ -152,10 +153,10 @@
 
   p {
     margin: 0;
-    font-size: 1rem;
+    font-size: constants.$font-size-sm;
     font-weight: 500;
     line-height: 1.5;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 1px 3px colors.$shade-dark-80;
     display: -webkit-box;
     -webkit-line-clamp: 5;
     -webkit-box-orient: vertical;
@@ -166,25 +167,25 @@
 .info-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: constants.$space-sm;
 }
 
 .info-pill {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
+  gap: constants.$space-xs;
+  padding: constants.$space-xs constants.$space-sm;
+  border-radius: constants.$radius-sm;
   background-color: colors.$tile-background-color;
   color: colors.$tile-text-color;
-  font-size: 0.875rem;
+  font-size: constants.$font-size-xxs;
   font-weight: 500;
   @include mixins.border(colors.$tile-background-color);
 
   mat-icon {
-    font-size: 1rem;
-    width: 1rem;
-    height: 1rem;
+    font-size: constants.$font-size-sm;
+    width: constants.$font-size-sm;
+    height: constants.$font-size-sm;
   }
 
   span {
@@ -194,8 +195,8 @@
 
 .action-bar {
   display: flex;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
+  gap: constants.$space-sm;
+  padding-top: constants.$space-sm;
   border-top: 0.125rem solid color.scale(colors.$card-background-color, $lightness: 15%);
 }
 
@@ -203,12 +204,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  gap: constants.$space-sm;
+  padding: constants.$space-sm;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: constants.$radius-sm;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: constants.$font-size-sm;
   cursor: pointer;
   transition: all 0.3s ease;
   background-color: colors.$button-background-color;
@@ -216,64 +217,64 @@
   @include mixins.border(colors.$button-background-color);
 
   mat-icon {
-    font-size: 1.25rem;
-    width: 1.25rem;
-    height: 1.25rem;
+    font-size: constants.$font-size-md;
+    width: constants.$font-size-md;
+    height: constants.$font-size-md;
   }
 
   span {
     font-weight: 600;
-    font-size: 1rem;
+    font-size: constants.$font-size-sm;
   }
 
   &:hover {
     background-color: color.scale(colors.$button-background-color, $lightness: 20%);
-    box-shadow: 0 0 0.5rem color.scale(colors.$button-background-color, $lightness: 30%, $alpha: -30%);
+    box-shadow: 0 0 constants.$space-sm color.scale(colors.$button-background-color, $lightness: 30%, $alpha: -30%);
     @include mixins.border(color.scale(colors.$button-background-color, $lightness: 20%));
   }
 
   &.icon-only {
     flex: 0 0 auto;
     min-width: 2.5rem;
-    padding: 0.5rem;
+    padding: constants.$space-sm;
     animation: slideIn 0.3s ease;
   }
 
   &.delete-btn {
-    background-color: colors.$tile-background-color;
-    @include mixins.border(colors.$tile-background-color);
+    background-color: colors.$action-delete-color;
+    @include mixins.border(colors.$action-delete-color);
 
     &:hover {
-      background-color: color.scale(colors.$tile-background-color, $lightness: 20%);
-      box-shadow: 0 0 0.5rem color.scale(colors.$tile-background-color, $lightness: 30%, $alpha: -30%);
-      @include mixins.border(color.scale(colors.$tile-background-color, $lightness: 20%));
+      background-color: color.scale(colors.$action-delete-color, $lightness: 20%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-delete-color, $lightness: 30%, $alpha: -30%);
+      @include mixins.border(color.scale(colors.$action-delete-color, $lightness: 20%));
     }
 
     &.active {
-      background-color: color.scale(colors.$tile-background-color, $lightness: 15%);
-      @include mixins.border(color.scale(colors.$tile-background-color, $lightness: 15%));
+      background-color: color.scale(colors.$action-delete-color, $lightness: 15%);
+      @include mixins.border(color.scale(colors.$action-delete-color, $lightness: 15%));
     }
   }
 
   &.cancel-btn {
-    background-color: color.scale(#ff4d4d, $alpha: -30%);
-    @include mixins.border(color.scale(#ff4d4d, $alpha: -30%));
+    background-color: color.scale(colors.$action-cancel-color, $alpha: -30%);
+    @include mixins.border(color.scale(colors.$action-cancel-color, $alpha: -30%));
 
     &:hover {
-      background-color: color.scale(#ff4d4d, $alpha: -10%);
-      box-shadow: 0 0 0.5rem color.scale(#ff4d4d, $lightness: 30%, $alpha: -30%);
-      @include mixins.border(color.scale(#ff4d4d, $alpha: -10%));
+      background-color: color.scale(colors.$action-cancel-color, $alpha: -10%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-cancel-color, $lightness: 30%, $alpha: -30%);
+      @include mixins.border(color.scale(colors.$action-cancel-color, $alpha: -10%));
     }
   }
 
   &.confirm-btn {
-    background-color: color.scale(#4caf50, $alpha: -30%);
-    @include mixins.border(color.scale(#4caf50, $alpha: -30%));
+    background-color: color.scale(colors.$action-confirm-color, $alpha: -30%);
+    @include mixins.border(color.scale(colors.$action-confirm-color, $alpha: -30%));
 
     &:hover {
-      background-color: color.scale(#4caf50, $alpha: -10%);
-      box-shadow: 0 0 0.5rem color.scale(#4caf50, $lightness: 30%, $alpha: -30%);
-      @include mixins.border(color.scale(#4caf50, $alpha: -10%));
+      background-color: color.scale(colors.$action-confirm-color, $alpha: -10%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-confirm-color, $lightness: 30%, $alpha: -30%);
+      @include mixins.border(color.scale(colors.$action-confirm-color, $alpha: -10%));
     }
   }
 

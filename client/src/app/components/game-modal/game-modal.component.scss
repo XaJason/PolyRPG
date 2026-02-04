@@ -1,9 +1,10 @@
 /* AI use declaration */
 /* The style for this component was developed with the help of Claude */
 
-
 @use 'colors';
 @use 'mixins';
+@use 'palette';
+@use 'constants';
 @use 'sass:color';
 
 .modal-overlay {
@@ -12,7 +13,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: colors.$modal-overlay-bg;
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
@@ -24,7 +25,7 @@
 .modal-content {
   max-width: 600px;
   width: 90%;
-  padding: 2rem;
+  padding: constants.$space-lg;
   animation: slideIn 0.3s ease;
   display: flex;
   flex-direction: column;
@@ -33,22 +34,22 @@
 
 .modal-title {
   color: colors.$text-color;
-  font-size: 2rem;
+  font-size: constants.$font-size-xl;
   font-weight: 600;
   margin: 0;
   text-align: center;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 2px 2px 4px colors.$shade-dark-30;
 }
 
 .selection-section {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: constants.$space-md;
 }
 
 .section-title {
   color: colors.$text-color;
-  font-size: 1.25rem;
+  font-size: constants.$font-size-md;
   font-weight: 600;
   margin: 0;
   letter-spacing: 0.0625rem;
@@ -57,7 +58,7 @@
 .options-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
+  gap: constants.$space-md;
 }
 
 .option-box {
@@ -65,27 +66,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 1.5rem 1rem;
+  gap: constants.$space-sm;
+  padding: 1.5rem constants.$space-md;
   background-color: colors.$tile-background-color;
   color: colors.$tile-text-color;
-  border-radius: 0.5rem;
+  border-radius: constants.$radius-sm;
   text-align: center;
   cursor: pointer;
   font-weight: 500;
-  font-size: 1rem;
+  font-size: constants.$font-size-sm;
   transition: all 0.3s ease;
   @include mixins.border(colors.$tile-background-color);
 
   mat-icon {
-    font-size: 2rem;
-    width: 2rem;
-    height: 2rem;
+    font-size: constants.$font-size-xl;
+    width: constants.$font-size-xl;
+    height: constants.$font-size-xl;
   }
 
   &:hover {
     background-color: color.scale(colors.$tile-background-color, $lightness: 20%);
-    box-shadow: 0 0 0.5rem color.scale(colors.$tile-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+    box-shadow: 0 0 constants.$space-sm color.scale(colors.$tile-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
     @include mixins.border(color.scale(colors.$tile-background-color, $lightness: 20%));
     transform: translateY(-2px);
   }
@@ -94,23 +95,23 @@
     background-color: colors.$tile-selected-background-color;
     color: colors.$tile-selected-text-color;
     @include mixins.border(colors.$tile-selected-background-color);
-    box-shadow: 0 0 1rem color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+    box-shadow: 0 0 constants.$space-md color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
   }
 }
 
 .modal-actions {
   display: flex;
-  gap: 1rem;
-  padding-top: 0.5rem;
+  gap: constants.$space-md;
+  padding-top: constants.$space-sm;
 }
 
 .btn-confirm {
   flex: 1;
   padding: 0.75rem 1.5rem;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: constants.$radius-sm;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: constants.$font-size-sm;
   cursor: pointer;
   transition: all 0.3s ease;
 
@@ -121,7 +122,7 @@
 
     &:hover {
       background-color: color.scale(colors.$tile-selected-background-color, $lightness: 20%);
-      box-shadow: 0 0 0.5rem color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
       @include mixins.border(color.scale(colors.$tile-selected-background-color, $lightness: 20%));
       transform: translateY(-2px);
     }
@@ -134,7 +135,7 @@
 
     &:hover {
       background-color: color.scale(colors.$button-background-color, $lightness: 20%);
-      box-shadow: 0 0 0.5rem color.scale(colors.$button-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+      box-shadow: 0 0 constants.$space-sm color.scale(colors.$button-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
       @include mixins.border(color.scale(colors.$button-background-color, $lightness: 20%));
       transform: translateY(-2px);
     }
