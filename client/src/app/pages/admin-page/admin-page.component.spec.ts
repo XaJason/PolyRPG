@@ -141,7 +141,7 @@ describe('AdminPageComponent', () => {
             component.confirmDelete('1');
 
             expect(window.alert).toHaveBeenCalledWith(
-                'Ce jeu a déjà été supprimé par un autre utilisateur.'
+                'Ce jeu a déjà été supprimé par un autre utilisateur.',
             );
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
         });
@@ -166,7 +166,7 @@ describe('AdminPageComponent', () => {
             component['handleAlreadyDeletedMap']([mockGames[1]]);
 
             expect(window.alert).toHaveBeenCalledWith(
-                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.'
+                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.',
             );
             expect(component.pendingDeleteId).toBe('');
         });
@@ -208,7 +208,7 @@ describe('AdminPageComponent', () => {
 
             expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(
                 GameType.Classic,
-                MapSize.Size15X15
+                MapSize.Size15X15,
             );
             expect(component.showCreateModal).toBe(false);
         });
