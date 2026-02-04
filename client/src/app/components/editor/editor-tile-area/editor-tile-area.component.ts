@@ -158,15 +158,15 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 const tile: TileType = tiles[i][j];
                 const texture = this.terrainTextures.get(tile);
 
-                if (this.context !== null && texture !== undefined) {
-                    this.context.drawImage(
-                        texture,
-                        Math.floor(j * this.tilePixelDimension),
-                        Math.floor(i * this.tilePixelDimension),
-                        Math.ceil(this.tilePixelDimension),
-                        Math.ceil(this.tilePixelDimension),
-                    );
-                }
+                if (this.context === null || texture === undefined) continue;
+
+                this.context.drawImage(
+                    texture,
+                    Math.floor(j * this.tilePixelDimension),
+                    Math.floor(i * this.tilePixelDimension),
+                    Math.ceil(this.tilePixelDimension),
+                    Math.ceil(this.tilePixelDimension),
+                );
             }
         }
     }
@@ -179,15 +179,15 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         if (texture === undefined) return;
 
         objects.forEach((object) => {
-            if (this.context !== null) {
-                this.context.drawImage(
-                    texture,
-                    Math.floor(object.x * this.tilePixelDimension),
-                    Math.floor(object.y * this.tilePixelDimension),
-                    Math.ceil(this.tilePixelDimension * tileSize),
-                    Math.ceil(this.tilePixelDimension * tileSize),
-                );
-            }
+            if (this.context === null) return;
+
+            this.context.drawImage(
+                texture,
+                Math.floor(object.x * this.tilePixelDimension),
+                Math.floor(object.y * this.tilePixelDimension),
+                Math.ceil(this.tilePixelDimension * tileSize),
+                Math.ceil(this.tilePixelDimension * tileSize),
+            );
         });
     }
 
