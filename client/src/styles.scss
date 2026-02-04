@@ -4,7 +4,7 @@
 @use 'mixins';
 @use 'constants';
 
-// Recommendation AI pour éviter des problèmes de débordement du UI
+// AI recommendation to avoid UI overflow
 *,
 *::before,
 *::after {
