@@ -7,7 +7,7 @@ import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { of, Subject, throwError } from 'rxjs';
-import { AdminPageComponent } from './admin-page.component';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
