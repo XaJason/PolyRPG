@@ -127,37 +127,34 @@ export class ToolBox {
     }
 
     private isValidToolSelection(tool: EditorTool): boolean {
-        if (this.activeTool !== null) {
-            if (this.activeTool === tool) {
-                this.activeTool.setActive(false);
-                this.activeTool = null;
-                return false;
-            }
+        if (this.activeTool === null) return true;
 
-            this.activeTool.setActive(false);
-        }
+        this.activeTool.setActive(false);
 
-        return true;
+        if (this.activeTool !== tool) return true;
+
+        this.activeTool = null;
+        return false;
     }
 
     setActiveTerrainTool(tileType: TileType) {
         const tool = this.terrainTools.find((type) => type.getType() === tileType);
         if (!tool) return;
 
-        if (this.isValidToolSelection(tool)) {
-            tool.setActive(true);
-            this.activeTool = tool;
-        }
+        if (!this.isValidToolSelection(tool)) return;
+
+        tool.setActive(true);
+        this.activeTool = tool;
     }
 
     setActiveObjectTool(objectType: ObjectToolType) {
         const tool = this.objectTools.find((type) => type.getType() === objectType);
         if (!tool) return;
 
-        if (this.isValidToolSelection(tool) && tool.remainingObjectsCount() > 0) {
-            tool.setActive(true);
-            this.activeTool = tool;
-        }
+        if (!this.isValidToolSelection(tool) || tool.remainingObjectsCount() <= 0) return;
+
+        tool.setActive(true);
+        this.activeTool = tool;
     }
 
     getTerrainTools(): TerrainTool[] {
