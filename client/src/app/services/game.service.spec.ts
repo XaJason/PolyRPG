@@ -4,6 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { GameService } from './game.service';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
 
 describe('GameService', () => {
     let service: GameService;
@@ -26,14 +28,14 @@ describe('GameService', () => {
         httpMock.verify();
     });
 
-    it('should get all games', () => {
+    it('should return list of GameMapInfo on GET /game-map', () => {
         const mockGames: GameMapInfo[] = [
             { 
                 id: '1', 
                 name: 'Game 1', 
                 description: 'Test game',
-                mapSize: '10x10',
-                gameType: 'Quiz',
+                mapSize: MapSize.Size10X10,
+                gameType: GameType.Classic,
                 isVisible: true, 
             },
         ];

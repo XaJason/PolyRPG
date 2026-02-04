@@ -49,6 +49,9 @@ export class AdminPageComponent implements OnInit, OnDestroy {
                     this.games = newData || [];
                     this.fetchImages();
                 },
+                error: (err) => {
+                    alert(`Erreur lors du chargement des parties dans le socket: ${err}`);
+                },
             });
         });
     }
@@ -73,6 +76,9 @@ export class AdminPageComponent implements OnInit, OnDestroy {
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
                 this.fetchImages();
+            },
+            error: (err) => {
+                alert(`Erreur lors du chargement des parties: ${err}`);
             },
         });
     }
@@ -105,7 +111,11 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe();
+        this.gameService.updateVisibility(game.id, newVisibility).subscribe({
+            error: (err) => {
+                alert(`Erreur du changement de la visibilité de la partie ${game.id}: ${err}`);
+            },
+        });
     }
 
     openCreateModal(): void {

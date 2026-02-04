@@ -2,13 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
     styleUrls: ['./admin-game-card.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatIconModule],
+    imports: [CommonModule, MatIconModule, MatTooltipModule],
 })
 export class AdminGameCardComponent {
     @Input() game!: GameMapInfo;
