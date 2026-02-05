@@ -95,11 +95,11 @@ export class EditorPageComponent implements OnInit {
                     if (response.messages !== undefined) {
                         let errorMessage = `${typeMessage}:`;
                         for (const message of response.messages) {
-                            errorMessage += `\n${message}`;
+                            errorMessage += `\n• ${message}`;
                         }
                         this.showPopup(errorMessage);
                     } else if (response.message !== undefined) {
-                        this.showPopup(`${typeMessage}:\n${response.message}`);
+                        this.showPopup(`${typeMessage}:\n• ${response.message}`);
                     } else {
                         this.showPopup(UNKNOWN_ERROR_MESSAGE);
                     }
