@@ -1,16 +1,5 @@
-/* =========================
-   Imports
-========================= */
-@use 'sass:color';
-@use '@angular/material' as mat;
 @use 'colors';
-@use 'mixins';
-@use 'constants';
-@use 'palette';
 
-/* =========================
-   Global reset & layout
-========================= */
 *,
 *::before,
 *::after {
@@ -21,242 +10,60 @@ html,
 body {
     height: 100%;
     margin: 0;
+    padding: 0;
 }
 
 body {
-    padding: constants.$space-sm;
-    background-color: colors.$background-color;
-    color: colors.$text-color;
+    background: linear-gradient(135deg, colors.$gradient-start-color 0%, colors.$gradient-stop-color 100%);
+    color: colors.$button-text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
 }
 
-/* =========================
-   App container
-========================= */
 app-root {
     position: relative;
     z-index: 1;
 }
 
-.main-container {
-    min-height: 100vh;
-    padding: constants.$space-md;
-    color: colors.$text-color;
-    font-family: Quicksand, 'Helvetica Neue', sans-serif;
-    position: relative;
+app-root .main-container {
     background: transparent;
-
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: linear-gradient(135deg, palette.$color-300, palette.$color-600);
-    }
+    position: relative;
 }
 
-/* =========================
-   Background video
-========================= */
-.global-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.global-bg__video {
+app-root .main-container::before {
+    content: '';
     position: absolute;
-    inset: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 100%;
-    min-height: 100%;
-    object-fit: cover;
-    opacity: 0.2;
-    filter: brightness(0.65) saturate(0.9);
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35));
 }
 
-/* =========================
-   Layout helpers
-========================= */
-.row {
-    display: flex;
-    flex-direction: row;
-}
-
-.column {
-    display: flex;
-    flex-direction: column;
-}
-
-.scroll-container {
-    flex-grow: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-}
-
-/* =========================
-   Card
-========================= */
-.card {
-    display: flex;
-    gap: constants.$space-sm;
-    padding: constants.$space-sm;
-    border-radius: constants.$radius-md;
-    background-color: colors.$card-background-color;
-    color: colors.$text-color;
-    @include mixins.border(colors.$card-background-color);
-
-    .title {
-        font-size: constants.$font-size-md;
-        font-weight: 600;
-        letter-spacing: 0.0625rem;
-    }
-
-    .content {
-        display: flex;
-        flex-direction: column;
-        gap: constants.$space-sm;
-        font-size: constants.$font-size-sm;
-        font-weight: 500;
-    }
-}
-
-/* =========================
-   Navbar
-========================= */
-.top-navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: constants.$space-md;
-
-    .title-group {
-        display: flex;
-        align-items: center;
-        gap: constants.$space-sm;
-
-        .title {
-            font-size: constants.$font-size-lg;
-            font-weight: 600;
-            letter-spacing: 0.0625rem;
-        }
-    }
-}
-
-/* =========================
-   Buttons & inputs
-========================= */
-button,
-input,
-textarea {
-    font-family: Quicksand, 'Helvetica Neue', sans-serif;
-    transition: all 0.3s ease;
-}
-
-input,
-textarea {
-    width: 100%;
-    resize: none;
-    padding: constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    background-color: colors.$input-background-color;
-    color: colors.$text-color;
-    font-size: constants.$font-size-sm;
-    font-weight: 500;
-    @include mixins.border(colors.$input-background-color);
-
-    &:focus {
-        outline: none;
-        @include mixins.border-focus(colors.$input-background-color);
-    }
-}
-
-.icon-button {
-    display: flex;
-    align-items: center;
-    gap: constants.$space-xs;
-    padding: constants.$space-xs;
-    border-radius: constants.$radius-sm;
-    background-color: colors.$button-background-color;
-    color: colors.$button-text-color;
-    cursor: pointer;
-    @include mixins.border(colors.$button-background-color);
-    @include mixins.button-hover(colors.$button-background-color);
-
-    span {
-        font-size: constants.$font-size-sm;
-        font-weight: 600;
-    }
-}
-
-/* =========================
-   Material icons
-========================= */
-.material-symbols-rounded {
-    font-variation-settings:
-        'FILL' 1,
-        'wght' 600;
-}
-
-/* =========================
-   Material overrides
-========================= */
-:root {
-    @include mat.tooltip-overrides(
-        (
-            container-color: colors.$tooltip-background-color,
-            container-shape: constants.$radius-md,
-        )
-    );
-
-    @include mat.snack-bar-overrides(
-        (
-            container-color: colors.$button-background-color,
-            container-shape: constants.$radius-md,
-            supporting-text-weight: 600,
-        )
-    );
-}
-
-.mat-mdc-tooltip {
+.mat-mdc-tooltip.attribute-tooltip {
     max-width: 12rem;
     min-width: 8rem;
+    white-space: normal;
+    word-wrap: break-word;
+    text-align: left;
     font-size: 0.8rem;
     line-height: 1.35;
-    white-space: normal;
-
-    .mdc-tooltip__surface {
-        background-color: colors.$tooltip-background-color;
-        color: colors.$tooltip-text-color;
-        font-weight: 500;
-        @include mixins.border(colors.$tooltip-background-color);
-    }
+    padding: 0.5rem 0.65rem;
+    background-color: rgba(40, 40, 40, 0.97);
+    color: #f5f5f5;
+    margin-left: 0.5rem;
 }
 
-.mdc-snackbar__surface {
-    background-color: colors.$button-background-color;
-    color: colors.$button-text-color;
-    font-size: constants.$font-size-md;
-    font-weight: 600;
-    white-space: pre-line;
-    @include mixins.border(colors.$button-background-color);
+.mat-mdc-tooltip.attribute-tooltip-health,
+.mat-mdc-tooltip.attribute-tooltip-speed {
+    max-width: 7rem;
+    min-width: 5rem;
 }
 
-.mdc-snackbar__label {
-    padding: constants.$space-sm constants.$space-md;
+.mat-mdc-tooltip.attribute-tooltip-defense {
+    max-width: 6.5rem;
+    min-width: 5rem;
 }
 
-/* =========================
-   Accessibility
-========================= */
-@media (prefers-reduced-motion: reduce) {
-    .global-bg__video {
-        transition: none;
-    }
+.mat-mdc-tooltip.attribute-tooltip-attack {
+    max-width: 6.5rem;
+    min-width: 5rem;
 }
