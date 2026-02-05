@@ -5,8 +5,7 @@ import { GameType } from '@common/enum/game-type.enum';
 import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { Expose, Transform, Type } from 'class-transformer';
 import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
-import { Tile } from '@common/interface/tile.interface';
-import { TileRowDto } from '@app/model/dto/tile/tile.dto';
+import { TileDto } from '@app/model/dto/tile/tile.dto';
 
 export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()
@@ -43,9 +42,9 @@ export class CreateGameMapDto implements GameMapCreationCall {
     @IsNotEmpty({ message: 'Les tuiles ne doivent pas être vides.' })
     @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
     @ValidateNested({ each: true })
-    @Type(() => TileRowDto)
+    @Type(() => TileDto)
     @Expose()
-    tiles: Tile[][];
+    tiles: TileDto[][];
 }
 
 export class CreateGameMapResponseDto implements GameMapCreationResponse {
