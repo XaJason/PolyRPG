@@ -9,153 +9,159 @@
         <div class="top-content">
             <div class="stats-controls-container">
                 <div class="stats-column">
-                <div class="name-and-actions-row">
-                    <div class="player-name-section">
-                        <input
-                            type="text"
-                            [(ngModel)]="currentStats.name"
-                            (input)="validateUsername()"
-                            placeholder="Nom du joueur"
-                            class="player-name-input"
-                            [class.invalid]="usernameError"
-                            [attr.maxlength]="maxUsernameLength"
-                        />
-                        @if (usernameError) {
-                        <p class="error-message">{{ usernameError }}</p>
-                        }
+                    <div class="name-and-actions-row">
+                        <div class="player-name-section">
+                            <input
+                                type="text"
+                                [(ngModel)]="currentStats.name"
+                                (input)="validateUsername()"
+                                placeholder="Nom du joueur"
+                                class="player-name-input"
+                                [class.invalid]="usernameError"
+                                [attr.maxlength]="maxUsernameLength"
+                            />
+                            @if (usernameError) {
+                            <p class="error-message">{{ usernameError }}</p>
+                            }
+                        </div>
                     </div>
-                </div>
-                <div class="stats-section">
-                    <div class="stats-layout">
-                        <div class="stats-rows">
-                            <div class="stat-row">
-                                <div
-                                    class="stat-icon-container bonus-attribute-icon"
-                                    matTooltip="{{ statDescriptions.health }}"
-                                    matTooltipPosition="left"
-                                    matTooltipClass="attribute-tooltip attribute-tooltip-health"
-                                >
-                                    <img src="assets/icons/health.svg" class="stat-icon" />
+                    <div class="stats-section">
+                        <div class="stats-layout">
+                            <div class="stats-rows">
+                                <div class="stat-row">
+                                    <div
+                                        class="stat-icon-container bonus-attribute-icon"
+                                        matTooltip="{{ statDescriptions.health }}"
+                                        matTooltipPosition="left"
+                                        matTooltipClass="attribute-tooltip attribute-tooltip-health"
+                                    >
+                                        <img src="assets/icons/health.svg" class="stat-icon" />
+                                    </div>
+                                    <div class="stat-cubes">
+                                        @for (cube of getStatArray(currentStats.stats.health, 'health'); track $index) {
+                                        <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
+                                        }
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="bonus-add-button"
+                                        [class.selected]="selectedBonus === 'health'"
+                                        (click)="selectBonus('health')"
+                                        matTooltip="+2 points de vie"
+                                        matTooltipPosition="above"
+                                    >
+                                        <span>+</span>
+                                        <mat-icon>favorite</mat-icon>
+                                    </button>
                                 </div>
-                                <div class="stat-cubes">
-                                    @for (cube of getStatArray(currentStats.stats.health, 'health'); track $index) {
-                                    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
-                                    }
+
+                                <div class="stat-row">
+                                    <div
+                                        class="stat-icon-container bonus-attribute-icon"
+                                        matTooltip="{{ statDescriptions.speed }}"
+                                        matTooltipPosition="left"
+                                        matTooltipClass="attribute-tooltip attribute-tooltip-speed"
+                                    >
+                                        <img src="assets/icons/speed.svg" class="stat-icon" />
+                                    </div>
+                                    <div class="stat-cubes">
+                                        @for (cube of getStatArray(currentStats.stats.speed, 'speed'); track $index) {
+                                        <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
+                                        }
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="bonus-add-button"
+                                        [class.selected]="selectedBonus === 'speed'"
+                                        (click)="selectBonus('speed')"
+                                        matTooltip="+2 points de rapidité"
+                                        matTooltipPosition="above"
+                                    >
+                                        <span>+</span>
+                                        <mat-icon>bolt</mat-icon>
+                                    </button>
                                 </div>
-                                <button
-                                    type="button"
-                                    class="bonus-add-button"
-                                    [class.selected]="selectedBonus === 'health'"
-                                    (click)="selectBonus('health')"
-                                    matTooltip="+2 points de vie"
-                                    matTooltipPosition="above"
-                                >
-                                    <span>+</span>
-                                    <mat-icon>favorite</mat-icon>
-                                </button>
+
+                                <div class="stat-row">
+                                    <div
+                                        class="stat-icon-container fixed-attribute"
+                                        matTooltip="{{ statDescriptions.attack }} (fixé)"
+                                        matTooltipPosition="left"
+                                        matTooltipClass="attribute-tooltip attribute-tooltip-attack"
+                                    >
+                                        <img src="assets/icons/attack.svg" class="stat-icon" />
+                                    </div>
+                                    <div class="stat-cubes">
+                                        @for (cube of getStatArray(currentStats.stats.attack, 'attack'); track $index) {
+                                        <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="stat-row">
+                                    <div
+                                        class="stat-icon-container fixed-attribute"
+                                        matTooltip="{{ statDescriptions.defense }} (fixé)"
+                                        matTooltipPosition="left"
+                                        matTooltipClass="attribute-tooltip attribute-tooltip-defense"
+                                    >
+                                        <img src="assets/icons/defense.svg" class="stat-icon" />
+                                    </div>
+                                    <div class="stat-cubes">
+                                        @for (cube of getStatArray(currentStats.stats.defense, 'defense'); track $index) {
+                                        <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
+                                        }
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="stat-row">
+                            <div class="mode-selection">
                                 <div
-                                    class="stat-icon-container bonus-attribute-icon"
-                                    matTooltip="{{ statDescriptions.speed }}"
-                                    matTooltipPosition="left"
-                                    matTooltipClass="attribute-tooltip attribute-tooltip-speed"
+                                    class="mode-option"
+                                    [class.selected]="currentStats.style === gameStyle.Offensive"
+                                    (click)="selectGameStyle(gameStyle.Offensive)"
                                 >
-                                    <img src="assets/icons/speed.svg" class="stat-icon" />
+                                    <h3>Offensif</h3>
+                                    <p class="mode-description">Dé 6 faces attaque, 4 défense</p>
                                 </div>
-                                <div class="stat-cubes">
-                                    @for (cube of getStatArray(currentStats.stats.speed, 'speed'); track $index) {
-                                    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
-                                    }
-                                </div>
-                                <button
-                                    type="button"
-                                    class="bonus-add-button"
-                                    [class.selected]="selectedBonus === 'speed'"
-                                    (click)="selectBonus('speed')"
-                                    matTooltip="+2 points de rapidité"
-                                    matTooltipPosition="above"
-                                >
-                                    <span>+</span>
-                                    <mat-icon>bolt</mat-icon>
-                                </button>
-                            </div>
-
-                            <div class="stat-row">
                                 <div
-                                    class="stat-icon-container fixed-attribute"
-                                    matTooltip="{{ statDescriptions.attack }} (fixé)"
-                                    matTooltipPosition="left"
-                                    matTooltipClass="attribute-tooltip attribute-tooltip-attack"
+                                    class="mode-option"
+                                    [class.selected]="currentStats.style === gameStyle.Defensive"
+                                    (click)="selectGameStyle(gameStyle.Defensive)"
                                 >
-                                    <img src="assets/icons/attack.svg" class="stat-icon" />
+                                    <h3>Défensif</h3>
+                                    <p class="mode-description">Dé 4 faces attaque, 6 défense</p>
                                 </div>
-                                <div class="stat-cubes">
-                                    @for (cube of getStatArray(currentStats.stats.attack, 'attack'); track $index) {
-                                    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
-                                    }
-                                </div>
-                            </div>
-
-                            <div class="stat-row">
-                                <div
-                                    class="stat-icon-container fixed-attribute"
-                                    matTooltip="{{ statDescriptions.defense }} (fixé)"
-                                    matTooltipPosition="left"
-                                    matTooltipClass="attribute-tooltip attribute-tooltip-defense"
-                                >
-                                    <img src="assets/icons/defense.svg" class="stat-icon" />
-                                </div>
-                                <div class="stat-cubes">
-                                    @for (cube of getStatArray(currentStats.stats.defense, 'defense'); track $index) {
-                                    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
-                                    }
+                                <div class="mode-option" (click)="generateRandomPlayer()">
+                                    <h3>
+                                        <mat-icon>shuffle</mat-icon>
+                                        Aléatoire
+                                    </h3>
+                                    <p class="mode-description">Stats et avatar aléatoires</p>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="mode-selection">
-                            <div
-                                class="mode-option"
-                                [class.selected]="currentStats.style === gameStyle.Offensive"
-                                (click)="selectGameStyle(gameStyle.Offensive)"
-                            >
-                                <h3>Offensif</h3>
-                                <p class="mode-description">Dé 6 faces attaque, 4 défense</p>
-                            </div>
-                            <div
-                                class="mode-option"
-                                [class.selected]="currentStats.style === gameStyle.Defensive"
-                                (click)="selectGameStyle(gameStyle.Defensive)"
-                            >
-                                <h3>Défensif</h3>
-                                <p class="mode-description">Dé 4 faces attaque, 6 défense</p>
-                            </div>
-                            <div class="mode-option" (click)="generateRandomPlayer()">
-                                <h3>
-                                    <mat-icon>shuffle</mat-icon>
-                                    Aléatoire
-                                </h3>
-                                <p class="mode-description">Stats et avatar aléatoires</p>
-                            </div>
-                        </div>
                     </div>
-                </div>
                 </div>
             </div>
 
             <div class="avatar-display">
-                @if (currentStats.avatarNumber) {
                 <div class="selected-avatar-container">
-                    <img [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'" class="selected-avatar-image" />
-                    <img src="assets/podium.svg" class="podium-image" />
+                    @if (currentStats.avatarNumber) {
+                    <img
+                        [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
+                        class="selected-avatar-image"
+                        alt="Avatar sélectionné"
+                    />
+                    } @else {
+                    <div class="no-avatar-selected">
+                        <p>Sélectionner un avatar</p>
+                    </div>
+                    }
+
+                    <!-- Podium is ALWAYS rendered -->
+                    <img src="assets/podium.svg" class="podium-image" alt="Podium" />
                 </div>
-                } @else {
-                <div class="no-avatar-selected">
-                    <p>Sélectionner un avatar</p>
-                </div>
-                }
             </div>
 
             <div class="join-button-container">

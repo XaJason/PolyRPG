@@ -52,11 +52,11 @@ $error-message-margin-top: 0.4rem;
 
 /* Avatar display */
 $avatar-display-min-height: 200px;
-$avatar-selected-min-height-vh: 36vh;
-$avatar-selected-max-height-vh: 48vh;
-$avatar-selected-margin-bottom: -2.6rem;
-$podium-width-percent: 85%;
-$podium-margin-top: -0.8rem;
+$avatar-selected-min-height-vh: 20vh;
+$avatar-selected-max-height-vh: 45vh;
+$avatar-selected-margin-bottom: -3.7rem;
+$podium-width-percent: 70%;
+$podium-margin-top: -0.9rem;
 $content-top-max-height-vh: 52vh;
 
 /* Avatar grid */
@@ -660,7 +660,8 @@ $avatar-selected-bg-opacity: 0.18;
 }
 
 .avatar-item:nth-child(n + 7) {
-    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge) translateY(calc(#{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
+    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge)
+        translateY(calc(#{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
 }
 
 .avatar-item {
@@ -691,7 +692,8 @@ $avatar-selected-bg-opacity: 0.18;
 }
 
 .avatar-item:nth-child(n + 7):hover:not(.selected) {
-    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
+    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge)
+        translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
 }
 
 .avatar-item.selected {
@@ -702,7 +704,8 @@ $avatar-selected-bg-opacity: 0.18;
 }
 
 .avatar-item:nth-child(n + 7).selected {
-    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge) translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
+    transform: translateX(calc(#{$avatar-bottom-row-offset} - #{$avatar-bottom-row-left-nudge})) translateX($avatar-right-nudge)
+        translateY(calc(#{$avatar-hover-lift} + #{$avatar-up-nudge} - #{$avatar-bottom-row-up-nudge}));
 }
 
 .avatar-grid.has-selection .avatar-item:not(.selected):nth-child(-n + 6) {

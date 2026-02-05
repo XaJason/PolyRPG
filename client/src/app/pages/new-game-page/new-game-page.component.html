@@ -1,29 +1,27 @@
 <div class="main-container">
-  <app-home-button (homeClick)="goToHome()" />
+    <app-home-button (homeClick)="goToHome()" />
 
-  <div class="header-wrapper">
-    <div class="header-section">
-      <h1 class="title">Parties Disponibles</h1>
-      <p class="subtitle">Choisissez une partie à rejoindre</p>
+    <div class="header-wrapper">
+        <div class="header-section">
+            <h1 class="title">Parties Disponibles</h1>
+            <p class="subtitle">Choisissez une partie à rejoindre</p>
+        </div>
     </div>
-  </div>
 
-  <div class="games-grid">
-    @if (games.length === 0) {
-      <div class="no-games">
-        <p>Aucune partie disponible pour le moment</p>
-      </div>
-    } @else {
-      @for (game of games; track game.id) {
+    <div class="games-grid">
+        @if (games.length === 0) {
+        <div class="no-games">
+            <p>Aucune partie disponible pour le moment</p>
+        </div>
+        } @else { @for (game of games; track game.id) {
         <app-new-game-card
-          [game]="game"
-          [imageUrl]="availableGames.get(game.id) || ''"
-          [isHovered]="hoveredGame === game.id"
-          (hover)="onGameHover($event)"
-          (leave)="onGameLeave()"
-          (select)="createGame()"
+            [game]="game"
+            [imageUrl]="availableGames.get(game.id) || ''"
+            [isHovered]="hoveredGame === game.id"
+            (hover)="onGameHover($event)"
+            (leave)="onGameLeave()"
+            (select)="createGame()"
         />
-      }
-    }
-  </div>
+        } }
+    </div>
 </div>

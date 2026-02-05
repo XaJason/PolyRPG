@@ -3,83 +3,83 @@
 @use 'constants';
 
 :host {
-  display: block;
-  width: 100%;
-  min-height: 100vh;
+    display: block;
+    width: 100%;
+    min-height: 100vh;
 }
 
 .main-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  min-height: 100vh;
-  padding: constants.$space-lg;
-  box-sizing: border-box;
-  gap: constants.$space-lg;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: constants.$space-lg;
+    box-sizing: border-box;
+    gap: constants.$space-lg;
 }
 
 .header-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: constants.$space-md;
-  text-align: center;
-  width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: constants.$space-md;
+    text-align: center;
+    width: 100%;
 }
 
 .title {
-  font-family: 'Quicksand', sans-serif;
-  font-size: constants.$font-size-xxl;
-  font-weight: 600;
-  color: white;
-  margin: 0;
-  text-shadow: 2px 2px 4px colors.$shade-dark-30;
+    font-family: 'Quicksand', sans-serif;
+    font-size: constants.$font-size-xxl;
+    font-weight: 600;
+    color: white;
+    margin: 0;
+    text-shadow: 2px 2px 4px colors.$shade-dark-30;
 }
 
 .create-game-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1.1rem;
-  font-family: 'Quicksand', sans-serif;
-  font-weight: 600;
-  background-color: colors.$button-background-color;
-  color: colors.$button-text-color;
-  border: none;
-  border-radius: constants.$radius-sm;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 12rem;
-  @include mixins.border(colors.$button-background-color);
-  @include mixins.button-hover(colors.$button-background-color);
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    background-color: colors.$button-background-color;
+    color: colors.$button-text-color;
+    border: none;
+    border-radius: constants.$radius-sm;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 12rem;
+    @include mixins.border(colors.$button-background-color);
+    @include mixins.button-hover(colors.$button-background-color);
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 }
 
 .games-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 1400px;
-  padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1400px;
+    padding: 0;
 }
 
 @media (max-width: 768px) {
-  .games-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: constants.$space-md;
-  }
+    .games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: constants.$space-md;
+    }
 
-  .main-container {
-    padding: constants.$space-md;
-  }
+    .main-container {
+        padding: constants.$space-md;
+    }
 }
 
 @media (min-width: 1200px) {
-  .games-grid {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  }
+    .games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
 }

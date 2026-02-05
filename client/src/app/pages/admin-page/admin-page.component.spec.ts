@@ -41,18 +41,9 @@ describe('AdminPageComponent', () => {
     beforeEach(async () => {
         reloadSubject = new Subject<void>();
 
-        gameServiceSpy = jasmine.createSpyObj('GameService', [
-            'getAllGames',
-            'fetchImages',
-            'deleteGame',
-            'updateVisibility',
-        ]);
+        gameServiceSpy = jasmine.createSpyObj('GameService', ['getAllGames', 'fetchImages', 'deleteGame', 'updateVisibility']);
 
-        navigationServiceSpy = jasmine.createSpyObj('NavigationService', [
-            'goHome',
-            'goToEdit',
-            'goToCreate',
-        ]);
+        navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
 
         socketServiceSpy = jasmine.createSpyObj('SocketService', [], {
             onReloadRequested$: reloadSubject.asObservable(),
@@ -78,7 +69,7 @@ describe('AdminPageComponent', () => {
     describe('ngOnInit', () => {
         it('should load games on initialization', () => {
             gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
-            
+
             component.ngOnInit();
 
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
@@ -140,9 +131,7 @@ describe('AdminPageComponent', () => {
 
             component.confirmDelete('1');
 
-            expect(window.alert).toHaveBeenCalledWith(
-                'Ce jeu a déjà été supprimé par un autre utilisateur.',
-            );
+            expect(window.alert).toHaveBeenCalledWith('Ce jeu a déjà été supprimé par un autre utilisateur.');
             expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
         });
     });
@@ -165,9 +154,7 @@ describe('AdminPageComponent', () => {
 
             component['handleAlreadyDeletedMap']([mockGames[1]]);
 
-            expect(window.alert).toHaveBeenCalledWith(
-                'Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.',
-            );
+            expect(window.alert).toHaveBeenCalledWith('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
             expect(component.pendingDeleteId).toBe('');
         });
 
@@ -206,10 +193,7 @@ describe('AdminPageComponent', () => {
 
             component.confirmCreate();
 
-            expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(
-                GameType.Classic,
-                MapSize.Size15X15,
-            );
+            expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(GameType.Classic, MapSize.Size15X15);
             expect(component.showCreateModal).toBe(false);
         });
 

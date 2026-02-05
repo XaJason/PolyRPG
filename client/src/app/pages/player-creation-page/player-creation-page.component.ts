@@ -58,6 +58,7 @@ export class PlayerCreationComponent implements OnInit {
     ngOnInit(): void {
         const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
         this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+        this.selectBonus('health');
         this.usernameError = '';
     }
 

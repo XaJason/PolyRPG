@@ -14,11 +14,7 @@ describe('GameService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [
-                GameService,
-                provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+            providers: [GameService, provideHttpClient(), provideHttpClientTesting()],
         });
         service = TestBed.inject(GameService);
         httpMock = TestBed.inject(HttpTestingController);
@@ -30,17 +26,17 @@ describe('GameService', () => {
 
     it('should return list of GameMapInfo on GET /game-map', () => {
         const mockGames: GameMapInfo[] = [
-            { 
-                id: '1', 
-                name: 'Game 1', 
+            {
+                id: '1',
+                name: 'Game 1',
                 description: 'Test game',
                 mapSize: MapSize.Size10X10,
                 gameType: GameType.Classic,
-                isVisible: true, 
+                isVisible: true,
             },
         ];
 
-        service.getAllGames().subscribe(games => {
+        service.getAllGames().subscribe((games) => {
             expect(games).toEqual(mockGames);
         });
 
@@ -52,7 +48,7 @@ describe('GameService', () => {
     it('should get game map by id', () => {
         const mockMap: GameMap = { id: '1', name: 'Test' } as GameMap;
 
-        service.getGameMap('1').subscribe(map => {
+        service.getGameMap('1').subscribe((map) => {
             expect(map).toEqual(mockMap);
         });
 
