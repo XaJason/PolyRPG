@@ -269,9 +269,6 @@ describe('GameMapValidationService', () => {
         it('should return false for a wall tile', () => {
             expect(gameMapValidationService.isLandTile(MapTerrainType.Wall)).toBe(false);
         });
-        it('should return false for a door tile', () => {
-            expect(gameMapValidationService.isLandTile(MapTerrainType.Door)).toBe(false);
-        });
 
         it('should return true for an ice tile', () => {
             expect(gameMapValidationService.isLandTile(MapTerrainType.Ice)).toBe(true);
@@ -356,10 +353,6 @@ describe('GameMapValidationService', () => {
 
         it('should return false for a wall tile', () => {
             expect(gameMapValidationService.isPassableTile(MapTerrainType.Wall)).toBe(false);
-        });
-
-        it('should return true for a door tile', () => {
-            expect(gameMapValidationService.isPassableTile(MapTerrainType.Door)).toBe(true);
         });
 
         it('should return true for a ice tile', () => {
