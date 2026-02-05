@@ -8,7 +8,6 @@
 @use 'constants';
 @use 'palette';
 
-
 /* =========================
    Global reset & layout
 ========================= */
@@ -53,11 +52,7 @@ app-root {
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: linear-gradient(
-            135deg,
-            palette.$color-300,
-            palette.$color-600
-        );
+        background: linear-gradient(135deg, palette.$color-300, palette.$color-600);
     }
 }
 
@@ -213,16 +208,20 @@ textarea {
    Material overrides
 ========================= */
 :root {
-    @include mat.tooltip-overrides((
-        container-color: colors.$tooltip-background-color,
-        container-shape: constants.$radius-md,
-    ));
+    @include mat.tooltip-overrides(
+        (
+            container-color: colors.$tooltip-background-color,
+            container-shape: constants.$radius-md,
+        )
+    );
 
-    @include mat.snack-bar-overrides((
-        container-color: colors.$button-background-color,
-        container-shape: constants.$radius-md,
-        supporting-text-weight: 600,
-    ));
+    @include mat.snack-bar-overrides(
+        (
+            container-color: colors.$button-background-color,
+            container-shape: constants.$radius-md,
+            supporting-text-weight: 600,
+        )
+    );
 }
 
 .mat-mdc-tooltip {

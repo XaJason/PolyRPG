@@ -1,32 +1,24 @@
 <div class="main-container">
-  <app-home-button (homeClick)="goToHome()" />
+    <app-home-button (homeClick)="goToHome()" />
 
-  <div class="header-section">
-    <h1 class="title">Administration des jeux</h1>
-    <button class="create-game-btn" (click)="openCreateModal()">
-      Créer un nouveau jeu
-    </button>
-    <app-game-modal
-      [isVisible]="showCreateModal"
-      (confirm)="confirmCreate()"
-      (cancel)="closeCreateModal()"
-    ></app-game-modal>
-  </div>
+    <div class="header-section">
+        <h1 class="title">Administration des jeux</h1>
+        <button class="create-game-btn" (click)="openCreateModal()">Créer un nouveau jeu</button>
+        <app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate()" (cancel)="closeCreateModal()"></app-game-modal>
+    </div>
 
     <div class="games-grid">
-    @for (game of games; track game.id) {
-    <app-admin-game-card
-        [game]="game"
-        [imageUrl]="gameImages.get(game.id) || ''"
-        [isPendingDelete]="pendingDeleteId === game.id"
-        (edit)="editGame(game.id)"
-        (toggleVisibility)="toggleVisibility(game)"
-        (requestDelete)="requestDelete(game.id)"
-        (confirmDelete)="confirmDelete(game.id)"
-        (cancelDelete)="cancelDelete()"
-    />
-    }
+        @for (game of games; track game.id) {
+        <app-admin-game-card
+            [game]="game"
+            [imageUrl]="gameImages.get(game.id) || ''"
+            [isPendingDelete]="pendingDeleteId === game.id"
+            (edit)="editGame(game.id)"
+            (toggleVisibility)="toggleVisibility(game)"
+            (requestDelete)="requestDelete(game.id)"
+            (confirmDelete)="confirmDelete(game.id)"
+            (cancelDelete)="cancelDelete()"
+        />
+        }
     </div>
 </div>
-
-                

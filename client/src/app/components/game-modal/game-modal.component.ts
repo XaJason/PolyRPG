@@ -27,11 +27,7 @@ export class GameModalComponent {
     gameType = GameType;
     mapSize = MapSize;
 
-    availableSizes: MapSize[] = [
-        MapSize.Size10X10,
-        MapSize.Size15X15,
-        MapSize.Size20X20,
-    ];
+    availableSizes: MapSize[] = [MapSize.Size10X10, MapSize.Size15X15, MapSize.Size20X20];
 
     selectType(type: GameType): void {
         this.selectedType = type;
