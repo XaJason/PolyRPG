@@ -25,15 +25,12 @@
                         }
                     </div>
                 </div>
-                <p class="attributes-instruction">Bonifier votre attribut de vie ou de rapidité. Choisir votre mode.</p>
                 <div class="stats-section">
                     <div class="stats-layout">
                         <div class="stats-rows">
                             <div class="stat-row">
                                 <div
-                                    class="stat-icon-container"
-                                    [class.selected]="selectedBonus === 'health'"
-                                    (click)="selectBonus('health')"
+                                    class="stat-icon-container bonus-attribute-icon"
                                     matTooltip="{{ statDescriptions.health }}"
                                     matTooltipPosition="left"
                                     matTooltipClass="attribute-tooltip attribute-tooltip-health"
@@ -45,13 +42,22 @@
                                     <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
                                     }
                                 </div>
+                                <button
+                                    type="button"
+                                    class="bonus-add-button"
+                                    [class.selected]="selectedBonus === 'health'"
+                                    (click)="selectBonus('health')"
+                                    matTooltip="+2 points de vie"
+                                    matTooltipPosition="above"
+                                >
+                                    <span>+</span>
+                                    <mat-icon>favorite</mat-icon>
+                                </button>
                             </div>
 
                             <div class="stat-row">
                                 <div
-                                    class="stat-icon-container"
-                                    [class.selected]="selectedBonus === 'speed'"
-                                    (click)="selectBonus('speed')"
+                                    class="stat-icon-container bonus-attribute-icon"
                                     matTooltip="{{ statDescriptions.speed }}"
                                     matTooltipPosition="left"
                                     matTooltipClass="attribute-tooltip attribute-tooltip-speed"
@@ -63,6 +69,17 @@
                                     <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
                                     }
                                 </div>
+                                <button
+                                    type="button"
+                                    class="bonus-add-button"
+                                    [class.selected]="selectedBonus === 'speed'"
+                                    (click)="selectBonus('speed')"
+                                    matTooltip="+2 points de rapidité"
+                                    matTooltipPosition="above"
+                                >
+                                    <span>+</span>
+                                    <mat-icon>bolt</mat-icon>
+                                </button>
                             </div>
 
                             <div class="stat-row">
