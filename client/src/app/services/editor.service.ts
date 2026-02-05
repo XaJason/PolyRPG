@@ -1,44 +1,42 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
-import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { MAP_SIZES_INFOS } from '@common/constants';
-import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { Message } from '@common/interface/message.interface';
-import { environment } from '@env/environment';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
+import { GameMapService } from '@app/services/game-map.service';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/grass.png',
         name: 'Gazon',
         description: "Outil Gazon: Placer une tuile gazon à l'endroit spécifié.",
-        type: TileType.Ground,
+        type: MapTerrainType.Ground,
     },
     {
         textureUrl: 'assets/tiles/brick.png',
         name: 'Mur',
         description: "Outil Mur: Placer une tuile mur à l'endroit spécifié.",
-        type: TileType.Wall,
+        type: MapTerrainType.Wall,
     },
     {
         textureUrl: 'assets/tiles/ice.png',
         name: 'Glace',
         description: "Outil Glace: Placer une tuile glace à l'endroit spécifié.",
-        type: TileType.Ice,
+        type: MapTerrainType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
         name: 'Eau',
         description: "Outil Eau: Placer une tuile eau à l'endroit spécifié.",
-        type: TileType.Water,
+        type: MapTerrainType.Water,
     },
 ];
 
@@ -46,10 +44,8 @@ const TERRAIN_TILES: TerrainTile[] = [
     providedIn: 'root',
 })
 export class EditorService {
-    private readonly httpClient = inject(HttpClient);
+    private readonly gameMapService = inject(GameMapService);
 
-    private readonly apiUrl: string = environment.serverUrl;
-    private readonly gameMapApiUrl: string = `${this.apiUrl}/game-map`;
     private readonly storedMapKey: string = 'initialMap';
 
     private gameMap: GameMap;
@@ -80,10 +76,6 @@ export class EditorService {
                 name: '',
                 description: '',
                 isVisible: true,
-                startPoints: [],
-                flags: [],
-                healthSanctuaries: [],
-                combatSanctuaries: [],
                 ...(fetchedMap as GameMapTemplate),
             };
         } else {
@@ -112,16 +104,8 @@ export class EditorService {
             description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
             maxInstances: this.mapConfig.maxStartPoints,
             tileSize: 1,
-            type: ObjectToolType.StartingPoint,
+            type: MapObjectType.StartPoint,
         });
-    }
-
-    fetchExistingGameMap(id: string): Observable<GameMap> {
-        return this.httpClient.get<GameMap>(`${this.apiUrl}/game-map/${id}`);
-    }
-
-    fetchTemplateGameMap(gameType: GameType, mapSize: MapSize): Observable<GameMap> {
-        return this.httpClient.get<GameMap>(`${this.apiUrl}/game-map/template`, { params: { gameType, mapSize } });
     }
 
     handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean): ToolResult {
@@ -161,13 +145,13 @@ export class EditorService {
         this.updateGameMap(this.gameMap);
     }
 
-    saveMap(name: string, description: string, mapPreviewImage: string): Observable<Message> {
+    saveMap(mapPreviewImage: string): Observable<Message> {
         if (this.creatingNewMap) {
             return this.requestNewMap().pipe(
                 switchMap((response: GameMapCreationResponse) => {
                     this.onNewMapCreated(response.id);
 
-                    return this.sendMapPreview(mapPreviewImage);
+                    return this.gameMapService.updateGameMapPreview(this.gameMap.id, mapPreviewImage);
                 }),
                 catchError((err) => {
                     return throwError(() => err);
@@ -176,7 +160,7 @@ export class EditorService {
         } else {
             return this.sendMapUpdate().pipe(
                 switchMap(() => {
-                    return this.sendMapPreview(mapPreviewImage);
+                    return this.gameMapService.updateGameMapPreview(this.gameMap.id, mapPreviewImage);
                 }),
                 catchError((err) => {
                     return throwError(() => err);
@@ -190,7 +174,7 @@ export class EditorService {
             ...this.gameMap,
         };
 
-        return this.httpClient.post<GameMapCreationResponse>(`${this.gameMapApiUrl}/`, creationCall);
+        return this.gameMapService.createGameMap(creationCall);
     }
 
     private onNewMapCreated(id: string): void {
@@ -206,17 +190,9 @@ export class EditorService {
             name: this.gameMap.name,
             description: this.gameMap.description,
             tiles: this.gameMap.tiles,
-            startPoints: this.gameMap.startPoints,
-            flags: this.gameMap.flags,
-            healthSanctuaries: this.gameMap.healthSanctuaries,
-            combatSanctuaries: this.gameMap.combatSanctuaries,
         };
 
-        return this.httpClient.put<Message>(`${this.gameMapApiUrl}/${this.gameMap.id}/`, updateCall);
-    }
-
-    private sendMapPreview(previewImage: string): Observable<Message> {
-        return this.httpClient.put<Message>(`${this.gameMapApiUrl}/${this.gameMap.id}/preview`, { previewImage });
+        return this.gameMapService.updateGameMap(this.gameMap.id, updateCall);
     }
 
     reinitializeMap(): [string, string] {

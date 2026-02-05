@@ -72,7 +72,9 @@ export class GameMapService {
         const template: GameMapTemplateDto = {
             mapSize,
             gameType,
-            tiles: Array.from({ length: mapSizeConstant.size }, () => Array.from({ length: mapSizeConstant.size }, () => DEFAULT_TILE_TYPE)),
+            tiles: Array.from({ length: mapSizeConstant.size }, () =>
+                Array.from({ length: mapSizeConstant.size }, () => ({ terrainType: DEFAULT_TILE_TYPE })),
+            ),
         };
 
         return template;

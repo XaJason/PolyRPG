@@ -8,8 +8,8 @@
  * - Map full of walls: since there are no land tiles, all land tiles are accessible which means the traversal algorithm should not fail
  * - Out of bounds coordinates: no coordinate should be outside the map
  * - Floating point coordinates: no coordinate should be a floating point number
- * - Spawn points not on terrain: no spawn point should be on a wall or a door
- * - Duplicate spawn points: no spawn point should be duplicated
+ * - start points not on terrain: no start point should be on a wall or a door
+ * - Duplicate start points: no start point should be duplicated
  */
 
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
@@ -17,51 +17,90 @@ import { GameType } from '@common/enum/game-type.enum';
 
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { GameMapValidationService } from './game-map-validation.service';
+import { ExtendedMapObject, GameMapValidationService } from './game-map-validation.service';
+import { Tile } from '@common/interface/tile.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const MINIMAL_LAND_TILE_RATIO = 0.5;
-const WALL_MAP: TileType[][] = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-];
 
-const GROUND_MAP: TileType[][] = [
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-];
+const buildTileMatrixFromTerrainTypeArray = (terrainTypeArray: MapTerrainType[][]): Tile[][] => {
+    return terrainTypeArray.map((row) =>
+        row.map((terrainType) => ({
+            terrainType,
+        })),
+    );
+};
 
-const HALF_LAND_MAP: TileType[][] = [
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-];
+const INCORRECT_ROW_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]);
 
-const DISCONNECTED_MAP: TileType[][] = [
+const INCORRECT_COLUMN_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+]);
+
+const INCONSISTENT_SIZE_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+]);
+
+const WALL_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+]);
+
+const GROUND_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+]);
+
+const HALF_LAND_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+]);
+
+const DISCONNECTED_MAP: Tile[][] = buildTileMatrixFromTerrainTypeArray([
     [0, 2, 0, 1, 0, 1, 0, 1, 0, 2],
     [2, 0, 1, 0, 1, 0, 1, 0, 2, 0],
     [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
@@ -72,7 +111,7 @@ const DISCONNECTED_MAP: TileType[][] = [
     [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
     [0, 2, 0, 1, 0, 1, 0, 1, 0, 2],
     [2, 0, 1, 0, 1, 0, 1, 0, 2, 0],
-];
+]);
 
 const VALID_COORDINATES: Coordinate[] = [
     { x: 1, y: 1 },
@@ -99,6 +138,24 @@ const NON_INTEGER_COORDINATES: Coordinate[] = [
     { x: 0.67, y: 0.69 },
 ];
 
+const injectMapObject = (map: Tile[][], coordinates: Coordinate[], mapObjectType: MapObjectType): Tile[][] => {
+    for (const coordinate of coordinates) {
+        if (coordinate.y < 0 || coordinate.y >= map.length || coordinate.x < 0 || coordinate.x >= map[0].length) continue;
+        if (map[coordinate.y][coordinate.x].object) continue;
+        map[coordinate.y][coordinate.x].object = {
+            type: mapObjectType,
+        };
+    }
+    return map;
+};
+
+const generateMapObject = (coordinate: Coordinate[], mapObjectType: MapObjectType): ExtendedMapObject[] => {
+    return coordinate.map((coord) => ({
+        type: mapObjectType,
+        coordinate: coord,
+    }));
+};
+
 describe('GameMapValidationService', () => {
     const gameMapValidationService = new GameMapValidationService();
 
@@ -112,8 +169,7 @@ describe('GameMapValidationService', () => {
                 description: 'Valid Description',
                 mapSize: MapSize.Size10X10,
                 gameType: GameType.Classic,
-                tiles: GROUND_MAP,
-                startPoints: VALID_COORDINATES,
+                tiles: injectMapObject(GROUND_MAP, VALID_COORDINATES, MapObjectType.StartPoint),
             };
         });
 
@@ -125,6 +181,12 @@ describe('GameMapValidationService', () => {
             validGameMap.description = '';
             const errors = gameMapValidationService.validateGameMap(validGameMap);
             expect(errors.messages).toContain(GameMapValidationService.errorDescriptionInvalid);
+        });
+
+        it('should return error when map size is invalid', () => {
+            validGameMap.tiles = buildTileMatrixFromTerrainTypeArray([[0, 0, 0, 0, 0]]);
+            const errors = gameMapValidationService.validateGameMap(validGameMap);
+            expect(errors.messages).toContain(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[validGameMap.mapSize].size));
         });
 
         it('should return error when surface ratio is invalid', () => {
@@ -139,16 +201,10 @@ describe('GameMapValidationService', () => {
             expect(errors.messages).toContain(GameMapValidationService.errorMapNotConnected);
         });
 
-        it('should return error when spawn points count is wrong', () => {
-            validGameMap.startPoints = [];
+        it('should return error when start points count is wrong', () => {
+            validGameMap.mapSize = MapSize.Size15X15;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[MapSize.Size10X10].maxStartPoints));
-        });
-
-        it('should return error when spawn points are not on terrain', () => {
-            validGameMap.startPoints = OUT_OF_BOUNDS_COORDINATES;
-            const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.errorInvalidSpawnPointPlacement);
+            expect(errors.messages).toContain(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[MapSize.Size15X15].maxStartPoints));
         });
 
         it('should return multiple errors when multiple validations fail', () => {
@@ -173,6 +229,24 @@ describe('GameMapValidationService', () => {
         });
     });
 
+    describe('isGameMapSizeValid', () => {
+        it('should return true for a map with correct size', () => {
+            expect(gameMapValidationService.isGameMapSizeValid(MapSize.Size10X10, GROUND_MAP)).toBe(true);
+        });
+
+        it('should return false for a map with incorrect number of rows', () => {
+            expect(gameMapValidationService.isGameMapSizeValid(MapSize.Size10X10, INCORRECT_ROW_MAP)).toBe(false);
+        });
+
+        it('should return false for a map with incorrect number of columns', () => {
+            expect(gameMapValidationService.isGameMapSizeValid(MapSize.Size10X10, INCORRECT_COLUMN_MAP)).toBe(false);
+        });
+
+        it('should return false for a map with inconsistent row sizes', () => {
+            expect(gameMapValidationService.isGameMapSizeValid(MapSize.Size10X10, INCONSISTENT_SIZE_MAP)).toBe(false);
+        });
+    });
+
     describe('isGameMapSurfaceRatioValid', () => {
         it('should return false for a map with no land tiles', () => {
             expect(gameMapValidationService.isGameMapSurfaceRatioValid(WALL_MAP)).toBe(false);
@@ -189,58 +263,56 @@ describe('GameMapValidationService', () => {
 
     describe('isLandTile', () => {
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.Ground)).toBe(true);
+            expect(gameMapValidationService.isLandTile(MapTerrainType.Ground)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.Wall)).toBe(false);
-        });
-        it('should return false for a door tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.Door)).toBe(false);
+            expect(gameMapValidationService.isLandTile(MapTerrainType.Wall)).toBe(false);
         });
 
         it('should return true for an ice tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.Ice)).toBe(true);
+            expect(gameMapValidationService.isLandTile(MapTerrainType.Ice)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isLandTile(TileType.Water)).toBe(true);
+            expect(gameMapValidationService.isLandTile(MapTerrainType.Water)).toBe(true);
         });
     });
 
-    describe('isSpawnPointsCountValid', () => {
-        it('should return true if the number of spawn points is correct', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.Size10X10)).toBe(true);
+    describe('isstartPointsCountValid', () => {
+        it('should return true if the number of start points is correct', () => {
+            expect(
+                gameMapValidationService.isStartPointsCountValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), MapSize.Size10X10),
+            ).toBe(true);
         });
 
-        it('should return false if there are still spawn points to be placed', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(VALID_COORDINATES, MapSize.Size15X15)).toBe(false);
+        it('should return false if there are still start points to be placed', () => {
+            expect(
+                gameMapValidationService.isStartPointsCountValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), MapSize.Size15X15),
+            ).toBe(false);
         });
 
-        it('should return false if there are duplicate spawn points', () => {
-            expect(gameMapValidationService.isSpawnPointsCountValid(DUPLICATE_COORDINATES, MapSize.Size10X10)).toBe(false);
+        it('should return false if there are duplicate start points', () => {
+            expect(
+                gameMapValidationService.isStartPointsCountValid(
+                    generateMapObject(DUPLICATE_COORDINATES, MapObjectType.StartPoint),
+                    MapSize.Size10X10,
+                ),
+            ).toBe(false);
         });
     });
 
-    describe('areSpawnPointsPlacementValid', () => {
-        it('should return true if all spawn points are on terrain', () => {
-            expect(gameMapValidationService.areSpawnPointsPlacementValid(VALID_COORDINATES, GROUND_MAP)).toBe(true);
+    describe('arestartPointsPlacementValid', () => {
+        it('should return true if all start points are on terrain', () => {
+            expect(
+                gameMapValidationService.areStartPointsPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), GROUND_MAP),
+            ).toBe(true);
         });
 
-        it('should return false if a spawn point is not on terrain', () => {
-            expect(gameMapValidationService.areSpawnPointsPlacementValid(VALID_COORDINATES, WALL_MAP)).toBe(false);
-        });
-
-        it('should return false for out of bounds spawn points', () => {
-            expect(gameMapValidationService.areSpawnPointsPlacementValid(OUT_OF_BOUNDS_COORDINATES, GROUND_MAP)).toBe(false);
-        });
-
-        it('should return false for spawn points with negative coordinates', () => {
-            expect(gameMapValidationService.areSpawnPointsPlacementValid(NEGATIVE_COORDINATES, GROUND_MAP)).toBe(false);
-        });
-
-        it('should return false for spawn points with floating point coordinates', () => {
-            expect(gameMapValidationService.areSpawnPointsPlacementValid(NON_INTEGER_COORDINATES, GROUND_MAP)).toBe(false);
+        it('should return false if a start point is not on terrain', () => {
+            expect(
+                gameMapValidationService.areStartPointsPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), WALL_MAP),
+            ).toBe(false);
         });
     });
 
@@ -264,23 +336,19 @@ describe('GameMapValidationService', () => {
 
     describe('isPassableTile', () => {
         it('should return true for a ground tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.Ground)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(MapTerrainType.Ground)).toBe(true);
         });
 
         it('should return false for a wall tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.Wall)).toBe(false);
-        });
-
-        it('should return true for a door tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.Door)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(MapTerrainType.Wall)).toBe(false);
         });
 
         it('should return true for a ice tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.Ice)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(MapTerrainType.Ice)).toBe(true);
         });
 
         it('should return true for a water tile', () => {
-            expect(gameMapValidationService.isPassableTile(TileType.Water)).toBe(true);
+            expect(gameMapValidationService.isPassableTile(MapTerrainType.Water)).toBe(true);
         });
     });
 

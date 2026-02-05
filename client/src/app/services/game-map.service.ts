@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
+import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapInfo, GameMapUpdateCall } from '@common/interface/game-map.interface';
+import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
 
@@ -12,24 +13,42 @@ const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB
 @Injectable({
     providedIn: 'root',
 })
-export class GameService {
+export class GameMapService {
     private readonly apiUrl = `${environment.serverUrl}/game-map`;
 
     constructor(private http: HttpClient) {}
 
-    getAllGames(): Observable<GameMapInfo[]> {
+    getAllGameMaps(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
     }
 
-    getMapPreview(id: string): Observable<GameMap> {
+    getGameMapPreview(id: string): Observable<GameMap> {
         return this.http.get<GameMap>(`${this.apiUrl}/${id}/preview`);
+    }
+
+    updateGameMapPreview(id: string, previewImage: string): Observable<Message> {
+        return this.http.put<Message>(`${this.apiUrl}/${id}/preview`, { previewImage });
+    }
+
+    getTemplateGameMap(gameType: string, mapSize: string): Observable<GameMap> {
+        return this.http.get<GameMap>(`${this.apiUrl}/template`, {
+            params: { gameType, mapSize },
+        });
     }
 
     getGameMap(id: string): Observable<GameMap> {
         return this.http.get<GameMap>(`${this.apiUrl}/${id}`);
     }
 
-    deleteGame(id: string): Observable<void> {
+    createGameMap(creationCall: GameMapCreationCall): Observable<GameMapCreationResponse> {
+        return this.http.post<GameMapCreationResponse>(this.apiUrl, creationCall);
+    }
+
+    updateGameMap(id: string, updateCall: GameMapUpdateCall): Observable<Message> {
+        return this.http.put<Message>(`${this.apiUrl}/${id}`, updateCall);
+    }
+
+    deleteGameMap(id: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 
@@ -41,7 +60,7 @@ export class GameService {
 
     fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
         for (const game of selectedGames) {
-            this.getMapPreview(game.id).subscribe({
+            this.getGameMapPreview(game.id).subscribe({
                 next: (imageData) => {
                     if (imageData.previewImage) {
                         gamePreviews.set(game.id, imageData.previewImage);

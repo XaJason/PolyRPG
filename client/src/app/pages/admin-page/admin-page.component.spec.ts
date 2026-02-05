@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpStatusCode } from '@angular/common/http';
-import { GameService } from '@app/services/game.service';
+import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
@@ -12,7 +12,7 @@ import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
-    let gameServiceSpy: jasmine.SpyObj<GameService>;
+    let gameMapServiceSpy: jasmine.SpyObj<GameMapService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
     let reloadSubject: Subject<void>;
@@ -41,7 +41,7 @@ describe('AdminPageComponent', () => {
     beforeEach(async () => {
         reloadSubject = new Subject<void>();
 
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['getAllGames', 'fetchImages', 'deleteGame', 'updateVisibility']);
+        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
 
@@ -52,7 +52,7 @@ describe('AdminPageComponent', () => {
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent],
             providers: [
-                { provide: GameService, useValue: gameServiceSpy },
+                { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
             ],
@@ -68,35 +68,35 @@ describe('AdminPageComponent', () => {
 
     describe('ngOnInit', () => {
         it('should load games on initialization', () => {
-            gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
 
-            expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
+            expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
             expect(component.games).toEqual(mockGames);
-            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
         });
 
         it('should subscribe to socket reload requests', () => {
-            gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
             reloadSubject.next();
 
-            expect(gameServiceSpy.getAllGames).toHaveBeenCalledTimes(2);
-            expect(gameServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
+            expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalledTimes(2);
+            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
         });
     });
 
     describe('loadGames', () => {
-        it('should call getAllGames and fetch images', () => {
-            gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
+        it('should call getAllGameMaps and fetch images', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.loadGames();
 
-            expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
+            expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
             expect(component.games).toEqual(mockGames);
-            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
         });
     });
 
@@ -108,42 +108,42 @@ describe('AdminPageComponent', () => {
             component.fetchImages();
 
             expect(component.gameImages.size).toBe(0);
-            expect(gameServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
         });
     });
 
     describe('delete operations', () => {
         it('should delete game and clear pendingDeleteId on confirmDelete', () => {
-            gameServiceSpy.deleteGame.and.returnValue(of(void 0));
+            gameMapServiceSpy.deleteGameMap.and.returnValue(of(void 0));
             component.pendingDeleteId = '1';
 
             component.confirmDelete('1');
 
             expect(component.pendingDeleteId).toBe('');
-            expect(gameServiceSpy.deleteGame).toHaveBeenCalledWith('1');
+            expect(gameMapServiceSpy.deleteGameMap).toHaveBeenCalledWith('1');
         });
 
         it('should handle NotFound error on confirmDelete', () => {
             const error = { status: HttpStatusCode.NotFound };
-            gameServiceSpy.deleteGame.and.returnValue(throwError(() => error));
-            gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
+            gameMapServiceSpy.deleteGameMap.and.returnValue(throwError(() => error));
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
             spyOn(window, 'alert');
 
             component.confirmDelete('1');
 
             expect(window.alert).toHaveBeenCalledWith('Ce jeu a déjà été supprimé par un autre utilisateur.');
-            expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
+            expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
         });
     });
 
     describe('toggleVisibility', () => {
         it('should call updateVisibility with opposite visibility value', () => {
             const game = mockGames[0];
-            gameServiceSpy.updateVisibility.and.returnValue(of(void 0));
+            gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
 
             component.toggleVisibility(game);
 
-            expect(gameServiceSpy.updateVisibility).toHaveBeenCalledWith('1', false);
+            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith('1', false);
         });
     });
 

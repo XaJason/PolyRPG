@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { GameService } from '@app/services/game.service';
+import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
@@ -34,7 +34,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
 
     constructor(
-        private gameService: GameService,
+        private gameService: GameMapService,
         private navigationService: NavigationService,
         private socketService: SocketService,
     ) {}
@@ -43,7 +43,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.loadGames();
 
         this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-            this.gameService.getAllGames().subscribe({
+            this.gameService.getAllGameMaps().subscribe({
                 next: (newData: GameMapInfo[]) => {
                     this.handleAlreadyDeletedMap(newData);
                     this.games = newData || [];
@@ -72,7 +72,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     loadGames(): void {
-        this.gameService.getAllGames().subscribe({
+        this.gameService.getAllGameMaps().subscribe({
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
                 this.fetchImages();
@@ -99,7 +99,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     confirmDelete(id: string): void {
         this.pendingDeleteId = '';
 
-        this.gameService.deleteGame(id).subscribe({
+        this.gameService.deleteGameMap(id).subscribe({
             error: (err) => {
                 if (err.status === HttpStatusCode.NotFound) {
                     alert('Ce jeu a déjà été supprimé par un autre utilisateur.');
