@@ -56,25 +56,14 @@ $font-size-team-members: clamp(0.8rem, 2.5vw, 0.95rem);
 $font-family-primary: 'Quicksand', sans-serif;
 
 // Logo dimensions
-$logo-height-desktop: 65vh;
-$logo-width-desktop: 60vw;
-$logo-height-md: 60vh;
-$logo-width-md: 55vw;
-$logo-height-mobile: 50vh;
-$logo-width-mobile: 70vw;
-$logo-height-lg: 70vh;
-$logo-width-lg: 700px;
-
-// Sidebar dimensions
-$sidebar-width-min: 150px;
-$sidebar-width-max: 25vw;
-$sidebar-width-md-min: 120px;
-$sidebar-width-md-max: 20vw;
-$sidebar-width-sm-min: 80px;
-$sidebar-width-sm-max: 15vw;
-$sidebar-width-xs-min: 60px;
-$sidebar-width-xs-max: 12vw;
-$sidebar-height-max: 80vh;
+$logo-height-desktop: 75vh;
+$logo-width-desktop: 68vw;
+$logo-height-md: 68vh;
+$logo-width-md: 62vw;
+$logo-height-mobile: 55vh;
+$logo-width-mobile: 75vw;
+$logo-height-lg: 78vh;
+$logo-width-lg: 780px;
 
 // Menu & layout
 $menu-offset-y: 12vh;
@@ -93,11 +82,8 @@ $avatar-margin-top-sm: 1.5rem;
 // Viewport
 $viewport-full: 100vh;
 
-// Grid positions
-$grid-col-logo: 2;
-$grid-col-menu: 3;
-$grid-row-main: 1;
-$grid-row-footer: 2;
+// Layout
+$header-main-gap: $space-xl;
 
 // Transforms
 $transform-hover-y: translateY(-2px);
@@ -150,34 +136,35 @@ $border-width: 1px;
 }
 
 .header-content {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-rows: auto auto;
-    align-items: start;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
-    gap: $space-xl;
+    gap: $header-main-gap;
     position: relative;
     z-index: $z-content;
     padding: 0 $space-xl;
 }
 
+.header-main {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: $header-main-gap;
+    flex-shrink: 0;
+}
+
 .logo-container {
-    grid-column: $grid-col-logo;
-    grid-row: $grid-row-main;
     display: flex;
     justify-content: center;
     flex-shrink: 0;
 }
 
 .menu-and-avatars-container {
-    grid-column: $grid-col-menu;
-    grid-row: $grid-row-main;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-self: start;
-    align-self: center;
     padding-top: $menu-offset-y;
 }
 
@@ -257,14 +244,13 @@ mat-icon {
 }
 
 .footer-item {
-    grid-column: $grid-col-logo;
-    grid-row: $grid-row-footer;
     text-align: center;
     border-top: $border-width solid $color-border-light;
     padding-top: $space-xs;
     margin-top: $space-sm;
     padding-bottom: $space-xxl;
     width: 100%;
+    max-width: 100%;
 }
 
 .team-name {
@@ -279,21 +265,6 @@ mat-icon {
     font-size: $font-size-team-members;
     color: $color-white;
     opacity: $color-opacity-secondary;
-}
-
-.left-sidebar-decor {
-    position: fixed;
-    top: 50%;
-    left: 0;
-    transform: $transform-center-y;
-    height: auto;
-    max-height: $sidebar-height-max;
-    max-width: $sidebar-width-max;
-    min-width: $sidebar-width-min;
-    object-fit: contain;
-    object-position: top;
-    pointer-events: none;
-    z-index: $z-background;
 }
 
 @media (max-width: $breakpoint-xs) {
