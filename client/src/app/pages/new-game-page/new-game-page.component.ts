@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { GameService } from '@app/services/game.service';
+import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
@@ -25,7 +25,7 @@ export class GameCreationComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
 
     constructor(
-        private gameService: GameService,
+        private gameService: GameMapService,
         private navigationService: NavigationService,
         private socketService: SocketService,
     ) {}
@@ -44,8 +44,12 @@ export class GameCreationComponent implements OnInit, OnDestroy {
 
     loadGames(): void {
         this.loadError = null;
-        this.gameService.getAllGames().subscribe({
+        this.gameService.getAllGameMaps().subscribe({
             next: (data) => {
+                if (!data) {
+                    this.games = [];
+                    return;
+                }
                 this.games = data.filter((game) => game.isVisible);
                 this.gameService.fetchImages(this.games, this.availableGames);
             },

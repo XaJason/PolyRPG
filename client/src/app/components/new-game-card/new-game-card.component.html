@@ -1,41 +1,32 @@
-<div
-  class="game-card"
-  [class.hovered]="isHovered"
-  (mouseenter)="onMouseEnter()"
-  (mouseleave)="onMouseLeave()"
-  (click)="onClick()"
->
-  <div
-    class="game-background"
-    [style.background-image]="'url(' + imageUrl + ')'"
-  ></div>
-  <div class="game-overlay">
-    @if (!isHovered) {
-      <div class="game-info">
-        <div class="card-header">
-          <h3 class="game-name">{{ game.name }}</h3>
-        </div>
-        <div class="content-body">
-          <div class="game-details">
-            <p>{{ game.description }}</p>
-          </div>
-          <div class="info-pills">
-            <div class="info-pill">
-              <mat-icon>grid_on</mat-icon>
-              <span>{{ game.mapSize }}</span>
+<div class="game-card" [class.hovered]="isHovered" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (click)="onClick()">
+    <div class="game-background" [style.background-image]="'url(' + imageUrl + ')'"></div>
+    <div class="game-overlay">
+        @if (!isHovered) {
+        <div class="game-info">
+            <div class="card-header">
+                <h3 class="game-name">{{ game.name }}</h3>
             </div>
-            <div class="info-pill">
-              <mat-icon>sports_esports</mat-icon>
-              <span>{{ game.gameType }}</span>
+            <div class="content-body">
+                <div class="game-details">
+                    <p>{{ game.description }}</p>
+                </div>
+                <div class="info-pills">
+                    <div class="info-pill">
+                        <mat-icon>grid_on</mat-icon>
+                        <span>{{ game.mapSize }}</span>
+                    </div>
+                    <div class="info-pill">
+                        <mat-icon>sports_esports</mat-icon>
+                        <span>{{ game.gameType }}</span>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-    } @else {
-      <div class="create-game-overlay">
-        <mat-icon class="create-icon">add_circle</mat-icon>
-        <span class="create-text">Créer une partie</span>
-      </div>
-    }
-  </div>
+        } @else {
+        <div class="create-game-overlay">
+            <mat-icon class="create-icon">add_circle</mat-icon>
+            <span class="create-text">Créer une partie</span>
+        </div>
+        }
+    </div>
 </div>

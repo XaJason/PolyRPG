@@ -2,32 +2,47 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { MapObject, Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
+
+export interface ExtendedMapObject extends MapObject {
+    coordinate: Coordinate;
+}
 
 @Injectable()
 export class GameMapValidationService {
     /**Error messages in French because they're used directly in the frontend */
     static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
     static readonly errorMapNotConnected = 'Toutes les tuiles accessibles devraient être connectées entre elles.';
-    static readonly errorInvalidSpawnPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
+    static readonly errorInvalidStartPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
     private readonly minimalLandTileRatio = 0.5;
 
     static getRatioError(ratio: number): string {
         return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
     }
 
-    static getSpawnPointsCountError(count: number): string {
+    static getStartPointsCountError(count: number): string {
         return 'Les ' + count + ' points de départ devraient être placés.';
+    }
+
+    static getGameMapSizeError(expectedSize: number): string {
+        return 'La taille de la carte devrait être de ' + expectedSize + 'x' + expectedSize + '.';
     }
 
     validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
         const messages: string[] = [];
+        const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
             messages.push(GameMapValidationService.errorDescriptionInvalid);
+        }
+
+        if (!this.isGameMapSizeValid(gameMap.mapSize, gameMap.tiles)) {
+            messages.push(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[gameMap.mapSize].size));
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
@@ -38,12 +53,12 @@ export class GameMapValidationService {
             messages.push(GameMapValidationService.errorMapNotConnected);
         }
 
-        if (!this.isSpawnPointsCountValid(gameMap.startPoints, gameMap.mapSize)) {
-            messages.push(GameMapValidationService.getSpawnPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
+        if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
+            messages.push(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
-        if (!this.areSpawnPointsPlacementValid(gameMap.startPoints, gameMap.tiles)) {
-            messages.push(GameMapValidationService.errorInvalidSpawnPointPlacement);
+        if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
+            messages.push(GameMapValidationService.errorInvalidStartPointPlacement);
         }
         return messages.length > 0
             ? ({
@@ -52,18 +67,41 @@ export class GameMapValidationService {
               } as ErrorSchema)
             : null;
     }
+
+    parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
+        const mapObjects: ExtendedMapObject[] = [];
+
+        gameMap.forEach((row, y) => {
+            row.forEach((tile, x) => {
+                if (!tile.object) return;
+
+                mapObjects.push({
+                    ...tile.object,
+                    coordinate: { x, y },
+                });
+            });
+        });
+
+        return mapObjects;
+    }
+
     isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
-    isGameMapSurfaceRatioValid(gameMap: TileType[][]): boolean {
+    isGameMapSizeValid(mapSize: MapSize, gameMap: Tile[][]): boolean {
+        const expectedSize = MAP_SIZES_INFOS[mapSize].size;
+        return gameMap.length === expectedSize && gameMap.every((row) => row.length === expectedSize);
+    }
+
+    isGameMapSurfaceRatioValid(gameMap: Tile[][]): boolean {
         let totalTileCount = 0;
         let landTileCount = 0;
         for (const row of gameMap) {
             for (const tile of row) {
                 ++totalTileCount;
-                if (this.isLandTile(tile)) {
+                if (this.isLandTile(tile.terrainType)) {
                     ++landTileCount;
                 }
             }
@@ -71,53 +109,52 @@ export class GameMapValidationService {
         return landTileCount / totalTileCount > this.minimalLandTileRatio;
     }
 
-    isLandTile(tile: TileType): boolean {
-        return tile === TileType.Ground || tile === TileType.Ice || tile === TileType.Water;
+    isLandTile(tile: MapTerrainType): boolean {
+        return tile === MapTerrainType.Ground || tile === MapTerrainType.Ice || tile === MapTerrainType.Water;
     }
 
-    isSpawnPointsCountValid(spawnPoints: Coordinate[], mapSize: MapSize): boolean {
-        const spawnPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
+    isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
+        const startPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
-        const uniqueSpawnPointKeys = new Set<string>();
+        const uniqueStartPointKeys = new Set<string>();
 
-        for (const spawnPoint of spawnPoints) {
-            uniqueSpawnPointKeys.add(`${spawnPoint.x},${spawnPoint.y}`);
-        }
+        mapTileObjects.forEach((object) => {
+            if (object.type !== MapObjectType.StartPoint) return;
+            uniqueStartPointKeys.add(`${object.coordinate.x},${object.coordinate.y}`);
+        });
 
-        return uniqueSpawnPointKeys.size === spawnPointsCount && spawnPoints.length === spawnPointsCount;
+        return uniqueStartPointKeys.size === startPointsCount;
     }
 
-    areSpawnPointsPlacementValid(spawnPoints: Coordinate[], gameMap: TileType[][]): boolean {
-        for (const spawnPoint of spawnPoints) {
-            const isSpawnPointInMap = this.isCoordinateInMap(gameMap, spawnPoint);
-            if (!isSpawnPointInMap) {
-                return false;
-            }
-            const spawnPointTileType = gameMap[spawnPoint.y][spawnPoint.x];
-            if (!this.isLandTile(spawnPointTileType)) {
+    areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
+        for (const object of mapTileObjects) {
+            if (object.type !== MapObjectType.StartPoint) continue;
+
+            const startPointMapTerrainType = gameMap[object.coordinate.y][object.coordinate.x];
+            if (!this.isLandTile(startPointMapTerrainType.terrainType)) {
                 return false;
             }
         }
         return true;
     }
 
-    isCoordinateInMap(gameMap: TileType[][], coordinate: Coordinate): boolean {
+    isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
         const { x, y } = coordinate;
         return Number.isInteger(x) && Number.isInteger(y) && y >= 0 && y < gameMap.length && x >= 0 && x < gameMap[y].length;
     }
 
-    isPassableTile(tile: TileType): boolean {
-        return tile !== TileType.Wall;
+    isPassableTile(tile: MapTerrainType): boolean {
+        return tile !== MapTerrainType.Wall;
     }
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
-    isGameMapConnected(gameMap: TileType[][]): boolean {
+    isGameMapConnected(gameMap: Tile[][]): boolean {
         let firstPassableTile: Coordinate | null = null;
         let totalPassableTileCount = 0;
 
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
-                if (this.isPassableTile(gameMap[row][col])) {
+                if (this.isPassableTile(gameMap[row][col].terrainType)) {
                     if (!firstPassableTile) {
                         firstPassableTile = { x: col, y: row };
                     }
@@ -151,7 +188,7 @@ export class GameMapValidationService {
                 const newCol = current.x + direction.col;
 
                 if (this.isCoordinateInMap(gameMap, { x: newCol, y: newRow })) {
-                    if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol])) {
+                    if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol].terrainType)) {
                         visited[newRow][newCol] = true;
                         stack.push({ x: newCol, y: newRow });
                     }

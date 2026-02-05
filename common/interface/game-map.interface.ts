@@ -1,72 +1,58 @@
-import { Coordinate } from './coordinate.interface';
+import { Tile } from './tile.interface';
 
 export interface GameMapCreationCall {
     name: string;
     description: string;
     mapSize: string;
     gameType: string;
-    tiles: number[][];
-    startPoints: Coordinate[];
-    flags?: Coordinate[];
-    healthSanctuaries?: Coordinate[];
-    combatSanctuaries?: Coordinate[];
+    tiles: Tile[][];
 }
 
 export interface GameMapTemplate {
+    readonly mapSize: string;
+    readonly gameType: string;
+    readonly tiles: Tile[][];
+}
+
+export interface GameMapInfo {
+    readonly id: string;
+    name: string;
+    description: string;
     mapSize: string;
     gameType: string;
-    tiles: number[][];
+    isVisible: boolean;
+    lastModified?: Date;
 }
 
 export interface GameMap {
     id: string;
     name: string;
     description: string;
-    mapSize: string;
-    gameType: string;
-    isVisible: boolean;
-    tiles: number[][];
-    startPoints: Coordinate[];
-    flags?: Coordinate[];
-    healthSanctuaries?: Coordinate[];
-    combatSanctuaries?: Coordinate[];
+    readonly mapSize: string;
+    readonly gameType: string;
+    readonly isVisible: boolean;
+    tiles: Tile[][];
     lastModified?: Date;
     previewImage?: string;
 }
 
 export interface GameMapUpdateCall {
-    id: string;
+    readonly id: string;
     name: string;
     description: string;
-    isVisible?: boolean;
-    tiles?: number[][];
-    startPoints?: Coordinate[];
-    flags?: Coordinate[];
-    healthSanctuaries?: Coordinate[];
-    combatSanctuaries?: Coordinate[];
-}
-
-export interface GameMapInfo {
-    id: string;
-    name: string;
-    description: string;
-    mapSize: string;
-    gameType: string;
-    isVisible: boolean;
-    lastModified?: Date;
+    tiles?: Tile[][];
 }
 
 export interface GameMapPreviewCall {
     previewImage: string;
 }
 
-export interface GameMapPreviewResponse {
-    id: string;
-    previewImage: string;
+export interface GameMapPreviewResponse extends GameMapPreviewCall {
+    readonly id: string;
 }
 
 export interface GameMapCreationResponse {
-    id: string;
+    readonly id: string;
 }
 
 export interface GameMapChangeVisibilityCall {

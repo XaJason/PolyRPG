@@ -32,7 +32,7 @@
             <div class="card column">
                 <div class="title">TERRAIN</div>
                 <div class="content grid">
-                    @for (tile of editorService.getTerrainTiles(); track tile.type) { @if(tile.type !== defaultTileType) {
+                    @for (tile of editorService.getTerrainTiles(); track tile.type) { @if(tile.type !== defaultMapTerrainType) {
                     <app-editor-tool-button
                         [tile]="tile"
                         [isActive]="editorService.getToolBox().getTerrainToolActive(tile.type)"

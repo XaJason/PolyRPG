@@ -1,26 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { GameService } from './game.service';
+import { GameMapService } from './game-map.service';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 
 describe('GameService', () => {
-    let service: GameService;
+    let service: GameMapService;
     let httpMock: HttpTestingController;
     const apiUrl = `${environment.serverUrl}/game-map`;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [
-                GameService,
-                provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+            providers: [GameMapService, provideHttpClient(), provideHttpClientTesting()],
         });
-        service = TestBed.inject(GameService);
+        service = TestBed.inject(GameMapService);
         httpMock = TestBed.inject(HttpTestingController);
     });
 
@@ -30,17 +26,17 @@ describe('GameService', () => {
 
     it('should return list of GameMapInfo on GET /game-map', () => {
         const mockGames: GameMapInfo[] = [
-            { 
-                id: '1', 
-                name: 'Game 1', 
+            {
+                id: '1',
+                name: 'Game 1',
                 description: 'Test game',
                 mapSize: MapSize.Size10X10,
                 gameType: GameType.Classic,
-                isVisible: true, 
+                isVisible: true,
             },
         ];
 
-        service.getAllGames().subscribe(games => {
+        service.getAllGameMaps().subscribe((games) => {
             expect(games).toEqual(mockGames);
         });
 
@@ -52,7 +48,7 @@ describe('GameService', () => {
     it('should get game map by id', () => {
         const mockMap: GameMap = { id: '1', name: 'Test' } as GameMap;
 
-        service.getGameMap('1').subscribe(map => {
+        service.getGameMap('1').subscribe((map) => {
             expect(map).toEqual(mockMap);
         });
 
@@ -61,8 +57,8 @@ describe('GameService', () => {
         req.flush(mockMap);
     });
 
-    it('should delete game', () => {
-        service.deleteGame('1').subscribe();
+    it('should delete game map', () => {
+        service.deleteGameMap('1').subscribe();
 
         const req = httpMock.expectOne(`${apiUrl}/1`);
         expect(req.request.method).toBe('DELETE');

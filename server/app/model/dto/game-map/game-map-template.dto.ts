@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsEnum } from 'class-validator';
+import { IsArray, IsEnum, ValidateNested } from 'class-validator';
 import { GameMapTemplate } from '@common/interface/game-map.interface';
-import { IsTileMatrix } from '@app/model/validator/is-tile-matrix.validator';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import { GameType } from '@common/enum/game-type.enum';
+import { Tile } from '@common/interface/tile.interface';
+import { TileRowDto } from '@app/model/dto/tile/tile.dto';
 
 export class GameMapTemplateDto implements GameMapTemplate {
     @ApiProperty()
@@ -21,6 +21,7 @@ export class GameMapTemplateDto implements GameMapTemplate {
     @ApiProperty()
     @Expose()
     @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
-    @IsTileMatrix({ message: 'La matrice de tuiles est invalide.' })
-    tiles: TileType[][];
+    @ValidateNested({ each: true })
+    @Type(() => TileRowDto)
+    tiles: Tile[][];
 }

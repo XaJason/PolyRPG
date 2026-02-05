@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
 import { EditorService } from '@app/services/editor.service';
+import { GameMapService } from '@app/services/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -14,6 +15,7 @@ const MAP_SIZE_PARAM = 'mapSize';
 
 export const editorPageResolver: ResolveFn<GameMap | RedirectCommand> = (route: ActivatedRouteSnapshot) => {
     const editorService = inject(EditorService);
+    const gameMapService = inject(GameMapService);
     const router = inject(Router);
 
     const redirectToAdmin = () => new RedirectCommand(router.createUrlTree(['/', RoutePath.Admin]));
@@ -24,11 +26,11 @@ export const editorPageResolver: ResolveFn<GameMap | RedirectCommand> = (route: 
 
     if (mapId !== null) {
         // Use of 'of' was recommended by AI to simplify the propagation of the observable.
-        return editorService.fetchExistingGameMap(mapId).pipe(catchError(() => of(redirectToAdmin())));
+        return gameMapService.getGameMap(mapId).pipe(catchError(() => of(redirectToAdmin())));
     } else if (gameType !== null && mapSize !== null) {
         editorService.setCreatingNewMap(true);
 
-        return editorService.fetchTemplateGameMap(gameType, mapSize).pipe(catchError(() => of(redirectToAdmin())));
+        return gameMapService.getTemplateGameMap(gameType, mapSize).pipe(catchError(() => of(redirectToAdmin())));
     }
 
     return redirectToAdmin();
