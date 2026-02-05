@@ -1,5 +1,5 @@
-import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 export interface Tile {
     textureUrl: string;
@@ -8,13 +8,13 @@ export interface Tile {
 }
 
 export interface TerrainTile extends Tile {
-    type: TileType;
-    alternateType?: TileType;
+    type: MapTerrainType;
+    alternateType?: MapTerrainType;
     alternateTextureUrl?: string;
 }
 
 export interface ObjectTile extends Tile {
-    type: ObjectToolType;
+    type: MapTileObjectType;
     maxInstances: number;
     tileSize: number;
 }

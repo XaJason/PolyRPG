@@ -49,7 +49,7 @@ export class EditorPageComponent implements OnInit {
 
     @ViewChild(EditorTileAreaComponent) tileArea!: EditorTileAreaComponent;
 
-    protected defaultTileType = DEFAULT_TILE_TYPE;
+    protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
 
     protected nameInputMaxLength = NAME_MAX_LENGTH;
     protected descriptionInputMaxLength = DESCRIPTION_MAX_LENGTH;
@@ -84,7 +84,7 @@ export class EditorPageComponent implements OnInit {
         this.snackBar.dismiss();
 
         if (this.editorService.isInputValid()) {
-            this.editorService.saveMap(this.mapNameInput(), this.mapDescriptionInput(), this.tileArea.createMapPreviewImage()).subscribe({
+            this.editorService.saveMap(this.tileArea.createMapPreviewImage()).subscribe({
                 next: () => {
                     this.goToAdmin();
                 },

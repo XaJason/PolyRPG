@@ -1,13 +1,14 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { Tile } from '@common/interface/tile.interface';
 import { fromEvent } from 'rxjs/internal/observable/fromEvent';
 
 @Component({
@@ -32,9 +33,12 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     private previousTile: Coordinate | null = null;
 
+    private terrainTiles: TerrainTile[] | null = null;
+    private objectTiles: ObjectTile[] | null = null;
+
     // Textures
-    private terrainTextures: Map<TileType, HTMLImageElement> = new Map();
-    private objectTextures: Map<ObjectToolType, HTMLImageElement> = new Map();
+    private terrainTextures: Map<MapTerrainType, HTMLImageElement> = new Map();
+    private objectTextures: Map<MapTileObjectType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
 
     ngAfterViewInit(): void {
@@ -55,19 +59,26 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.destroyTextures();
     }
 
+    private getTerrainTiles(): TerrainTile[] {
+        if (!this.terrainTiles) this.terrainTiles = this.editorService.getTerrainTiles();
+        return this.terrainTiles;
+    }
+
+    private getObjectTiles(): ObjectTile[] {
+        if (!this.objectTiles) this.objectTiles = this.editorService.getObjectTiles();
+        return this.objectTiles;
+    }
+
     private destroyTextures() {
         this.terrainTextures.forEach((texture) => texture.remove());
         this.objectTextures.forEach((texture) => texture.remove());
     }
 
     private async loadTextures(): Promise<void> {
-        const terrainTiles = this.editorService.getTerrainTiles();
-        const objectTiles = this.editorService.getObjectTiles();
-
         const loadPromises: Promise<void>[] = [];
 
         loadPromises.push(
-            ...terrainTiles.map(
+            ...this.getTerrainTiles().map(
                 (tile: TerrainTile) =>
                     new Promise<void>((resolve) => {
                         const image = new Image();
@@ -82,7 +93,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         );
 
         loadPromises.push(
-            ...terrainTiles
+            ...this.getTerrainTiles()
                 .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
                 .map(
                     (tile: TerrainTile) =>
@@ -99,7 +110,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         );
 
         loadPromises.push(
-            ...objectTiles.map(
+            ...this.getObjectTiles().map(
                 (tile) =>
                     new Promise<void>((resolve) => {
                         const image = new Image();
@@ -150,48 +161,48 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private drawCanvas(gameMap: GameMap): void {
         if (!this.context || !this.texturesLoaded) return;
 
-        this.drawTerrain(gameMap);
-        this.drawObjects(gameMap);
+        this.drawTerrain(gameMap.tiles);
+        this.drawObjects(gameMap.tiles);
     }
 
-    private drawTerrain(gameMap: GameMap): void {
-        const tiles: number[][] = gameMap.tiles;
+    private drawTerrain(tiles: Tile[][]): void {
+        tiles.forEach((row, y) => {
+            row.forEach((tile, x) => {
+                const tileType: MapTerrainType = tile.terrainType;
+                const texture = this.terrainTextures.get(tileType);
 
-        for (let i = 0; i < tiles.length; i++) {
-            for (let j = 0; j < tiles[0].length; j++) {
-                const tile: TileType = tiles[i][j];
-                const texture = this.terrainTextures.get(tile);
-
-                if (this.context === null || texture === undefined) continue;
+                if (this.context === null || texture === undefined) return;
 
                 this.context.drawImage(
                     texture,
-                    Math.floor(j * this.tilePixelDimension),
-                    Math.floor(i * this.tilePixelDimension),
+                    Math.floor(x * this.tilePixelDimension),
+                    Math.floor(y * this.tilePixelDimension),
                     Math.ceil(this.tilePixelDimension),
                     Math.ceil(this.tilePixelDimension),
                 );
-            }
-        }
+            });
+        });
     }
 
-    private drawObjects(map: GameMap): void {
-        this.drawObject(map.startPoints, this.objectTextures.get(ObjectToolType.StartingPoint));
-    }
+    private drawObjects(tiles: Tile[][]): void {
+        tiles.forEach((row, y) => {
+            row.forEach((tile, x) => {
+                if (!tile.object) return;
+                const type = tile.object.type;
+                const texture = this.objectTextures.get(type);
+                const tileSize = this.getObjectTiles().find((objTile) => objTile.type === type)?.tileSize || 1;
 
-    private drawObject(objects: Coordinate[], texture: HTMLImageElement | undefined, tileSize: number = 1) {
-        if (texture === undefined) return;
+                if (texture === undefined) return;
+                if (this.context === null) return;
 
-        objects.forEach((object) => {
-            if (this.context === null) return;
-
-            this.context.drawImage(
-                texture,
-                Math.floor(object.x * this.tilePixelDimension),
-                Math.floor(object.y * this.tilePixelDimension),
-                Math.ceil(this.tilePixelDimension * tileSize),
-                Math.ceil(this.tilePixelDimension * tileSize),
-            );
+                this.context.drawImage(
+                    texture,
+                    Math.floor(x * this.tilePixelDimension),
+                    Math.floor(y * this.tilePixelDimension),
+                    Math.ceil(this.tilePixelDimension * tileSize),
+                    Math.ceil(this.tilePixelDimension * tileSize),
+                );
+            });
         });
     }
 

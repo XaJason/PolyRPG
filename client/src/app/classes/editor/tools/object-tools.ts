@@ -1,8 +1,8 @@
 import { signal, WritableSignal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
-import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
+import { MapTileObjectType } from '@common/enum/map-object-type.enums';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable, Subscription } from 'rxjs';
@@ -30,51 +30,51 @@ export abstract class ObjectTool extends EditorTool {
         if (this.remainingObjectsCount() <= 0) return ToolResult.IMPOSSIBLE;
         if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.IMPOSSIBLE;
 
-        const objects = this.getObjectCoordinates(map);
-        objects.push(point);
-
-        this.setObjectCoordinates(map, objects);
+        this.setObjectCoordinates(map, point);
         return ToolResult.OK;
     }
 
     removeTile(map: GameMap, point: Coordinate): ToolResult {
-        const overlappingIndex = this.findObjectWithin(map, point, point);
+        if (!this.containsObjectWithin(map, point, point)) return ToolResult.UNCHANGED;
 
-        if (overlappingIndex === -1) {
-            return ToolResult.UNCHANGED;
-        } else {
-            const clearedObjects = this.getObjectCoordinates(map);
-            clearedObjects.splice(overlappingIndex, 1);
-
-            this.setObjectCoordinates(map, clearedObjects);
-            return ToolResult.OK;
-        }
+        this.removeObjectCoordinates(map, point);
+        return ToolResult.OK;
     }
 
-    protected abstract getObjectCoordinates(map: GameMap): Coordinate[];
-    protected abstract setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap;
+    protected abstract setObjectCoordinates(map: GameMap, point: Coordinate): GameMap;
+    protected abstract removeObjectCoordinates(map: GameMap, point: Coordinate): GameMap;
 
     containsObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): boolean {
-        return this.findObjectWithin(map, startPoint, endPoint) !== -1;
-    }
-
-    private findObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): number {
         for (let i = startPoint.x - this.getTileSize() + 1; i <= endPoint.x; i++) {
             for (let j = startPoint.y - this.getTileSize() + 1; j <= endPoint.y; j++) {
-                const index = this.getIndexOf(map, { x: i, y: j });
-                if (index !== -1) return index;
+                const object = map.tiles[j][i].object;
+
+                if (!object) continue;
+                if (object.type !== this.getType()) continue;
+
+                return true;
             }
         }
 
-        return -1;
+        return false;
     }
 
-    protected getIndexOf(map: GameMap, point: Coordinate): number {
-        return this.getObjectCoordinates(map).findIndex((coord) => coord.x === point.x && coord.y === point.y);
+    getObjectCount(map: GameMap): number {
+        let count = 0;
+        map.tiles.forEach((row) => {
+            row.forEach((tile) => {
+                if (!tile.object) return;
+                if (tile.object.type !== this.getType()) return;
+                if (tile.object.origin) return; // Only count the origin tile of multi-tile objects
+
+                count++;
+            });
+        });
+        return count;
     }
 
     private recalculateRemainingCount(map: GameMap): void {
-        const placedCount = this.getObjectCoordinates(map).length;
+        const placedCount = this.getObjectCount(map);
         this.remainingObjects.set(this.objectTile.maxInstances - placedCount);
     }
 
@@ -82,18 +82,19 @@ export abstract class ObjectTool extends EditorTool {
         return this.objectTile.tileSize;
     }
 
-    getType(): ObjectToolType {
+    getType(): MapTileObjectType {
         return this.objectTile.type;
     }
 }
 
 export class StartingPointTool extends ObjectTool {
-    protected getObjectCoordinates(map: GameMap): Coordinate[] {
-        return map.startPoints;
+    protected setObjectCoordinates(map: GameMap, point: Coordinate): GameMap {
+        map.tiles[point.y][point.x].object = { type: this.getType() };
+        return map;
     }
 
-    protected setObjectCoordinates(map: GameMap, objects: Coordinate[]): GameMap {
-        map.startPoints = objects;
+    protected removeObjectCoordinates(map: GameMap, point: Coordinate): GameMap {
+        map.tiles[point.y][point.x].object = undefined;
         return map;
     }
 }

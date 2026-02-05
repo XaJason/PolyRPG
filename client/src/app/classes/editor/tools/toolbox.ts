@@ -1,12 +1,12 @@
 import { Signal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
-import { ObjectTool, StartingPointTool } from '@app/classes/editor/tools/object-tools';
+import { ObjectTool, StartingPointTool as StartPointTool } from '@app/classes/editor/tools/object-tools';
 import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terrain-tools';
-import { ObjectToolType } from '@app/enums/editor/object-tool-type.enum';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
@@ -21,7 +21,7 @@ export class ToolBox {
         terrainTiles: TerrainTile[],
         objectTiles: ObjectTile[],
         gameMap$: Observable<GameMap>,
-        private defaultTerrain: TileType = TileType.Ground,
+        private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
         this.initializeTerrainTools(terrainTiles);
         this.initializeObjectTools(objectTiles, gameMap$);
@@ -41,8 +41,8 @@ export class ToolBox {
             let tool: ObjectTool;
 
             switch (tile.type) {
-                case ObjectToolType.StartingPoint:
-                    tool = new StartingPointTool(tile, gameMap$);
+                case MapTileObjectType.StartPoint:
+                    tool = new StartPointTool(tile, gameMap$);
                     break;
                 default:
                     continue;
@@ -103,7 +103,7 @@ export class ToolBox {
 
         for (let i = point.x; i < point.x + activeObjectTool.getTileSize(); i++) {
             for (let j = point.y; j < point.y + activeObjectTool.getTileSize(); j++) {
-                if (map.tiles[j][i] !== this.defaultTerrain) return false;
+                if (map.tiles[j][i].terrainType !== this.defaultTerrain) return false;
             }
         }
 
@@ -120,9 +120,9 @@ export class ToolBox {
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {
-        if (map.tiles[point.y][point.x] === this.defaultTerrain) return ToolResult.UNCHANGED;
+        if (map.tiles[point.y][point.x].terrainType === this.defaultTerrain) return ToolResult.UNCHANGED;
 
-        map.tiles[point.y][point.x] = this.defaultTerrain;
+        map.tiles[point.y][point.x].terrainType = this.defaultTerrain;
 
         return ToolResult.OK;
     }
@@ -151,7 +151,7 @@ export class ToolBox {
         return false;
     }
 
-    setActiveTerrainTool(tileType: TileType) {
+    setActiveTerrainTool(tileType: MapTerrainType) {
         const tool = this.terrainTools.find((type) => type.getType() === tileType);
         if (!tool) return;
 
@@ -161,7 +161,7 @@ export class ToolBox {
         this.activeTool = tool;
     }
 
-    setActiveObjectTool(objectType: ObjectToolType) {
+    setActiveObjectTool(objectType: MapTileObjectType) {
         const tool = this.objectTools.find((type) => type.getType() === objectType);
         if (!tool) return;
 
@@ -179,15 +179,15 @@ export class ToolBox {
         return this.objectTools;
     }
 
-    getTerrainToolActive(tileType: TileType): Signal<boolean> | undefined {
+    getTerrainToolActive(tileType: MapTerrainType): Signal<boolean> | undefined {
         return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
 
-    getObjectToolActive(objectType: ObjectToolType): Signal<boolean> | undefined {
+    getObjectToolActive(objectType: MapTileObjectType): Signal<boolean> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.isActive();
     }
 
-    getObjectToolRemainingCount(objectType: ObjectToolType): Signal<number> | undefined {
+    getObjectToolRemainingCount(objectType: MapTileObjectType): Signal<number> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
     }
 }

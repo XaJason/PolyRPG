@@ -1,4 +1,3 @@
 export enum MapTileObjectType {
-    Occupied = 0,
-    StartPoint = 1,
+    StartPoint = 0,
 }
