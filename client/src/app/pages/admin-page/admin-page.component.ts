@@ -9,7 +9,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
+import { AdminGameCardComponent, DeleteAction } from '@app/components/admin-game-card/admin-game-card.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 
@@ -17,7 +17,6 @@ import { GameModalComponent } from '@app/components/game-modal/game-modal.compon
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
-    standalone: true,
     imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
@@ -88,12 +87,19 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.gameService.fetchImages(this.games, this.gameImages);
     }
 
-    requestDelete(id: string): void {
-        this.pendingDeleteId = id;
-    }
-
-    cancelDelete(): void {
-        this.pendingDeleteId = '';
+    // AI use declaration. This management was suggested by claude
+    handleDeleteAction(event: { action: DeleteAction; id: string }): void {
+        switch (event.action) {
+            case 'request':
+                this.pendingDeleteId = event.id;
+                break;
+            case 'cancel':
+                this.pendingDeleteId = '';
+                break;
+            case 'confirm':
+                this.confirmDelete(event.id);
+                break;
+        }
     }
 
     confirmDelete(id: string): void {

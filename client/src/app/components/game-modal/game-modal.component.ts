@@ -13,7 +13,6 @@ export interface GameSelection {
     selector: 'app-game-modal',
     templateUrl: './game-modal.component.html',
     styleUrls: ['./game-modal.component.scss'],
-    standalone: true,
     imports: [CommonModule, MatIconModule],
 })
 export class GameModalComponent {

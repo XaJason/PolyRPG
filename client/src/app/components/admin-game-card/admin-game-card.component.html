@@ -9,7 +9,6 @@
                     <span>{{ game.isVisible ? 'Visible' : 'Caché' }}</span>
                 </button>
             </div>
-
             <div class="content-body">
                 @if (!isPendingDelete && isHovered) {
                 <div class="game-description">
@@ -17,7 +16,6 @@
                 </div>
                 }
             </div>
-
             <div class="info-pills">
                 <div class="info-pill">
                     <mat-icon>grid_on</mat-icon>
@@ -32,21 +30,18 @@
                     <span>{{ game.lastModified | date: 'mediumDate' }}</span>
                 </div>
             </div>
-
             <div class="action-bar">
-                <button class="action-button delete-btn icon-only" [class.active]="isPendingDelete" (click)="onRequestDelete()">
+                <button class="action-button delete-btn icon-only" [class.active]="isPendingDelete" (click)="onDeleteAction('request')">
                     <mat-icon>delete</mat-icon>
                 </button>
-
                 @if (isPendingDelete) {
-                <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onCancelDelete()">
+                <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onDeleteAction('cancel')">
                     <mat-icon>close</mat-icon>
                 </button>
-                <button class="action-button confirm-btn icon-only" matTooltip="Confirmer la suppression" (click)="onConfirmDelete()">
+                <button class="action-button confirm-btn icon-only" matTooltip="Confirmer la suppression" (click)="onDeleteAction('confirm')">
                     <mat-icon>check</mat-icon>
                 </button>
                 }
-
                 <button class="action-button edit-btn" (click)="onEdit()">
                     <mat-icon>edit</mat-icon>
                     <span>Modifier</span>
