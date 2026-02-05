@@ -2,14 +2,14 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { MapTileObject, Tile } from '@common/interface/tile.interface';
+import { MapObject, Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
 
-export interface ExtendedMapTileObject extends MapTileObject {
+export interface ExtendedMapObject extends MapObject {
     coordinate: Coordinate;
 }
 
@@ -68,8 +68,8 @@ export class GameMapValidationService {
             : null;
     }
 
-    parseGameMapObjects(gameMap: Tile[][]): ExtendedMapTileObject[] {
-        const mapObjects: ExtendedMapTileObject[] = [];
+    parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
+        const mapObjects: ExtendedMapObject[] = [];
 
         gameMap.forEach((row, y) => {
             row.forEach((tile, x) => {
@@ -113,22 +113,22 @@ export class GameMapValidationService {
         return tile === MapTerrainType.Ground || tile === MapTerrainType.Ice || tile === MapTerrainType.Water;
     }
 
-    isStartPointsCountValid(mapTileObjects: ExtendedMapTileObject[], mapSize: MapSize): boolean {
+    isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
         const startPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartPointKeys = new Set<string>();
 
         mapTileObjects.forEach((object) => {
-            if (object.type !== MapTileObjectType.StartPoint) return;
+            if (object.type !== MapObjectType.StartPoint) return;
             uniqueStartPointKeys.add(`${object.coordinate.x},${object.coordinate.y}`);
         });
 
         return uniqueStartPointKeys.size === startPointsCount;
     }
 
-    areStartPointsPlacementValid(mapTileObjects: ExtendedMapTileObject[], gameMap: Tile[][]): boolean {
+    areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
         for (const object of mapTileObjects) {
-            if (object.type !== MapTileObjectType.StartPoint) continue;
+            if (object.type !== MapObjectType.StartPoint) continue;
 
             const startPointMapTerrainType = gameMap[object.coordinate.y][object.coordinate.x];
             if (!this.isLandTile(startPointMapTerrainType.terrainType)) {

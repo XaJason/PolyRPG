@@ -1,3 +1,3 @@
-export enum MapTileObjectType {
+export enum MapObjectType {
     StartPoint = 0,
 }

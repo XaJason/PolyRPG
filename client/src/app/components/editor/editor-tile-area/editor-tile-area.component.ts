@@ -4,7 +4,7 @@ import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -38,7 +38,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     // Textures
     private terrainTextures: Map<MapTerrainType, HTMLImageElement> = new Map();
-    private objectTextures: Map<MapTileObjectType, HTMLImageElement> = new Map();
+    private objectTextures: Map<MapObjectType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
 
     ngAfterViewInit(): void {

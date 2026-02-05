@@ -2,7 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable, Subscription } from 'rxjs';
@@ -82,7 +82,7 @@ export abstract class ObjectTool extends EditorTool {
         return this.objectTile.tileSize;
     }
 
-    getType(): MapTileObjectType {
+    getType(): MapObjectType {
         return this.objectTile.type;
     }
 }

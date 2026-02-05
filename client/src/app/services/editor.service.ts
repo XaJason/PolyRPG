@@ -11,7 +11,7 @@ import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
 import { GameMapService } from '@app/services/game-map.service';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const TERRAIN_TILES: TerrainTile[] = [
     {
@@ -104,7 +104,7 @@ export class EditorService {
             description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
             maxInstances: this.mapConfig.maxStartPoints,
             tileSize: 1,
-            type: MapTileObjectType.StartPoint,
+            type: MapObjectType.StartPoint,
         });
     }
 

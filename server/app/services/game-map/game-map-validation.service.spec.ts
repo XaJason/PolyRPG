@@ -19,9 +19,9 @@ import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { ExtendedMapTileObject, GameMapValidationService } from './game-map-validation.service';
+import { ExtendedMapObject, GameMapValidationService } from './game-map-validation.service';
 import { Tile } from '@common/interface/tile.interface';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const MINIMAL_LAND_TILE_RATIO = 0.5;
 
@@ -138,7 +138,7 @@ const NON_INTEGER_COORDINATES: Coordinate[] = [
     { x: 0.67, y: 0.69 },
 ];
 
-const injectMapTileObject = (map: Tile[][], coordinates: Coordinate[], mapObjectType: MapTileObjectType): Tile[][] => {
+const injectMapObject = (map: Tile[][], coordinates: Coordinate[], mapObjectType: MapObjectType): Tile[][] => {
     for (const coordinate of coordinates) {
         if (coordinate.y < 0 || coordinate.y >= map.length || coordinate.x < 0 || coordinate.x >= map[0].length) continue;
         if (map[coordinate.y][coordinate.x].object) continue;
@@ -149,7 +149,7 @@ const injectMapTileObject = (map: Tile[][], coordinates: Coordinate[], mapObject
     return map;
 };
 
-const generateMapTileObject = (coordinate: Coordinate[], mapObjectType: MapTileObjectType): ExtendedMapTileObject[] => {
+const generateMapObject = (coordinate: Coordinate[], mapObjectType: MapObjectType): ExtendedMapObject[] => {
     return coordinate.map((coord) => ({
         type: mapObjectType,
         coordinate: coord,
@@ -169,7 +169,7 @@ describe('GameMapValidationService', () => {
                 description: 'Valid Description',
                 mapSize: MapSize.Size10X10,
                 gameType: GameType.Classic,
-                tiles: injectMapTileObject(GROUND_MAP, VALID_COORDINATES, MapTileObjectType.StartPoint),
+                tiles: injectMapObject(GROUND_MAP, VALID_COORDINATES, MapObjectType.StartPoint),
             };
         });
 
@@ -282,26 +282,20 @@ describe('GameMapValidationService', () => {
     describe('isstartPointsCountValid', () => {
         it('should return true if the number of start points is correct', () => {
             expect(
-                gameMapValidationService.isStartPointsCountValid(
-                    generateMapTileObject(VALID_COORDINATES, MapTileObjectType.StartPoint),
-                    MapSize.Size10X10,
-                ),
+                gameMapValidationService.isStartPointsCountValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), MapSize.Size10X10),
             ).toBe(true);
         });
 
         it('should return false if there are still start points to be placed', () => {
             expect(
-                gameMapValidationService.isStartPointsCountValid(
-                    generateMapTileObject(VALID_COORDINATES, MapTileObjectType.StartPoint),
-                    MapSize.Size15X15,
-                ),
+                gameMapValidationService.isStartPointsCountValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), MapSize.Size15X15),
             ).toBe(false);
         });
 
         it('should return false if there are duplicate start points', () => {
             expect(
                 gameMapValidationService.isStartPointsCountValid(
-                    generateMapTileObject(DUPLICATE_COORDINATES, MapTileObjectType.StartPoint),
+                    generateMapObject(DUPLICATE_COORDINATES, MapObjectType.StartPoint),
                     MapSize.Size10X10,
                 ),
             ).toBe(false);
@@ -311,19 +305,13 @@ describe('GameMapValidationService', () => {
     describe('arestartPointsPlacementValid', () => {
         it('should return true if all start points are on terrain', () => {
             expect(
-                gameMapValidationService.areStartPointsPlacementValid(
-                    generateMapTileObject(VALID_COORDINATES, MapTileObjectType.StartPoint),
-                    GROUND_MAP,
-                ),
+                gameMapValidationService.areStartPointsPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), GROUND_MAP),
             ).toBe(true);
         });
 
         it('should return false if a start point is not on terrain', () => {
             expect(
-                gameMapValidationService.areStartPointsPlacementValid(
-                    generateMapTileObject(VALID_COORDINATES, MapTileObjectType.StartPoint),
-                    WALL_MAP,
-                ),
+                gameMapValidationService.areStartPointsPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), WALL_MAP),
             ).toBe(false);
         });
     });

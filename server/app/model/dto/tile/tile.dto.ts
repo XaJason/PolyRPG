@@ -1,17 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, ValidateNested } from 'class-validator';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
-import { Tile, MapTileObject } from '@common/interface/tile.interface';
+import { Tile, MapObject } from '@common/interface/tile.interface';
 import { Expose, Type } from 'class-transformer';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
-export class MapTileObjectDto implements MapTileObject {
+export class MapTileObjectDto implements MapObject {
     @ApiProperty()
     @IsNotEmpty({ message: "Le type d'objet de carte ne doit pas être vide." })
-    @IsEnum(MapTileObjectType, { message: `Le type d'objet de carte doit être une valeur valide de ${Object.values(MapTileObjectType).join(', ')}.` })
+    @IsEnum(MapObjectType, { message: `Le type d'objet de carte doit être une valeur valide de ${Object.values(MapObjectType).join(', ')}.` })
     @Expose()
-    type: MapTileObjectType;
+    type: MapObjectType;
 
     @ApiProperty({ required: false })
     @IsOptional()

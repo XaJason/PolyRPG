@@ -36,13 +36,13 @@ import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import mongoose from 'mongoose';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 
 const getFakeCreateGameMapDto = (): CreateGameMapDto => {
     const gameType: GameType = getRandomGameType();
-    const startPoint = { type: MapTileObjectType.StartPoint };
+    const startPoint = { type: MapObjectType.StartPoint };
     return {
         name: getRandomString(),
         description: getRandomString(),

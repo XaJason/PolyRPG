@@ -5,7 +5,7 @@ import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terra
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
-import { MapTileObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -41,7 +41,7 @@ export class ToolBox {
             let tool: ObjectTool;
 
             switch (tile.type) {
-                case MapTileObjectType.StartPoint:
+                case MapObjectType.StartPoint:
                     tool = new StartPointTool(tile, gameMap$);
                     break;
                 default:
@@ -161,7 +161,7 @@ export class ToolBox {
         this.activeTool = tool;
     }
 
-    setActiveObjectTool(objectType: MapTileObjectType) {
+    setActiveObjectTool(objectType: MapObjectType) {
         const tool = this.objectTools.find((type) => type.getType() === objectType);
         if (!tool) return;
 
@@ -183,11 +183,11 @@ export class ToolBox {
         return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
 
-    getObjectToolActive(objectType: MapTileObjectType): Signal<boolean> | undefined {
+    getObjectToolActive(objectType: MapObjectType): Signal<boolean> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.isActive();
     }
 
-    getObjectToolRemainingCount(objectType: MapTileObjectType): Signal<number> | undefined {
+    getObjectToolRemainingCount(objectType: MapObjectType): Signal<number> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
     }
 }
