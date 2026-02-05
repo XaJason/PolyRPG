@@ -1,0 +1,70 @@
+<div 
+  class="game-card" 
+  [class.confirm-mode]="isPendingDelete"
+  (mouseenter)="isHovered = true"
+  (mouseleave)="isHovered = false"
+>
+  <div class="game-background" [style.background-image]="'url(' + imageUrl + ')'"></div>
+  <div class="game-overlay">
+    <div class="game-info">
+      <div class="card-header">
+        <h2 class="game-name">{{ game.name }}</h2>
+        <button 
+          class="status-badge" 
+          [class.visible]="game.isVisible"
+          (click)="onToggleVisibility()"
+        >
+          <mat-icon>{{ game.isVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
+          <span>{{ game.isVisible ? 'Visible' : 'Caché' }}</span>
+        </button>
+      </div>
+
+      <div class="content-body">
+        @if (!isPendingDelete && isHovered) {
+          <div class="game-description">
+            <p>{{ game.description }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="info-pills">
+        <div class="info-pill">
+          <mat-icon>grid_on</mat-icon>
+          <span>{{ game.mapSize }}</span>
+        </div>
+        <div class="info-pill">
+          <mat-icon>sports_esports</mat-icon>
+          <span>{{ game.gameType }}</span>
+        </div>
+        <div class="info-pill">
+          <mat-icon>calendar_today</mat-icon>
+          <span>{{ game.lastModified | date: 'mediumDate' }}</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button 
+          class="action-button delete-btn icon-only" 
+          [class.active]="isPendingDelete"
+          (click)="onRequestDelete()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+        
+        @if (isPendingDelete) {
+          <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onCancelDelete()">
+            <mat-icon>close</mat-icon>
+          </button>
+          <button class="action-button confirm-btn icon-only" matTooltip="Confirmer la suppression" (click)="onConfirmDelete()">
+            <mat-icon>check</mat-icon>
+          </button>
+        }
+        
+        <button class="action-button edit-btn" (click)="onEdit()">
+          <mat-icon>edit</mat-icon>
+          <span>Modifier</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

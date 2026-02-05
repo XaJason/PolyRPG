@@ -7,11 +7,13 @@ import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 
 @Component({
     selector: 'app-game-creation',
     standalone: true,
-    imports: [CommonModule, MatIconModule],
+    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent],
     templateUrl: './new-game-page.component.html',
     styleUrls: ['./new-game-page.component.scss'],
 })

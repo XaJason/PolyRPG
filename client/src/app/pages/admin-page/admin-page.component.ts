@@ -9,13 +9,16 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
@@ -46,6 +49,9 @@ export class AdminPageComponent implements OnInit, OnDestroy {
                     this.games = newData || [];
                     this.fetchImages();
                 },
+                error: (err) => {
+                    alert(`Erreur lors du chargement des parties dans le socket: ${err}`);
+                },
             });
         });
     }
@@ -70,6 +76,9 @@ export class AdminPageComponent implements OnInit, OnDestroy {
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
                 this.fetchImages();
+            },
+            error: (err) => {
+                alert(`Erreur lors du chargement des parties: ${err}`);
             },
         });
     }
@@ -102,7 +111,11 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe();
+        this.gameService.updateVisibility(game.id, newVisibility).subscribe({
+            error: (err) => {
+                alert(`Erreur du changement de la visibilité de la partie ${game.id}: ${err}`);
+            },
+        });
     }
 
     openCreateModal(): void {

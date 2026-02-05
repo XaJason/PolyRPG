@@ -1,0 +1,21 @@
+@use 'colors';
+@use 'mixins';
+
+.home-button {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  min-width: auto;
+  
+  mat-icon {
+    font-size: 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  span {
+    font-size: 1.125rem;
+  }
+}
