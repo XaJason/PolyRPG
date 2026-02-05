@@ -25,7 +25,7 @@ export interface GameMapInfo {
 }
 
 export interface GameMap {
-    readonly id: string;
+    id: string;
     name: string;
     description: string;
     readonly mapSize: string;

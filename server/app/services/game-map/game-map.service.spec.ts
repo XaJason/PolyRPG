@@ -43,14 +43,13 @@ const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 const getFakeCreateGameMapDto = (): CreateGameMapDto => {
     const gameType: GameType = getRandomGameType();
     const startPoint = { type: MapTileObjectType.StartPoint };
-    const flag = gameType === GameType.Ctf ? { type: MapTileObjectType.Flag } : null;
     return {
         name: getRandomString(),
         description: getRandomString(),
         mapSize: getRandomMapSize(),
         gameType,
         tiles: [
-            [{ terrainType: MapTerrainType.Ground }, { terrainType: MapTerrainType.Ground, object: flag }],
+            [{ terrainType: MapTerrainType.Ground }, { terrainType: MapTerrainType.Ground }],
             [{ terrainType: MapTerrainType.Ground }, { terrainType: MapTerrainType.Ground, object: startPoint }],
         ],
     };

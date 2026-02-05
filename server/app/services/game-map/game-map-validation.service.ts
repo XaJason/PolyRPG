@@ -130,8 +130,8 @@ export class GameMapValidationService {
         for (const object of mapTileObjects) {
             if (object.type !== MapTileObjectType.StartPoint) continue;
 
-            const startPointTileType = gameMap[object.coordinate.y][object.coordinate.x];
-            if (!this.isLandTile(startPointTileType.terrainType)) {
+            const startPointMapTerrainType = gameMap[object.coordinate.y][object.coordinate.x];
+            if (!this.isLandTile(startPointMapTerrainType.terrainType)) {
                 return false;
             }
         }
