@@ -29,49 +29,38 @@ import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, MAX_PREVIEW
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { TileType } from '@common/enum/tile-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import mongoose from 'mongoose';
+import { MapTileObjectType } from '@common/enum/map-object-type.enums';
 
 const RANDOM_BOOLEAN_THRESHOLD = 0.5;
 
-const getFakeGameMap = (): GameMap => {
+const getFakeCreateGameMapDto = (): CreateGameMapDto => {
     const gameType: GameType = getRandomGameType();
-    const flags = gameType === GameType.Ctf ? [{ x: 0, y: 1 }] : [];
+    const startPoint = { type: MapTileObjectType.StartPoint };
+    const flag = gameType === GameType.Ctf ? { type: MapTileObjectType.Flag } : null;
     return {
         name: getRandomString(),
         description: getRandomString(),
         mapSize: getRandomMapSize(),
         gameType,
-        isVisible: Math.random() < RANDOM_BOOLEAN_THRESHOLD,
         tiles: [
-            [0, 1],
-            [1, 0],
+            [{ terrainType: MapTerrainType.Ground }, { terrainType: MapTerrainType.Ground, object: flag }],
+            [{ terrainType: MapTerrainType.Ground }, { terrainType: MapTerrainType.Ground, object: startPoint }],
         ],
-        startPoints: [{ x: 0, y: 0 }],
-        flags,
-        previewImage: '',
     };
 };
 
-const getFakeCreateGameMapDto = (): CreateGameMapDto => {
-    const gameType: GameType = getRandomGameType();
-    const flags = gameType === GameType.Ctf ? [{ x: 0, y: 1 }] : [];
+const getFakeGameMap = (): GameMap => {
     return {
-        name: getRandomString(),
-        description: getRandomString(),
-        mapSize: MapSize.Size10X10,
-        gameType,
-        tiles: Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => TileType.Ground)),
-        startPoints: [
-            { x: 0, y: 0 },
-            { x: 1, y: 1 },
-        ],
-        flags,
+        ...getFakeCreateGameMapDto(),
+        isVisible: Math.random() < RANDOM_BOOLEAN_THRESHOLD,
+        previewImage: '',
     };
 };
 
@@ -248,7 +237,7 @@ describe('GameMapService', () => {
 
     describe('getTemplateGameMap', () => {
         // AI Usage Declaration (used to generate all combinations of map sizes and game types)
-        it.each(Object.values(MapSize).flatMap((mapSize) => Object.values(GameType).map((gameType) => [mapSize, gameType])))(
+        it.each(Object.values(MapSize).flatMap((mapSize) => Object.values(GameType).map((gameType) => [mapSize, gameType] as const)))(
             'should return a template for %s map size and %s game type',
             async (mapSize: MapSize, gameType: GameType) => {
                 const result = await service.getTemplateGameMap(mapSize, gameType);
@@ -257,7 +246,7 @@ describe('GameMapService', () => {
                 expect(result.gameType).toBe(gameType);
                 expect(result.tiles).toHaveLength(MAP_SIZES_INFOS[mapSize].size);
                 expect(result.tiles[0]).toHaveLength(MAP_SIZES_INFOS[mapSize].size);
-                expect(result.tiles.every((row) => row.every((tile) => tile === DEFAULT_TILE_TYPE))).toBe(true);
+                expect(result.tiles.every((row) => row.every((tile) => tile.terrainType === DEFAULT_TILE_TYPE))).toBe(true);
             },
         );
 
@@ -516,7 +505,7 @@ describe('GameMapService', () => {
             const existingMap = getFakeGameMapDto();
             const updateDto: UpdateGameMapDto = {
                 id: existingMap.id,
-                startPoints: 'invalid' as unknown as { x: number; y: number }[],
+                name: '', // Invalid name
             };
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({

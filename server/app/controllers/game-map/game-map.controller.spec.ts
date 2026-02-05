@@ -32,11 +32,7 @@ describe('GameMapController', () => {
         description: 'A map for testing',
         mapSize: MapSize.Size15X15,
         gameType: GameType.Classic,
-        tiles: [
-            [0, 0],
-            [0, 0],
-        ],
-        startPoints: [{ x: 0, y: 0 }],
+        tiles: [[{ terrainType: 0 }], [{ terrainType: 0 }]],
     };
 
     beforeEach(async () => {
@@ -124,9 +120,7 @@ describe('GameMapController', () => {
             mapSize: MapSize.Size15X15,
             gameType: GameType.Classic,
             isVisible: true,
-            tiles: [[0]],
-            startPoints: [],
-            flags: [],
+            tiles: [[{ terrainType: 0 }]],
         };
         gameMapService.getGameMap.resolves(fakeGameMap);
 
@@ -154,7 +148,7 @@ describe('GameMapController', () => {
         const fakeTemplate: GameMapTemplateDto = {
             mapSize,
             gameType,
-            tiles: Array.from({ length: 15 }, () => Array.from({ length: 15 }, () => 0)),
+            tiles: Array.from({ length: 15 }, () => Array.from({ length: 15 }, () => ({ terrainType: 0 }))),
         };
         gameMapService.getTemplateGameMap.resolves(fakeTemplate);
 
