@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
     selector: 'app-home-button',
     templateUrl: './home-button.component.html',
     styleUrls: ['./home-button.component.scss'],
-    standalone: true,
     imports: [MatIconModule],
 })
 export class HomeButtonComponent {

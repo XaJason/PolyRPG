@@ -12,12 +12,12 @@ import { takeUntil } from 'rxjs/operators';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
+import { DeleteAction } from '@app/enums/delete-action.enum';
 
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
-    standalone: true,
     imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
@@ -88,12 +88,19 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.gameService.fetchImages(this.games, this.gameImages);
     }
 
-    requestDelete(id: string): void {
-        this.pendingDeleteId = id;
-    }
-
-    cancelDelete(): void {
-        this.pendingDeleteId = '';
+    // AI use declaration. This management was suggested by claude
+    handleDeleteAction(event: { selectedAction: DeleteAction; id: string }): void {
+        switch (event.selectedAction) {
+            case DeleteAction.Request:
+                this.pendingDeleteId = event.id;
+                break;
+            case DeleteAction.Cancel:
+                this.pendingDeleteId = '';
+                break;
+            case DeleteAction.Confirm:
+                this.confirmDelete(event.id);
+                break;
+        }
     }
 
     confirmDelete(id: string): void {

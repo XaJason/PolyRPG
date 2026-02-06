@@ -16,7 +16,7 @@ const DEFAULT_HEALTH = 6;
 const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 10000;
+const MAX_RANDOM_NAME_NUMBER = 1000;
 
 @Component({
     selector: 'app-player-creation',
@@ -125,7 +125,25 @@ export class PlayerCreationComponent implements OnInit {
 
     generateRandomPlayer(): void {
         this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        this.currentStats.name = `Player${Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER)}`;
+        this.currentStats.name = this.generateRandomName();
+
+        const bonusOptions: BonusAttribute[] = ['health', 'speed'];
+        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
+
+        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
+        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+        this.usernameError = '';
+    }
+
+    private generateRandomName(): string {
+        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary'];
+        const suffixes = ['Diddler', 'DostoevskyCharacter', 'VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
+
+        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+        const number = Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER);
+
+        return `${prefix}${suffix}${number}`;
     }
 
     isCharacterValid(): boolean {

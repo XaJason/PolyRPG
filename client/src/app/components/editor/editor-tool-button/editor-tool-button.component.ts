@@ -6,7 +6,6 @@ import { Tile } from '@app/interfaces/core/tiles';
 
 @Component({
     selector: 'app-editor-tool-button',
-    standalone: true,
     imports: [MatIconModule, NgOptimizedImage, MatTooltipModule],
     templateUrl: './editor-tool-button.component.html',
     styleUrl: './editor-tool-button.component.scss',
