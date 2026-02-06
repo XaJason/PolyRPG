@@ -41,6 +41,18 @@ stages:
     - test
     - deploy
 
+# AI Declaration: This job was added with AI assistance (Claude)
+# Always-run job for config/documentation-only changes
+validate:config:
+    stage: install
+    script:
+        - echo "Pipeline validation passed (config/docs only change)"
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+          when: always
+        - if: '$CI_COMMIT_BRANCH == "master"'
+          when: always
+
 install:client:
     stage: install
     <<: *only-client

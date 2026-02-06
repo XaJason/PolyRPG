@@ -1,0 +1,29 @@
+# AI Declaration: This file was generated with AI assistance (Claude)
+#
+# Git Mailmap - Maps multiple emails to a canonical identity
+# Format: Canonical Name <canonical@email> Name in commit <commit@email>
+#
+# This ensures git shortlog, git blame, etc. group commits by person correctly.
+
+# Adrien Lesage - canonical email: adrienlesage2005@gmail.com
+Adrien Lesage <adrienlesage2005@gmail.com> Adrien Lesage <adrienlesage2005@outlook.com>
+
+# Christophe Salame - canonical email: christophesalame06@gmail.com
+Christophe Salame <christophesalame06@gmail.com> Christophe Salame <christophesalame854@gmail.com>
+
+# Jason Xa - canonical email: jasonxa@icloud.com
+Jason Xa <jasonxa@icloud.com> JasonXa <15632728-JasonXa@users.noreply.gitlab.com>
+Jason Xa <jasonxa@icloud.com> JasonXa <jasonxa@icloud.com>
+
+# Nils Lahaye - canonical email: nils.lahaye@gmail.com
+Nils Lahaye <nils.lahaye@gmail.com> Nilon123456789 <dowers.purer0q@icloud.com>
+Nils Lahaye <nils.lahaye@gmail.com> Nilon123456789 <nils.lahaye@gmail.com>
+
+# Jean Gabriel Bergeron - only one email, no mapping needed
+# Jean Gabriel <jeangabrielbergeron.off@gmail.com>
+
+# Stefanie Lee Milczarek - only one email, no mapping needed
+# Stefanie Lee Milczarek <stefanieleemilczarek@gmail.com>
+
+# Nikolay Radoev (TA/Professor?) - only one email, no mapping needed
+# Nikolay Radoev <nikolay.radoev@polymtl.ca>
