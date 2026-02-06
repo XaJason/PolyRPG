@@ -38,15 +38,15 @@
                                         <img src="assets/icons/health.svg" class="stat-icon" />
                                     </div>
                                     <div class="stat-cubes">
-                                        @for (cube of getStatArray(currentStats.stats.health, 'health'); track $index) {
+                                        @for (cube of getStatArray(currentStats.stats.health, bonusAttribute.Health); track $index) {
                                         <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
                                         }
                                     </div>
                                     <button
                                         type="button"
                                         class="bonus-add-button"
-                                        [class.selected]="selectedBonus === 'health'"
-                                        (click)="selectBonus('health')"
+                                        [class.selected]="selectedBonus === bonusAttribute.Health"
+                                        (click)="selectBonus(bonusAttribute.Health)"
                                         matTooltip="+2 points de vie"
                                         matTooltipPosition="above"
                                     >
@@ -65,15 +65,15 @@
                                         <img src="assets/icons/speed.svg" class="stat-icon" />
                                     </div>
                                     <div class="stat-cubes">
-                                        @for (cube of getStatArray(currentStats.stats.speed, 'speed'); track $index) {
+                                        @for (cube of getStatArray(currentStats.stats.speed, bonusAttribute.Speed); track $index) {
                                         <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
                                         }
                                     </div>
                                     <button
                                         type="button"
                                         class="bonus-add-button"
-                                        [class.selected]="selectedBonus === 'speed'"
-                                        (click)="selectBonus('speed')"
+                                        [class.selected]="selectedBonus === bonusAttribute.Speed"
+                                        (click)="selectBonus(bonusAttribute.Speed)"
                                         matTooltip="+2 points de rapidité"
                                         matTooltipPosition="above"
                                     >

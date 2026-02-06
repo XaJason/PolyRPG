@@ -5,8 +5,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
+import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { BonusAttribute, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -26,6 +27,7 @@ const MAX_RANDOM_NAME_NUMBER = 10000;
 })
 export class PlayerCreationComponent implements OnInit {
     readonly gameStyle = GameStyle;
+    readonly bonusAttribute = BonusAttribute;
     readonly maxUsernameLength = MAX_USERNAME_LENGTH;
     readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     selectedBonus: BonusAttribute | null = null;
@@ -58,7 +60,8 @@ export class PlayerCreationComponent implements OnInit {
     ngOnInit(): void {
         const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
         this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
-        this.selectBonus('health');
+        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
         this.usernameError = '';
     }
 
@@ -103,7 +106,7 @@ export class PlayerCreationComponent implements OnInit {
         }
     }
 
-    getStatArray(value: number, attribute: BonusAttribute, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
+    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
