@@ -1,7 +1,7 @@
 import { DestroyRef, Signal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
-import { ObjectTool } from '@app/classes/editor/tools/object-tools';
-import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terrain-tools';
+import { ObjectTool } from '@app/classes/editor/tools/object-tool';
+import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
@@ -10,6 +10,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
+import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
@@ -29,12 +30,12 @@ export class ToolBox {
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
-        for (const tile of terrainTiles) {
-            if (tile.type === DEFAULT_TILE_TYPE) continue;
+        terrainTiles.forEach((tile) => {
+            if (tile.type === DEFAULT_TILE_TYPE) return;
 
             const tool: TerrainTool = new DefaultTerrainTool(tile);
             this.terrainTools.push(tool);
-        }
+        });
     }
 
     private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>, destroyRef: DestroyRef): void {
