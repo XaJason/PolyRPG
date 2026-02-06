@@ -23,6 +23,10 @@ body {
     margin: 0;
 }
 
+img {
+    @include mixins.no-drag-select;
+}
+
 body {
     padding: constants.$space-sm;
     background-color: colors.$background-color;
