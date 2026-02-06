@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,7 +20,7 @@ const MAX_RANDOM_NAME_NUMBER = 10000;
 @Component({
     selector: 'app-player-creation',
     standalone: true,
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
     templateUrl: './player-creation-page.component.html',
     styleUrls: ['./player-creation-page.component.scss'],
 })

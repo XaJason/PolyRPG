@@ -149,9 +149,12 @@
                 <div class="selected-avatar-container">
                     @if (currentStats.avatarNumber) {
                     <img
-                        [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
-                        class="selected-avatar-image"
+                        [ngSrc]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
+                        width="256"
+                        height="256"
+                        priority
                         alt="Avatar sélectionné"
+                        class="selected-avatar-image"
                     />
                     } @else {
                     <div class="no-avatar-selected">
@@ -176,7 +179,13 @@
             <div class="avatar-grid" [class.has-selection]="currentStats.avatarNumber">
                 @for (avatarId of avatars; track avatarId) {
                 <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
-                    <img [src]="'assets/avatars/face/avatar' + avatarId + '.png'" class="avatar-thumbnail" />
+                    <img
+                        [ngSrc]="'assets/avatars/face/avatar' + avatarId + '.png'"
+                        width="128"
+                        height="128"
+                        [alt]="'Avatar ' + avatarId"
+                        class="avatar-thumbnail"
+                    />
                 </div>
                 }
             </div>
