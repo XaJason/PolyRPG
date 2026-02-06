@@ -12,7 +12,6 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 
 @Component({
     selector: 'app-game-creation',
-    standalone: true,
     imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent],
     templateUrl: './new-game-page.component.html',
     styleUrls: ['./new-game-page.component.scss'],
