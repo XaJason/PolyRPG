@@ -6,13 +6,11 @@ import { ObjectTile } from '@app/interfaces/core/tiles';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export class ObjectTool extends EditorTool {
     private remainingObjects: WritableSignal<number> = signal(0);
     readonly remainingObjectsCount = this.remainingObjects.asReadonly();
-
-    private gameMapSubscription: Subscription;
 
     constructor(
         protected objectTile: ObjectTile,
@@ -21,7 +19,7 @@ export class ObjectTool extends EditorTool {
     ) {
         super();
 
-        this.gameMapSubscription = gameMap$.pipe(takeUntilDestroyed(destroyRef)).subscribe((map: GameMap) => this.recalculateRemainingCount(map));
+        gameMap$.pipe(takeUntilDestroyed(destroyRef)).subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
 
     attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
