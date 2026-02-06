@@ -20,7 +20,6 @@ const MAX_RANDOM_NAME_NUMBER = 1000;
 
 @Component({
     selector: 'app-player-creation',
-    standalone: true,
     imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
     templateUrl: './player-creation-page.component.html',
     styleUrls: ['./player-creation-page.component.scss'],
