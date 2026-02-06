@@ -1,4 +1,5 @@
-import { signal, WritableSignal } from '@angular/core';
+import { DestroyRef, signal, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
@@ -16,14 +17,11 @@ export class ObjectTool extends EditorTool {
     constructor(
         protected objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
+        destroyRef: DestroyRef,
     ) {
         super();
 
-        this.gameMapSubscription = gameMap$.subscribe((map: GameMap) => this.recalculateRemainingCount(map));
-    }
-
-    destroy(): void {
-        this.gameMapSubscription.unsubscribe();
+        this.gameMapSubscription = gameMap$.pipe(takeUntilDestroyed(destroyRef)).subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
 
     attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {

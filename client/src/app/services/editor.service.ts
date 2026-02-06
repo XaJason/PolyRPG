@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
@@ -45,6 +45,7 @@ const TERRAIN_TILES: TerrainTile[] = [
 })
 export class EditorService {
     private readonly gameMapService = inject(GameMapService);
+    private destroyRef = inject(DestroyRef);
 
     private readonly storedMapKey: string = 'initialMap';
 
@@ -65,7 +66,8 @@ export class EditorService {
         this.gameMap = {} as GameMap;
         this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
         this.gameMap$ = this.gameMapSubject.asObservable();
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
+        // This construction is necessary, even though it will be discarded
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
         this.mapConfig = {} as MapSizeSetting;
     }
 
@@ -82,14 +84,13 @@ export class EditorService {
             this.gameMap = fetchedMap;
         }
 
-        this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
-        this.gameMap$ = this.gameMapSubject.asObservable();
+        this.updateGameMap(this.gameMap);
 
         this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
 
         this.initializeAvailableTiles();
 
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
 
         // Store the initial map for future reinitializations
         sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));

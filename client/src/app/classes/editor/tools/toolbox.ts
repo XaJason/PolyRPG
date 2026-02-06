@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import { DestroyRef, Signal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ObjectTool } from '@app/classes/editor/tools/object-tools';
 import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terrain-tools';
@@ -21,10 +21,11 @@ export class ToolBox {
         terrainTiles: TerrainTile[],
         objectTiles: ObjectTile[],
         gameMap$: Observable<GameMap>,
+        destroyRef: DestroyRef,
         private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
         this.initializeTerrainTools(terrainTiles);
-        this.initializeObjectTools(objectTiles, gameMap$);
+        this.initializeObjectTools(objectTiles, gameMap$, destroyRef);
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
@@ -36,9 +37,9 @@ export class ToolBox {
         }
     }
 
-    private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>): void {
+    private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>, destroyRef: DestroyRef): void {
         for (const tile of objectTiles) {
-            this.objectTools.push(new ObjectTool(tile, gameMap$));
+            this.objectTools.push(new ObjectTool(tile, gameMap$, destroyRef));
         }
     }
 
