@@ -38,9 +38,9 @@ export class ToolBox {
     }
 
     private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>, destroyRef: DestroyRef): void {
-        for (const tile of objectTiles) {
+        objectTiles.forEach((tile) => {
             this.objectTools.push(new ObjectTool(tile, gameMap$, destroyRef));
-        }
+        });
     }
 
     placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
