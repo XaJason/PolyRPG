@@ -127,7 +127,7 @@ export class PlayerCreationComponent implements OnInit {
         this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         this.currentStats.name = this.generateRandomName();
 
-        const bonusOptions: BonusAttribute[] = ['health', 'speed'];
+        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
         this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
 
         const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
