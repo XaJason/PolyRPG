@@ -31,14 +31,18 @@
                 </div>
             </div>
             <div class="action-bar">
-                <button class="action-button delete-btn icon-only" [class.active]="isPendingDelete" (click)="onDeleteAction('request')">
+                <button class="action-button delete-btn icon-only" [class.active]="isPendingDelete" (click)="onDeleteAction(DeleteAction.Request)">
                     <mat-icon>delete</mat-icon>
                 </button>
                 @if (isPendingDelete) {
-                <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onDeleteAction('cancel')">
+                <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onDeleteAction(DeleteAction.Cancel)">
                     <mat-icon>close</mat-icon>
                 </button>
-                <button class="action-button confirm-btn icon-only" matTooltip="Confirmer la suppression" (click)="onDeleteAction('confirm')">
+                <button
+                    class="action-button confirm-btn icon-only"
+                    matTooltip="Confirmer la suppression"
+                    (click)="onDeleteAction(DeleteAction.Confirm)"
+                >
                     <mat-icon>check</mat-icon>
                 </button>
                 }

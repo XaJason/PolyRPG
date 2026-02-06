@@ -9,9 +9,10 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AdminGameCardComponent, DeleteAction } from '@app/components/admin-game-card/admin-game-card.component';
+import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
+import { DeleteAction } from '@app/enums/delete-action.enum';
 
 @Component({
     selector: 'app-admin-page',
@@ -90,13 +91,13 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     // AI use declaration. This management was suggested by claude
     handleDeleteAction(event: { action: DeleteAction; id: string }): void {
         switch (event.action) {
-            case 'request':
+            case DeleteAction.Request:
                 this.pendingDeleteId = event.id;
                 break;
-            case 'cancel':
+            case DeleteAction.Cancel:
                 this.pendingDeleteId = '';
                 break;
-            case 'confirm':
+            case DeleteAction.Confirm:
                 this.confirmDelete(event.id);
                 break;
         }

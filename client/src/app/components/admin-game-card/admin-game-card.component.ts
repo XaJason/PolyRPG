@@ -3,10 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-// AI use declaration. This management was suggested by claude
-export type DeleteAction = 'request' | 'confirm' | 'cancel';
-
+import { DeleteAction } from '@app/enums/delete-action.enum';
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
