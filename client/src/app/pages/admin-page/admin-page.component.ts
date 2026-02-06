@@ -89,8 +89,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     // AI use declaration. This management was suggested by claude
-    handleDeleteAction(event: { action: DeleteAction; id: string }): void {
-        switch (event.action) {
+    handleDeleteAction(event: { selectedAction: DeleteAction; id: string }): void {
+        switch (event.selectedAction) {
             case DeleteAction.Request:
                 this.pendingDeleteId = event.id;
                 break;
