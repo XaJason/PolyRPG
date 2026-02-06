@@ -41,6 +41,7 @@ stages:
     - test
     - deploy
 
+# AI Declaration: This job was added with AI assistance (Claude)
 # Always-run job for config/documentation-only changes
 validate:config:
     stage: install
