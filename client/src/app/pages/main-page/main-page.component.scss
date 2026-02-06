@@ -1,30 +1,16 @@
-html,
-body {
-    margin: 0;
-    padding: 0;
-}
+@use 'constants';
 
 // Design tokens: variables and constants grouped by usage (spacing, colors, typography, etc.).
+// Shared tokens (breakpoints, z-index, extra spacing, transitions) are in _constants.scss.
 
-// Spacing scale
+// Spacing scale (main-page specific values)
 $space-xs: 0.5rem;
 $space-sm: 0.7rem;
 $space-md: 1rem;
 $space-lg: 1.5rem;
-$space-xl: 2rem;
-$space-xxl: 2.5rem;
-$space-button-pad-sm: 0.875rem;
-$space-button-pad-md: 1.25rem;
-$space-gap-xs: 0.75rem;
 
 // Border radius
 $radius-md: 8px;
-
-// Z-index scale
-$z-background: 0;
-$z-text: 1;
-$z-content: 10;
-$z-icon: 1000;
 
 // Colors
 $color-button-bg: rgba(195, 195, 195, 195);
@@ -83,20 +69,7 @@ $avatar-margin-top-sm: 1.5rem;
 $viewport-full: 100vh;
 
 // Layout
-$header-main-gap: $space-xl;
-
-// Transforms
-$transform-hover-y: translateY(-2px);
-$transform-center-y: translateY(-50%);
-
-// Transitions
-$transition-default: all 0.3s ease;
-
-// Breakpoints
-$breakpoint-md: 1024px;
-$breakpoint-sm: 768px;
-$breakpoint-xs: 480px;
-$breakpoint-lg: 1400px;
+$header-main-gap: constants.$space-xl;
 
 // Other
 $info-section-max: 500px;
@@ -127,8 +100,7 @@ $border-width: 1px;
     width: 100%;
     gap: $header-main-gap;
     position: relative;
-    z-index: $z-content;
-    padding: 0 $space-xl;
+    padding: 0 constants.$space-xl;
 }
 
 .header-main {
@@ -181,7 +153,7 @@ $border-width: 1px;
     font-weight: bold;
     color: $color-button-text;
     font-family: $font-family-primary;
-    transition: $transition-default;
+    transition: constants.$transition-default;
     width: 100%;
     min-height: 3.5rem;
     box-sizing: border-box;
@@ -194,7 +166,7 @@ $border-width: 1px;
 
     &:hover:not(:disabled) {
         background-color: $color-white;
-        transform: $transform-hover-y;
+        transform: constants.$transform-hover-y;
         box-shadow: $shadow-box-hover;
     }
 
@@ -212,7 +184,6 @@ mat-icon {
     position: static;
     justify-self: start;
     left: $space-lg;
-    z-index: $z-icon;
 }
 
 .avatars-decor {
@@ -233,7 +204,7 @@ mat-icon {
     border-top: $border-width solid $color-border-light;
     padding-top: $space-xs;
     margin-top: $space-sm;
-    padding-bottom: $space-xxl;
+    padding-bottom: constants.$space-xxl;
     width: 100%;
     max-width: 100%;
 }
@@ -252,9 +223,9 @@ mat-icon {
     opacity: $color-opacity-secondary;
 }
 
-@media (max-width: $breakpoint-xs) {
+@media (max-width: constants.$breakpoint-xs) {
     .menu-button {
-        padding: $space-button-pad-sm;
+        padding: constants.$space-button-pad-sm;
         font-size: $font-size-button-sm;
     }
 
