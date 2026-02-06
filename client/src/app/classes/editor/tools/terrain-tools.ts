@@ -7,7 +7,11 @@ import { GameMap } from '@common/interface/game-map.interface';
 
 export abstract class TerrainTool extends EditorTool {
     constructor(protected terrainTile: TerrainTile) {
-        super(terrainTile);
+        super();
+    }
+
+    protected placeTile(map: GameMap, point: Coordinate) {
+        map.tiles[point.y][point.x].terrainType = this.terrainTile.type;
     }
 
     getType(): MapTerrainType {
@@ -15,9 +19,11 @@ export abstract class TerrainTool extends EditorTool {
     }
 }
 
+// This abstraction might seem useless for now, but it will be needed for sprint 3,
+// where the door tool needs to validate a few conditions before placing itself
 export class DefaultTerrainTool extends TerrainTool {
-    placeTile(map: GameMap, point: Coordinate): ToolResult {
-        map.tiles[point.y][point.x].terrainType = this.terrainTile.type;
-        return ToolResult.OK;
+    attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
+        this.placeTile(map, point);
+        return ToolResult.Ok;
     }
 }

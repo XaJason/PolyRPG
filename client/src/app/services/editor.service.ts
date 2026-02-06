@@ -112,19 +112,19 @@ export class EditorService {
         if (isRightClickDown) return this.rightClick(point, isShiftDown);
         else if (isLeftClickDown) return this.leftClick(point, isDragging);
 
-        return ToolResult.UNCHANGED;
+        return ToolResult.Unchanged;
     }
 
     private leftClick(point: Coordinate, isDragging: boolean): ToolResult {
         const result = this.toolBox.placeTile(this.gameMap, point, isDragging);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+        if (result === ToolResult.Ok) this.updateGameMap(this.gameMap);
 
         return result;
     }
 
     private rightClick(point: Coordinate, isShiftDown: boolean): ToolResult {
         const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+        if (result === ToolResult.Ok) this.updateGameMap(this.gameMap);
 
         return result;
     }

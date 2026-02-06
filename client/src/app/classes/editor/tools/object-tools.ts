@@ -7,7 +7,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable, Subscription } from 'rxjs';
 
-export abstract class ObjectTool extends EditorTool {
+export class ObjectTool extends EditorTool {
     private remainingObjects: WritableSignal<number> = signal(0);
     readonly remainingObjectsCount = this.remainingObjects.asReadonly();
 
@@ -17,7 +17,7 @@ export abstract class ObjectTool extends EditorTool {
         protected objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
     ) {
-        super(objectTile);
+        super();
 
         this.gameMapSubscription = gameMap$.subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
@@ -26,40 +26,34 @@ export abstract class ObjectTool extends EditorTool {
         this.gameMapSubscription.unsubscribe();
     }
 
-    placeTile(map: GameMap, point: Coordinate): ToolResult {
-        if (this.remainingObjectsCount() <= 0) return ToolResult.IMPOSSIBLE;
-        if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.IMPOSSIBLE;
+    attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
+        if (this.remainingObjectsCount() <= 0) return ToolResult.Impossible;
+        if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.Impossible;
 
-        this.setObjectCoordinates(map, point);
-        return ToolResult.OK;
+        this.applyTileToMap(map, point);
+
+        return ToolResult.Ok;
     }
 
-    removeTile(map: GameMap, point: Coordinate): ToolResult {
-        if (!this.containsObjectWithin(map, point, point)) return ToolResult.UNCHANGED;
-
-        this.removeObjectCoordinates(map, point);
-        return ToolResult.OK;
-    }
-
-    protected abstract setObjectCoordinates(map: GameMap, point: Coordinate): GameMap;
-    protected abstract removeObjectCoordinates(map: GameMap, point: Coordinate): GameMap;
-
-    containsObjectWithin(map: GameMap, startPoint: Coordinate, endPoint: Coordinate): boolean {
-        for (let i = startPoint.x - this.getTileSize() + 1; i <= endPoint.x; i++) {
-            for (let j = startPoint.y - this.getTileSize() + 1; j <= endPoint.y; j++) {
-                const object = map.tiles[j][i].object;
-
-                if (!object) continue;
-                if (object.type !== this.getType()) continue;
-
-                return true;
-            }
+    private applyTileToMap(map: GameMap, point: Coordinate) {
+        if (this.getTileSize() <= 1) {
+            map.tiles[point.y][point.x].object = { type: this.getType() };
+            return;
         }
 
-        return false;
+        for (let i = point.x; i < point.x + this.getTileSize(); i++) {
+            for (let j = point.y; j < point.y + this.getTileSize(); j++) {
+                map.tiles[j][i].object = { type: this.getType(), origin: { x: i, y: j } };
+            }
+        }
     }
 
-    getObjectCount(map: GameMap): number {
+    private recalculateRemainingCount(map: GameMap): void {
+        const placedCount = this.getObjectCount(map);
+        this.remainingObjects.set(this.objectTile.maxInstances - placedCount);
+    }
+
+    private getObjectCount(map: GameMap): number {
         let count = 0;
         map.tiles.forEach((row) => {
             row.forEach((tile) => {
@@ -73,28 +67,11 @@ export abstract class ObjectTool extends EditorTool {
         return count;
     }
 
-    private recalculateRemainingCount(map: GameMap): void {
-        const placedCount = this.getObjectCount(map);
-        this.remainingObjects.set(this.objectTile.maxInstances - placedCount);
-    }
-
     getTileSize(): number {
         return this.objectTile.tileSize;
     }
 
     getType(): MapObjectType {
         return this.objectTile.type;
-    }
-}
-
-export class StartingPointTool extends ObjectTool {
-    protected setObjectCoordinates(map: GameMap, point: Coordinate): GameMap {
-        map.tiles[point.y][point.x].object = { type: this.getType() };
-        return map;
-    }
-
-    protected removeObjectCoordinates(map: GameMap, point: Coordinate): GameMap {
-        map.tiles[point.y][point.x].object = undefined;
-        return map;
     }
 }
