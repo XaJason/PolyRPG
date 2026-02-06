@@ -1,79 +1,35 @@
 @use 'constants';
 
-// Design tokens: variables and constants grouped by usage (spacing, colors, typography, etc.).
-// Shared tokens (breakpoints, z-index, extra spacing, transitions) are in _constants.scss.
-
-// Spacing scale (main-page specific values)
+// Main-page design tokens
 $space-xs: 0.5rem;
 $space-sm: 0.7rem;
 $space-md: 1rem;
 $space-lg: 1.5rem;
-
-// Border radius
 $radius-md: 8px;
-
-// Colors
 $color-button-bg: rgba(195, 195, 195, 195);
 $color-button-text: rgb(51, 51, 51);
 $color-button-disabled: rgba(255, 255, 255, 0.7);
 $color-white: white;
-$color-gray-light: #999;
 $color-border-light: rgba(255, 255, 255, 0.3);
-$color-bg-overlay: rgba(255, 255, 255, 0.1);
 $color-opacity-disabled: 0.5;
 $color-opacity-secondary: 0.9;
-
-// Shadows
 $shadow-drop: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
 $shadow-box-hover: 0 8px 16px rgba(0, 0, 0, 0.2);
-$shadow-text: 2px 2px 4px rgba(0, 0, 0, 0.3);
-
-// Typography
-$font-size-title: 3.6rem;
 $font-size-button: clamp(0.9rem, 2vw, 1.1rem);
 $font-size-button-sm: 0.9rem;
-$font-size-subtitle: 0.8rem;
 $font-size-icon: clamp(1.5rem, 4vw, 2rem);
 $font-size-icon-sm: 1.5rem;
-$font-size-dev-h3: 1.2rem;
-$font-size-dev-p: 0.95rem;
 $font-size-team-name: clamp(1rem, 3vw, 1.3rem);
 $font-size-team-members: clamp(0.8rem, 2.5vw, 0.95rem);
 $font-family-primary: 'Quicksand', sans-serif;
-
-// Logo dimensions
-$logo-height-desktop: 75vh;
-$logo-width-desktop: 68vw;
-$logo-height-md: 68vh;
-$logo-width-md: 62vw;
-$logo-height-mobile: 55vh;
-$logo-width-mobile: 75vw;
-$logo-height-lg: 78vh;
-$logo-width-lg: 780px;
-
-// Menu & layout
+$logo-height: 75vh;
+$logo-width: 68vw;
 $menu-offset-y: 12vh;
 $menu-section-max: 400px;
-$menu-section-max-lg: 450px;
 $menu-section-vw-max: 90vw;
-
-// Avatar dimensions
-$avatar-max-lg: 500px;
-$avatar-max-md: 400px;
-$avatar-max-sm: 300px;
-$avatar-max-xs: 250px;
+$avatar-max: 500px;
 $avatar-margin-top: 2rem;
-$avatar-margin-top-sm: 1.5rem;
-
-// Viewport
-$viewport-full: 100vh;
-
-// Layout
-$header-main-gap: constants.$space-xl;
-
-// Other
-$info-section-max: 500px;
-$border-width: 1px;
+$header-gap: constants.$space-xl;
 
 .main-container {
     position: relative;
@@ -98,8 +54,7 @@ $border-width: 1px;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: $header-main-gap;
-    position: relative;
+    gap: $header-gap;
     padding: 0 constants.$space-xl;
 }
 
@@ -108,7 +63,7 @@ $border-width: 1px;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: $header-main-gap;
+    gap: $header-gap;
     flex-shrink: 0;
 }
 
@@ -126,8 +81,8 @@ $border-width: 1px;
 }
 
 .logo-image {
-    height: $logo-height-desktop;
-    max-width: $logo-width-desktop;
+    height: $logo-height;
+    max-width: $logo-width;
     width: auto;
     object-fit: contain;
     filter: $shadow-drop;
@@ -158,7 +113,6 @@ $border-width: 1px;
     min-height: 3.5rem;
     box-sizing: border-box;
     appearance: none;
-
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -181,9 +135,7 @@ mat-icon {
     font-size: $font-size-icon;
     width: $font-size-icon;
     height: $font-size-icon;
-    position: static;
     justify-self: start;
-    left: $space-lg;
 }
 
 .avatars-decor {
@@ -193,7 +145,7 @@ mat-icon {
 
     img {
         width: 100%;
-        max-width: $avatar-max-lg;
+        max-width: $avatar-max;
         height: auto;
         pointer-events: none;
     }
@@ -201,12 +153,11 @@ mat-icon {
 
 .footer-item {
     text-align: center;
-    border-top: $border-width solid $color-border-light;
+    border-top: 1px solid $color-border-light;
     padding-top: $space-xs;
     margin-top: $space-sm;
     padding-bottom: constants.$space-xxl;
     width: 100%;
-    max-width: 100%;
 }
 
 .team-name {
@@ -233,6 +184,5 @@ mat-icon {
         font-size: $font-size-icon-sm;
         width: $font-size-icon-sm;
         height: $font-size-icon-sm;
-        left: $space-md;
     }
 }
