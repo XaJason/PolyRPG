@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -19,7 +20,7 @@ import { takeUntil } from 'rxjs/operators';
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
-    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent],
+    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent, MatIconModule],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
