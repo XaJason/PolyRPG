@@ -8,7 +8,7 @@
     <div class="games-grid">
         @if (games.length === 0) {
         <app-no-games message="Aucune partie n'a été créée pour le moment"></app-no-games>
-        } @else{ @for (game of games; track game.id) {
+        } @else { @for (game of games; track game.id) {
         <app-admin-game-card
             [game]="game"
             [imageUrl]="gameImages.get(game.id) || ''"
