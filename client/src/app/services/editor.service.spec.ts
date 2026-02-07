@@ -49,7 +49,6 @@ describe('EditorService', () => {
     let originalSessionStorage: Storage;
 
     beforeEach(() => {
-        // Create spy for GameMapService (Mock)
         gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['createGameMap', 'updateGameMap', 'updateGameMapPreview']);
 
         // Create a mock sessionStorage object with spy methods (browser-agnostic)
@@ -82,7 +81,6 @@ describe('EditorService', () => {
     });
 
     afterEach(() => {
-        // Restore original sessionStorage after each test
         Object.defineProperty(window, 'sessionStorage', {
             value: originalSessionStorage,
             writable: true,
@@ -131,6 +129,10 @@ describe('EditorService', () => {
             expect(result.description).toBe('');
         });
 
+        /**
+         * Test: Session Storage Persistence
+         * Reason: Ensures the initial map state is saved to allow for reverting changes (reinitialization).
+         */
         it('should save initial map to sessionStorage for future reinitialization', () => {
             service.initialize(GameMapTestHelper.mockGameMap);
 
@@ -159,6 +161,10 @@ describe('EditorService', () => {
             expect(service.isInputValid()).toBeFalse();
         });
 
+        /**
+         * Test: Valid Input Acceptance
+         * Reason: Verifies that valid name and description combinations pass validation.
+         */
         it('should return true when both name and description are present', () => {
             service.initialize(GameMapTestHelper.mockGameMap);
             expect(service.isInputValid()).toBeTrue();
@@ -166,6 +172,10 @@ describe('EditorService', () => {
     });
 
     describe('sanitizeInput()', () => {
+        /**
+         * Test: Input Sanitization
+         * Reason: Prevents validation errors caused by accidental whitespace.
+         */
         it('should trim leading and trailing whitespace', () => {
             expect(service.sanitizeInput('  test  ')).toBe('test');
         });
@@ -180,6 +190,10 @@ describe('EditorService', () => {
     });
 
     describe('updateFields()', () => {
+        /**
+         * Test: Map Field Updates
+         * Reason: Verifies that the service correctly updates the local map state.
+         */
         it('should update map name and description', () => {
             service.initialize(GameMapTestHelper.mockEmptyGameMap);
             service.updateFields('New Name', 'New Description');
@@ -282,6 +296,11 @@ describe('EditorService', () => {
             });
         });
 
+        /**
+         * Test: State Transition on Save
+         * Reason: After a successful creation, the editor should switch to modification mode
+         * to prevent duplicate creations on subsequent saves.
+         */
         it('should set creatingNewMap to false after successful creation', (done) => {
             gameMapServiceSpy.createGameMap.and.returnValue(of(mockCreationResponse));
             gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
@@ -333,6 +352,10 @@ describe('EditorService', () => {
     });
 
     describe('setCreatingNewMap() / isCreatingNewMap()', () => {
+        /**
+         * Test: Creation Mode Flag Management
+         * Reason: Verifies the getters and setters for the editing state flag.
+         */
         it('should allow changing creatingNewMap state', () => {
             expect(service.isCreatingNewMap()).toBeFalse();
 
@@ -345,6 +368,10 @@ describe('EditorService', () => {
     });
 
     describe('Getters', () => {
+        /**
+         * Test: Accessor Validation
+         * Reason: Ensures public getters expose the correct internal state or helper objects.
+         */
         it('getTerrainTiles() should return terrain tiles', () => {
             const tiles = service.getTerrainTiles();
             expect(tiles.length).toBe(GameMapTestHelper.expectedTerrainTilesCount);
