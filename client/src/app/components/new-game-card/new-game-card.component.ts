@@ -5,7 +5,6 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
     selector: 'app-new-game-card',
-    standalone: true,
     imports: [CommonModule, MatIconModule],
     templateUrl: './new-game-card.component.html',
     styleUrls: ['./new-game-card.component.scss'],

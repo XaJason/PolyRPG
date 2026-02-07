@@ -1,12 +1,13 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
+import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { BonusAttribute, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -15,17 +16,17 @@ const DEFAULT_HEALTH = 6;
 const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 10000;
+const MAX_RANDOM_NAME_NUMBER = 1000;
 
 @Component({
     selector: 'app-player-creation',
-    standalone: true,
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
     templateUrl: './player-creation-page.component.html',
     styleUrls: ['./player-creation-page.component.scss'],
 })
 export class PlayerCreationComponent implements OnInit {
     readonly gameStyle = GameStyle;
+    readonly bonusAttribute = BonusAttribute;
     readonly maxUsernameLength = MAX_USERNAME_LENGTH;
     readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     selectedBonus: BonusAttribute | null = null;
@@ -58,6 +59,8 @@ export class PlayerCreationComponent implements OnInit {
     ngOnInit(): void {
         const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
         this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
         this.usernameError = '';
     }
 
@@ -102,7 +105,7 @@ export class PlayerCreationComponent implements OnInit {
         }
     }
 
-    getStatArray(value: number, attribute: BonusAttribute, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
+    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -121,7 +124,25 @@ export class PlayerCreationComponent implements OnInit {
 
     generateRandomPlayer(): void {
         this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        this.currentStats.name = `Player${Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER)}`;
+        this.currentStats.name = this.generateRandomName();
+
+        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
+
+        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
+        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+        this.usernameError = '';
+    }
+
+    private generateRandomName(): string {
+        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary'];
+        const suffixes = ['Diddler', 'DostoevskyCharacter', 'VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
+
+        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+        const number = Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER);
+
+        return `${prefix}${suffix}${number}`;
     }
 
     isCharacterValid(): boolean {

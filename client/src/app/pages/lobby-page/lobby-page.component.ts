@@ -4,7 +4,6 @@ import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-game-lobby',
-    standalone: true,
     imports: [CommonModule],
     templateUrl: './lobby-page.component.html',
     styleUrls: ['./lobby-page.component.scss'],
