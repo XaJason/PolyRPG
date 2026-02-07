@@ -1,0 +1,22 @@
+@use 'colors';
+@use 'constants';
+
+:host {
+    display: block;
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.no-games {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem constants.$space-lg;
+
+    p {
+        font-size: 1.2rem;
+        color: colors.$text-color;
+        font-weight: 500;
+        opacity: 0.8;
+        margin: 0;
+    }
+}

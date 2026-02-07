@@ -1,18 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
+import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 
 @Component({
     selector: 'app-game-creation',
-    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent],
+    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
     templateUrl: './new-game-page.component.html',
     styleUrls: ['./new-game-page.component.scss'],
 })

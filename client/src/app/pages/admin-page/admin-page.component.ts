@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
+import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NoGamesComponent } from '@app/components/no-games/no-games.component';
+import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { SocketService } from '@app/services/socket.service';
@@ -9,16 +14,12 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
-import { DeleteAction } from '@app/enums/delete-action.enum';
 
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
-    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent],
+    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     games: GameMapInfo[] = [];
