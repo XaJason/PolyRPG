@@ -4,19 +4,15 @@
 :host {
     display: block;
     grid-column: 1 / -1;
-    width: 100%;
 }
 
 .no-games {
-    grid-column: 1 / -1;
     text-align: center;
-    padding: 4rem constants.$space-lg;
+    padding: constants.$space-lg 0;
 
     p {
-        font-size: 1.2rem;
+        font-size: constants.$font-size-md;
         color: colors.$text-color;
         font-weight: 500;
-        opacity: 0.8;
-        margin: 0;
     }
 }
