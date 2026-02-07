@@ -18,6 +18,11 @@ const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 1000;
 
+export interface StatSegment {
+    isFilled: boolean;
+    isBonus: boolean;
+}
+
 @Component({
     selector: 'app-player-creation',
     imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
@@ -105,7 +110,7 @@ export class PlayerCreationComponent implements OnInit {
         }
     }
 
-    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): { isFilled: boolean; isBonus: boolean }[] {
+    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;

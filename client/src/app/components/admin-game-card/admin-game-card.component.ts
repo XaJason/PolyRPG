@@ -1,9 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DeleteAction } from '@app/enums/delete-action.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+
+export interface DeleteActionData {
+    selectedAction: DeleteAction;
+    id: string;
+}
 
 @Component({
     selector: 'app-admin-game-card',
@@ -20,7 +25,7 @@ export class AdminGameCardComponent {
     @Output() toggleVisibility = new EventEmitter<GameMapInfo>();
 
     // AI use declaration. This management was suggested by claude
-    @Output() deleteAction = new EventEmitter<{ selectedAction: DeleteAction; id: string }>();
+    @Output() deleteAction = new EventEmitter<DeleteActionData>();
 
     isHovered = false;
     readonly action = DeleteAction;

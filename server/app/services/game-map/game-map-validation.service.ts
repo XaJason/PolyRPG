@@ -9,6 +9,11 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { MapObject, Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
 
+export interface Direction {
+    row: number;
+    col: number;
+}
+
 export interface ExtendedMapObject extends MapObject {
     coordinate: Coordinate;
 }
@@ -172,7 +177,7 @@ export class GameMapValidationService {
         visited[firstPassableTile.y][firstPassableTile.x] = true;
 
         let reachablePassableTileCount = 0;
-        const directions = [
+        const directions: Direction[] = [
             { row: -1, col: 0 },
             { row: 1, col: 0 },
             { row: 0, col: -1 },
