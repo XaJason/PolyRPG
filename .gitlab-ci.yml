@@ -37,6 +37,7 @@ cache:
 
 stages:
     - install
+    - build
     - lint
     - test
     - deploy
@@ -78,6 +79,22 @@ install:server:
             - server/node_modules/
             - server/.npm/
         policy: pull-push
+
+build:client:
+    stage: build
+    needs: ['install:client']
+    <<: *only-client
+    script:
+        - cd client
+        - npm run build
+
+build:server:
+    stage: build
+    needs: ['install:server']
+    <<: *only-server
+    script:
+        - cd server
+        - npm run build
 
 lint:client:
     stage: lint
