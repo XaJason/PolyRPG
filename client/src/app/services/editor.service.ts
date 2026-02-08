@@ -130,8 +130,7 @@ export class EditorService {
     }
 
     isInputValid(): boolean {
-        if (this.gameMap.name !== '' && this.gameMap.description !== '') return true;
-        else return false;
+        return this.gameMap.name !== '' && this.gameMap.description !== '';
     }
 
     sanitizeInput(input: string): string {

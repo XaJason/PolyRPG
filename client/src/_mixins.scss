@@ -1,5 +1,19 @@
 @use 'sass:color';
 
+/*
+Source: https://stackoverflow.com/a/12906840
+Posted by Jeff Wooden.
+Retrieved 2026-02-06.
+*/
+@mixin no-drag-select {
+    user-drag: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+}
+
 @mixin border($base-color) {
     border: 0.125rem solid color.scale($base-color, $lightness: 15%);
 }

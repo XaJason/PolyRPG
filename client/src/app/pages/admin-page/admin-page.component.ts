@@ -8,6 +8,7 @@ import { GameModalComponent } from '@app/components/game-modal/game-modal.compon
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
+import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
@@ -89,7 +90,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     // AI use declaration. This management was suggested by claude
-    handleDeleteAction(event: { selectedAction: DeleteAction; id: string }): void {
+    handleDeleteAction(event: DeleteActionData): void {
         switch (event.selectedAction) {
             case DeleteAction.Request:
                 this.pendingDeleteId = event.id;
