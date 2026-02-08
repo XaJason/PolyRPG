@@ -13,7 +13,7 @@
         </span>
     </nav>
 </header>
-<app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate()" (cancel)="closeCreateModal()"></app-game-modal>
+<app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()"></app-game-modal>
 <div class="games-grid">
     @if (games.length === 0) {
     <app-no-games message="Aucun niveau n'existe pour le moment."></app-no-games>

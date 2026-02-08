@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpStatusCode } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { of, Subject, throwError } from 'rxjs';
-import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
-import { PopupMessageService } from '@app/services/popup-message.service';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
@@ -193,16 +193,12 @@ describe('AdminPageComponent', () => {
         });
     });
 
-    describe('selection methods', () => {
-        it('should select game type', () => {
-            component.selectType(GameType.Classic);
-            expect(component.selectedType).toBe(GameType.Classic);
-        });
+    it('should open and close the create modal', () => {
+        component.openCreateModal();
+        expect(component.showCreateModal).toBeTrue();
 
-        it('should select map size', () => {
-            component.selectSize(MapSize.Size15X15);
-            expect(component.selectedSize).toBe(MapSize.Size15X15);
-        });
+        component.closeCreateModal();
+        expect(component.showCreateModal).toBeFalse();
     });
 
     describe('navigation methods', () => {
@@ -212,12 +208,14 @@ describe('AdminPageComponent', () => {
         });
 
         it('should navigate to create with selected type and size', () => {
-            component.selectedType = GameType.Classic;
-            component.selectedSize = MapSize.Size15X15;
+            const mockSelection = {
+                type: GameType.Classic,
+                size: MapSize.Size15X15,
+            };
 
-            component.confirmCreate();
+            component.confirmCreate(mockSelection);
 
-            expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(GameType.Classic, MapSize.Size15X15);
+            expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(mockSelection.type, mockSelection.size);
             expect(component.showCreateModal).toBe(false);
         });
 
