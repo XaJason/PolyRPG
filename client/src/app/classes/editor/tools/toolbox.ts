@@ -56,7 +56,11 @@ export class ToolBox {
     }
 
     private isObjectToolActive(): boolean {
-        return this.objectTools.includes(this.activeTool as ObjectTool);
+        return this.objectTools.includes(this.getActiveObjectTool());
+    }
+
+    private getActiveObjectTool(): ObjectTool {
+        return this.activeTool as ObjectTool;
     }
 
     private placeObject(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
@@ -67,7 +71,7 @@ export class ToolBox {
 
         if (!this.isValidObjectPlacement(map, point)) return ToolResult.Impossible;
 
-        const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+        const activeObjectTool: ObjectTool = this.getActiveObjectTool();
         // Remaining count is taken before placing, due to a potential race condition with the signal
         const remainingCount = activeObjectTool.remainingObjectsCount();
 
