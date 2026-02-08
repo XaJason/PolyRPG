@@ -2,6 +2,7 @@ import { DestroyRef, inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
@@ -107,9 +108,9 @@ export class EditorService {
         });
     }
 
-    handleDrag(point: Coordinate, isRightClickDown: boolean, isLeftClickDown: boolean, isShiftDown: boolean, isDragging: boolean): ToolResult {
-        if (isRightClickDown) return this.rightClick(point, isShiftDown);
-        else if (isLeftClickDown) return this.leftClick(point, isDragging);
+    handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {
+        if (mouseButtonState.isRightClickDown) return this.rightClick(point, mouseButtonState.isShiftDown);
+        else if (mouseButtonState.isLeftClickDown) return this.leftClick(point, isDragging);
 
         return ToolResult.Unchanged;
     }
@@ -234,5 +235,9 @@ export class EditorService {
 
     getMapConfig(): MapSizeSetting {
         return this.mapConfig;
+    }
+
+    isAnyToolActive(): boolean {
+        return this.toolBox.getActiveTool() !== null;
     }
 }
