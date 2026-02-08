@@ -8,6 +8,7 @@ import { GameModalComponent } from '@app/components/game-modal/game-modal.compon
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
+import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
@@ -140,8 +141,8 @@ export class AdminPageComponent implements OnInit {
         this.selectedSize = size;
     }
 
-    confirmCreate(): void {
-        this.navigationService.goToCreate(this.selectedType, this.selectedSize);
+    confirmCreate(selection: GameSelection): void {
+        this.navigationService.goToCreate(selection.type, selection.size);
         this.closeCreateModal();
     }
 
