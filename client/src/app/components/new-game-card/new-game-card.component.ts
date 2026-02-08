@@ -8,7 +8,7 @@ import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-inf
     selector: 'app-new-game-card',
     imports: [CommonModule, MatIconModule, GameInfoPillsComponent],
     templateUrl: './new-game-card.component.html',
-    styleUrls: ['./new-game-card.component.scss'],
+    styleUrl: './new-game-card.component.scss',
 })
 export class NewGameCardComponent {
     readonly game = input.required<GameMapInfo>();

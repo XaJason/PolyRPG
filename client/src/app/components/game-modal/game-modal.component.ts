@@ -8,7 +8,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 @Component({
     selector: 'app-game-modal',
     templateUrl: './game-modal.component.html',
-    styleUrls: ['./game-modal.component.scss'],
+    styleUrl: './game-modal.component.scss',
     imports: [CommonModule, MatIconModule],
 })
 export class GameModalComponent {

@@ -10,7 +10,7 @@ import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-inf
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
-    styleUrls: ['./admin-game-card.component.scss'],
+    styleUrl: './admin-game-card.component.scss',
     imports: [MatIconModule, MatTooltipModule, GameInfoPillsComponent],
 })
 export class AdminGameCardComponent {

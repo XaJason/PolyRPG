@@ -20,7 +20,7 @@ import { GameMap } from '@common/interface/game-map.interface';
 
 // Popup messages
 const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
-const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description valide à votre niveau.';
+const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuillez donner un nom et une description valide à votre niveau.';
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
 
@@ -28,7 +28,7 @@ const ERROR_TYPE_MESSAGES = {
     [ErrorType.NotFound]: 'Niveau non trouvé',
     [ErrorType.Conflict]: 'Erreur de conflit',
     [ErrorType.Internal]: 'Erreur serveur',
-    [ErrorType.Validation]: 'Erreur.s de validation',
+    [ErrorType.Validation]: 'Erreurs de validation',
 };
 
 @Component({

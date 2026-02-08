@@ -27,7 +27,7 @@ interface StatSegment {
     selector: 'app-player-creation',
     imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
     templateUrl: './player-creation-page.component.html',
-    styleUrls: ['./player-creation-page.component.scss'],
+    styleUrl: './player-creation-page.component.scss',
 })
 export class PlayerCreationComponent implements OnInit {
     readonly gameStyle = GameStyle;
