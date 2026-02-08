@@ -14,4 +14,15 @@ export class GameInfoPillsComponent {
     @Input() game!: GameMapInfo;
 
     protected gameType = GameType;
+
+    get gameTypeDisplay(): string {
+        switch (this.game.gameType) {
+            case GameType.Classic:
+                return 'Classique';
+            case GameType.Ctf:
+                return 'CTF';
+            default:
+                return 'Inconnu';
+        }
+    }
 }
