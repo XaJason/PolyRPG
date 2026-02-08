@@ -23,8 +23,8 @@ export class AdminGameCardComponent {
     // AI use declaration. This management was suggested by claude
     @Output() deleteAction = new EventEmitter<DeleteActionData>();
 
-    isHovered = false;
-    readonly action = DeleteAction;
+    protected isHovered = false;
+    protected readonly action = DeleteAction;
 
     onEdit(): void {
         this.edit.emit(this.game.id);
