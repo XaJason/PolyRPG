@@ -12,13 +12,7 @@ import { Tile } from '@app/interfaces/core/tiles';
 })
 export class EditorToolButtonComponent {
     readonly tile = input.required<Tile>();
-    // TODO: Skipped for migration because:
-    //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
-    //  and migrating would break narrowing currently.
-    // TODO: Skipped for migration because:
-    //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
-    //  and migrating would break narrowing currently.
-    @Input() isActive: Signal<boolean> | undefined;
+    readonly isActive = input<boolean>(false);
     // TODO: Skipped for migration because:
     //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
     //  and migrating would break narrowing currently.

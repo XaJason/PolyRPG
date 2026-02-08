@@ -35,7 +35,7 @@
                     @for (tile of terrainTiles; track tile.type) { @if(tile.type !== defaultMapTerrainType) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isTerrainToolActive(tile.type)"
+                        [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
                         [remainingCount]="undefined"
                         (toolClicked)="setActiveTerrainTool(tile.type)"
                     ></app-editor-tool-button>
@@ -48,7 +48,7 @@
                     @for (tile of objectTiles; track tile.type) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isObjectToolActive(tile.type)"
+                        [isActive]="isObjectToolActive(tile.type)?.() ?? false"
                         [remainingCount]="getObjectToolRemainingCount(tile.type)"
                         (toolClicked)="setActiveObjectTool(tile.type)"
                     ></app-editor-tool-button>

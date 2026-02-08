@@ -1,6 +1,6 @@
 <button
     class="tool-button"
-    [class.selected]="isActive ? isActive() : false"
+    [class.selected]="isActive()"
     [class.disabled]="remainingCount !== undefined && remainingCount() === 0"
     (click)="onClick()"
     matTooltip="{{ tile().description }}"
