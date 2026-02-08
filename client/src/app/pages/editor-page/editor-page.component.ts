@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
@@ -10,12 +9,14 @@ import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-bu
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
 import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { ErrorResponse } from '@common/interface/error.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 
 // Popup messages
+const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
 const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuiller donner un nom et une description valide à votre niveau.';
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
@@ -27,13 +28,6 @@ const ERROR_TYPE_MESSAGES = {
     [ErrorType.Validation]: 'Erreur.s de validation',
 };
 
-// Popup configuration
-const SNACKBAR_CONFIG: MatSnackBarConfig = {
-    horizontalPosition: 'end',
-    verticalPosition: 'top',
-    duration: 5000,
-};
-
 @Component({
     selector: 'app-editor-page',
     imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule],
@@ -43,7 +37,7 @@ const SNACKBAR_CONFIG: MatSnackBarConfig = {
 export class EditorPageComponent implements OnInit {
     protected editorService = inject(EditorService);
     private navigationService = inject(NavigationService);
-    private snackBar = inject(MatSnackBar);
+    private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
 
     @ViewChild(EditorTileAreaComponent) tileArea!: EditorTileAreaComponent;
@@ -80,11 +74,12 @@ export class EditorPageComponent implements OnInit {
         this.mapNameInput.set(this.editorService.sanitizeInput(this.mapNameInput()));
         this.mapDescriptionInput.set(this.editorService.sanitizeInput(this.mapDescriptionInput()));
 
-        this.snackBar.dismiss();
+        this.popupMessageService.dismissPopup();
 
         if (this.editorService.isInputValid()) {
             this.editorService.saveMap(this.tileArea.createMapPreviewImage()).subscribe({
                 next: () => {
+                    this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
                     this.goToAdmin();
                 },
                 error: (error: HttpErrorResponse) => {
@@ -96,16 +91,16 @@ export class EditorPageComponent implements OnInit {
                         for (const message of response.messages) {
                             errorMessage += `\n• ${message}`;
                         }
-                        this.showPopup(errorMessage);
+                        this.popupMessageService.showPopup(errorMessage);
                     } else if (response.message !== undefined) {
-                        this.showPopup(`${typeMessage}:\n• ${response.message}`);
+                        this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
                     } else {
-                        this.showPopup(UNKNOWN_ERROR_MESSAGE);
+                        this.popupMessageService.showPopup(UNKNOWN_ERROR_MESSAGE);
                     }
                 },
             });
         } else {
-            this.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+            this.popupMessageService.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
         }
     }
 
@@ -118,13 +113,9 @@ export class EditorPageComponent implements OnInit {
 
     protected onTilePlacementResult(result: ToolResult): void {
         if (result === ToolResult.Impossible) {
-            this.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
+            this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
         } else {
-            this.snackBar.dismiss();
+            this.popupMessageService.dismissPopup();
         }
-    }
-
-    private showPopup(message: string) {
-        this.snackBar.open(message, '', SNACKBAR_CONFIG);
     }
 }

@@ -8,7 +8,6 @@
 
 :host {
     display: block;
-    width: 100%;
 }
 
 .game-card {
@@ -18,18 +17,16 @@
     aspect-ratio: 1/1;
     border-radius: constants.$radius-md;
     overflow: hidden;
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+    transition: all 0.3s ease;
     cursor: pointer;
     @include mixins.border(colors.$card-background-color);
 
     &:hover:not(.confirm-mode) {
-        transform: translateY(-#{constants.$value-xs});
         box-shadow: 0 constants.$space-sm constants.$space-md color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
+        transform: translateY(-#{constants.$space-sm});
 
         .game-background {
-            filter: brightness(0.25) blur(2px);
+            filter: brightness(0.4) blur(2px);
         }
 
         .game-overlay {
@@ -39,7 +36,7 @@
 
     &.confirm-mode {
         .game-background {
-            filter: brightness(0.2) blur(4px);
+            filter: brightness(0.3) blur(4px);
         }
     }
 }
@@ -52,7 +49,7 @@
     height: 100%;
     background-size: cover;
     background-position: center;
-    filter: brightness(0.4);
+    filter: brightness(0.7);
     transition: filter 0.3s ease;
 }
 
@@ -84,8 +81,10 @@
     font-size: constants.$font-size-lg;
     font-weight: 600;
     margin: 0;
-    text-shadow: 0 2px 4px colors.$shade-dark-80;
+    color: colors.$image-backdrop-text-color;
     flex-grow: 1;
+    overflow-wrap: break-word;
+    word-break: break-word;
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -105,29 +104,25 @@
     white-space: nowrap;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: 'Quicksand', sans-serif;
+    color: colors.$image-backdrop-text-color;
 
     &.visible {
-        background-color: color.scale(colors.$status-visible-color, $alpha: -20%);
-        color: colors.$text-color;
-        @include mixins.border(color.scale(colors.$status-visible-color, $alpha: -20%));
+        background-color: colors.$status-visible-color;
+        @include mixins.border(colors.$status-visible-color);
 
         &:hover {
-            background-color: color.scale(colors.$status-visible-color, $alpha: -10%);
-            box-shadow: 0 0 constants.$space-sm color.scale(colors.$status-visible-color, $lightness: 30%, $alpha: -30%);
-            @include mixins.border(color.scale(colors.$status-visible-color, $alpha: -10%));
+            @include mixins.button-hover(colors.$status-visible-color);
+            @include mixins.border(colors.$status-visible-color);
         }
     }
 
     &:not(.visible) {
-        background-color: color.scale(colors.$status-hidden-color, $alpha: -20%);
-        color: colors.$text-color;
-        @include mixins.border(color.scale(colors.$status-hidden-color, $alpha: -20%));
+        background-color: colors.$status-hidden-color;
+        @include mixins.border(colors.$status-hidden-color);
 
         &:hover {
-            background-color: color.scale(colors.$status-hidden-color, $alpha: -10%);
-            box-shadow: 0 0 constants.$space-sm color.scale(colors.$status-hidden-color, $lightness: 30%, $alpha: -30%);
-            @include mixins.border(color.scale(colors.$status-hidden-color, $alpha: -10%));
+            @include mixins.button-hover(colors.$status-hidden-color);
+            @include mixins.border(colors.$status-hidden-color);
         }
     }
 
@@ -156,9 +151,12 @@
     p {
         margin: 0;
         font-size: constants.$font-size-sm;
+        color: colors.$image-backdrop-text-color;
         font-weight: 500;
         line-height: 1.5;
         text-shadow: 0 1px 3px colors.$shade-dark-80;
+        overflow-wrap: break-word;
+        word-break: break-word;
         display: -webkit-box;
         -webkit-line-clamp: 5;
         -webkit-box-orient: vertical;
@@ -166,40 +164,10 @@
     }
 }
 
-.info-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: constants.$space-sm;
-}
-
-.info-pill {
-    display: flex;
-    align-items: center;
-    gap: constants.$space-xs;
-    padding: constants.$space-xs constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    background-color: colors.$tile-background-color;
-    color: colors.$tile-text-color;
-    font-size: constants.$font-size-xxs;
-    font-weight: 500;
-    @include mixins.border(colors.$tile-background-color);
-
-    mat-icon {
-        font-size: constants.$font-size-sm;
-        width: constants.$font-size-sm;
-        height: constants.$font-size-sm;
-    }
-
-    span {
-        white-space: nowrap;
-    }
-}
-
 .action-bar {
     display: flex;
-    gap: constants.$space-sm;
     padding-top: constants.$space-sm;
-    border-top: 0.125rem solid color.scale(colors.$card-background-color, $lightness: 15%);
+    gap: constants.$space-sm;
 }
 
 .action-button {
@@ -239,18 +207,12 @@
         flex: 0 0 auto;
         min-width: 2.5rem;
         padding: constants.$space-sm;
-        animation: slideIn 0.3s ease;
     }
 
     &.delete-btn {
         background-color: colors.$action-delete-color;
         @include mixins.border(colors.$action-delete-color);
-
-        &:hover {
-            background-color: color.scale(colors.$action-delete-color, $lightness: 20%);
-            box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-delete-color, $lightness: 30%, $alpha: -30%);
-            @include mixins.border(color.scale(colors.$action-delete-color, $lightness: 20%));
-        }
+        @include mixins.button-hover(colors.$action-delete-color);
 
         &.active {
             background-color: color.scale(colors.$action-delete-color, $lightness: 15%);
@@ -259,25 +221,19 @@
     }
 
     &.cancel-btn {
-        background-color: color.scale(colors.$action-cancel-color, $alpha: -30%);
-        @include mixins.border(color.scale(colors.$action-cancel-color, $alpha: -30%));
-
-        &:hover {
-            background-color: color.scale(colors.$action-cancel-color, $alpha: -10%);
-            box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-cancel-color, $lightness: 30%, $alpha: -30%);
-            @include mixins.border(color.scale(colors.$action-cancel-color, $alpha: -10%));
-        }
+        background-color: colors.$action-cancel-color;
+        color: colors.$image-backdrop-text-color;
+        @include mixins.border(colors.$action-cancel-color);
+        @include mixins.button-hover(colors.$action-cancel-color);
+        animation: slideIn 0.3s ease;
     }
 
     &.confirm-btn {
-        background-color: color.scale(colors.$action-confirm-color, $alpha: -30%);
-        @include mixins.border(color.scale(colors.$action-confirm-color, $alpha: -30%));
-
-        &:hover {
-            background-color: color.scale(colors.$action-confirm-color, $alpha: -10%);
-            box-shadow: 0 0 constants.$space-sm color.scale(colors.$action-confirm-color, $lightness: 30%, $alpha: -30%);
-            @include mixins.border(color.scale(colors.$action-confirm-color, $alpha: -10%));
-        }
+        background-color: colors.$action-confirm-color;
+        color: colors.$image-backdrop-text-color;
+        @include mixins.border(colors.$action-confirm-color);
+        @include mixins.button-hover(colors.$action-confirm-color);
+        animation: slideIn 0.3s ease;
     }
 
     &.edit-btn {
