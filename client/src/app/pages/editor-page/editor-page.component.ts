@@ -112,7 +112,7 @@ export class EditorPageComponent implements OnInit {
     }
 
     protected onTilePlacementResult(result: ToolResult): void {
-        if (result === ToolResult.IMPOSSIBLE) {
+        if (result === ToolResult.Impossible) {
             this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
         } else {
             this.popupMessageService.dismissPopup();
