@@ -1,8 +1,10 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
+import { MouseButtonMask } from '@app/enums/mouse-button-mask.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
+import { loadImage } from '@app/utils/image.util';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -76,50 +78,28 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         const loadPromises: Promise<void>[] = [];
 
         loadPromises.push(
-            ...this.getTerrainTiles().map(
-                (tile: TerrainTile) =>
-                    new Promise<void>((resolve) => {
-                        const image = new Image();
-                        image.onload = () => {
-                            this.terrainTextures.set(tile.type, image);
-                            resolve();
-                        };
-                        image.onerror = () => resolve();
-                        image.src = tile.textureUrl;
-                    }),
-            ),
+            ...this.getTerrainTiles().map(async (tile: TerrainTile) => {
+                const image = await loadImage(tile.textureUrl);
+                this.terrainTextures.set(tile.type, image);
+            }),
         );
 
         loadPromises.push(
             ...this.getTerrainTiles()
                 .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
-                .map(
-                    (tile: TerrainTile) =>
-                        new Promise<void>((resolve) => {
-                            const image = new Image();
-                            image.onload = () => {
-                                if (tile.alternateType) this.terrainTextures.set(tile.alternateType, image);
-                                resolve();
-                            };
-                            image.onerror = () => resolve();
-                            if (tile.alternateTextureUrl) image.src = tile.alternateTextureUrl;
-                        }),
-                ),
+                .map(async (tile: TerrainTile) => {
+                    if (tile.alternateTextureUrl && tile.alternateType) {
+                        const image = await loadImage(tile.alternateTextureUrl);
+                        this.terrainTextures.set(tile.alternateType, image);
+                    }
+                }),
         );
 
         loadPromises.push(
-            ...this.getObjectTiles().map(
-                (tile) =>
-                    new Promise<void>((resolve) => {
-                        const image = new Image();
-                        image.onload = () => {
-                            this.objectTextures.set(tile.type, image);
-                            resolve();
-                        };
-                        image.onerror = () => resolve();
-                        image.src = tile.textureUrl;
-                    }),
-            ),
+            ...this.getObjectTiles().map(async (tile) => {
+                const image = await loadImage(tile.textureUrl);
+                this.objectTextures.set(tile.type, image);
+            }),
         );
 
         await Promise.all(loadPromises);
@@ -208,8 +188,10 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         // No buttons pressed
         if (event.buttons === 0) return;
 
-        const isLeftClickDown = event.buttons === 1;
-        const isRightClickDown = event.buttons === 2 || event.ctrlKey;
+        // eslint-disable-next-line no-bitwise
+        const isLeftClickDown = (event.buttons & MouseButtonMask.Left) !== 0;
+        // eslint-disable-next-line no-bitwise
+        const isRightClickDown = (event.buttons & MouseButtonMask.Right) !== 0 || event.ctrlKey;
         const isShiftDown = event.shiftKey;
 
         const point: Coordinate = this.getMapCoordinate(event);
