@@ -21,9 +21,4 @@ export class MainPageComponent {
         'Christophe Salamé',
         'Jason Xa',
     ];
-
-    /** Placeholder for future "Joindre une partie" flow; button is disabled until then. */
-    onJoinGame(): void {
-        // Intentionally empty until join-game is implemented.
-    }
 }

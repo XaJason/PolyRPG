@@ -121,13 +121,13 @@ app-root {
         display: flex;
         align-items: center;
         gap: constants.$space-sm;
-
-        .title {
-            font-size: constants.$font-size-lg;
-            font-weight: 600;
-            letter-spacing: 0.0625rem;
-        }
     }
+}
+
+.title {
+    font-size: constants.$font-size-lg;
+    font-weight: 600;
+    letter-spacing: 0.0625rem;
 }
 
 /* =========================
@@ -206,11 +206,8 @@ textarea {
 }
 
 .mat-mdc-tooltip {
-    max-width: 12rem;
-    min-width: 8rem;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    white-space: normal;
+    font-size: constants.$font-size-sm;
+    white-space: pre-line;
 
     .mdc-tooltip__surface {
         background-color: colors.$tooltip-background-color;
