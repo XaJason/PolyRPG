@@ -193,16 +193,12 @@ describe('AdminPageComponent', () => {
         });
     });
 
-    describe('selection methods', () => {
-        it('should select game type', () => {
-            component.selectType(GameType.Classic);
-            expect(component.selectedType).toBe(GameType.Classic);
-        });
+    it('should open and close the create modal', () => {
+        component.openCreateModal();
+        expect(component.showCreateModal).toBeTrue();
 
-        it('should select map size', () => {
-            component.selectSize(MapSize.Size15X15);
-            expect(component.selectedSize).toBe(MapSize.Size15X15);
-        });
+        component.closeCreateModal();
+        expect(component.showCreateModal).toBeFalse();
     });
 
     describe('navigation methods', () => {
