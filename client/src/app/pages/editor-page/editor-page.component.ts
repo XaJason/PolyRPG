@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, effect, inject, OnInit, Signal, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -7,11 +7,14 @@ import { ActivatedRoute } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
 import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { ErrorResponse } from '@common/interface/error.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 
@@ -35,7 +38,7 @@ const ERROR_TYPE_MESSAGES = {
     styleUrl: './editor-page.component.scss',
 })
 export class EditorPageComponent implements OnInit {
-    protected editorService = inject(EditorService);
+    private editorService = inject(EditorService);
     private navigationService = inject(NavigationService);
     private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
@@ -117,5 +120,33 @@ export class EditorPageComponent implements OnInit {
         } else {
             this.popupMessageService.dismissPopup();
         }
+    }
+
+    protected get terrainTiles(): TerrainTile[] {
+        return this.editorService.getTerrainTiles();
+    }
+
+    protected get objectTiles(): ObjectTile[] {
+        return this.editorService.getObjectTiles();
+    }
+
+    protected isTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
+        return this.editorService.getToolBox().getTerrainToolActive(type);
+    }
+
+    protected isObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
+        return this.editorService.getToolBox().getObjectToolActive(type);
+    }
+
+    protected getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
+        return this.editorService.getToolBox().getObjectToolRemainingCount(type);
+    }
+
+    protected setActiveTerrainTool(type: MapTerrainType): void {
+        this.editorService.getToolBox().setActiveTerrainTool(type);
+    }
+
+    protected setActiveObjectTool(type: MapObjectType): void {
+        this.editorService.getToolBox().setActiveObjectTool(type);
     }
 }
