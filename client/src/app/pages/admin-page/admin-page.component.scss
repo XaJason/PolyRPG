@@ -2,6 +2,10 @@
 @use 'mixins';
 @use 'constants';
 
+:host {
+    display: block;
+}
+
 header {
     position: sticky;
     top: constants.$space-sm;
