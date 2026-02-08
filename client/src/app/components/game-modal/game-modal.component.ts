@@ -18,7 +18,7 @@ export class GameModalComponent {
 
     protected readonly gameType = GameType;
     protected readonly mapSize = MapSize;
-    protected readonly availableSizes: MapSize[] = [MapSize.Size10X10, MapSize.Size15X15, MapSize.Size20X20];
+    protected readonly availableSizes = Object.values(MapSize) as MapSize[];
 
     selectedType: GameType = GameType.Classic;
     selectedSize: MapSize = MapSize.Size10X10;
