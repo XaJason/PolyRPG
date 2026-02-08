@@ -5,6 +5,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
+import { GameType } from '@common/enum/game-type.enum';
 
 @Component({
     selector: 'app-admin-game-card',
@@ -22,6 +23,8 @@ export class AdminGameCardComponent {
 
     // AI use declaration. This management was suggested by claude
     @Output() deleteAction = new EventEmitter<DeleteActionData>();
+
+    protected gameType = GameType;
 
     protected isHovered = false;
     protected readonly action = DeleteAction;

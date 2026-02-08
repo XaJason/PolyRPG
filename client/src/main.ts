@@ -1,5 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
-import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+import { LOCALE_ID, enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
@@ -29,6 +31,9 @@ const routes: Routes = [
     { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 
+// AI Declaration: Local setting was recommended by AI as a measure to enforce date formatting in french
+registerLocaleData(localeFr);
+
 enableProfiling();
 bootstrapApplication(AppComponent, {
     providers: [
@@ -36,5 +41,6 @@ bootstrapApplication(AppComponent, {
         provideHttpClient(),
         provideRouter(routes, withHashLocation()),
         { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-rounded' } },
+        { provide: LOCALE_ID, useValue: 'fr' },
     ],
 });
