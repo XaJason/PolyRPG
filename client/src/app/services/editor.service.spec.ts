@@ -32,6 +32,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { GameMapCreationResponse } from '@common/interface/game-map.interface';
@@ -280,8 +281,11 @@ describe('EditorService', () => {
          * EDGE CASE: Update error
          * Reason: Testing error handling for map modification
          */
-        it('should propagate error when update fails', (done) => {
-            const mockError = new Error('Update failed');
+        it('should propagate error when update fails with a generic error', (done) => {
+            const mockError = {
+                error: { type: 'OTHER_ERROR' },
+            };
+
             gameMapServiceSpy.updateGameMap.and.returnValue(throwError(() => mockError));
 
             service.setCreatingNewMap(false);
@@ -293,6 +297,38 @@ describe('EditorService', () => {
                     expect(err).toEqual(mockError);
                     done();
                 },
+            });
+        });
+
+        /**
+         * EDGE CASE: Resilience on NotFound error
+         * Reason: Ensuring the service falls back to
+         * creation if the map being updated no longer exists
+         */
+        it('should call createGameMap when update fails with NotFound error', (done) => {
+            const notFoundError = {
+                error: { type: ErrorType.NotFound },
+            };
+
+            const setCreatingNewMapSpy = spyOn(service, 'setCreatingNewMap').and.callThrough();
+
+            gameMapServiceSpy.updateGameMap.and.returnValue(throwError(() => notFoundError));
+            gameMapServiceSpy.createGameMap.and.returnValue(of(mockCreationResponse));
+            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
+
+            service.setCreatingNewMap(false);
+            service.initialize(GameMapTestHelper.mockGameMap);
+
+            service.saveMap(mockPreviewImage).subscribe({
+                next: (result) => {
+                    expect(setCreatingNewMapSpy).toHaveBeenCalledWith(true);
+                    expect(gameMapServiceSpy.updateGameMap).toHaveBeenCalled();
+                    expect(gameMapServiceSpy.createGameMap).toHaveBeenCalled();
+                    expect(service.isCreatingNewMap()).toBeFalse();
+                    expect(result).toEqual(mockMessage);
+                    done();
+                },
+                error: (err) => done.fail('Should have recovered but failed with: ' + JSON.stringify(err)),
             });
         });
 
