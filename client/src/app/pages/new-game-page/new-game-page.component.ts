@@ -14,12 +14,12 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
-    selector: 'app-game-creation',
+    selector: 'app-new-game-page',
     imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
     templateUrl: './new-game-page.component.html',
     styleUrls: ['./new-game-page.component.scss'],
 })
-export class GameCreationComponent implements OnInit {
+export class NewGamePageComponent implements OnInit {
     private gameService = inject(GameMapService);
     private navigationService = inject(NavigationService);
     private socketService = inject(SocketService);
