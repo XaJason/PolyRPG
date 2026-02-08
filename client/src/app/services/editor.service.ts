@@ -49,27 +49,25 @@ export class EditorService {
 
     private readonly storedMapKey: string = 'initialMap';
 
-    private gameMap: GameMap;
-    private gameMapSubject: BehaviorSubject<GameMap>;
-    gameMap$: Observable<GameMap>;
+    private gameMap: GameMap = {
+        id: '',
+        name: '',
+        description: '',
+        mapSize: MapSize.Size10X10,
+        gameType: '',
+        isVisible: true,
+        tiles: [],
+    };
+    private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
+    gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
     private terrainTiles: TerrainTile[] = TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
+    private mapConfig: MapSizeSetting = MAP_SIZES_INFOS[MapSize.Size10X10];
 
-    private toolBox: ToolBox;
+    private toolBox: ToolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
 
     private creatingNewMap: boolean = false;
-
-    private mapConfig: MapSizeSetting;
-
-    constructor() {
-        this.gameMap = {} as GameMap;
-        this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
-        this.gameMap$ = this.gameMapSubject.asObservable();
-        // This construction is necessary, even though it will be discarded
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
-        this.mapConfig = {} as MapSizeSetting;
-    }
 
     initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewMap()) {
