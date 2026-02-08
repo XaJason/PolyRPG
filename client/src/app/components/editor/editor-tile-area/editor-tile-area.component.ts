@@ -2,8 +2,9 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, ou
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
-import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
+import { MouseButtonMask, MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor.service';
+import { loadImage } from '@app/utils/image.util';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -11,14 +12,6 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Tile } from '@common/interface/tile.interface';
 import { fromEvent } from 'rxjs/internal/observable/fromEvent';
-
-const mouseButtons = {
-    left: 1,
-    right: 2,
-    middle: 4,
-    back: 8,
-    forward: 16,
-} as const;
 
 @Component({
     selector: 'app-editor-tile-area',
@@ -39,6 +32,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private tilePixelDimension: number = 0;
 
     private previousTile: Coordinate | null = null;
+    private dragStartedInCanvas: boolean = false;
 
     private terrainTiles: TerrainTile[] | null = null;
     private objectTiles: ObjectTile[] | null = null;
@@ -55,6 +49,12 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         this.loadTextures().then(() => this.onTexturesLoaded());
 
+        fromEvent<MouseEvent>(this.canvas.nativeElement, 'mousedown')
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                this.dragStartedInCanvas = true;
+            });
+
         fromEvent(window, 'resize')
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
@@ -65,6 +65,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
                 this.previousTile = null;
+                this.dragStartedInCanvas = false;
             });
     }
 
@@ -91,50 +92,27 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         const loadPromises: Promise<void>[] = [];
 
         loadPromises.push(
-            ...this.getTerrainTiles().map(
-                (tile: TerrainTile) =>
-                    new Promise<void>((resolve) => {
-                        const image = new Image();
-                        image.onload = () => {
-                            this.terrainTextures.set(tile.type, image);
-                            resolve();
-                        };
-                        image.onerror = () => resolve();
-                        image.src = tile.textureUrl;
-                    }),
-            ),
+            ...this.getTerrainTiles().map(async (tile: TerrainTile) => {
+                const image = await loadImage(tile.textureUrl);
+                this.terrainTextures.set(tile.type, image);
+            }),
         );
 
         loadPromises.push(
             ...this.getTerrainTiles()
                 .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
-                .map(
-                    (tile: TerrainTile) =>
-                        new Promise<void>((resolve) => {
-                            const image = new Image();
-                            image.onload = () => {
-                                if (tile.alternateType) this.terrainTextures.set(tile.alternateType, image);
-                                resolve();
-                            };
-                            image.onerror = () => resolve();
-                            if (tile.alternateTextureUrl) image.src = tile.alternateTextureUrl;
-                        }),
-                ),
+                .map(async (tile: TerrainTile) => {
+                    if (!tile.alternateTextureUrl || !tile.alternateType) return;
+                    const image = await loadImage(tile.alternateTextureUrl);
+                    this.terrainTextures.set(tile.alternateType, image);
+                }),
         );
 
         loadPromises.push(
-            ...this.getObjectTiles().map(
-                (tile) =>
-                    new Promise<void>((resolve) => {
-                        const image = new Image();
-                        image.onload = () => {
-                            this.objectTextures.set(tile.type, image);
-                            resolve();
-                        };
-                        image.onerror = () => resolve();
-                        image.src = tile.textureUrl;
-                    }),
-            ),
+            ...this.getObjectTiles().map(async (tile) => {
+                const image = await loadImage(tile.textureUrl);
+                this.objectTextures.set(tile.type, image);
+            }),
         );
 
         await Promise.all(loadPromises);
@@ -220,7 +198,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     onMouseEnter(event: MouseEvent): void {
-        if (event.buttons === 0) return;
+        if (event.buttons === 0 || !this.dragStartedInCanvas) return;
 
         const point = this.getMapCoordinate(event);
         const mouseButtonState = this.getMouseButtons(event);
@@ -229,7 +207,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     onMouseLeave(event: MouseEvent): void {
-        if (event.buttons === 0 || !this.previousTile) {
+        if (event.buttons === 0 || !this.previousTile || !this.dragStartedInCanvas) {
             this.previousTile = null;
             return;
         }
@@ -245,23 +223,24 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
-        // No buttons pressed
-        if (event.buttons === 0) return;
+        if (isDragging && (event.buttons === 0 || !this.dragStartedInCanvas)) return;
 
         const mouseButtonState = this.getMouseButtons(event);
         const point = this.getMapCoordinate(event);
 
-        // For dragging, interpolate between previous and current tile
-        if (isDragging && this.previousTile !== null) {
-            const tilesToProcess = this.getLineCoordinates(this.previousTile, point);
-
-            tilesToProcess.forEach((tile) => {
-                this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, isDragging));
-            });
-        } else {
-            // First click or not dragging
+        // First click or not dragging
+        if (!isDragging || this.previousTile === null) {
             this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, isDragging));
+            this.previousTile = point;
+            return;
         }
+
+        // For dragging, interpolate between previous and current tile
+        const tilesToProcess = this.getLineCoordinates(this.previousTile, point);
+
+        tilesToProcess.forEach((tile) => {
+            this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, isDragging));
+        });
 
         this.previousTile = point;
     }
@@ -269,8 +248,8 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private getMouseButtons(event: MouseEvent): MouseButtonState {
         /* eslint-disable no-bitwise -- bitwise operations facilitate the detection of pressed mouse buttons*/
         return {
-            isLeftClickDown: (event.buttons & mouseButtons.left) !== 0,
-            isRightClickDown: (event.buttons & mouseButtons.right) !== 0 || event.ctrlKey,
+            isLeftClickDown: (event.buttons & MouseButtonMask.Left) !== 0,
+            isRightClickDown: (event.buttons & MouseButtonMask.Right) !== 0 || event.ctrlKey,
             isShiftDown: event.shiftKey,
         };
         /* eslint-enable no-bitwise */
