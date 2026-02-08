@@ -1,9 +1,11 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { GameMapService } from '@app/services/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -160,8 +162,13 @@ export class EditorService {
                 switchMap(() => {
                     return this.gameMapService.updateGameMapPreview(this.gameMap.id, mapPreviewImage);
                 }),
-                catchError((err) => {
-                    return throwError(() => err);
+                catchError((error: HttpErrorResponse) => {
+                    if (error.error.type === ErrorType.NotFound) {
+                        this.setCreatingNewMap(true);
+                        return this.saveMap(mapPreviewImage);
+                    }
+
+                    return throwError(() => error);
                 }),
             );
         }
