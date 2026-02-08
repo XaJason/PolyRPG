@@ -191,4 +191,8 @@ export class ToolBox {
     getObjectToolRemainingCount(objectType: MapObjectType): Signal<number> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
     }
+
+    getActiveTool(): EditorTool | null {
+        return this.activeTool;
+    }
 }
