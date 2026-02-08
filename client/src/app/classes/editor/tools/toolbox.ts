@@ -30,12 +30,12 @@ export class ToolBox {
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
-        terrainTiles.forEach((tile) => {
-            if (tile.type === DEFAULT_TILE_TYPE) return;
-
-            const tool: TerrainTool = new DefaultTerrainTool(tile);
-            this.terrainTools.push(tool);
-        });
+        terrainTiles
+            .filter((tile) => tile.type !== DEFAULT_TILE_TYPE)
+            .forEach((tile) => {
+                const tool: TerrainTool = new DefaultTerrainTool(tile);
+                this.terrainTools.push(tool);
+            });
     }
 
     private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>, destroyRef: DestroyRef): void {
