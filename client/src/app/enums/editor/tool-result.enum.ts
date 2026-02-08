@@ -1,5 +1,5 @@
 export enum ToolResult {
-    OK,
-    UNCHANGED,
-    IMPOSSIBLE,
+    Ok,
+    Unchanged,
+    Impossible,
 }
