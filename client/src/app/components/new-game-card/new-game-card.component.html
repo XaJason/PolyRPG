@@ -10,16 +10,7 @@
                 <div class="game-details">
                     <p>{{ game.description }}</p>
                 </div>
-                <div class="info-pills">
-                    <div class="info-pill">
-                        <mat-icon>grid_on</mat-icon>
-                        <span>{{ game.mapSize }}</span>
-                    </div>
-                    <div class="info-pill">
-                        <mat-icon>sports_esports</mat-icon>
-                        <span>{{ game.gameType }}</span>
-                    </div>
-                </div>
+                <app-game-info-pills [game]="game"></app-game-info-pills>
             </div>
         </div>
         } @else {

@@ -1,48 +1,43 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
+import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+
+const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
-    selector: 'app-game-creation',
-    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent],
+    selector: 'app-new-game-page',
+    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
     templateUrl: './new-game-page.component.html',
     styleUrls: ['./new-game-page.component.scss'],
 })
-export class GameCreationComponent implements OnInit, OnDestroy {
+export class NewGamePageComponent implements OnInit {
+    private gameService = inject(GameMapService);
+    private navigationService = inject(NavigationService);
+    private socketService = inject(SocketService);
+    private destroyRef = inject(DestroyRef);
+    private popupMessageService = inject(PopupMessageService);
+
     hoveredGame: string | null = null;
     games: GameMapInfo[] = [];
     availableGames: Map<string, string> = new Map();
-    loadError: string | null = null;
-    private destroy$ = new Subject<void>();
-
-    constructor(
-        private gameService: GameMapService,
-        private navigationService: NavigationService,
-        private socketService: SocketService,
-    ) {}
 
     ngOnInit(): void {
         this.loadGames();
-        this.socketService.onReloadRequested$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
 
-    ngOnDestroy(): void {
-        this.destroy$.next();
-        this.destroy$.complete();
-    }
-
     loadGames(): void {
-        this.loadError = null;
         this.gameService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
@@ -54,7 +49,7 @@ export class GameCreationComponent implements OnInit, OnDestroy {
             },
             error: () => {
                 this.games = [];
-                this.loadError = 'Impossible de charger les parties. Veuillez réessayer plus tard.';
+                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
             },
         });
     }

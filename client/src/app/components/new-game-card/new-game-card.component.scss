@@ -69,7 +69,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    color: colors.$text-color;
+    color: colors.$image-backdrop-text-color;
     gap: constants.$space-sm;
 }
 
@@ -82,9 +82,8 @@
 .game-name {
     font-size: constants.$font-size-lg;
     font-weight: 600;
-    margin: 0;
-    text-shadow: 0 2px 4px colors.$shade-dark-80;
     overflow: hidden;
+    margin: 0;
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -111,7 +110,6 @@
         font-size: constants.$font-size-sm;
         font-weight: 500;
         line-height: 1.5;
-        text-shadow: 0 1px 3px colors.$shade-dark-80;
         display: -webkit-box;
         -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
@@ -132,7 +130,7 @@
     padding: constants.$space-xs constants.$space-sm;
     border-radius: constants.$radius-sm;
     background-color: colors.$tile-background-color;
-    color: colors.$tile-text-color;
+    color: colors.$image-backdrop-text-color;
     font-size: constants.$font-size-xxs;
     font-weight: 500;
     @include mixins.border(colors.$tile-background-color);
@@ -160,15 +158,13 @@
         font-size: 4rem;
         width: 4rem;
         height: 4rem;
-        color: colors.$text-color;
-        text-shadow: 0 2px 8px colors.$shade-dark-80;
+        color: colors.$image-backdrop-text-color;
     }
 
     .create-text {
         font-size: constants.$font-size-lg;
         font-weight: 600;
-        color: colors.$text-color;
-        text-shadow: 0 2px 4px colors.$shade-dark-80;
+        color: colors.$image-backdrop-text-color;
     }
 }
 
