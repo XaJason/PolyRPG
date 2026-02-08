@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor.service';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
@@ -11,13 +12,21 @@ import { GameMap } from '@common/interface/game-map.interface';
 import { Tile } from '@common/interface/tile.interface';
 import { fromEvent } from 'rxjs/internal/observable/fromEvent';
 
+const mouseButtons = {
+    left: 1,
+    right: 2,
+    middle: 4,
+    back: 8,
+    forward: 16,
+} as const;
+
 @Component({
     selector: 'app-editor-tile-area',
     templateUrl: './editor-tile-area.component.html',
     styleUrl: './editor-tile-area.component.scss',
 })
 export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
-    @Output() tilePlacementResult = new EventEmitter<ToolResult>();
+    tilePlacementResult = output<ToolResult>();
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
@@ -50,6 +59,12 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
                 this.onResize();
+            });
+
+        fromEvent(window, 'mouseup')
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                this.previousTile = null;
             });
     }
 
@@ -204,29 +219,61 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         });
     }
 
+    onMouseEnter(event: MouseEvent): void {
+        if (event.buttons === 0) return;
+
+        const point = this.getMapCoordinate(event);
+        const mouseButtonState = this.getMouseButtons(event);
+        this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, true));
+        this.previousTile = point;
+    }
+
+    onMouseLeave(event: MouseEvent): void {
+        if (event.buttons === 0 || !this.previousTile) {
+            this.previousTile = null;
+            return;
+        }
+
+        const exitPoint = this.getMapCoordinate(event);
+        const tilesToProcess = this.getLineCoordinates(this.previousTile, exitPoint);
+        const mouseButtonState = this.getMouseButtons(event);
+        tilesToProcess.forEach((tile) => {
+            this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, true));
+        });
+
+        this.previousTile = null;
+    }
+
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
         // No buttons pressed
         if (event.buttons === 0) return;
 
-        const isLeftClickDown = event.buttons === 1;
-        const isRightClickDown = event.buttons === 2 || event.ctrlKey;
-        const isShiftDown = event.shiftKey;
-
-        const point: Coordinate = this.getMapCoordinate(event);
+        const mouseButtonState = this.getMouseButtons(event);
+        const point = this.getMapCoordinate(event);
 
         // For dragging, interpolate between previous and current tile
         if (isDragging && this.previousTile !== null) {
             const tilesToProcess = this.getLineCoordinates(this.previousTile, point);
 
             tilesToProcess.forEach((tile) => {
-                this.tilePlacementResult.emit(this.editorService.handleDrag(tile, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
+                this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, isDragging));
             });
         } else {
             // First click or not dragging
-            this.tilePlacementResult.emit(this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
+            this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, isDragging));
         }
 
         this.previousTile = point;
+    }
+
+    private getMouseButtons(event: MouseEvent): MouseButtonState {
+        /* eslint-disable no-bitwise -- bitwise operations facilitate the detection of pressed mouse buttons*/
+        return {
+            isLeftClickDown: (event.buttons & mouseButtons.left) !== 0,
+            isRightClickDown: (event.buttons & mouseButtons.right) !== 0 || event.ctrlKey,
+            isShiftDown: event.shiftKey,
+        };
+        /* eslint-enable no-bitwise */
     }
 
     // AI Declaration: Function generated with Google Antigravity Agent (Gemini 3 Pro High)
