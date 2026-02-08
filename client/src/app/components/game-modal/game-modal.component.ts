@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { MatIconModule } from '@angular/material/icon';
 
 export interface GameSelection {
     type: GameType;
@@ -29,6 +29,7 @@ export class GameModalComponent {
     availableSizes: MapSize[] = [MapSize.Size10X10, MapSize.Size15X15, MapSize.Size20X20];
 
     selectType(type: GameType): void {
+        if (type === GameType.Ctf) return;
         this.selectedType = type;
     }
 

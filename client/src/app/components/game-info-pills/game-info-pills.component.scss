@@ -1,0 +1,32 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    gap: constants.$space-sm;
+}
+
+.info-pill {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-xs;
+    padding: constants.$space-xs constants.$space-sm;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$keybind-background-color;
+    color: colors.$keybind-text-color;
+    font-size: constants.$font-size-xxs;
+    font-weight: 500;
+    @include mixins.border(colors.$keybind-background-color);
+
+    mat-icon {
+        font-size: constants.$font-size-sm;
+        width: constants.$font-size-sm;
+        height: constants.$font-size-sm;
+    }
+
+    span {
+        white-space: nowrap;
+    }
+}

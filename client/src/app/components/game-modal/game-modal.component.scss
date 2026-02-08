@@ -99,6 +99,19 @@
     }
 }
 
+.option-box-static {
+    @extend .option-box;
+    cursor: default;
+    opacity: 0.5;
+    pointer-events: none;
+
+    &:hover {
+        transform: none;
+        background-color: colors.$tile-background-color;
+        box-shadow: none;
+    }
+}
+
 .modal-actions {
     display: flex;
     gap: constants.$space-md;

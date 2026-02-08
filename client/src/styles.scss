@@ -170,6 +170,10 @@ textarea {
     @include mixins.border(colors.$button-background-color);
     @include mixins.button-hover(colors.$button-background-color);
 
+    mat-icon {
+        min-width: 24px;
+    }
+
     span {
         font-size: constants.$font-size-sm;
         font-weight: 600;

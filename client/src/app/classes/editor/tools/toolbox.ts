@@ -1,7 +1,7 @@
-import { Signal } from '@angular/core';
+import { DestroyRef, Signal } from '@angular/core';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
-import { ObjectTool, StartingPointTool as StartPointTool } from '@app/classes/editor/tools/object-tools';
-import { DefaultTerrainTool, TerrainTool } from '@app/classes/editor/tools/terrain-tools';
+import { ObjectTool } from '@app/classes/editor/tools/object-tool';
+import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
@@ -10,6 +10,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
+import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
@@ -21,97 +22,91 @@ export class ToolBox {
         terrainTiles: TerrainTile[],
         objectTiles: ObjectTile[],
         gameMap$: Observable<GameMap>,
+        destroyRef: DestroyRef,
         private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
         this.initializeTerrainTools(terrainTiles);
-        this.initializeObjectTools(objectTiles, gameMap$);
+        this.initializeObjectTools(objectTiles, gameMap$, destroyRef);
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
-        for (const tile of terrainTiles) {
-            if (tile.type === DEFAULT_TILE_TYPE) continue;
-
-            const tool: TerrainTool = new DefaultTerrainTool(tile);
-            this.terrainTools.push(tool);
-        }
+        terrainTiles
+            .filter((tile) => tile.type !== DEFAULT_TILE_TYPE)
+            .forEach((tile) => {
+                const tool: TerrainTool = new DefaultTerrainTool(tile);
+                this.terrainTools.push(tool);
+            });
     }
 
-    private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>): void {
-        for (const tile of objectTiles) {
-            let tool: ObjectTool;
-
-            switch (tile.type) {
-                case MapObjectType.StartPoint:
-                    tool = new StartPointTool(tile, gameMap$);
-                    break;
-                default:
-                    continue;
-            }
-
-            this.objectTools.push(tool);
-        }
+    private initializeObjectTools(objectTiles: ObjectTile[], gameMap$: Observable<GameMap>, destroyRef: DestroyRef): void {
+        objectTiles.forEach((tile) => {
+            this.objectTools.push(new ObjectTool(tile, gameMap$, destroyRef));
+        });
     }
 
     placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
-        if (!this.activeTool) return ToolResult.UNCHANGED;
+        if (!this.activeTool) return ToolResult.Unchanged;
+
+        if (this.isObjectToolActive()) return this.placeObject(map, point, isDragging);
 
         this.removeObject(map, point);
+        return this.activeTool.attemptPlaceTile(map, point);
+    }
 
-        if (this.isObjectToolActive()) {
-            return this.placeObject(map, point, isDragging);
-        } else {
-            return this.activeTool.placeTile(map, point);
-        }
+    private isObjectToolActive(): boolean {
+        return this.objectTools.includes(this.getActiveObjectTool());
+    }
+
+    private getActiveObjectTool(): ObjectTool {
+        return this.activeTool as ObjectTool;
     }
 
     private placeObject(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
-        if (!this.activeTool) return ToolResult.UNCHANGED;
+        if (!this.activeTool) return ToolResult.Unchanged;
 
-        const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+        // Objects cannot be placed from a drag operation
+        if (isDragging) return ToolResult.Unchanged;
+
+        if (!this.isValidObjectPlacement(map, point)) return ToolResult.Impossible;
+
+        const activeObjectTool: ObjectTool = this.getActiveObjectTool();
+        // Remaining count is taken before placing, due to a potential race condition with the signal
         const remainingCount = activeObjectTool.remainingObjectsCount();
 
-        if (isDragging) return ToolResult.UNCHANGED;
+        const result = this.activeTool.attemptPlaceTile(map, point);
+        if (result !== ToolResult.Ok) return result;
 
-        if (this.isObjectOverlapping(map, point)) return ToolResult.IMPOSSIBLE;
-        if (!this.isOverlappingDefaultTerrain(map, point)) return ToolResult.IMPOSSIBLE;
-
-        const result = this.activeTool.placeTile(map, point);
         if (remainingCount === 1) {
             this.activeTool.setActive(false);
             this.activeTool = null;
         }
-        return result;
+
+        return ToolResult.Ok;
     }
 
-    private isObjectOverlapping(map: GameMap, point: Coordinate): boolean {
-        for (const tool of this.objectTools) {
-            const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
-            if (
-                tool.containsObjectWithin(map, point, {
-                    x: point.x + activeObjectTool.getTileSize() - 1,
-                    y: point.y + activeObjectTool.getTileSize() - 1,
-                })
-            )
-                return true;
-        }
+    private isValidObjectPlacement(map: GameMap, point: Coordinate): boolean {
+        if (this.isOverlappingDefaultTerrain(map, point)) return false;
+        if (this.isOverlappingObject(map, point)) return false;
 
-        return false;
+        return true;
     }
 
+    // Objects can only be placed on default terrain (grass)
     private isOverlappingDefaultTerrain(map: GameMap, point: Coordinate): boolean {
         const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
 
         for (let i = point.x; i < point.x + activeObjectTool.getTileSize(); i++) {
             for (let j = point.y; j < point.y + activeObjectTool.getTileSize(); j++) {
-                if (map.tiles[j][i].terrainType !== this.defaultTerrain) return false;
+                if (map.tiles[j][i].terrainType !== this.defaultTerrain) return true;
             }
         }
 
-        return true;
+        return false;
     }
 
-    private isObjectToolActive(): boolean {
-        return this.objectTools.includes(this.activeTool as ObjectTool);
+    // Objects cannot be placed on top of another of itself
+    private isOverlappingObject(map: GameMap, point: Coordinate): boolean {
+        return !!map.tiles[point.y][point.x].object;
     }
 
     removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
@@ -120,24 +115,38 @@ export class ToolBox {
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {
-        if (map.tiles[point.y][point.x].terrainType === this.defaultTerrain) return ToolResult.UNCHANGED;
+        if (map.tiles[point.y][point.x].terrainType === this.defaultTerrain) return ToolResult.Unchanged;
 
         map.tiles[point.y][point.x].terrainType = this.defaultTerrain;
 
-        return ToolResult.OK;
+        return ToolResult.Ok;
     }
 
     private removeObject(map: GameMap, point: Coordinate): ToolResult {
-        let modified = false;
+        const object = map.tiles[point.y][point.x].object;
+        if (!object) return ToolResult.Unchanged;
 
-        for (const tool of this.objectTools) {
-            const result = tool.removeTile(map, point);
-            if (!modified && result === ToolResult.OK) {
-                modified = true;
+        // 1x1 object
+        const originPoint = object.origin;
+        if (!originPoint) {
+            map.tiles[point.y][point.x].object = undefined;
+            return ToolResult.Ok;
+        }
+
+        for (let i = originPoint.x; i < map.tiles[0].length; i++) {
+            for (let j = originPoint.y; j < map.tiles.length; j++) {
+                const tile = map.tiles[j][i];
+                const currentOrigin = tile.object?.origin;
+                if (!currentOrigin) break;
+
+                const isPartOfSameObject = currentOrigin.x === originPoint.x && currentOrigin.y === originPoint.y;
+                if (!isPartOfSameObject) break;
+
+                tile.object = undefined;
             }
         }
 
-        return modified ? ToolResult.OK : ToolResult.UNCHANGED;
+        return ToolResult.Ok;
     }
 
     private isValidToolSelection(tool: EditorTool): boolean {
@@ -171,14 +180,6 @@ export class ToolBox {
         this.activeTool = tool;
     }
 
-    getTerrainTools(): TerrainTool[] {
-        return this.terrainTools;
-    }
-
-    getObjectTools(): ObjectTool[] {
-        return this.objectTools;
-    }
-
     getTerrainToolActive(tileType: MapTerrainType): Signal<boolean> | undefined {
         return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
@@ -189,5 +190,9 @@ export class ToolBox {
 
     getObjectToolRemainingCount(objectType: MapObjectType): Signal<number> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
+    }
+
+    getActiveTool(): EditorTool | null {
+        return this.activeTool;
     }
 }

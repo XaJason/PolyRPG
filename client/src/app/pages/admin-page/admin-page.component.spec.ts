@@ -8,6 +8,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { of, Subject, throwError } from 'rxjs';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
+import { PopupMessageService } from '@app/services/popup-message.service';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
@@ -15,6 +16,7 @@ describe('AdminPageComponent', () => {
     let gameMapServiceSpy: jasmine.SpyObj<GameMapService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
+    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
     let reloadSubject: Subject<void>;
 
     const mockGames: GameMapInfo[] = [
@@ -49,12 +51,15 @@ describe('AdminPageComponent', () => {
             onReloadRequested$: reloadSubject.asObservable(),
         });
 
+        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent],
             providers: [
                 { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
+                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
             ],
         }).compileComponents();
 
@@ -86,6 +91,19 @@ describe('AdminPageComponent', () => {
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalledTimes(2);
             expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
         });
+
+        it('should show popup and redirect home on socket reload error', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValues(
+                of(mockGames),
+                throwError(() => new Error('socket error')),
+            );
+
+            component.ngOnInit();
+            reloadSubject.next();
+
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(navigationServiceSpy.goHome).toHaveBeenCalled();
+        });
     });
 
     describe('loadGames', () => {
@@ -97,6 +115,15 @@ describe('AdminPageComponent', () => {
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
             expect(component.games).toEqual(mockGames);
             expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+        });
+
+        it('should show popup and redirect home on error', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(throwError(() => new Error('load error')));
+
+            component.loadGames();
+
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
     });
 
@@ -127,11 +154,10 @@ describe('AdminPageComponent', () => {
             const error = { status: HttpStatusCode.NotFound };
             gameMapServiceSpy.deleteGameMap.and.returnValue(throwError(() => error));
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
-            spyOn(window, 'alert');
 
             component.confirmDelete('1');
 
-            expect(window.alert).toHaveBeenCalledWith('Ce jeu a déjà été supprimé par un autre utilisateur.');
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
         });
     });
@@ -150,21 +176,19 @@ describe('AdminPageComponent', () => {
     describe('handleAlreadyDeletedMap', () => {
         it('should alert when pending delete game is already deleted', () => {
             component.pendingDeleteId = '1';
-            spyOn(window, 'alert');
 
             component['handleAlreadyDeletedMap']([mockGames[1]]);
 
-            expect(window.alert).toHaveBeenCalledWith('Le jeu que vous vouliez supprimer a été supprimé par un autre utilisateur.');
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(component.pendingDeleteId).toBe('');
         });
 
         it('should not alert if pending delete game still exists', () => {
             component.pendingDeleteId = '1';
-            spyOn(window, 'alert');
 
             component['handleAlreadyDeletedMap'](mockGames);
 
-            expect(window.alert).not.toHaveBeenCalled();
+            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
             expect(component.pendingDeleteId).toBe('1');
         });
     });

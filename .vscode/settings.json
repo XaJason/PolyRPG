@@ -23,6 +23,7 @@
         "game-map",
         "config",
         "test",
-        "ci"
+        "ci",
+        "editor"
     ],
 }

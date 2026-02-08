@@ -23,7 +23,8 @@
       "@assets/*": ["./assets/*"],
     },
     "resolveJsonModule": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "types": ["jest"]
   },
   "include": ["app/**/*", "../common/**/*"],
   "exclude": ["node_modules", "out"]

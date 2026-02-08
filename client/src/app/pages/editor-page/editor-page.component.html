@@ -32,12 +32,12 @@
             <div class="card column">
                 <div class="title">TERRAIN</div>
                 <div class="content grid">
-                    @for (tile of editorService.getTerrainTiles(); track tile.type) { @if(tile.type !== defaultMapTerrainType) {
+                    @for (tile of terrainTiles; track tile.type) { @if(tile.type !== defaultMapTerrainType) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="editorService.getToolBox().getTerrainToolActive(tile.type)"
+                        [isActive]="isTerrainToolActive(tile.type)"
                         [remainingCount]="undefined"
-                        (toolClicked)="editorService.getToolBox().setActiveTerrainTool(tile.type)"
+                        (toolClicked)="setActiveTerrainTool(tile.type)"
                     ></app-editor-tool-button>
                     }}
                 </div>
@@ -45,12 +45,12 @@
             <div class="card column">
                 <div class="title">OBJETS</div>
                 <div class="content grid">
-                    @for (tile of editorService.getObjectTiles(); track tile.type) {
+                    @for (tile of objectTiles; track tile.type) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="editorService.getToolBox().getObjectToolActive(tile.type)"
-                        [remainingCount]="editorService.getToolBox().getObjectToolRemainingCount(tile.type)"
-                        (toolClicked)="editorService.getToolBox().setActiveObjectTool(tile.type)"
+                        [isActive]="isObjectToolActive(tile.type)"
+                        [remainingCount]="getObjectToolRemainingCount(tile.type)"
+                        (toolClicked)="setActiveObjectTool(tile.type)"
                     ></app-editor-tool-button>
                     }
                 </div>

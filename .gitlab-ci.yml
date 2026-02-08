@@ -49,6 +49,12 @@ validate:config:
     script:
         - echo "Pipeline validation passed (config/docs only change)"
     rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
+          changes:
+              - client/**/*
+              - server/**/*
+          when: never
+
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
           when: always
         - if: '$CI_COMMIT_BRANCH == "master"'

@@ -4,116 +4,41 @@
 
 :host {
     display: block;
-    width: 100%;
-    min-height: 100vh;
 }
 
-.main-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    min-height: 100vh;
-    padding: constants.$space-lg;
-    box-sizing: border-box;
-    gap: constants.$space-lg;
-}
-
-.header-wrapper {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-.header-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: constants.$space-sm;
-    text-align: center;
-}
-
-.title {
-    font-family: 'Quicksand', sans-serif;
-    font-size: constants.$font-size-xxl;
-    font-weight: 600;
-    color: white;
-    margin: 0;
-    text-shadow: 2px 2px 4px colors.$shade-dark-30;
-}
-
-.subtitle {
-    font-size: 1.2rem;
-    font-weight: 500;
-    color: white;
-    margin: 0;
-    opacity: 0.9;
+header {
+    position: sticky;
+    top: constants.$space-sm;
+    padding-bottom: constants.$space-md;
+    z-index: 100;
 }
 
 .games-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    justify-content: center;
+    gap: constants.$space-sm;
     width: 100%;
     max-width: 1400px;
     padding: 0;
-}
-
-.no-games {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 4rem constants.$space-lg;
-
-    p {
-        font-size: 1.2rem;
-        color: colors.$text-color;
-        font-weight: 500;
-        opacity: 0.8;
-        margin: 0;
-    }
-}
-
-.load-error {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 4rem constants.$space-lg;
-
-    p {
-        font-size: 1.2rem;
-        color: colors.$error-color;
-        font-weight: 600;
-        margin: 0;
-    }
+    margin: 0 auto;
 }
 
 @media (max-width: 768px) {
     .games-grid {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: constants.$space-md;
-    }
-
-    .main-container {
-        padding: constants.$space-md;
-    }
-
-    .title {
-        font-size: constants.$font-size-xl;
-    }
-
-    .subtitle {
-        font-size: constants.$font-size-sm;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     }
 }
 
 @media (min-width: 1200px) {
     .games-grid {
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     }
 }
 
 @media (min-width: 1600px) {
     .games-grid {
-        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
         max-width: 1600px;
     }
 }
