@@ -7,8 +7,11 @@ import { NewGameCardComponent } from '@app/components/new-game-card/new-game-car
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+
+const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
     selector: 'app-game-creation',
@@ -21,11 +24,11 @@ export class GameCreationComponent implements OnInit {
     private navigationService = inject(NavigationService);
     private socketService = inject(SocketService);
     private destroyRef = inject(DestroyRef);
+    private popupMessageService = inject(PopupMessageService);
 
     hoveredGame: string | null = null;
     games: GameMapInfo[] = [];
     availableGames: Map<string, string> = new Map();
-    loadError: string | null = null;
 
     ngOnInit(): void {
         this.loadGames();
@@ -35,7 +38,6 @@ export class GameCreationComponent implements OnInit {
     }
 
     loadGames(): void {
-        this.loadError = null;
         this.gameService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
@@ -47,7 +49,7 @@ export class GameCreationComponent implements OnInit {
             },
             error: () => {
                 this.games = [];
-                this.loadError = 'Impossible de charger les parties. Veuillez réessayer plus tard.';
+                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
             },
         });
     }
