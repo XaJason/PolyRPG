@@ -50,6 +50,7 @@ export class NewGamePageComponent implements OnInit {
             error: () => {
                 this.games = [];
                 this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
+                this.navigationService.goHome();
             },
         });
     }
