@@ -21,7 +21,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
-    editorService = inject(EditorService);
+    private editorService = inject(EditorService);
 
     @ViewChild('editorCanvas') canvas!: ElementRef<HTMLCanvasElement>;
     private context: CanvasRenderingContext2D | null = null;
@@ -272,6 +272,10 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
             x: Math.min(Math.max(Math.floor(event.offsetX / this.tilePixelDimension), 0), this.gridSize - 1),
             y: Math.min(Math.max(Math.floor(event.offsetY / this.tilePixelDimension), 0), this.gridSize - 1),
         };
+    }
+
+    protected isAnyToolActive(): boolean {
+        return this.editorService.isAnyToolActive();
     }
 
     createMapPreviewImage(): string {
