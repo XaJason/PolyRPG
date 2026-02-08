@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, EventEmitter, Input, Output, Signal, input } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Tile } from '@app/interfaces/core/tiles';
@@ -13,13 +13,7 @@ import { Tile } from '@app/interfaces/core/tiles';
 export class EditorToolButtonComponent {
     readonly tile = input.required<Tile>();
     readonly isActive = input<boolean>(false);
-    // TODO: Skipped for migration because:
-    //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
-    //  and migrating would break narrowing currently.
-    // TODO: Skipped for migration because:
-    //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
-    //  and migrating would break narrowing currently.
-    @Input() remainingCount: Signal<number> | undefined;
+    readonly remainingCount = input<number | undefined>(undefined);
 
     @Output() toolClicked = new EventEmitter<void>();
 

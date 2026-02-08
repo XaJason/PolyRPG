@@ -49,7 +49,7 @@
                     <app-editor-tool-button
                         [tile]="tile"
                         [isActive]="isObjectToolActive(tile.type)?.() ?? false"
-                        [remainingCount]="getObjectToolRemainingCount(tile.type)"
+                        [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
                         (toolClicked)="setActiveObjectTool(tile.type)"
                     ></app-editor-tool-button>
                     }
