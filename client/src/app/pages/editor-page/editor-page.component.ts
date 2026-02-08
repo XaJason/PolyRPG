@@ -149,8 +149,4 @@ export class EditorPageComponent implements OnInit {
     protected setActiveObjectTool(type: MapObjectType): void {
         this.editorService.getToolBox().setActiveObjectTool(type);
     }
-
-    private showPopup(message: string) {
-        this.snackBar.open(message, '', SNACKBAR_CONFIG);
-    }
 }
