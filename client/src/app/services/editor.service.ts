@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
@@ -45,29 +45,29 @@ const TERRAIN_TILES: TerrainTile[] = [
 })
 export class EditorService {
     private readonly gameMapService = inject(GameMapService);
+    private destroyRef = inject(DestroyRef);
 
     private readonly storedMapKey: string = 'initialMap';
 
-    private gameMap: GameMap;
-    private gameMapSubject: BehaviorSubject<GameMap>;
-    gameMap$: Observable<GameMap>;
+    private gameMap: GameMap = {
+        id: '',
+        name: '',
+        description: '',
+        mapSize: MapSize.Size10X10,
+        gameType: '',
+        isVisible: true,
+        tiles: [],
+    };
+    private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
+    gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
     private terrainTiles: TerrainTile[] = TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
+    private mapConfig: MapSizeSetting = MAP_SIZES_INFOS[MapSize.Size10X10];
 
-    private toolBox: ToolBox;
+    private toolBox: ToolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
 
     private creatingNewMap: boolean = false;
-
-    private mapConfig: MapSizeSetting;
-
-    constructor() {
-        this.gameMap = {} as GameMap;
-        this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
-        this.gameMap$ = this.gameMapSubject.asObservable();
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
-        this.mapConfig = {} as MapSizeSetting;
-    }
 
     initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewMap()) {
@@ -82,14 +82,13 @@ export class EditorService {
             this.gameMap = fetchedMap;
         }
 
-        this.gameMapSubject = new BehaviorSubject<GameMap>(this.gameMap);
-        this.gameMap$ = this.gameMapSubject.asObservable();
+        this.updateGameMap(this.gameMap);
 
         this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
 
         this.initializeAvailableTiles();
 
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$);
+        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
 
         // Store the initial map for future reinitializations
         sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
@@ -112,19 +111,19 @@ export class EditorService {
         if (isRightClickDown) return this.rightClick(point, isShiftDown);
         else if (isLeftClickDown) return this.leftClick(point, isDragging);
 
-        return ToolResult.UNCHANGED;
+        return ToolResult.Unchanged;
     }
 
     private leftClick(point: Coordinate, isDragging: boolean): ToolResult {
         const result = this.toolBox.placeTile(this.gameMap, point, isDragging);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+        if (result === ToolResult.Ok) this.updateGameMap(this.gameMap);
 
         return result;
     }
 
     private rightClick(point: Coordinate, isShiftDown: boolean): ToolResult {
         const result = this.toolBox.removeTile(this.gameMap, point, isShiftDown);
-        if (result === ToolResult.OK) this.updateGameMap(this.gameMap);
+        if (result === ToolResult.Ok) this.updateGameMap(this.gameMap);
 
         return result;
     }
