@@ -18,7 +18,7 @@ const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 1000;
 
-export interface StatSegment {
+interface StatSegment {
     isFilled: boolean;
     isBonus: boolean;
 }

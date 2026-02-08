@@ -5,10 +5,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
-export interface DeleteActionData {
-    selectedAction: DeleteAction;
-    id: string;
-}
+import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 
 @Component({
     selector: 'app-admin-game-card',

@@ -9,7 +9,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { MapObject, Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
 
-export interface Direction {
+interface Direction {
     row: number;
     col: number;
 }
