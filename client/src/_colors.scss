@@ -38,7 +38,7 @@ $tile-selected-text-color: palette.$color-100;
 $keybind-background-color: palette.$color-300;
 $keybind-text-color: palette.$color-100;
 
-$image-backdrop-text-color: rgb(239, 239, 239);
+$image-backdrop-text-color: palette.$color-100;
 
 // Error color
 $error-color: #ff6b6b;

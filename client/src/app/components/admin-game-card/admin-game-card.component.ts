@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -6,12 +5,13 @@ import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { GameType } from '@common/enum/game-type.enum';
+import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
 
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
     styleUrls: ['./admin-game-card.component.scss'],
-    imports: [CommonModule, MatIconModule, MatTooltipModule],
+    imports: [MatIconModule, MatTooltipModule, GameInfoPillsComponent],
 })
 export class AdminGameCardComponent {
     @Input() game!: GameMapInfo;

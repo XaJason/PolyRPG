@@ -8,7 +8,6 @@
 
 :host {
     display: block;
-    width: 100%;
 }
 
 .game-card {
@@ -23,7 +22,8 @@
     @include mixins.border(colors.$card-background-color);
 
     &:hover:not(.confirm-mode) {
-        @include mixins.button-hover(colors.$button-background-color);
+        box-shadow: 0 constants.$space-sm constants.$space-md color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
+        transform: translateY(-#{constants.$space-sm});
 
         .game-background {
             filter: brightness(0.4) blur(2px);
@@ -57,7 +57,7 @@
     position: relative;
     z-index: 1;
     height: 100%;
-    padding: constants.$space-sm;
+    padding: constants.$space-md;
     background: linear-gradient(to bottom, colors.$shade-dark-30, colors.$shade-dark-70);
     transition: background 0.3s ease;
 }
@@ -164,38 +164,9 @@
     }
 }
 
-.info-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: constants.$space-sm;
-    margin-bottom: constants.$space-sm;
-}
-
-.info-pill {
-    display: flex;
-    align-items: center;
-    gap: constants.$space-xs;
-    padding: constants.$space-xs constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    background-color: colors.$keybind-background-color;
-    color: colors.$keybind-text-color;
-    font-size: constants.$font-size-xxs;
-    font-weight: 500;
-    @include mixins.border(colors.$keybind-background-color);
-
-    mat-icon {
-        font-size: constants.$font-size-sm;
-        width: constants.$font-size-sm;
-        height: constants.$font-size-sm;
-    }
-
-    span {
-        white-space: nowrap;
-    }
-}
-
 .action-bar {
     display: flex;
+    padding-top: constants.$space-sm;
     gap: constants.$space-sm;
 }
 
