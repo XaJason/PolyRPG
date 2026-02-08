@@ -3,4 +3,5 @@
     (mousemove)="handleMouse($event, true)"
     (mousedown)="handleMouse($event, false)"
     (contextmenu)="$event.preventDefault()"
+    [class.disabled-cursor]="!editorService.isAnyToolActive()"
 ></canvas>

@@ -21,7 +21,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
-    private editorService = inject(EditorService);
+    editorService = inject(EditorService);
 
     @ViewChild('editorCanvas') canvas!: ElementRef<HTMLCanvasElement>;
     private context: CanvasRenderingContext2D | null = null;
@@ -214,16 +214,57 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         const point: Coordinate = this.getMapCoordinate(event);
 
-        if (this.isDraggingOverSameTile(point, isDragging)) return;
+        // For dragging, interpolate between previous and current tile
+        if (isDragging && this.previousTile !== null) {
+            const tilesToProcess = this.getLineCoordinates(this.previousTile, point);
 
-        this.tilePlacementResult.emit(this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
+            tilesToProcess.forEach((tile) => {
+                this.tilePlacementResult.emit(this.editorService.handleDrag(tile, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
+            });
+        } else {
+            // First click or not dragging
+            this.tilePlacementResult.emit(this.editorService.handleDrag(point, isRightClickDown, isLeftClickDown, isShiftDown, isDragging));
+        }
 
         this.previousTile = point;
     }
 
-    private isDraggingOverSameTile(point: Coordinate, isDragging: boolean) {
-        if (this.previousTile === null) return false;
-        return isDragging && this.previousTile.x === point.x && this.previousTile.y === point.y;
+    // AI Declaration: Function generated with Google Antigravity Agent (Gemini 3 Pro High)
+    // Bresenham's line algorithm to get all coordinates between two points
+    private getLineCoordinates(start: Coordinate, end: Coordinate): Coordinate[] {
+        const coordinates: Coordinate[] = [];
+
+        let x0 = start.x;
+        let y0 = start.y;
+        const x1 = end.x;
+        const y1 = end.y;
+
+        const dx = Math.abs(x1 - x0);
+        const dy = Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1;
+        const sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+
+        while (true) {
+            // Skip the first coordinate if it matches the previous tile (already processed)
+            if (x0 !== start.x || y0 !== start.y) {
+                coordinates.push({ x: x0, y: y0 });
+            }
+
+            if (x0 === x1 && y0 === y1) break;
+
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                x0 += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                y0 += sy;
+            }
+        }
+
+        return coordinates;
     }
 
     private getMapCoordinate(event: MouseEvent): Coordinate {

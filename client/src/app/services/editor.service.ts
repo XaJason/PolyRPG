@@ -236,4 +236,8 @@ export class EditorService {
     getMapConfig(): MapSizeSetting {
         return this.mapConfig;
     }
+
+    isAnyToolActive(): boolean {
+        return this.toolBox.getActiveTool() !== null;
+    }
 }
