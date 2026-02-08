@@ -47,12 +47,10 @@ export class ToolBox {
     placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
         if (!this.activeTool) return ToolResult.Unchanged;
 
-        if (this.isObjectToolActive()) {
-            return this.placeObject(map, point, isDragging);
-        } else {
-            this.removeObject(map, point);
-            return this.activeTool.attemptPlaceTile(map, point);
-        }
+        if (this.isObjectToolActive()) return this.placeObject(map, point, isDragging);
+
+        this.removeObject(map, point);
+        return this.activeTool.attemptPlaceTile(map, point);
     }
 
     private isObjectToolActive(): boolean {
