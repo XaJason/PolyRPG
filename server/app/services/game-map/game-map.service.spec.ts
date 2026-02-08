@@ -36,7 +36,6 @@ import { GameMapTestHelper } from '@common/game-map.test-helper';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import mongoose from 'mongoose';
-import { before } from 'node:test';
 
 const getString = (length: number): string => 'x'.repeat(length);
 const getRandomId = (): string => new mongoose.Types.ObjectId().toString();
@@ -696,7 +695,7 @@ describe('GameMapService', () => {
                 filters: { randomField: 'randomValue' } as unknown as GameMapFilters,
                 expectedFilters: {},
                 expectedLength: 2,
-            }
+            },
         ])('should return filtered game maps by $name', async ({ filters, expectedFilters, expectedLength }) => {
             const mockMaps = Array.from({ length: expectedLength }, () => GameMapTestHelper.mockGameMap);
             mockLean.mockResolvedValue(mockMaps);

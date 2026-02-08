@@ -51,10 +51,7 @@ describe('GameMapController', () => {
     });
 
     it('getAllGameMaps() should return all game maps', async () => {
-        const fakeGameMaps: GameMapInfoDto[] = [
-            fakeGameMap,
-            { ...fakeGameMap, id: '2', name: 'map2'}
-        ];
+        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap, { ...fakeGameMap, id: '2', name: 'map2' }];
         gameMapService.getAllGameMaps.resolves(fakeGameMaps);
 
         expect(await controller.getAllGameMaps(undefined, undefined, undefined)).toEqual(fakeGameMaps);
