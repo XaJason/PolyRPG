@@ -2,10 +2,11 @@ import { GameType } from './enum/game-type.enum';
 import { MapSize } from './enum/map-size.enum';
 import { MapTerrainType } from './enum/map-terrain-type.enum';
 import { GameMap } from './interface/game-map.interface';
+import { Tile } from './interface/tile.interface';
 
 export class GameMapTestHelper {
     static readonly expectedTerrainTilesCount = 4;
-    static readonly mockTile = { terrainType: MapTerrainType.Ground, object: undefined };
+    static readonly mockTile: Tile = { terrainType: MapTerrainType.Ground, object: undefined };
     static readonly mockTiles = [[GameMapTestHelper.mockTile, GameMapTestHelper.mockTile], [GameMapTestHelper.mockTile, GameMapTestHelper.mockTile]];
 
     static readonly mockGameMap: GameMap = {
