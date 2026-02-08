@@ -223,8 +223,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
-        // No buttons pressed or drag didn't start in canvas
-        if (event.buttons === 0 || !this.dragStartedInCanvas) return;
+        if (isDragging && (event.buttons === 0 || !this.dragStartedInCanvas)) return;
 
         const mouseButtonState = this.getMouseButtons(event);
         const point = this.getMapCoordinate(event);
