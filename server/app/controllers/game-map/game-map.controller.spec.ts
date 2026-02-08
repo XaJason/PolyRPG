@@ -22,18 +22,14 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibility.dto';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+
+const mockCreateGameMap: CreateGameMapDto = GameMapTestHelper.mockCreateGameMap as unknown as CreateGameMapDto;
+const fakeGameMap: GameMapDto = GameMapTestHelper.mockGameMap as unknown as GameMapDto;
 
 describe('GameMapController', () => {
     let controller: GameMapController;
     let gameMapService: SinonStubbedInstance<GameMapService>;
-
-    const mockCreateGameMap: CreateGameMapDto = {
-        name: 'Test Map',
-        description: 'A map for testing',
-        mapSize: MapSize.Size15X15,
-        gameType: GameType.Classic,
-        tiles: [[{ terrainType: 0 }], [{ terrainType: 0 }]],
-    };
 
     beforeEach(async () => {
         gameMapService = createStubInstance(GameMapService);
@@ -56,22 +52,8 @@ describe('GameMapController', () => {
 
     it('getAllGameMaps() should return all game maps', async () => {
         const fakeGameMaps: GameMapInfoDto[] = [
-            {
-                id: '1',
-                name: 'map1',
-                description: 'desc1',
-                mapSize: MapSize.Size15X15,
-                gameType: GameType.Classic,
-                isVisible: true,
-            },
-            {
-                id: '2',
-                name: 'map2',
-                description: 'desc2',
-                mapSize: MapSize.Size15X15,
-                gameType: GameType.Classic,
-                isVisible: true,
-            },
+            fakeGameMap,
+            { ...fakeGameMap, id: '2', name: 'map2'}
         ];
         gameMapService.getAllGameMaps.resolves(fakeGameMaps);
 
@@ -91,17 +73,8 @@ describe('GameMapController', () => {
     });
 
     it('getAllGameMaps() should apply filters when provided', async () => {
-        const fakeGameMaps: GameMapInfoDto[] = [
-            {
-                id: '1',
-                name: 'map1',
-                description: 'desc',
-                mapSize: MapSize.Size15X15,
-                gameType: GameType.Classic,
-                isVisible: true,
-            },
-        ];
-        gameMapService.getGameMapsByFilter.resolves(fakeGameMaps);
+        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap];
+        gameMapService.getGameMapsByFilter.resolves([fakeGameMap]);
 
         expect(await controller.getAllGameMaps(GameType.Classic, MapSize.Size15X15, true)).toEqual(fakeGameMaps);
         expect(gameMapService.getGameMapsByFilter.calledOnce).toBe(true);
@@ -113,15 +86,6 @@ describe('GameMapController', () => {
     });
 
     it('getGameMap() should return the game map when found', async () => {
-        const fakeGameMap: GameMapDto = {
-            id: 'id1',
-            name: 'map',
-            description: 'desc',
-            mapSize: MapSize.Size15X15,
-            gameType: GameType.Classic,
-            isVisible: true,
-            tiles: [[{ terrainType: 0 }]],
-        };
         gameMapService.getGameMap.resolves(fakeGameMap);
 
         expect(await controller.getGameMap('id1')).toEqual(fakeGameMap);
