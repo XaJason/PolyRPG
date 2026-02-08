@@ -49,7 +49,7 @@ export class AdminPageComponent implements OnInit {
         this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.gameService.getAllGameMaps().subscribe({
                 next: (newData: GameMapInfo[]) => {
-                    this.handleAlreadyDeletedMap(newData);
+                    this.handleAlreadyDeletedMap(newData || []);
                     this.games = newData || [];
                     this.fetchImages();
                 },
