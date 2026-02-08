@@ -109,9 +109,9 @@ describe('EditorService', () => {
             service.initialize(GameMapTestHelper.mockGameMap);
 
             const result = service.getGameMap();
-            expect(result.id).toBe('test-id-123');
-            expect(result.name).toBe('Test Map');
-            expect(result.description).toBe('A test map description');
+            expect(result.id).toBe(GameMapTestHelper.mockGameMap.id);
+            expect(result.name).toBe(GameMapTestHelper.mockGameMap.name);
+            expect(result.description).toBe(GameMapTestHelper.mockGameMap.description);
         });
 
         /**
@@ -247,7 +247,7 @@ describe('EditorService', () => {
             service.saveMap(mockPreviewImage).subscribe({
                 next: (result) => {
                     expect(gameMapServiceSpy.updateGameMap).toHaveBeenCalled();
-                    expect(gameMapServiceSpy.updateGameMapPreview).toHaveBeenCalledWith('test-id-123', mockPreviewImage);
+                    expect(gameMapServiceSpy.updateGameMapPreview).toHaveBeenCalledWith(GameMapTestHelper.mockGameMap.id, mockPreviewImage);
                     expect(result).toEqual(mockMessage);
                     done();
                 },
