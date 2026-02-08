@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
     selector: 'app-no-games',
@@ -6,5 +6,5 @@ import { Component, Input } from '@angular/core';
     styleUrls: ['./no-games.component.scss'],
 })
 export class NoGamesComponent {
-    @Input() message: string = 'Aucune partie disponible pour le moment';
+    message = input<string>('Aucune partie disponible pour le moment');
 }

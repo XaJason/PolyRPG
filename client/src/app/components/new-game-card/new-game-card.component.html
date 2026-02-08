@@ -1,16 +1,16 @@
-<div class="game-card" [class.hovered]="isHovered" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (click)="onClick()">
-    <div class="game-background" [style.background-image]="'url(' + imageUrl + ')'"></div>
+<div class="game-card" [class.hovered]="isHovered()" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (click)="onClick()">
+    <div class="game-background" [style.background-image]="'url(' + imageUrl() + ')'"></div>
     <div class="game-overlay">
-        @if (!isHovered) {
+        @if (!isHovered()) {
         <div class="game-info">
             <div class="card-header">
-                <h3 class="game-name">{{ game.name }}</h3>
+                <h3 class="game-name">{{ game().name }}</h3>
             </div>
             <div class="content-body">
                 <div class="game-details">
-                    <p>{{ game.description }}</p>
+                    <p>{{ game().description }}</p>
                 </div>
-                <app-game-info-pills [game]="game"></app-game-info-pills>
+                <app-game-info-pills [game]="game()"></app-game-info-pills>
             </div>
         </div>
         } @else {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DeleteAction } from '@app/enums/delete-action.enum';
@@ -14,9 +14,9 @@ import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-inf
     imports: [MatIconModule, MatTooltipModule, GameInfoPillsComponent],
 })
 export class AdminGameCardComponent {
-    @Input() game!: GameMapInfo;
-    @Input() imageUrl: string = '';
-    @Input() isPendingDelete: boolean = false;
+    readonly game = input.required<GameMapInfo>();
+    readonly imageUrl = input<string>('');
+    readonly isPendingDelete = input<boolean>(false);
 
     @Output() edit = new EventEmitter<string>();
     @Output() toggleVisibility = new EventEmitter<GameMapInfo>();
@@ -30,14 +30,14 @@ export class AdminGameCardComponent {
     protected readonly action = DeleteAction;
 
     onEdit(): void {
-        this.edit.emit(this.game.id);
+        this.edit.emit(this.game().id);
     }
 
     onToggleVisibility(): void {
-        this.toggleVisibility.emit(this.game);
+        this.toggleVisibility.emit(this.game());
     }
 
     onDeleteAction(selectedAction: DeleteAction): void {
-        this.deleteAction.emit({ selectedAction, id: this.game.id });
+        this.deleteAction.emit({ selectedAction, id: this.game().id });
     }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
@@ -11,12 +11,12 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     styleUrl: './game-info-pills.component.scss',
 })
 export class GameInfoPillsComponent {
-    @Input() game!: GameMapInfo;
+    readonly game = input.required<GameMapInfo>();
 
     protected gameType = GameType;
 
     get gameTypeDisplay(): string {
-        switch (this.game.gameType) {
+        switch (this.game().gameType) {
             case GameType.Classic:
                 return 'Classique';
             case GameType.Ctf:
