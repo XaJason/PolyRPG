@@ -36,7 +36,6 @@ const SNACKBAR_CONFIG: MatSnackBarConfig = {
 
 @Component({
     selector: 'app-editor-page',
-    standalone: true,
     imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',

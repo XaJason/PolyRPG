@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { GameMapInfo } from '@common/interface/game-map.interface';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DeleteAction } from '@app/enums/delete-action.enum';
+import { GameMapInfo } from '@common/interface/game-map.interface';
+
+import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 
 @Component({
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
     styleUrls: ['./admin-game-card.component.scss'],
-    standalone: true,
     imports: [CommonModule, MatIconModule, MatTooltipModule],
 })
 export class AdminGameCardComponent {
@@ -18,11 +20,12 @@ export class AdminGameCardComponent {
 
     @Output() edit = new EventEmitter<string>();
     @Output() toggleVisibility = new EventEmitter<GameMapInfo>();
-    @Output() requestDelete = new EventEmitter<string>();
-    @Output() confirmDelete = new EventEmitter<string>();
-    @Output() cancelDelete = new EventEmitter<string>();
+
+    // AI use declaration. This management was suggested by claude
+    @Output() deleteAction = new EventEmitter<DeleteActionData>();
 
     isHovered = false;
+    readonly action = DeleteAction;
 
     onEdit(): void {
         this.edit.emit(this.game.id);
@@ -32,15 +35,7 @@ export class AdminGameCardComponent {
         this.toggleVisibility.emit(this.game);
     }
 
-    onRequestDelete(): void {
-        this.requestDelete.emit(this.game.id);
-    }
-
-    onConfirmDelete(): void {
-        this.confirmDelete.emit(this.game.id);
-    }
-
-    onCancelDelete(): void {
-        this.cancelDelete.emit(this.game.id);
+    onDeleteAction(selectedAction: DeleteAction): void {
+        this.deleteAction.emit({ selectedAction, id: this.game.id });
     }
 }

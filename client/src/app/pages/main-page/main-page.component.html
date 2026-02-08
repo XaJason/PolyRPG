@@ -1,40 +1,39 @@
 <div class="container main-container">
-    <video #bgVideo muted playsinline class="bg-video" aria-hidden="true" preload="auto" onloadedmetadata="this.play()">
-        <source src="assets/moving_bg_monochrome.mp4" type="video/mp4" />
-    </video>
     <div class="content-wrapper">
         <header class="game-header">
             <div class="header-content">
-                <div class="logo-container">
-                    <img src="assets/misc/logo.png" alt="Logo du jeu" class="logo-image" />
-                </div>
+                <div class="header-main">
+                    <div class="logo-container">
+                        <img ngSrc="assets/misc/logo.svg" width="800" height="400" priority alt="Logo du jeu" class="logo-image" />
+                    </div>
 
-                <div class="menu-and-avatars-container">
-                    <section class="menu-section">
-                        <button class="menu-button" (click)="onJoinGame()" disabled aria-disabled="true">
-                            <mat-icon>group_add</mat-icon>
-                            <div class="button-text">
-                                <span class="button-title">Joindre une partie</span>
-                            </div>
-                        </button>
+                    <div class="menu-and-avatars-container">
+                        <section class="menu-section">
+                            <button class="menu-button" (click)="onJoinGame()" disabled aria-disabled="true">
+                                <mat-icon>group_add</mat-icon>
+                                <div class="button-text">
+                                    <span class="button-title">Joindre une partie</span>
+                                </div>
+                            </button>
 
-                        <a class="menu-button" routerLink="/new-game">
-                            <mat-icon>add_circle</mat-icon>
-                            <div class="button-text">
-                                <span class="button-title">Créer une partie</span>
-                            </div>
-                        </a>
+                            <a class="menu-button" routerLink="/new-game">
+                                <mat-icon>add_circle</mat-icon>
+                                <div class="button-text">
+                                    <span class="button-title">Créer une partie</span>
+                                </div>
+                            </a>
 
-                        <a class="menu-button" routerLink="/admin">
-                            <mat-icon>settings</mat-icon>
-                            <div class="button-text">
-                                <span class="button-title">Administrer les jeux</span>
-                            </div>
-                        </a>
-                    </section>
+                            <a class="menu-button" routerLink="/admin">
+                                <mat-icon>settings</mat-icon>
+                                <div class="button-text">
+                                    <span class="button-title">Administrer les jeux</span>
+                                </div>
+                            </a>
+                        </section>
 
-                    <div class="avatars-decor">
-                        <img src="assets/main_page_avatars.svg" alt="Personnages du jeu" />
+                        <div class="avatars-decor">
+                            <img src="assets/main_page_avatars.svg" alt="Personnages du jeu" />
+                        </div>
                     </div>
                 </div>
 
@@ -47,6 +46,4 @@
             </div>
         </header>
     </div>
-
-    <img src="assets/main_page_left_sidebar.svg" alt="Décoration gauche" class="left-sidebar-decor" />
 </div>

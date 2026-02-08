@@ -13,5 +13,3 @@ export interface PlayerInfo {
     style: GameStyle | null;
     name: string;
 }
-
-export type BonusAttribute = 'health' | 'speed' | 'attack' | 'defense';

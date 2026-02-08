@@ -2,7 +2,9 @@ import { DestroyRef, inject, Injectable } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { GameMapService } from '@app/services/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -10,8 +12,6 @@ import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate,
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
-import { GameMapService } from '@app/services/game-map.service';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
 
 const TERRAIN_TILES: TerrainTile[] = [
     {
@@ -72,11 +72,11 @@ export class EditorService {
     initialize(fetchedMap: GameMap): void {
         if (this.isCreatingNewMap()) {
             this.gameMap = {
+                ...(fetchedMap as GameMapTemplate),
                 id: '',
                 name: '',
                 description: '',
                 isVisible: true,
-                ...(fetchedMap as GameMapTemplate),
             };
         } else {
             this.gameMap = fetchedMap;

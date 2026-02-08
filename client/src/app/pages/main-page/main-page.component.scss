@@ -1,120 +1,35 @@
-html,
-body {
-    margin: 0;
-    padding: 0;
-}
+@use 'constants';
 
-// Design tokens: variables and constants grouped by usage (spacing, colors, typography, etc.).
-
-// Spacing scale
+// Main-page design tokens
 $space-xs: 0.5rem;
 $space-sm: 0.7rem;
 $space-md: 1rem;
 $space-lg: 1.5rem;
-$space-xl: 2rem;
-$space-xxl: 2.5rem;
-$space-button-pad-sm: 0.875rem;
-$space-button-pad-md: 1.25rem;
-$space-gap-xs: 0.75rem;
-
-// Border radius
 $radius-md: 8px;
-
-// Z-index scale
-$z-background: 0;
-$z-text: 1;
-$z-content: 10;
-$z-icon: 1000;
-
-// Colors
 $color-button-bg: rgba(195, 195, 195, 195);
 $color-button-text: rgb(51, 51, 51);
 $color-button-disabled: rgba(255, 255, 255, 0.7);
 $color-white: white;
-$color-gray-light: #999;
 $color-border-light: rgba(255, 255, 255, 0.3);
-$color-bg-overlay: rgba(255, 255, 255, 0.1);
 $color-opacity-disabled: 0.5;
 $color-opacity-secondary: 0.9;
-
-// Shadows
 $shadow-drop: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
 $shadow-box-hover: 0 8px 16px rgba(0, 0, 0, 0.2);
-$shadow-text: 2px 2px 4px rgba(0, 0, 0, 0.3);
-
-// Typography
-$font-size-title: 3.6rem;
 $font-size-button: clamp(0.9rem, 2vw, 1.1rem);
 $font-size-button-sm: 0.9rem;
-$font-size-subtitle: 0.8rem;
 $font-size-icon: clamp(1.5rem, 4vw, 2rem);
 $font-size-icon-sm: 1.5rem;
-$font-size-dev-h3: 1.2rem;
-$font-size-dev-p: 0.95rem;
 $font-size-team-name: clamp(1rem, 3vw, 1.3rem);
 $font-size-team-members: clamp(0.8rem, 2.5vw, 0.95rem);
 $font-family-primary: 'Quicksand', sans-serif;
-
-// Logo dimensions
-$logo-height-desktop: 65vh;
-$logo-width-desktop: 60vw;
-$logo-height-md: 60vh;
-$logo-width-md: 55vw;
-$logo-height-mobile: 50vh;
-$logo-width-mobile: 70vw;
-$logo-height-lg: 70vh;
-$logo-width-lg: 700px;
-
-// Sidebar dimensions
-$sidebar-width-min: 150px;
-$sidebar-width-max: 25vw;
-$sidebar-width-md-min: 120px;
-$sidebar-width-md-max: 20vw;
-$sidebar-width-sm-min: 80px;
-$sidebar-width-sm-max: 15vw;
-$sidebar-width-xs-min: 60px;
-$sidebar-width-xs-max: 12vw;
-$sidebar-height-max: 80vh;
-
-// Menu & layout
+$logo-height: 75vh;
+$logo-width: 68vw;
 $menu-offset-y: 12vh;
 $menu-section-max: 400px;
-$menu-section-max-lg: 450px;
 $menu-section-vw-max: 90vw;
-
-// Avatar dimensions
-$avatar-max-lg: 500px;
-$avatar-max-md: 400px;
-$avatar-max-sm: 300px;
-$avatar-max-xs: 250px;
+$avatar-max: 500px;
 $avatar-margin-top: 2rem;
-$avatar-margin-top-sm: 1.5rem;
-
-// Viewport
-$viewport-full: 100vh;
-
-// Grid positions
-$grid-col-logo: 2;
-$grid-col-menu: 3;
-$grid-row-main: 1;
-$grid-row-footer: 2;
-
-// Transforms
-$transform-hover-y: translateY(-2px);
-$transform-center-y: translateY(-50%);
-
-// Transitions
-$transition-default: all 0.3s ease;
-
-// Breakpoints
-$breakpoint-md: 1024px;
-$breakpoint-sm: 768px;
-$breakpoint-xs: 480px;
-$breakpoint-lg: 1400px;
-
-// Other
-$info-section-max: 500px;
-$border-width: 1px;
+$header-gap: constants.$space-xl;
 
 .main-container {
     position: relative;
@@ -127,21 +42,6 @@ $border-width: 1px;
     overflow: hidden;
 }
 
-.bg-video {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 100%;
-    min-height: 100%;
-    width: auto;
-    height: auto;
-    z-index: $z-background;
-    object-fit: cover;
-    pointer-events: none;
-    filter: brightness(0.6);
-}
-
 .game-header {
     width: 100%;
     display: flex;
@@ -150,40 +50,39 @@ $border-width: 1px;
 }
 
 .header-content {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-rows: auto auto;
-    align-items: start;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
-    gap: $space-xl;
-    position: relative;
-    z-index: $z-content;
-    padding: 0 $space-xl;
+    gap: $header-gap;
+    padding: 0 constants.$space-xl;
+}
+
+.header-main {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: $header-gap;
+    flex-shrink: 0;
 }
 
 .logo-container {
-    grid-column: $grid-col-logo;
-    grid-row: $grid-row-main;
     display: flex;
     justify-content: center;
     flex-shrink: 0;
 }
 
 .menu-and-avatars-container {
-    grid-column: $grid-col-menu;
-    grid-row: $grid-row-main;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-self: start;
-    align-self: center;
     padding-top: $menu-offset-y;
 }
 
 .logo-image {
-    height: $logo-height-desktop;
-    max-width: $logo-width-desktop;
+    height: $logo-height;
+    max-width: $logo-width;
     width: auto;
     object-fit: contain;
     filter: $shadow-drop;
@@ -209,12 +108,11 @@ $border-width: 1px;
     font-weight: bold;
     color: $color-button-text;
     font-family: $font-family-primary;
-    transition: $transition-default;
+    transition: constants.$transition-default;
     width: 100%;
     min-height: 3.5rem;
     box-sizing: border-box;
     appearance: none;
-
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -222,7 +120,7 @@ $border-width: 1px;
 
     &:hover:not(:disabled) {
         background-color: $color-white;
-        transform: $transform-hover-y;
+        transform: constants.$transform-hover-y;
         box-shadow: $shadow-box-hover;
     }
 
@@ -237,10 +135,7 @@ mat-icon {
     font-size: $font-size-icon;
     width: $font-size-icon;
     height: $font-size-icon;
-    position: static;
     justify-self: start;
-    left: $space-lg;
-    z-index: $z-icon;
 }
 
 .avatars-decor {
@@ -250,20 +145,18 @@ mat-icon {
 
     img {
         width: 100%;
-        max-width: $avatar-max-lg;
+        max-width: $avatar-max;
         height: auto;
         pointer-events: none;
     }
 }
 
 .footer-item {
-    grid-column: $grid-col-logo;
-    grid-row: $grid-row-footer;
     text-align: center;
-    border-top: $border-width solid $color-border-light;
+    border-top: 1px solid $color-border-light;
     padding-top: $space-xs;
     margin-top: $space-sm;
-    padding-bottom: $space-xxl;
+    padding-bottom: constants.$space-xxl;
     width: 100%;
 }
 
@@ -281,24 +174,9 @@ mat-icon {
     opacity: $color-opacity-secondary;
 }
 
-.left-sidebar-decor {
-    position: fixed;
-    top: 50%;
-    left: 0;
-    transform: $transform-center-y;
-    height: auto;
-    max-height: $sidebar-height-max;
-    max-width: $sidebar-width-max;
-    min-width: $sidebar-width-min;
-    object-fit: contain;
-    object-position: top;
-    pointer-events: none;
-    z-index: $z-background;
-}
-
-@media (max-width: $breakpoint-xs) {
+@media (max-width: constants.$breakpoint-xs) {
     .menu-button {
-        padding: $space-button-pad-sm;
+        padding: constants.$space-button-pad-sm;
         font-size: $font-size-button-sm;
     }
 
@@ -306,6 +184,5 @@ mat-icon {
         font-size: $font-size-icon-sm;
         width: $font-size-icon-sm;
         height: $font-size-icon-sm;
-        left: $space-md;
     }
 }
