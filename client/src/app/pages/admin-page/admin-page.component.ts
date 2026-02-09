@@ -131,6 +131,10 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
+    goToHome(): void {
+        this.navigationService.goHome();
+    }
+
     openCreateModal(): void {
         this.showCreateModal = true;
     }
