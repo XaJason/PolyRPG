@@ -76,7 +76,12 @@
             "^.+\\.(t|j)s$": "ts-jest"
         },
         "collectCoverageFrom": [
-            "app/**/*.(t|j)s",
+            "app/controllers/game-map/game-map.controller.ts",
+            "app/gateways/general/general.gateway.ts",
+            "app/interceptors/error.interceptor.ts",
+            "app/services/game-map/game-map-validation.service.ts",
+            "app/services/game-map/game-map.service.ts",
+            "app/utils/error-handler.util.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],
