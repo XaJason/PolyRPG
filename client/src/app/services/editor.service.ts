@@ -68,7 +68,12 @@ export class EditorService {
     private objectTiles: ObjectTile[] = [];
     private mapConfig: MapSizeSetting = MAP_SIZES_INFOS[MapSize.Size10X10];
 
-    private toolBox: ToolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
+    private toolBox: ToolBox = new ToolBox({
+        terrainTiles: this.terrainTiles,
+        objectTiles: this.objectTiles,
+        gameMap$: this.gameMap$,
+        destroyRef: this.destroyRef,
+    });
 
     private creatingNewMap: boolean = false;
 
@@ -91,7 +96,12 @@ export class EditorService {
 
         this.initializeAvailableTiles();
 
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
+        this.toolBox = new ToolBox({
+            terrainTiles: this.terrainTiles,
+            objectTiles: this.objectTiles,
+            gameMap$: this.gameMap$,
+            destroyRef: this.destroyRef,
+        });
 
         // Store the initial map for future reinitializations
         sessionStorage.setItem(STORED_MAP_KEY, JSON.stringify(this.gameMap));
@@ -133,10 +143,6 @@ export class EditorService {
 
     isInputValid(): boolean {
         return this.gameMap.name !== '' && this.gameMap.description !== '';
-    }
-
-    sanitizeInput(input: string): string {
-        return input.trim();
     }
 
     updateFields(name: string, description: string): void {

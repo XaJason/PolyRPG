@@ -12,6 +12,13 @@ import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
 import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
 
+interface ToolBoxConfig {
+    terrainTiles: TerrainTile[];
+    objectTiles: ObjectTile[];
+    gameMap$: Observable<GameMap>;
+    destroyRef: DestroyRef;
+}
+
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
     private objectTools: ObjectTool[] = [];
@@ -19,14 +26,11 @@ export class ToolBox {
     private activeTool: EditorTool | null = null;
 
     constructor(
-        terrainTiles: TerrainTile[],
-        objectTiles: ObjectTile[],
-        gameMap$: Observable<GameMap>,
-        destroyRef: DestroyRef,
+        config: ToolBoxConfig,
         private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
-        this.initializeTerrainTools(terrainTiles);
-        this.initializeObjectTools(objectTiles, gameMap$, destroyRef);
+        this.initializeTerrainTools(config.terrainTiles);
+        this.initializeObjectTools(config.objectTiles, config.gameMap$, config.destroyRef);
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {

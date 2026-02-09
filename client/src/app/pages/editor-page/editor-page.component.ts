@@ -75,8 +75,8 @@ export class EditorPageComponent implements OnInit {
     }
 
     protected onSaveClicked(): void {
-        this.mapNameInput.set(this.editorService.sanitizeInput(this.mapNameInput()));
-        this.mapDescriptionInput.set(this.editorService.sanitizeInput(this.mapDescriptionInput()));
+        this.mapNameInput.set(this.mapNameInput().trim());
+        this.mapDescriptionInput.set(this.mapDescriptionInput().trim());
 
         this.popupMessageService.dismissPopup();
 
@@ -86,25 +86,27 @@ export class EditorPageComponent implements OnInit {
                     this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
                     this.goToAdmin();
                 },
-                error: (error: HttpErrorResponse) => {
-                    const response = error.error as ErrorResponse;
-                    const typeMessage = ERROR_TYPE_MESSAGES[response.type];
-
-                    if (response.messages !== undefined) {
-                        let errorMessage = `${typeMessage}:`;
-                        for (const message of response.messages) {
-                            errorMessage += `\n• ${message}`;
-                        }
-                        this.popupMessageService.showPopup(errorMessage);
-                    } else if (response.message !== undefined) {
-                        this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
-                    } else {
-                        this.popupMessageService.showPopup(UNKNOWN_ERROR_MESSAGE);
-                    }
-                },
+                error: (error: HttpErrorResponse) => this.handleSaveError(error),
             });
         } else {
             this.popupMessageService.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+        }
+    }
+
+    private handleSaveError(error: HttpErrorResponse): void {
+        const response = error.error as ErrorResponse;
+        const typeMessage = ERROR_TYPE_MESSAGES[response.type];
+
+        if (response.messages !== undefined) {
+            let errorMessage = `${typeMessage}:`;
+            for (const message of response.messages) {
+                errorMessage += `\n• ${message}`;
+            }
+            this.popupMessageService.showPopup(errorMessage);
+        } else if (response.message !== undefined) {
+            this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
+        } else {
+            this.popupMessageService.showPopup(UNKNOWN_ERROR_MESSAGE);
         }
     }
 

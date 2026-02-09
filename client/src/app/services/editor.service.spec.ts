@@ -172,24 +172,6 @@ describe('EditorService', () => {
         });
     });
 
-    describe('sanitizeInput()', () => {
-        /**
-         * Test: Input Sanitization
-         * Reason: Prevents validation errors caused by accidental whitespace.
-         */
-        it('should trim leading and trailing whitespace', () => {
-            expect(service.sanitizeInput('  test  ')).toBe('test');
-        });
-
-        it('should return empty string when input is only whitespace', () => {
-            expect(service.sanitizeInput('   ')).toBe('');
-        });
-
-        it('should preserve internal spaces', () => {
-            expect(service.sanitizeInput('  hello world  ')).toBe('hello world');
-        });
-    });
-
     describe('updateFields()', () => {
         /**
          * Test: Map Field Updates

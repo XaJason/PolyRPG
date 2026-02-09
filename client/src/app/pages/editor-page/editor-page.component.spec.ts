@@ -59,7 +59,6 @@ describe('EditorPageComponent', () => {
         editorServiceSpy = jasmine.createSpyObj('EditorService', [
             'initialize',
             'saveMap',
-            'sanitizeInput',
             'isInputValid',
             'updateFields',
             'reinitializeMap',
@@ -81,7 +80,6 @@ describe('EditorPageComponent', () => {
         editorServiceSpy.getTerrainToolActive.and.returnValue(signal(false));
         editorServiceSpy.getObjectToolActive.and.returnValue(signal(false));
         editorServiceSpy.getObjectToolRemainingCount.and.returnValue(signal(0));
-        editorServiceSpy.sanitizeInput.and.callFake((s: string) => s.trim());
         editorServiceSpy.reinitializeMap.and.returnValue(['Initial Name', 'Initial Description']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToAdmin']);
@@ -272,13 +270,16 @@ describe('EditorPageComponent', () => {
             expect(popupMessageServiceSpy.dismissPopup).toHaveBeenCalled();
         });
 
-        it('should sanitize inputs before validation', () => {
+        it('should trim inputs before validation', () => {
             editorServiceSpy.isInputValid.and.returnValue(false);
 
             component.ngOnInit();
+            component['mapNameInput'].set('  test  ');
+            component['mapDescriptionInput'].set('  desc  ');
             component['onSaveClicked']();
 
-            expect(editorServiceSpy.sanitizeInput).toHaveBeenCalled();
+            expect(component['mapNameInput']()).toBe('test');
+            expect(component['mapDescriptionInput']()).toBe('desc');
         });
     });
 
