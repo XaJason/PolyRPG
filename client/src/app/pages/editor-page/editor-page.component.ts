@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, OnInit, Signal, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, effect, inject, OnInit, Signal, signal, WritableSignal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -44,7 +44,7 @@ export class EditorPageComponent implements OnInit {
     private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
 
-    @ViewChild(EditorTileAreaComponent) tileArea!: EditorTileAreaComponent;
+    readonly tileArea = viewChild.required(EditorTileAreaComponent);
 
     protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
 
@@ -81,7 +81,7 @@ export class EditorPageComponent implements OnInit {
         this.popupMessageService.dismissPopup();
 
         if (this.editorService.isInputValid()) {
-            this.editorService.saveMap(this.tileArea.createMapPreviewImage()).subscribe({
+            this.editorService.saveMap(this.tileArea().createMapPreviewImage()).subscribe({
                 next: () => {
                     this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
                     this.goToAdmin();

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
@@ -26,7 +26,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private destroyRef = inject(DestroyRef);
     private editorService = inject(EditorService);
 
-    @ViewChild('editorCanvas') canvas!: ElementRef<HTMLCanvasElement>;
+    readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
     private context: CanvasRenderingContext2D | null = null;
 
     private gridSize: number = 0;
@@ -44,7 +44,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private texturesLoaded = false;
 
     ngAfterViewInit(): void {
-        this.context = this.canvas.nativeElement.getContext('2d');
+        this.context = this.canvas().nativeElement.getContext('2d');
 
         this.gridSize = this.editorService.getMapConfig().size;
 
@@ -54,7 +54,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 this.texturesLoadError.emit();
             });
 
-        fromEvent<MouseEvent>(this.canvas.nativeElement, 'mousedown')
+        fromEvent<MouseEvent>(this.canvas().nativeElement, 'mousedown')
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
                 this.dragStartedInCanvas = true;
@@ -140,14 +140,14 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     private updateCanvasMetrics(): void {
         if (!this.context) return;
 
-        const clientRect = this.canvas.nativeElement.getBoundingClientRect();
+        const clientRect = this.canvas().nativeElement.getBoundingClientRect();
         const devicePixelRatio = window.devicePixelRatio || 1;
 
         const canvasWidth = Math.max(1, Math.floor(clientRect.width * devicePixelRatio));
         const canvasHeight = Math.max(1, Math.floor(clientRect.height * devicePixelRatio));
 
-        this.canvas.nativeElement.width = canvasWidth;
-        this.canvas.nativeElement.height = canvasHeight;
+        this.canvas().nativeElement.width = canvasWidth;
+        this.canvas().nativeElement.height = canvasHeight;
 
         this.context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 
@@ -318,7 +318,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         if (scaledContext) {
             scaledContext.imageSmoothingEnabled = true;
-            scaledContext.drawImage(this.canvas.nativeElement, 0, 0, scaledCanvas.width, scaledCanvas.height);
+            scaledContext.drawImage(this.canvas().nativeElement, 0, 0, scaledCanvas.width, scaledCanvas.height);
         }
 
         const base64Image = scaledCanvas.toDataURL(PREVIEW_IMAGE_CONFIG.type, PREVIEW_IMAGE_CONFIG.quality);
