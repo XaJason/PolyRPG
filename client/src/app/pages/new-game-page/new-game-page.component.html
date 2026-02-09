@@ -8,7 +8,7 @@
 </header>
 <div class="games-grid">
     @if (games.length === 0) {
-    <app-no-games></app-no-games>
+    <app-no-games />
     } @else { @for (game of games; track game.id) {
     <app-new-game-card
         [game]="game"
