@@ -1,20 +1,9 @@
 /* AI USE DECLARATION */
-/* The style of this page was made with the help of Claude */
-/* Update 08/02/2026: The initial version was, but it was heavily refactored,
-and is no longer majority AI generated */
+/* AI was to used to debug certain layouts */
 
 @use 'mixins';
 @use 'colors';
 @use 'constants';
-
-/* Avatar display */
-$avatar-display-min-height: 200px;
-$avatar-selected-min-height-vh: 20vh;
-$avatar-selected-max-height-vh: 45vh;
-$avatar-selected-margin-bottom: -3.7rem;
-$podium-width-percent: 70%;
-$podium-margin-top: -0.9rem;
-$content-top-max-height-vh: 52vh;
 
 :host {
     display: flex;
@@ -36,7 +25,6 @@ $content-top-max-height-vh: 52vh;
     align-self: stretch;
     width: 100%;
     min-width: 0;
-    min-height: $avatar-display-min-height;
     justify-content: center;
 }
 
@@ -101,6 +89,7 @@ $content-top-max-height-vh: 52vh;
 .join-button {
     padding: constants.$space-sm constants.$space-lg;
     border-radius: constants.$radius-md;
+    flex-shrink: 0;
 
     mat-icon {
         font-size: 36px;
@@ -121,6 +110,7 @@ $content-top-max-height-vh: 52vh;
     gap: constants.$space-sm;
     justify-content: center;
     min-width: 0;
+    min-height: 0;
 }
 
 .selected-avatar-container {
@@ -130,7 +120,8 @@ $content-top-max-height-vh: 52vh;
     border: none;
     width: 100%;
     max-width: 85%;
-    height: 100%;
+    flex: 1 1 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -138,24 +129,28 @@ $content-top-max-height-vh: 52vh;
 }
 
 .selected-avatar-image {
-    width: 100%;
+    width: auto;
     max-width: 100%;
-    min-height: $avatar-selected-min-height-vh;
-    max-height: $avatar-selected-max-height-vh;
+    min-height: 0;
+    flex: 1 1 0;
     height: auto;
     object-fit: contain;
     object-position: bottom;
+    margin-bottom: clamp(-3.7rem, -5vh, -1.5rem);
+    position: relative;
+    z-index: constants.$z-text;
 }
 
 .podium-image {
-    width: $podium-width-percent;
     max-width: 100%;
     height: auto;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
-.no-avatar-selected p {
-    margin: 0;
+.no-avatar-selected {
+    font-size: constants.$font-size-md;
+    font-weight: 600;
 }
 
 .bottom-bar {
