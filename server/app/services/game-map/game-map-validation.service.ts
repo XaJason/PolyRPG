@@ -22,7 +22,7 @@ export interface ExtendedMapObject extends MapObject {
 export class GameMapValidationService {
     /**Error messages in French because they're used directly in the frontend */
     static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
-    static readonly errorMapNotConnected = 'Toutes les tuiles accessibles devraient être connectées entre elles.';
+    static readonly errorMapNotConnected = 'Toutes les tuiles de terrain devraient être connectées entre elles.';
     static readonly errorInvalidStartPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
     private readonly minimalLandTileRatio = 0.5;
 

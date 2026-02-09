@@ -26,19 +26,19 @@ const TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/brick.png',
         name: 'Mur',
-        description: "Outil Mur: Placer une tuile mur à l'endroit spécifié.",
+        description: 'Bloque les déplacements. Requis pour placer des portes.',
         type: MapTerrainType.Wall,
     },
     {
         textureUrl: 'assets/tiles/ice.png',
         name: 'Glace',
-        description: "Outil Glace: Placer une tuile glace à l'endroit spécifié.",
+        description: 'Gratuit (0 pt) mais -2 attaque/défense en combat.',
         type: MapTerrainType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
         name: 'Eau',
-        description: "Outil Eau: Placer une tuile eau à l'endroit spécifié.",
+        description: 'Coûte 2 pts de mouvement.',
         type: MapTerrainType.Water,
     },
 ];
@@ -103,7 +103,7 @@ export class EditorService {
         this.objectTiles.push({
             textureUrl: 'assets/tiles/start.png',
             name: 'Point de départ',
-            description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+            description: 'Spawn du joueur. Réapparition. Objectif CTF.',
             maxInstances: this.mapConfig.maxStartPoints,
             tileSize: 1,
             type: MapObjectType.StartPoint,
