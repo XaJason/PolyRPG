@@ -3,7 +3,7 @@
 </div>
 <div class="stat-cubes">
     @for (cube of cubes; track $index) {
-    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus"></div>
+    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus" [class.hasBonus]="hasBonus"></div>
     }
 </div>
 @if (hasBonus) {

@@ -21,15 +21,18 @@
     aspect-ratio: 1;
     transition: constants.$transition-default;
     box-sizing: border-box;
-    @include mixins.border(colors.$stats-cube-background-color);
-}
 
-.stat-cube.filled {
-    background-color: colors.$stats-cube-background-color;
-    @include mixins.border(colors.$stats-cube-background-color);
-}
+    &.hasBonus {
+        @include mixins.border(colors.$stats-cube-background-color);
+    }
 
-.stat-cube.bonus {
-    background-color: colors.$stats-cube-bonus-background-color;
-    @include mixins.border(colors.$stats-cube-bonus-background-color);
+    &.filled {
+        background-color: colors.$stats-cube-background-color;
+        @include mixins.border(colors.$stats-cube-background-color);
+    }
+
+    &.bonus {
+        background-color: colors.$stats-cube-bonus-background-color;
+        @include mixins.border(colors.$stats-cube-bonus-background-color);
+    }
 }
