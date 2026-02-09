@@ -13,7 +13,7 @@ import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { throwError } from 'rxjs';
-import { ErrorInterceptor } from './error.interceptor';
+import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from './error.interceptor';
 
 describe('ErrorInterceptor', () => {
     let interceptor: ErrorInterceptor;
@@ -98,7 +98,7 @@ describe('ErrorInterceptor', () => {
                 done,
                 {
                     type: ErrorType.Internal,
-                    message: 'An internal server error occurred.',
+                    message: INTERNAL_ERROR_MESSAGE,
                 },
                 HttpStatus.INTERNAL_SERVER_ERROR,
             ),
