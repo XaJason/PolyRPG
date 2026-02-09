@@ -118,10 +118,25 @@
             ],
             "scripts": [],
             "codeCoverageExclude": [
-              "src/**/*.ts",
-              "!src/app/pages/admin-page/**/*.ts",
-              "!src/app/services/editor.service.ts",
-              "!src/app/services/game-map.service.ts"
+              "src/environments/**/*.ts",
+              "src/main.ts",
+              "src/polyfills.ts",
+              "src/test.ts",
+              "src/app/components/**/*.ts",
+              "src/app/classes/editor/**/*.ts",
+              "src/app/enums/**/*.ts",
+              "src/app/interfaces/**/*.ts",
+              "src/app/resolvers/**/*.ts",
+              "src/app/utils/**/*.ts",
+              "src/app/pages/app/**/*.ts",
+              "src/app/pages/lobby-page/**/*.ts",
+              "src/app/pages/main-page/**/*.ts",
+              "src/app/pages/new-game-page/**/*.ts",
+              "src/app/pages/player-creation-page/**/*.ts",
+              "src/app/services/logger.service.ts",
+              "src/app/services/navigation.service.ts",
+              "src/app/services/popup-message.service.ts",
+              "src/app/services/socket.service.ts"
             ]
           }
         },

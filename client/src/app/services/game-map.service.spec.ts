@@ -1,11 +1,11 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { GameMapService } from './game-map.service';
-import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
-import { environment } from '@env/environment';
+import { TestBed } from '@angular/core/testing';
+import { GameMapService } from '@app/services/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
+import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
+import { environment } from '@env/environment';
 
 describe('GameService', () => {
     let service: GameMapService;

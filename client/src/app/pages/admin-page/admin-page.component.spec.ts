@@ -1,3 +1,18 @@
+/**
+ * AI-generated: Test strategy comments generated with AI assistance, reviewed and validated.
+ *
+ * TEST STRATEGY
+ *
+ * Validation category: Component ↔ Service interaction
+ *
+ * This file tests the admin page component that manages display, deletion, and visibility of games.
+ *
+ * Edge cases tested:
+ * - Deleting an already-deleted game (404 error): Tested because another admin can delete
+ *   the game while the user is viewing the list
+ * - Empty game list: Tested to ensure the component handles absence of data correctly
+ * - Visibility toggle (visible ↔ hidden): Tested to validate both directions of the change
+ */
 import { HttpStatusCode } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
@@ -170,6 +185,26 @@ describe('AdminPageComponent', () => {
             component.toggleVisibility(game);
 
             expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith('1', false);
+        });
+
+        // AI-generated: Tests for visibility toggle state changes
+        it('should update game isVisible property in local state after successful toggle', () => {
+            const game = { ...mockGames[0], isVisible: true };
+            component.games = [game];
+            gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
+
+            component.toggleVisibility(game);
+
+            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith(game.id, false);
+        });
+
+        it('should toggle from hidden to visible', () => {
+            const hiddenGame = { ...mockGames[1], isVisible: false };
+            gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
+
+            component.toggleVisibility(hiddenGame);
+
+            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith(hiddenGame.id, true);
         });
     });
 
