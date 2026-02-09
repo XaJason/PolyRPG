@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { MaxPlayers } from '@common/enum/max-players.enum';
+import { MAP_SIZES_INFOS } from '@common/constants';
 
 @Component({
     selector: 'app-game-modal',
@@ -18,9 +18,7 @@ export class GameModalComponent {
 
     protected readonly gameType = GameType;
     protected readonly mapSize = MapSize;
-    protected readonly maxPlayers = MaxPlayers;
     readonly mapKeys = Object.keys(MapSize) as (keyof typeof MapSize)[];
-
     protected selectedType: GameType = GameType.Classic;
     protected selectedMapSize: MapSize = MapSize.Size10X10;
 
@@ -31,6 +29,16 @@ export class GameModalComponent {
 
     protected selectSize(size: MapSize): void {
         this.selectedMapSize = size;
+    }
+
+    protected getPlayerInfo(size: MapSize): string {
+        const { minPlayers, maxPlayers } = MAP_SIZES_INFOS[size];
+
+        if (minPlayers === maxPlayers) {
+            return `${minPlayers} joueurs`;
+        }
+
+        return `${minPlayers} - ${maxPlayers} joueurs`;
     }
 
     protected onConfirm(): void {

@@ -26,7 +26,7 @@
                     <div class="content">
                         <span class="size-label">{{ mapSize[key] }}</span>
 
-                        <span class="player-info"> @if (maxPlayers[key] === 2) { 2 joueurs } @else { 2 - {{ maxPlayers[key] }} joueurs } </span>
+                        <span class="player-info">{{ getPlayerInfo(mapSize[key]) }}</span>
                     </div>
                 </div>
                 }
