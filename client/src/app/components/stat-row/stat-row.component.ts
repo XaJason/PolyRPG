@@ -2,11 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-interface StatSegment {
-    isFilled: boolean;
-    isBonus: boolean;
-}
+import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 
 @Component({
     selector: 'app-stat-row',

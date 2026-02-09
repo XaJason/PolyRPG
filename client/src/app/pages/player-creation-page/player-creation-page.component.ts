@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
+import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
@@ -20,11 +21,6 @@ const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 1000;
-
-interface StatSegment {
-    isFilled: boolean;
-    isBonus: boolean;
-}
 
 @Component({
     selector: 'app-player-creation',
