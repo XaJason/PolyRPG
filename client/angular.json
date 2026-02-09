@@ -118,15 +118,10 @@
             ],
             "scripts": [],
             "codeCoverageExclude": [
-              "src/**/*.spec.ts",
-              "src/app/components/**",
-              "src/app/classes/**",
-              "src/app/enums/**",
-              "src/environments/**",
-              "src/app/environments/**",
-              "src/app/services/navigation.service.ts",
-              "src/app/services/popup-message.service.ts",
-              "src/app/services/socket.service.ts"
+              "src/**/*.ts",
+              "!src/app/pages/admin-page/**/*.ts",
+              "!src/app/services/editor.service.ts",
+              "!src/app/services/game-map.service.ts"
             ]
           }
         },
