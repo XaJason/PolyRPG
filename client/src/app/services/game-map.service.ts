@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapInfo, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
@@ -14,9 +14,9 @@ const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB
     providedIn: 'root',
 })
 export class GameMapService {
-    private readonly apiUrl = `${environment.serverUrl}/game-map`;
+    private http = inject(HttpClient);
 
-    constructor(private http: HttpClient) {}
+    private readonly apiUrl = `${environment.serverUrl}/game-map`;
 
     getAllGameMaps(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);

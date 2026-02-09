@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -8,7 +8,7 @@ import { MapSize } from '@common/enum/map-size.enum';
     providedIn: 'root',
 })
 export class NavigationService {
-    constructor(private router: Router) {}
+    private router = inject(Router);
 
     goHome(): void {
         this.router.navigate(['/', RoutePath.Home]);

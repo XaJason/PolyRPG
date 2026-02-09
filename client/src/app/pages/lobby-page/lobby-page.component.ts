@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { NavigationService } from '@app/services/navigation.service';
 
@@ -9,7 +9,7 @@ import { NavigationService } from '@app/services/navigation.service';
     styleUrl: './lobby-page.component.scss',
 })
 export class GameLobbyComponent {
-    constructor(private navigationService: NavigationService) {}
+    private navigationService = inject(NavigationService);
 
     goToHome(): void {
         this.navigationService.goHome();
