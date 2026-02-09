@@ -22,21 +22,21 @@ export class GameModalComponent {
     readonly mapKeys = Object.keys(MapSize) as (keyof typeof MapSize)[];
 
     protected selectedType: GameType = GameType.Classic;
-    protected selectedSizeKey: keyof typeof MapSize = 'Size10X10';
+    protected selectedMapSize: MapSize = MapSize.Size10X10;
 
     protected selectType(type: GameType): void {
         if (type === GameType.Ctf) return;
         this.selectedType = type;
     }
 
-    protected selectSize(key: keyof typeof MapSize): void {
-        this.selectedSizeKey = key;
+    protected selectSize(size: MapSize): void {
+        this.selectedMapSize = size;
     }
 
     protected onConfirm(): void {
         this.confirm.emit({
             type: this.selectedType,
-            size: this.mapSize[this.selectedSizeKey],
+            size: this.selectedMapSize,
         });
     }
 

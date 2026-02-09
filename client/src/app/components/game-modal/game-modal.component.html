@@ -21,7 +21,7 @@
             <h3 class="section-title">Sélectionner la taille de la carte</h3>
             <div class="options-grid">
                 @for (key of mapKeys; track key) {
-                <div class="option-box" [class.selected]="selectedSizeKey === key" (click)="selectSize(key)">
+                <div class="option-box" [class.selected]="selectedMapSize === mapSize[key]" (click)="selectSize(mapSize[key])">
                     <mat-icon>grid_on</mat-icon>
                     <div class="content">
                         <span class="size-label">{{ mapSize[key] }}</span>
