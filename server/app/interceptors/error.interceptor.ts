@@ -5,7 +5,7 @@ import { CallHandler, ExecutionContext, HttpException, Injectable, Logger, NestI
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
-const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
+export const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
 
 @Injectable()
 export class ErrorInterceptor implements NestInterceptor {
