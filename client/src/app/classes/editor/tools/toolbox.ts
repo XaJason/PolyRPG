@@ -49,12 +49,24 @@ export class ToolBox {
 
         if (this.isObjectToolActive()) return this.placeObject(map, point, isDragging);
 
-        this.removeObject(map, point);
+        if (this.isBlockingTerrainToolActive()) {
+            this.removeObject(map, point);
+        }
         return this.activeTool.attemptPlaceTile(map, point);
     }
 
     private isObjectToolActive(): boolean {
         return this.objectTools.includes(this.getActiveObjectTool());
+    }
+
+    private isBlockingTerrainToolActive(): boolean {
+        if (!this.activeTool) return false;
+        const terrainTool = this.activeTool as TerrainTool;
+        return terrainTool.getType && this.isBlockingTerrain(terrainTool.getType());
+    }
+
+    private isBlockingTerrain(terrainType: MapTerrainType): boolean {
+        return terrainType === MapTerrainType.Wall;
     }
 
     private getActiveObjectTool(): ObjectTool {
@@ -85,19 +97,19 @@ export class ToolBox {
     }
 
     private isValidObjectPlacement(map: GameMap, point: Coordinate): boolean {
-        if (this.isOverlappingDefaultTerrain(map, point)) return false;
+        if (this.isOverlappingBlockingTerrain(map, point)) return false;
         if (this.isOverlappingObject(map, point)) return false;
 
         return true;
     }
 
-    // Objects can only be placed on default terrain (grass)
-    private isOverlappingDefaultTerrain(map: GameMap, point: Coordinate): boolean {
+    // Objects can only be placed on valid terrain (grass, ice, water) - not on blocking terrain (walls, doors)
+    private isOverlappingBlockingTerrain(map: GameMap, point: Coordinate): boolean {
         const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
 
         for (let i = point.x; i < point.x + activeObjectTool.getTileSize(); i++) {
             for (let j = point.y; j < point.y + activeObjectTool.getTileSize(); j++) {
-                if (map.tiles[j][i].terrainType !== this.defaultTerrain) return true;
+                if (this.isBlockingTerrain(map.tiles[j][i].terrainType)) return true;
             }
         }
 

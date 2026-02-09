@@ -54,12 +54,6 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 this.texturesLoadError.emit();
             });
 
-        fromEvent<MouseEvent>(this.canvas().nativeElement, 'mousedown')
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                this.dragStartedInCanvas = true;
-            });
-
         fromEvent(window, 'resize')
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
@@ -228,26 +222,45 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     }
 
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
-        if (isDragging && (event.buttons === 0 || !this.dragStartedInCanvas)) return;
+        if (isDragging && !this.isValidDragOperation(event)) return;
 
         const mouseButtonState = this.getMouseButtons(event);
-        const point = this.getMapCoordinate(event);
+        const currentTile = this.getMapCoordinate(event);
 
-        // First click or not dragging
-        if (!isDragging || this.previousTile === null) {
-            this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, isDragging));
-            this.previousTile = point;
-            return;
+        if (this.isInitialClick(isDragging)) {
+            this.handleInitialClick(currentTile, mouseButtonState, isDragging);
+        } else {
+            this.handleDragOperation(currentTile, mouseButtonState);
         }
+    }
 
-        // For dragging, interpolate between previous and current tile
-        const tilesToProcess = this.getLineCoordinates(this.previousTile, point);
+    private isValidDragOperation(event: MouseEvent): boolean {
+        return event.buttons !== 0 && this.dragStartedInCanvas;
+    }
 
-        tilesToProcess.forEach((tile) => {
-            this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, isDragging));
-        });
+    private isInitialClick(isDragging: boolean): boolean {
+        return !isDragging || this.previousTile === null;
+    }
 
-        this.previousTile = point;
+    private handleInitialClick(tile: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): void {
+        if (!isDragging) {
+            this.dragStartedInCanvas = true;
+        }
+        this.processAndEmitTilePlacement(tile, mouseButtonState, isDragging);
+        this.previousTile = tile;
+    }
+
+    private handleDragOperation(currentTile: Coordinate, mouseButtonState: MouseButtonState): void {
+        if (!this.previousTile) return;
+
+        const tilesToProcess = this.getLineCoordinates(this.previousTile, currentTile);
+        tilesToProcess.forEach((tile) => this.processAndEmitTilePlacement(tile, mouseButtonState, true));
+        this.previousTile = currentTile;
+    }
+
+    private processAndEmitTilePlacement(tile: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): void {
+        const result = this.editorService.handleDrag(tile, mouseButtonState, isDragging);
+        this.tilePlacementResult.emit(result);
     }
 
     private getMouseButtons(event: MouseEvent): MouseButtonState {

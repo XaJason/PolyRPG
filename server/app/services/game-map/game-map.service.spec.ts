@@ -11,6 +11,9 @@
  * - Image to large
  * - Description too long
  * - Name too long
+ *
+ * Enrique Approved, since we test the service in depth
+ * (Enrique conversation with Nils on 2026-02-08)
  */
 
 /* eslint-disable max-lines -- The game map service has a lot of tests to do */
