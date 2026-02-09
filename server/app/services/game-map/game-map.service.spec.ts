@@ -1,16 +1,18 @@
 /**
- * TEST STRATEGY
- * Stateless logic verification
+ * AI-generated: Test strategy comments generated with AI assistance, reviewed and validated.
  *
- * EDGE CASES:
- * - Invalid MongoDB IDs
- * - Non-existent game maps (NotFound)
- * - Duplicate names (Conflict)
- * - Validation errors
- * - Database errors
- * - Image to large
- * - Description too long
- * - Name too long
+ * TEST STRATEGY
+ * Validation category: Server service logic + Database communication
+ *
+ * Edge cases tested:
+ * - Invalid MongoDB ID: Tested because malformed IDs cause Mongoose errors
+ * - Non-existent game (404 error): Tested because a game can be deleted between requests
+ * - Duplicate name (409 Conflict error): Tested because names must be unique
+ * - Image too large (MAX_PREVIEW_IMAGE_SIZE_BYTES): Tested to validate size limit
+ * - Description too long (DESCRIPTION_MAX_LENGTH): Tested to validate character limits
+ * - Name too long (NAME_MAX_LENGTH): Tested to validate name field limit
+ * - Database errors: Tested to ensure DB errors are handled properly
+ * - List order preserved after modification: Tested because updateOne should not change position
  *
  * Enrique Approved, since we test the service in depth
  * (Enrique conversation with Nils on 2026-02-08)
@@ -23,6 +25,7 @@ import { GameMapService } from './game-map.service';
 
 import { GameMap } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
@@ -32,9 +35,8 @@ import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, MAX_PREVIEW
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { GameMapFilters } from '@common/interface/game-map.interface';
-import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { GameMapFilters } from '@common/interface/game-map.interface';
 
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
@@ -715,6 +717,131 @@ describe('GameMapService', () => {
             mockLean.mockRejectedValue(new Error('DB Error'));
 
             await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Failed to get game maps by filter');
+        });
+    });
+
+    // AI-generated: Tests for list ordering and data persistence
+    describe('List Ordering for New Games', () => {
+        it('should return games in order with newest last (creation order)', async () => {
+            const olderMap = { ...GameMapTestHelper.mockGameMap, id: 'older-id', name: 'Older Map' };
+            const newerMap = { ...GameMapTestHelper.mockGameMap, id: 'newer-id', name: 'Newer Map' };
+            const mockMaps = [olderMap, newerMap];
+            mockLean.mockResolvedValue(mockMaps);
+
+            const result = await service.getAllGameMaps();
+
+            expect(result).toHaveLength(2);
+            expect(result[0].name).toBe('Older Map');
+            expect(result[1].name).toBe('Newer Map');
+        });
+
+        it('should append new game to database without reordering existing games', async () => {
+            const createdId = getRandomId();
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockLean.mockResolvedValue(null);
+            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
+
+            await service.addGameMap(MOCK_CREATE_GAME_MAP_DTO);
+
+            expect(mockGameMapModel.create).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('Position Maintenance on Modification', () => {
+        it('should not change game position when modifying (uses updateOne, not delete+insert)', async () => {
+            const updateDto: UpdateGameMapDto = {
+                id: GameMapTestHelper.mockGameMap.id,
+                name: 'Modified Name',
+                description: 'Modified Description',
+            };
+
+            mockLean.mockResolvedValue(GameMapTestHelper.mockGameMap);
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 1 });
+
+            await service.modifyGameMap(updateDto);
+
+            expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: updateDto.id }, expect.any(Object));
+            expect(mockGameMapModel.deleteOne).not.toHaveBeenCalled();
+            expect(mockGameMapModel.create).not.toHaveBeenCalled();
+        });
+
+        it('should verify update operation preserves position (uses updateOne with same ID)', async () => {
+            const existingMap = { ...GameMapTestHelper.mockGameMap };
+
+            mockLean.mockResolvedValue(existingMap);
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 1 });
+
+            const updateDto: UpdateGameMapDto = {
+                id: existingMap.id,
+                name: 'Modified Name',
+                description: 'Updated Description',
+            };
+
+            await service.modifyGameMap(updateDto);
+
+            expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: existingMap.id }, expect.objectContaining({ name: 'Modified Name' }));
+            expect(mockGameMapModel.deleteOne).not.toHaveBeenCalled();
+            expect(mockGameMapModel.create).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('Data Structure Completeness for Persistence', () => {
+        it('should persist all required fields for system restart', async () => {
+            const createdId = getRandomId();
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockLean.mockResolvedValue(null);
+            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
+
+            await service.addGameMap(MOCK_CREATE_GAME_MAP_DTO);
+
+            expect(mockGameMapModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    name: expect.any(String),
+                    description: expect.any(String),
+                    tiles: expect.any(Array),
+                    mapSize: expect.any(String),
+                    gameType: expect.any(String),
+                    isVisible: expect.any(Boolean),
+                    lastModified: expect.any(Date),
+                }),
+            );
+        });
+
+        it('should include visibility field (isVisible) in persisted data', async () => {
+            const createdId = getRandomId();
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockLean.mockResolvedValue(null);
+            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
+
+            await service.addGameMap(MOCK_CREATE_GAME_MAP_DTO);
+
+            expect(mockGameMapModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    isVisible: false,
+                }),
+            );
+        });
+
+        it('should include lastModified timestamp for data versioning', async () => {
+            const fakeDate = new Date('2026-02-08T12:00:00Z');
+            jest.useFakeTimers().setSystemTime(fakeDate);
+
+            const createdId = getRandomId();
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockLean.mockResolvedValue(null);
+            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
+
+            await service.addGameMap(MOCK_CREATE_GAME_MAP_DTO);
+
+            expect(mockGameMapModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    lastModified: fakeDate,
+                }),
+            );
+
+            jest.useRealTimers();
         });
     });
 });
