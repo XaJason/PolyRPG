@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -24,5 +24,5 @@ export class StatRowComponent {
     readonly bonusTooltip = input<string>('');
     readonly bonusSelected = input(false);
 
-    @Output() bonusClick = new EventEmitter<void>();
+    readonly bonusClick = output<void>();
 }
