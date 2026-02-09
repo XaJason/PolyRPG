@@ -12,7 +12,7 @@ import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-inf
 })
 export class NewGameCardComponent {
     readonly game = input.required<GameMapInfo>();
-    readonly imageUrl = input('');
+    readonly imageUrl = input<string>('');
     readonly isHovered = input(false);
     readonly clickable = input(true);
 

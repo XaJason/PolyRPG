@@ -1,8 +1,8 @@
 export const loadImage = (url: string): Promise<HTMLImageElement> => {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
-        image.onerror = () => resolve(image); // Resolve even on error to prevent blocking Promise.all
+        image.onerror = () => reject(new Error(`Failed to load image: ${url}`));
         image.src = url;
     });
 };

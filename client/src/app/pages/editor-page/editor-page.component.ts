@@ -23,6 +23,7 @@ const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
 const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuillez donner un nom et une description valide à votre niveau.';
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
+const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
 
 const ERROR_TYPE_MESSAGES = {
     [ErrorType.NotFound]: 'Niveau non trouvé',
@@ -120,6 +121,10 @@ export class EditorPageComponent implements OnInit {
         } else {
             this.popupMessageService.dismissPopup();
         }
+    }
+
+    protected onTexturesLoadError(): void {
+        this.popupMessageService.showPopup(TEXTURE_LOAD_ERROR_MESSAGE);
     }
 
     protected get terrainTiles(): TerrainTile[] {

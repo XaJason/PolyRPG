@@ -11,7 +11,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Tile } from '@common/interface/tile.interface';
-import { fromEvent } from 'rxjs/internal/observable/fromEvent';
+import { fromEvent } from 'rxjs';
 
 @Component({
     selector: 'app-editor-tile-area',
@@ -20,6 +20,7 @@ import { fromEvent } from 'rxjs/internal/observable/fromEvent';
 })
 export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
     tilePlacementResult = output<ToolResult>();
+    texturesLoadError = output<void>();
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
@@ -47,7 +48,11 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
 
         this.gridSize = this.editorService.getMapConfig().size;
 
-        this.loadTextures().then(() => this.onTexturesLoaded());
+        this.loadTextures()
+            .then(() => this.onTexturesLoaded())
+            .catch(() => {
+                this.texturesLoadError.emit();
+            });
 
         fromEvent<MouseEvent>(this.canvas.nativeElement, 'mousedown')
             .pipe(takeUntilDestroyed(this.destroyRef))
