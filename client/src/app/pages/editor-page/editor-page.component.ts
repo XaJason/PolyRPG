@@ -11,7 +11,7 @@ import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
-import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
+import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAX_USERNAME_LENGTH } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enums';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -48,7 +48,7 @@ export class EditorPageComponent implements OnInit {
 
     protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
 
-    protected nameInputMaxLength = NAME_MAX_LENGTH;
+    protected nameInputMaxLength = MAX_USERNAME_LENGTH;
     protected descriptionInputMaxLength = DESCRIPTION_MAX_LENGTH;
 
     protected mapNameInput: WritableSignal<string> = signal('');

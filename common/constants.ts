@@ -2,7 +2,6 @@ import { MapTerrainType } from './enum/map-terrain-type.enum';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
-export const NAME_MAX_LENGTH = 25;
 export const MAX_USERNAME_LENGTH = 25;
 export const MIN_USERNAME_LENGTH = 3;
 export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
