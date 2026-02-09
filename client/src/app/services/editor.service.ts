@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
@@ -242,6 +242,26 @@ export class EditorService {
 
     getMapConfig(): MapSizeSetting {
         return this.mapConfig;
+    }
+
+    getTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
+        return this.toolBox.getTerrainToolActive(type);
+    }
+
+    getObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
+        return this.toolBox.getObjectToolActive(type);
+    }
+
+    getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
+        return this.toolBox.getObjectToolRemainingCount(type);
+    }
+
+    setActiveTerrainTool(type: MapTerrainType): void {
+        this.toolBox.setActiveTerrainTool(type);
+    }
+
+    setActiveObjectTool(type: MapObjectType): void {
+        this.toolBox.setActiveObjectTool(type);
     }
 
     isAnyToolActive(): boolean {

@@ -3,7 +3,7 @@ import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ObjectTool } from '@app/classes/editor/tools/object-tool';
 import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';

@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
@@ -136,22 +136,22 @@ export class EditorPageComponent implements OnInit {
     }
 
     protected isTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
-        return this.editorService.getToolBox().getTerrainToolActive(type);
+        return this.editorService.getTerrainToolActive(type);
     }
 
     protected isObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
-        return this.editorService.getToolBox().getObjectToolActive(type);
+        return this.editorService.getObjectToolActive(type);
     }
 
     protected getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
-        return this.editorService.getToolBox().getObjectToolRemainingCount(type);
+        return this.editorService.getObjectToolRemainingCount(type);
     }
 
     protected setActiveTerrainTool(type: MapTerrainType): void {
-        this.editorService.getToolBox().setActiveTerrainTool(type);
+        this.editorService.setActiveTerrainTool(type);
     }
 
     protected setActiveObjectTool(type: MapObjectType): void {
-        this.editorService.getToolBox().setActiveObjectTool(type);
+        this.editorService.setActiveObjectTool(type);
     }
 }

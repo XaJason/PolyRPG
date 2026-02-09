@@ -2,7 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Tile } from '@app/interfaces/core/tiles';
+import { Tile } from '@app/interfaces/core/tiles.interface';
 
 @Component({
     selector: 'app-editor-tool-button',

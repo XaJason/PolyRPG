@@ -3,15 +3,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
-import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -23,20 +23,20 @@ const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 1000;
 
 @Component({
-    selector: 'app-player-creation',
+    selector: 'app-player-creation-page',
     imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, NavBarComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
-export class PlayerCreationComponent implements OnInit {
+export class PlayerCreationPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
-    readonly gameStyle = GameStyle;
-    readonly bonusAttribute = BonusAttribute;
-    readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
-    selectedBonus: BonusAttribute | null = null;
-    usernameError: string = '';
+    protected readonly gameStyle = GameStyle;
+    protected readonly bonusAttribute = BonusAttribute;
+    protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
+    protected selectedBonus: BonusAttribute | null = null;
+    protected usernameError: string = '';
 
-    readonly navbarButtons: NavBarButton[] = [
+    protected readonly navbarButtons: NavBarButton[] = [
         {
             icon: 'shuffle',
             label: 'Personnage aléatoire',
@@ -44,22 +44,22 @@ export class PlayerCreationComponent implements OnInit {
         },
     ];
 
-    baseStats: PlayerStats = {
+    private baseStats: PlayerStats = {
         health: DEFAULT_HEALTH,
         speed: DEFAULT_SPEED,
         attack: DEFAULT_ATTACK,
         defense: DEFAULT_DEFENSE,
     };
 
-    baseInfo: PlayerInfo = {
+    private baseInfo: PlayerInfo = {
         stats: { ...this.baseStats },
         avatarNumber: null,
         style: GameStyle.Offensive,
         name: '',
     };
 
-    currentStats: PlayerInfo = { ...this.baseInfo };
-    readonly statDescriptions = {
+    protected currentStats: PlayerInfo = { ...this.baseInfo };
+    protected readonly statDescriptions = {
         health: 'Vie: Points de vie. À 0 = défaite.',
         speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
         attack: "Attaque: Force d'attaque en combat.",
@@ -74,11 +74,11 @@ export class PlayerCreationComponent implements OnInit {
         this.usernameError = '';
     }
 
-    selectAvatar(avatarId: number): void {
+    protected selectAvatar(avatarId: number): void {
         this.currentStats.avatarNumber = avatarId;
     }
 
-    selectBonus(attribute: BonusAttribute): void {
+    protected selectBonus(attribute: BonusAttribute): void {
         if (this.selectedBonus) {
             this.currentStats.stats[this.selectedBonus] = this.baseStats[this.selectedBonus];
         }
@@ -86,11 +86,11 @@ export class PlayerCreationComponent implements OnInit {
         this.currentStats.stats[attribute] = this.baseStats[attribute] + 2;
     }
 
-    selectGameStyle(mode: GameStyle): void {
+    protected selectGameStyle(mode: GameStyle): void {
         this.currentStats.style = mode;
     }
 
-    validateUsername(): void {
+    protected validateUsername(): void {
         const username = this.currentStats.name;
         if (!username || username.trim().length === 0) {
             this.usernameError = "Le nom d'utilisateur ne peut pas être vide.";
@@ -111,7 +111,7 @@ export class PlayerCreationComponent implements OnInit {
         }
     }
 
-    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
+    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -128,7 +128,7 @@ export class PlayerCreationComponent implements OnInit {
         return array;
     }
 
-    generateRandomPlayer(): void {
+    private generateRandomPlayer(): void {
         this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         this.currentStats.name = this.generateRandomName();
 
@@ -151,7 +151,7 @@ export class PlayerCreationComponent implements OnInit {
         return `${prefix}${suffix}${number}`;
     }
 
-    isCharacterValid(): boolean {
+    protected isCharacterValid(): boolean {
         return (
             this.currentStats.avatarNumber !== null &&
             this.currentStats.style !== null &&
@@ -160,7 +160,7 @@ export class PlayerCreationComponent implements OnInit {
         );
     }
 
-    joinGame(): void {
+    protected joinGame(): void {
         if (this.isCharacterValid()) {
             this.navigationService.goToLobby();
         }

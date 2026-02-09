@@ -1,7 +1,7 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy, output, viewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonMask, MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor.service';
 import { loadImage } from '@app/utils/image.util';
@@ -18,7 +18,7 @@ import { fromEvent } from 'rxjs';
     templateUrl: './editor-tile-area.component.html',
     styleUrl: './editor-tile-area.component.scss',
 })
-export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
+export class EditorTileAreaComponent implements AfterViewInit {
     tilePlacementResult = output<ToolResult>();
     texturesLoadError = output<void>();
 
@@ -66,10 +66,8 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
                 this.previousTile = null;
                 this.dragStartedInCanvas = false;
             });
-    }
 
-    ngOnDestroy(): void {
-        this.destroyTextures();
+        this.destroyRef.onDestroy(() => this.destroyTextures());
     }
 
     private getTerrainTiles(): TerrainTile[] {
@@ -125,7 +123,7 @@ export class EditorTileAreaComponent implements AfterViewInit, OnDestroy {
         this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.drawCanvas(gameMap));
     }
 
-    onResize(): void {
+    private onResize(): void {
         this.updateCanvasMetrics();
         this.drawCanvas(this.editorService.getGameMap());
     }

@@ -2,7 +2,7 @@ import { DestroyRef, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile } from '@app/interfaces/core/tiles';
+import { ObjectTile } from '@app/interfaces/core/tiles.interface';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';

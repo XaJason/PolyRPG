@@ -4,6 +4,8 @@ import { environment } from '@env/environment';
 import { Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
+const SOCKET_CONNECT_EVENT = 'connect';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -27,7 +29,7 @@ export class SocketService {
             this.reloadSubject.next();
         });
 
-        this.socket.on('connect', () => {
+        this.socket.on(SOCKET_CONNECT_EVENT, () => {
             this.socket.emit(GameEvents.JoinAdminRoom);
         });
     }
