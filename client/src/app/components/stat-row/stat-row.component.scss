@@ -1,0 +1,34 @@
+@use 'constants';
+@use 'mixins';
+@use 'colors';
+
+:host {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-sm;
+    min-height: 0;
+}
+
+.stat-cubes {
+    display: flex;
+    gap: constants.$space-xs;
+    justify-content: flex-start;
+}
+
+.stat-cube {
+    width: constants.$space-lg;
+    border-radius: calc((#{constants.$radius-sm} + #{constants.$radius-md}) / 2);
+    aspect-ratio: 1;
+    transition: constants.$transition-default;
+    box-sizing: border-box;
+}
+
+.stat-cube.filled {
+    background-color: colors.$stats-cube-background-color;
+    @include mixins.border(colors.$stats-cube-background-color);
+}
+
+.stat-cube.bonus {
+    background-color: colors.$stats-cube-bonus-background-color;
+    @include mixins.border(colors.$stats-cube-bonus-background-color);
+}
