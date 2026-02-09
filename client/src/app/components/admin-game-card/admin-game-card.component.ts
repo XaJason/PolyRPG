@@ -1,11 +1,11 @@
 import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
-import { GameMapInfo } from '@common/interface/game-map.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { GameType } from '@common/enum/game-type.enum';
-import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
+import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
     selector: 'app-admin-game-card',
@@ -29,15 +29,15 @@ export class AdminGameCardComponent {
     protected isHovered = false;
     protected readonly action = DeleteAction;
 
-    onEdit(): void {
+    protected onEdit(): void {
         this.edit.emit(this.game().id);
     }
 
-    onToggleVisibility(): void {
+    protected onToggleVisibility(): void {
         this.toggleVisibility.emit(this.game());
     }
 
-    onDeleteAction(selectedAction: DeleteAction): void {
+    protected onDeleteAction(selectedAction: DeleteAction): void {
         this.deleteAction.emit({ selectedAction, id: this.game().id });
     }
 }

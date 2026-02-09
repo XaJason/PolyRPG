@@ -1,13 +1,14 @@
+import { ErrorSchema } from '@app/model/schema/error.schema';
+import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.util';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.util';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { ErrorType } from '@common/enum/error-type.enum';
+
+const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
 
 @Injectable()
 export class ErrorInterceptor implements NestInterceptor {
-    readonly internalErrorMessage = 'An internal server error occurred.';
     private readonly logger = new Logger(ErrorInterceptor.name);
 
     /* eslint-disable @typescript-eslint/no-explicit-any -- it's necessary since it's how nestjs defines the return type of the intercept */
@@ -22,7 +23,7 @@ export class ErrorInterceptor implements NestInterceptor {
                 this.logger.error(`${method} ${url} - Status: ${statusCode} - Error: ${errorObject.message || errorObject.messages}`, error.stack);
 
                 if (errorObject.type === ErrorType.Internal) {
-                    errorObject.message = this.internalErrorMessage;
+                    errorObject.message = INTERNAL_ERROR_MESSAGE;
                 }
 
                 return throwError(() => new HttpException(errorObject, statusCode));

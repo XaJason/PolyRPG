@@ -18,13 +18,14 @@ export interface ExtendedMapObject extends MapObject {
     coordinate: Coordinate;
 }
 
+const MINIMAL_LAND_TILE_RATIO = 0.5;
+
 @Injectable()
 export class GameMapValidationService {
     /**Error messages in French because they're used directly in the frontend */
     static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
     static readonly errorMapNotConnected = 'Toutes les tuiles de terrain devraient être connectées entre elles.';
     static readonly errorInvalidStartPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
-    private readonly minimalLandTileRatio = 0.5;
 
     static getRatioError(ratio: number): string {
         return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
@@ -51,7 +52,7 @@ export class GameMapValidationService {
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            messages.push(GameMapValidationService.getRatioError(this.minimalLandTileRatio));
+            messages.push(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
@@ -111,7 +112,7 @@ export class GameMapValidationService {
                 }
             }
         }
-        return landTileCount / totalTileCount > this.minimalLandTileRatio;
+        return landTileCount / totalTileCount > MINIMAL_LAND_TILE_RATIO;
     }
 
     isLandTile(tile: MapTerrainType): boolean {

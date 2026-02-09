@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
-import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { MatIconModule } from '@angular/material/icon';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 
 @Component({
     selector: 'app-nav-bar',
@@ -10,11 +10,11 @@ import { MatIconModule } from '@angular/material/icon';
     imports: [HomeButtonComponent, MatIconModule],
 })
 export class NavBarComponent {
-    title = input<string>('');
-    buttons = input<NavBarButton[]>([]);
-    scrollable = input<boolean>(false);
+    readonly title = input<string>('');
+    readonly buttons = input<NavBarButton[]>([]);
+    readonly scrollable = input<boolean>(false);
 
-    onButtonClick(button: NavBarButton): void {
+    protected onButtonClick(button: NavBarButton): void {
         button.action();
     }
 }

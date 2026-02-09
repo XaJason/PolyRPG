@@ -10,7 +10,7 @@ import { NavigationService } from '@app/services/navigation.service';
 export class HomeButtonComponent {
     private navigationService = inject(NavigationService);
 
-    onClick(): void {
+    protected onClick(): void {
         this.navigationService.goHome();
     }
 }

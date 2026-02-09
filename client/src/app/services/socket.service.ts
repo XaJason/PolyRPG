@@ -13,7 +13,7 @@ export class SocketService {
     private socket: Socket;
     private reloadSubject = new Subject<void>();
 
-    onReloadRequested$ = this.reloadSubject.asObservable();
+    readonly onReloadRequested$ = this.reloadSubject.asObservable();
 
     constructor() {
         this.socket = io(environment.socketUrl, {

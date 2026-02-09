@@ -43,14 +43,14 @@ const TERRAIN_TILES: TerrainTile[] = [
     },
 ];
 
+const STORED_MAP_KEY = 'initialMap';
+
 @Injectable({
     providedIn: 'root',
 })
 export class EditorService {
     private readonly gameMapService = inject(GameMapService);
     private destroyRef = inject(DestroyRef);
-
-    private readonly storedMapKey: string = 'initialMap';
 
     private gameMap: GameMap = {
         id: '',
@@ -62,7 +62,7 @@ export class EditorService {
         tiles: [],
     };
     private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
-    gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
+    readonly gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
     private terrainTiles: TerrainTile[] = TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
@@ -94,7 +94,7 @@ export class EditorService {
         this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
 
         // Store the initial map for future reinitializations
-        sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
+        sessionStorage.setItem(STORED_MAP_KEY, JSON.stringify(this.gameMap));
     }
 
     private initializeAvailableTiles(): void {
@@ -202,7 +202,7 @@ export class EditorService {
     }
 
     reinitializeMap(): [string, string] {
-        const initialMap: string | null = sessionStorage.getItem(this.storedMapKey);
+        const initialMap: string | null = sessionStorage.getItem(STORED_MAP_KEY);
 
         if (initialMap) {
             this.updateGameMap(JSON.parse(initialMap) as GameMap);

@@ -19,15 +19,15 @@ export class NewGameCardComponent {
     readonly leave = output<void>();
     readonly select = output<string>();
 
-    onMouseEnter(): void {
+    protected onMouseEnter(): void {
         this.hover.emit(this.game().id);
     }
 
-    onMouseLeave(): void {
+    protected onMouseLeave(): void {
         this.leave.emit();
     }
 
-    onClick(): void {
+    protected onClick(): void {
         if (this.clickable()) {
             this.select.emit(this.game().id);
         }
