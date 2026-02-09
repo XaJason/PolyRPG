@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { GameMapInfo } from '@common/interface/game-map.interface';
 import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
+import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
     selector: 'app-new-game-card',
@@ -15,9 +15,9 @@ export class NewGameCardComponent {
     readonly isHovered = input(false);
     readonly clickable = input(true);
 
-    @Output() hover = new EventEmitter<string>();
-    @Output() leave = new EventEmitter<void>();
-    @Output() select = new EventEmitter<string>();
+    readonly hover = output<string>();
+    readonly leave = output<void>();
+    readonly select = output<string>();
 
     onMouseEnter(): void {
         this.hover.emit(this.game().id);

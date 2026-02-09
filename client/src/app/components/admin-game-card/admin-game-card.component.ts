@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DeleteAction } from '@app/enums/delete-action.enum';
@@ -18,11 +18,11 @@ export class AdminGameCardComponent {
     readonly imageUrl = input<string>('');
     readonly isPendingDelete = input<boolean>(false);
 
-    @Output() edit = new EventEmitter<string>();
-    @Output() toggleVisibility = new EventEmitter<GameMapInfo>();
+    readonly edit = output<string>();
+    readonly toggleVisibility = output<GameMapInfo>();
 
     // AI use declaration. This management was suggested by claude
-    @Output() deleteAction = new EventEmitter<DeleteActionData>();
+    readonly deleteAction = output<DeleteActionData>();
 
     protected gameType = GameType;
 
