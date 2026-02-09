@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Tile } from '@app/interfaces/core/tiles';
@@ -11,11 +11,11 @@ import { Tile } from '@app/interfaces/core/tiles';
     styleUrl: './editor-tool-button.component.scss',
 })
 export class EditorToolButtonComponent {
-    @Input() tile!: Tile;
-    @Input() isActive: Signal<boolean> | undefined;
-    @Input() remainingCount: Signal<number> | undefined;
+    readonly tile = input.required<Tile>();
+    readonly isActive = input<boolean>(false);
+    readonly remainingCount = input<number | undefined>(undefined);
 
-    @Output() toolClicked = new EventEmitter<void>();
+    readonly toolClicked = output<void>();
 
     protected onClick() {
         this.toolClicked.emit();

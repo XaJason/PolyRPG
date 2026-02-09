@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,8 +23,8 @@ const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilit√
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
-    styleUrls: ['./admin-page.component.scss'],
-    imports: [CommonModule, AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent, MatIconModule],
+    styleUrl: './admin-page.component.scss',
+    imports: [AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent, MatIconModule],
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);

@@ -1,5 +1,5 @@
-import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -27,11 +27,13 @@ interface StatSegment {
 
 @Component({
     selector: 'app-player-creation',
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, HomeButtonComponent, StatRowComponent],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, HomeButtonComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
-    styleUrls: ['./player-creation-page.component.scss'],
+    styleUrl: './player-creation-page.component.scss',
 })
 export class PlayerCreationComponent implements OnInit {
+    private navigationService = inject(NavigationService);
+
     readonly gameStyle = GameStyle;
     readonly bonusAttribute = BonusAttribute;
     readonly maxUsernameLength = MAX_USERNAME_LENGTH;
@@ -60,8 +62,6 @@ export class PlayerCreationComponent implements OnInit {
         attack: 'Attaque: force avec laquelle une attaque est faite (D4 ou D6).',
         defense: "Défense: capacité à bloquer l'attaque (D4 ou D6).",
     };
-
-    constructor(private navigationService: NavigationService) {}
 
     ngOnInit(): void {
         const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];

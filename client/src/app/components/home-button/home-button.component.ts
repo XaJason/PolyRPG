@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
     imports: [MatIconModule],
 })
 export class HomeButtonComponent {
-    @Output() homeClick = new EventEmitter<void>();
+    readonly homeClick = output<void>();
 
     onClick(): void {
         this.homeClick.emit();

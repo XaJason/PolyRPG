@@ -24,6 +24,7 @@
         "config",
         "test",
         "ci",
-        "editor"
+        "editor",
+        "angular"
     ],
 }

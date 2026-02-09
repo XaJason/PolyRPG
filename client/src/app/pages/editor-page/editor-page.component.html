@@ -32,13 +32,13 @@
             <div class="card column">
                 <div class="title">TERRAIN</div>
                 <div class="content grid">
-                    @for (tile of terrainTiles; track tile.type) { @if(tile.type !== defaultMapTerrainType) {
+                    @for (tile of terrainTiles; track tile.type) { @if (tile.type !== defaultMapTerrainType) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isTerrainToolActive(tile.type)"
+                        [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
                         [remainingCount]="undefined"
                         (toolClicked)="setActiveTerrainTool(tile.type)"
-                    ></app-editor-tool-button>
+                    />
                     }}
                 </div>
             </div>
@@ -48,10 +48,10 @@
                     @for (tile of objectTiles; track tile.type) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isObjectToolActive(tile.type)"
-                        [remainingCount]="getObjectToolRemainingCount(tile.type)"
+                        [isActive]="isObjectToolActive(tile.type)?.() ?? false"
+                        [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
                         (toolClicked)="setActiveObjectTool(tile.type)"
-                    ></app-editor-tool-button>
+                    />
                     }
                 </div>
             </div>
@@ -82,7 +82,7 @@
 <div class="main-content">
     <div id="map-area">
         <div class="card">
-            <app-editor-tile-area (tilePlacementResult)="onTilePlacementResult($event)"></app-editor-tile-area>
+            <app-editor-tile-area (tilePlacementResult)="onTilePlacementResult($event)" (texturesLoadError)="onTexturesLoadError()" />
         </div>
     </div>
 </div>

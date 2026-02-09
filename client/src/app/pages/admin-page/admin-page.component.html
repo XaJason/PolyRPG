@@ -13,11 +13,9 @@
         </span>
     </nav>
 </header>
-<app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()"></app-game-modal>
+<app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
-    @if (games.length === 0) {
-    <app-no-games message="Aucun niveau n'existe pour le moment."></app-no-games>
-    } @else { @for (game of games; track game.id) {
+    @for (game of games; track game.id) {
     <app-admin-game-card
         [game]="game"
         [imageUrl]="gameImages.get(game.id) || ''"
@@ -26,5 +24,7 @@
         (toggleVisibility)="toggleVisibility(game)"
         (deleteAction)="handleDeleteAction($event)"
     />
-    }}
+    } @empty {
+    <app-no-games message="Aucun niveau n'existe pour le moment." />
+    }
 </div>

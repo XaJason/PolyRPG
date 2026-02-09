@@ -8,7 +8,7 @@ const DEFAULT_TEAM_NUMBER = 202;
 @Component({
     selector: 'app-main-page',
     templateUrl: './main-page.component.html',
-    styleUrls: ['./main-page.component.scss'],
+    styleUrl: './main-page.component.scss',
     imports: [MatIconModule, RouterLink, NgOptimizedImage],
 })
 export class MainPageComponent {

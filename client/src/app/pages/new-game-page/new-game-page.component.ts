@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,9 +14,9 @@ const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez r
 
 @Component({
     selector: 'app-new-game-page',
-    imports: [CommonModule, MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
+    imports: [MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
     templateUrl: './new-game-page.component.html',
-    styleUrls: ['./new-game-page.component.scss'],
+    styleUrl: './new-game-page.component.scss',
 })
 export class NewGamePageComponent implements OnInit {
     private gameService = inject(GameMapService);
