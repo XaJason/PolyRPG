@@ -6,7 +6,7 @@ import { MouseButtonMask, MouseButtonState } from '@app/interfaces/editor/mouse-
 import { EditorService } from '@app/services/editor.service';
 import { loadImage } from '@app/utils/image.util';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';

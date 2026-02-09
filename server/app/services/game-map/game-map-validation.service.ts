@@ -2,7 +2,7 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';

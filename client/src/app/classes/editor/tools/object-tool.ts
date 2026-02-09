@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile } from '@app/interfaces/core/tiles';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';

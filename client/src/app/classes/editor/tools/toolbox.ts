@@ -5,7 +5,7 @@ import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-too
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';

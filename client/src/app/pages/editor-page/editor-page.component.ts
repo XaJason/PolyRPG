@@ -13,7 +13,7 @@ import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
 import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAX_USERNAME_LENGTH } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { ErrorResponse } from '@common/interface/error.interface';
 import { GameMap } from '@common/interface/game-map.interface';

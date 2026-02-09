@@ -16,12 +16,12 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { ExtendedMapObject, GameMapValidationService } from './game-map-validation.service';
 import { Tile } from '@common/interface/tile.interface';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { ExtendedMapObject, GameMapValidationService } from './game-map-validation.service';
 
 const MINIMAL_LAND_TILE_RATIO = 0.5;
 
