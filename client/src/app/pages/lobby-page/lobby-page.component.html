@@ -1,5 +1,8 @@
-<div class="main-container">
-    <div class="home-icon-container">
-        <img src="assets/icons/home.svg" class="home-icon" (click)="goToHome()" />
-    </div>
-</div>
+<header>
+    <nav class="card top-navbar">
+        <span class="title-group">
+            <app-home-button (homeClick)="goToHome()" />
+            <span class="title">SALLE D'ATTENTE</span>
+        </span>
+    </nav>
+</header>
