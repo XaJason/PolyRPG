@@ -1,4 +1,5 @@
 @use 'palette';
+@use 'sass:color';
 
 // Gradient colors
 $gradient-start-color: #772828;
@@ -10,14 +11,20 @@ $ice-color: #d9d9d9;
 $grass-color: #25b34b;
 $water-color: #50bff3;
 
+$stats-cube-background-color: palette.$color-300;
+$stats-cube-bonus-background-color: #b4a127;
+
 // Base colors from palette
 $background-color: palette.$color-900;
 $card-background-color: palette.$color-700;
 $text-color: palette.$color-200;
+$input-placeholder-color: rgba(palette.$color-200, 0.6);
 
 // Button colors (unified)
 $button-background-color: palette.$color-500;
 $button-text-color: palette.$color-200;
+$button-selected-background-color: palette.$color-250;
+$button-selected-text-color: palette.$color-100;
 
 // Input colors (unified with button)
 $input-background-color: palette.$color-500;
