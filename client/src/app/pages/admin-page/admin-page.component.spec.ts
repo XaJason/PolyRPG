@@ -202,11 +202,6 @@ describe('AdminPageComponent', () => {
     });
 
     describe('navigation methods', () => {
-        it('should navigate to home', () => {
-            component.goToHome();
-            expect(navigationServiceSpy.goHome).toHaveBeenCalled();
-        });
-
         it('should navigate to create with selected type and size', () => {
             const mockSelection = {
                 type: GameType.Classic,

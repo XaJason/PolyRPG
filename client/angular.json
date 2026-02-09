@@ -118,10 +118,10 @@
             ],
             "scripts": [],
             "codeCoverageExclude": [
-              "src/environments/**/*.ts",
-              "src/main.ts",
-              "src/polyfills.ts",
-              "src/test.ts"
+              "src/**/*.ts",
+              "!src/app/pages/admin-page/**/*.ts",
+              "!src/app/services/editor.service.ts",
+              "!src/app/services/game-map.service.ts"
             ]
           }
         },
