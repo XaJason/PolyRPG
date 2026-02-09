@@ -4,7 +4,7 @@ import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 // Popup configuration
 const SNACKBAR_CONFIG: MatSnackBarConfig = {
     horizontalPosition: 'end',
-    verticalPosition: 'top',
+    verticalPosition: 'bottom',
     duration: 5000,
 };
 

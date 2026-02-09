@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, OnInit, Signal, signal, WritableSignal, viewChild } from '@angular/core';
+import { Component, effect, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -20,7 +20,7 @@ import { GameMap } from '@common/interface/game-map.interface';
 
 // Popup messages
 const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
-const INVALID_NAME_DESCRIPTION_MESSAGE = 'Veuillez donner un nom et une description valide à votre niveau.';
+const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
 const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
 const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
 const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";

@@ -57,10 +57,10 @@ export class PlayerCreationComponent implements OnInit {
 
     currentStats: PlayerInfo = { ...this.baseInfo };
     readonly statDescriptions = {
-        health: 'Vie: nombre de points de vie du personnage.',
-        speed: 'Rapidité: ordre des tours et points de mouvement par tour.',
-        attack: 'Attaque: force avec laquelle une attaque est faite (D4 ou D6).',
-        defense: "Défense: capacité à bloquer l'attaque (D4 ou D6).",
+        health: 'Vie: Points de vie. À 0 = défaite.',
+        speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
+        attack: "Attaque: Force d'attaque en combat.",
+        defense: 'Défense: Résistance aux attaques.',
     };
 
     ngOnInit(): void {
