@@ -32,6 +32,8 @@ body {
     background-color: colors.$background-color;
     color: colors.$text-color;
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
+    user-select: none;
+    caret-color: transparent;
 }
 
 /* =========================
@@ -150,6 +152,8 @@ textarea {
     color: colors.$text-color;
     font-size: constants.$font-size-sm;
     font-weight: 500;
+    user-select: text;
+    caret-color: auto;
     @include mixins.border(colors.$input-background-color);
 
     &:focus {
