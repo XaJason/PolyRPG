@@ -20,10 +20,14 @@
         <div class="selection-section">
             <h3 class="section-title">Sélectionner la taille de la carte</h3>
             <div class="options-grid">
-                @for (size of availableSizes; track size) {
-                <div class="option-box" [class.selected]="selectedSize === size" (click)="selectSize(size)">
+                @for (key of mapKeys; track key) {
+                <div class="option-box" [class.selected]="selectedSizeKey === key" (click)="selectSize(key)">
                     <mat-icon>grid_on</mat-icon>
-                    <span>{{ size }}</span>
+                    <div class="content">
+                        <span class="size-label">{{ mapSize[key] }}</span>
+
+                        <span class="player-info"> @if (maxPlayers[key] === 2) { 2 joueurs } @else { 2 - {{ maxPlayers[key] }} joueurs } </span>
+                    </div>
                 </div>
                 }
             </div>
