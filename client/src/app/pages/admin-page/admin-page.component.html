@@ -1,4 +1,4 @@
-<app-nav-bar title="ADMINISTRATION DES JEUX" [buttons]="navbarButtons"> </app-nav-bar>
+<app-nav-bar title="ADMINISTRATION DES JEUX" [buttons]="navbarButtons" [scrollable]="true"> </app-nav-bar>
 <app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
     @for (game of games; track game.id) {
