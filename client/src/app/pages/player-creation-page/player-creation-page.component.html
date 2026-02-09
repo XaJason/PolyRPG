@@ -10,7 +10,6 @@
                     (input)="validateUsername()"
                     placeholder="Nom du joueur"
                     [class.invalid]="usernameError"
-                    [attr.maxlength]="maxUsernameLength"
                 />
                 @if (usernameError) {
                 <div class="error-message">{{ usernameError }}</div>

@@ -34,10 +34,8 @@ interface StatSegment {
 })
 export class PlayerCreationComponent implements OnInit {
     private navigationService = inject(NavigationService);
-
     readonly gameStyle = GameStyle;
     readonly bonusAttribute = BonusAttribute;
-    readonly maxUsernameLength = MAX_USERNAME_LENGTH;
     readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     selectedBonus: BonusAttribute | null = null;
     usernameError: string = '';
