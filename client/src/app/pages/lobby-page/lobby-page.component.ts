@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-game-lobby',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './lobby-page.component.html',
     styleUrl: './lobby-page.component.scss',
 })

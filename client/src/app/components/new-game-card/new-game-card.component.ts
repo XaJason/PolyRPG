@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameMapInfo } from '@common/interface/game-map.interface';
@@ -6,7 +5,7 @@ import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-inf
 
 @Component({
     selector: 'app-new-game-card',
-    imports: [CommonModule, MatIconModule, GameInfoPillsComponent],
+    imports: [MatIconModule, GameInfoPillsComponent],
     templateUrl: './new-game-card.component.html',
     styleUrl: './new-game-card.component.scss',
 })

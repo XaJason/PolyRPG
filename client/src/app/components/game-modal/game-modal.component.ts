@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
@@ -9,7 +8,7 @@ import { MapSize } from '@common/enum/map-size.enum';
     selector: 'app-game-modal',
     templateUrl: './game-modal.component.html',
     styleUrl: './game-modal.component.scss',
-    imports: [CommonModule, MatIconModule],
+    imports: [MatIconModule],
 })
 export class GameModalComponent {
     readonly isVisible = input<boolean>(false);

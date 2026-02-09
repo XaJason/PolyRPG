@@ -1,4 +1,4 @@
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,7 +25,7 @@ interface StatSegment {
 
 @Component({
     selector: 'app-player-creation',
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
