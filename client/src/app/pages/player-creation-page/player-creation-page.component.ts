@@ -3,13 +3,14 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -27,7 +28,7 @@ interface StatSegment {
 
 @Component({
     selector: 'app-player-creation',
-    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, HomeButtonComponent, StatRowComponent],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, NavBarComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
@@ -40,6 +41,14 @@ export class PlayerCreationComponent implements OnInit {
     readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     selectedBonus: BonusAttribute | null = null;
     usernameError: string = '';
+
+    readonly navbarButtons: NavBarButton[] = [
+        {
+            icon: 'shuffle',
+            label: 'Personnage aléatoire',
+            action: () => this.generateRandomPlayer(),
+        },
+    ];
 
     baseStats: PlayerStats = {
         health: DEFAULT_HEALTH,
@@ -69,10 +78,6 @@ export class PlayerCreationComponent implements OnInit {
         const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
         this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
         this.usernameError = '';
-    }
-
-    goToHome(): void {
-        this.navigationService.goHome();
     }
 
     selectAvatar(avatarId: number): void {

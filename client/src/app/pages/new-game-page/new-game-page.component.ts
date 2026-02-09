@@ -1,7 +1,6 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GameMapService } from '@app/services/game-map.service';
@@ -9,12 +8,13 @@ import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 
 const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
     selector: 'app-new-game-page',
-    imports: [MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
+    imports: [MatIconModule, NewGameCardComponent, NoGamesComponent, NavBarComponent],
     templateUrl: './new-game-page.component.html',
     styleUrl: './new-game-page.component.scss',
 })
@@ -52,10 +52,6 @@ export class NewGamePageComponent implements OnInit {
                 this.navigationService.goHome();
             },
         });
-    }
-
-    goToHome(): void {
-        this.navigationService.goHome();
     }
 
     createGame(): void {

@@ -1,11 +1,4 @@
-<header>
-    <nav class="card top-navbar">
-        <span class="title-group">
-            <app-home-button (homeClick)="goToHome()" />
-            <span class="title">CRÉATION DE PARTIE</span>
-        </span>
-    </nav>
-</header>
+<app-nav-bar title="CRÉATION DE PARTIE"></app-nav-bar>
 <div class="games-grid">
     @for (game of games; track game.id) {
     <app-new-game-card

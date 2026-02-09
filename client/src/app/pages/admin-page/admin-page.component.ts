@@ -4,7 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
@@ -24,7 +25,7 @@ const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilit√
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
-    imports: [AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent, MatIconModule],
+    imports: [AdminGameCardComponent, GameModalComponent, NoGamesComponent, MatIconModule, NavBarComponent],
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
@@ -36,6 +37,14 @@ export class AdminPageComponent implements OnInit {
     games: GameMapInfo[] = [];
     gameImages: Map<string, string> = new Map();
     pendingDeleteId: string = '';
+
+    navbarButtons: NavBarButton[] = [
+        {
+            icon: 'add',
+            label: 'Cr√©er un nouveau jeu',
+            action: () => this.openCreateModal(),
+        },
+    ];
 
     showCreateModal = false;
 
@@ -136,9 +145,5 @@ export class AdminPageComponent implements OnInit {
 
     editGame(id: string): void {
         this.navigationService.goToEdit(id);
-    }
-
-    goToHome(): void {
-        this.navigationService.goHome();
     }
 }

@@ -1,18 +1,4 @@
-<header>
-    <nav class="card top-navbar">
-        <span class="title-group">
-            <app-home-button (homeClick)="goToHome()" />
-            <span class="title">CRÉATION DE PERSONNAGE</span>
-        </span>
-
-        <span class="inline-button-group">
-            <button class="icon-button" (click)="generateRandomPlayer()">
-                <mat-icon>shuffle</mat-icon>
-                <span>Personnage aléatoire</span>
-            </button>
-        </span>
-    </nav>
-</header>
+<app-nav-bar title="CRÉATION DE PERSONNAGE" [buttons]="navbarButtons"> </app-nav-bar>
 <div class="top-content">
     <div class="column">
         <div class="card column player-config">

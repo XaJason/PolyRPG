@@ -1,5 +1,6 @@
-import { Component, output } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { NavigationService } from '@app/services/navigation.service';
 
 @Component({
     selector: 'app-home-button',
@@ -7,9 +8,9 @@ import { MatIconModule } from '@angular/material/icon';
     imports: [MatIconModule],
 })
 export class HomeButtonComponent {
-    readonly homeClick = output<void>();
+    private navigationService = inject(NavigationService);
 
     onClick(): void {
-        this.homeClick.emit();
+        this.navigationService.goHome();
     }
 }
