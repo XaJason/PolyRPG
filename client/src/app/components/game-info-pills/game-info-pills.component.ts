@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameType } from '@common/enum/game-type.enum';
@@ -6,7 +6,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
     selector: 'app-game-info-pills',
-    imports: [CommonModule, MatIconModule],
+    imports: [MatIconModule, DatePipe],
     templateUrl: './game-info-pills.component.html',
     styleUrl: './game-info-pills.component.scss',
 })
