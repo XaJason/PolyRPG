@@ -86,7 +86,10 @@ header {
     cursor: pointer;
     width: 100%;
     @include mixins.border(colors.$button-background-color);
-    @include mixins.button-hover(colors.$button-background-color);
+
+    &:not(.disabled) {
+        @include mixins.button-hover(colors.$button-background-color);
+    }
 
     &.disabled {
         opacity: 0.5;
