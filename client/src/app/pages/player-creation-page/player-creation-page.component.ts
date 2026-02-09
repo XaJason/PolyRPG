@@ -3,6 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavigationService } from '@app/services/navigation.service';
 import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
@@ -25,7 +27,7 @@ interface StatSegment {
 
 @Component({
     selector: 'app-player-creation',
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, HomeButtonComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrls: ['./player-creation-page.component.scss'],
 })
