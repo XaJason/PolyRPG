@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,7 +23,7 @@ const MAX_RANDOM_NAME_NUMBER = 1000;
 
 @Component({
     selector: 'app-player-creation-page',
-    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, NavBarComponent, StatRowComponent],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
