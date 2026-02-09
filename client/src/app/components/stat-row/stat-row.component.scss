@@ -21,6 +21,7 @@
     aspect-ratio: 1;
     transition: constants.$transition-default;
     box-sizing: border-box;
+    @include mixins.border(colors.$stats-cube-background-color);
 }
 
 .stat-cube.filled {
