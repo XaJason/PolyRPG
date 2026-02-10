@@ -49,12 +49,16 @@ describe('ErrorInterceptor', () => {
         jest.spyOn(errorHandler, 'getErrorResponseCode').mockReturnValue(statusCode);
     }
 
-    function expectedErrorResponse(done: jest.DoneCallback, errorObject: ErrorSchema, statusCode: number) {
+    function expectedErrorResponse(done: jest.DoneCallback, errorObject: ErrorSchema, statusCode: number, shouldLog: boolean) {
         return {
             error: (err: HttpException) => {
                 expect(err.getStatus()).toBe(statusCode);
                 expect(err.getResponse()).toEqual(errorObject);
-                expect(loggerErrorSpy).toHaveBeenCalled();
+                if (shouldLog) {
+                    expect(loggerErrorSpy).toHaveBeenCalled();
+                } else {
+                    expect(loggerErrorSpy).not.toHaveBeenCalled();
+                }
                 done();
             },
         };
@@ -69,7 +73,7 @@ describe('ErrorInterceptor', () => {
 
         setupMocks(testError, HttpStatus.CONFLICT);
 
-        interceptor.intercept(mockContext, mockCallHandler).subscribe(expectedErrorResponse(done, testError, HttpStatus.CONFLICT));
+        interceptor.intercept(mockContext, mockCallHandler).subscribe(expectedErrorResponse(done, testError, HttpStatus.CONFLICT, false));
     });
 
     it('should convert unknown error to ErrorSchema', (done) => {
@@ -82,7 +86,9 @@ describe('ErrorInterceptor', () => {
         setupMocks(testError, HttpStatus.INTERNAL_SERVER_ERROR);
         jest.spyOn(errorHandler, 'getErrorObject').mockReturnValue(errorSchema);
 
-        interceptor.intercept(mockContext, mockCallHandler).subscribe(expectedErrorResponse(done, errorSchema, HttpStatus.INTERNAL_SERVER_ERROR));
+        interceptor
+            .intercept(mockContext, mockCallHandler)
+            .subscribe(expectedErrorResponse(done, errorSchema, HttpStatus.INTERNAL_SERVER_ERROR, true));
     });
 
     it('should mask internal error message', (done) => {
@@ -101,6 +107,7 @@ describe('ErrorInterceptor', () => {
                     message: INTERNAL_ERROR_MESSAGE,
                 },
                 HttpStatus.INTERNAL_SERVER_ERROR,
+                true,
             ),
         );
     });

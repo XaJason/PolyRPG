@@ -6,6 +6,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 export const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
+const SERVER_ERROR_STATUS_MIN = 500;
 
 @Injectable()
 export class ErrorInterceptor implements NestInterceptor {
@@ -20,7 +21,12 @@ export class ErrorInterceptor implements NestInterceptor {
                 const errorObject = error.type ? (error as ErrorSchema) : getErrorObject(error);
                 const statusCode = getErrorResponseCode(errorObject.type);
 
-                this.logger.error(`${method} ${url} - Status: ${statusCode} - Error: ${errorObject.message || errorObject.messages}`, error.stack);
+                if (statusCode >= SERVER_ERROR_STATUS_MIN) {
+                    this.logger.error(
+                        `${method} ${url} - Status: ${statusCode} - Error: ${errorObject.message || errorObject.messages}`,
+                        error.stack,
+                    );
+                }
 
                 if (errorObject.type === ErrorType.Internal) {
                     errorObject.message = INTERNAL_ERROR_MESSAGE;
