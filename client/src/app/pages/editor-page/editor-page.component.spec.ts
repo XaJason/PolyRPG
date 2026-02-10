@@ -87,6 +87,7 @@ describe('EditorPageComponent', () => {
 
         TestBed.configureTestingModule({
             providers: [
+                EditorPageComponent,
                 { provide: EditorService, useValue: editorServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
@@ -97,9 +98,7 @@ describe('EditorPageComponent', () => {
             ],
         });
 
-        TestBed.runInInjectionContext(() => {
-            component = new EditorPageComponent();
-        });
+        component = TestBed.inject(EditorPageComponent);
 
         // Override the viewChild.required signal with a mock since there is no template
         const mockTileArea = { createMapPreviewImage: jasmine.createSpy('createMapPreviewImage').and.returnValue('mock-image-data') };

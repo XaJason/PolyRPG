@@ -67,6 +67,7 @@ describe('AdminPageComponent', () => {
 
         TestBed.configureTestingModule({
             providers: [
+                AdminPageComponent,
                 { provide: DestroyRef, useValue: jasmine.createSpyObj('DestroyRef', ['onDestroy']) },
                 { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
@@ -74,10 +75,7 @@ describe('AdminPageComponent', () => {
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
             ],
         });
-
-        TestBed.runInInjectionContext(() => {
-            component = new AdminPageComponent();
-        });
+        component = TestBed.inject(AdminPageComponent);
     });
 
     it('should create', () => {
