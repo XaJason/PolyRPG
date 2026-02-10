@@ -18,6 +18,17 @@
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
     "conventionalCommits.scopes": [
         "pre-commit",
-        "backend"
+        "backend",
+        "services",
+        "game-map",
+        "config",
+        "test",
+        "ci",
+        "editor",
+        "angular",
+        "style",
+        "copywriting",
+        "common",
+        "client"
     ],
 }

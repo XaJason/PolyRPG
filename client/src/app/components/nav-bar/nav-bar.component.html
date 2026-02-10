@@ -1,0 +1,21 @@
+<header [class.scrollable]="scrollable()">
+    <nav class="card top-navbar">
+        <span class="title-group">
+            <app-home-button />
+
+            <!-- AI used to debug. Turns out you need to add () to get the signal value -->
+            <span class="title">{{ title() }}</span>
+        </span>
+        <!-- Same here with the () -->
+        @if (buttons().length > 0) {
+        <span class="inline-button-group">
+            @for (button of buttons(); track button.label) {
+            <button class="icon-button" (click)="onButtonClick(button)">
+                <mat-icon>{{ button.icon }}</mat-icon>
+                <span>{{ button.label }}</span>
+            </button>
+            }
+        </span>
+        }
+    </nav>
+</header>

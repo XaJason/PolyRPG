@@ -37,9 +37,28 @@ cache:
 
 stages:
     - install
+    - build
     - lint
     - test
     - deploy
+
+# AI Declaration: This job was added with AI assistance (Claude)
+# Always-run job for config/documentation-only changes
+validate:config:
+    stage: install
+    script:
+        - echo "Pipeline validation passed (config/docs only change)"
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
+          changes:
+              - client/**/*
+              - server/**/*
+          when: never
+
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+          when: always
+        - if: '$CI_COMMIT_BRANCH == "master"'
+          when: always
 
 install:client:
     stage: install
@@ -66,6 +85,22 @@ install:server:
             - server/node_modules/
             - server/.npm/
         policy: pull-push
+
+build:client:
+    stage: build
+    needs: ['install:client']
+    <<: *only-client
+    script:
+        - cd client
+        - npm run build
+
+build:server:
+    stage: build
+    needs: ['install:server']
+    <<: *only-server
+    script:
+        - cd server
+        - npm run build
 
 lint:client:
     stage: lint
@@ -215,8 +250,13 @@ deploy:server:
                 git fetch --all
                 git checkout ${CI_COMMIT_SHA}
 
-                # Build the project
+                # Navigate to server directory
                 cd server
+
+                # Create .env file
+                echo '${EC2_ENV}' > .env
+
+                # Build the project
                 npm ci
                 npm run build
 

@@ -1,0 +1,70 @@
+@use 'palette';
+@use 'sass:color';
+
+// Gradient colors
+$gradient-start-color: #772828;
+$gradient-stop-color: #9e6a6a;
+
+// Game type colors
+$brick-color: #ed1c24;
+$ice-color: #d9d9d9;
+$grass-color: #25b34b;
+$water-color: #50bff3;
+
+$stats-cube-background-color: palette.$color-300;
+$stats-cube-bonus-background-color: #b4a127;
+
+// Base colors from palette
+$background-color: palette.$color-900;
+$card-background-color: palette.$color-700;
+$text-color: palette.$color-200;
+$input-placeholder-color: rgba(palette.$color-200, 0.6);
+
+// Button colors (unified)
+$button-background-color: palette.$color-500;
+$button-text-color: palette.$color-200;
+$button-selected-background-color: palette.$color-250;
+$button-selected-text-color: palette.$color-100;
+
+// Input colors (unified with button)
+$input-background-color: palette.$color-500;
+
+// Tooltip colors (unified with button)
+$tooltip-background-color: palette.$color-500;
+$tooltip-text-color: palette.$color-200;
+
+// Tile colors
+$tile-background-color: palette.$color-600;
+$tile-text-color: palette.$color-200;
+
+// Tile selected colors (unified with keybind)
+$tile-selected-background-color: palette.$color-300;
+$tile-selected-text-color: palette.$color-100;
+
+// Keybind colors (unified with tile-selected)
+$keybind-background-color: palette.$color-300;
+$keybind-text-color: palette.$color-100;
+
+$image-backdrop-text-color: palette.$color-100;
+
+// Error color
+$error-color: #ff6b6b;
+
+// Status colors
+$status-visible-color: #3d8340;
+$status-hidden-color: #8e1717;
+
+// Action colors
+$action-delete-color: palette.$color-600;
+$action-confirm-color: $status-visible-color;
+$action-cancel-color: $status-hidden-color;
+
+// Shades of dark
+$shade-dark-80: rgba(0, 0, 0, 0.8);
+$shade-dark-70: rgba(0, 0, 0, 0.7);
+$shade-dark-40: rgba(0, 0, 0, 0.4);
+$shade-dark-30: rgba(0, 0, 0, 0.3);
+$transparent: rgba(0, 0, 0, 0);
+
+// Modal overlay
+$modal-overlay-bg: $shade-dark-70;

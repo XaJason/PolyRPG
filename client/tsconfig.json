@@ -2,11 +2,11 @@
 {
     "compileOnSave": false,
     "compilerOptions": {
-      "baseUrl": "./",
       "outDir": "./dist/out-tsc",
+      "rootDir": "..",
       "forceConsistentCasingInFileNames": true,
       "strict": true,
-      "strictPropertyInitialization": false,
+      "strictPropertyInitialization": true,
       "esModuleInterop": true,
       "noImplicitReturns": true,
       "noImplicitAny": true,
@@ -22,12 +22,16 @@
       "importHelpers": true,
       "target": "ES2022",
       "module": "es2020",
+      "types": ["jasmine"],
       "paths": {
         "@app/*": [
           "./src/app/*"
         ],
         "@common/*": [
           "../common/*"
+        ],
+        "@env/*": [
+          "./src/environments/*"
         ]
       },
       "useDefineForClassFields": false

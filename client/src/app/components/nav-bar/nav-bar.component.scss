@@ -1,0 +1,11 @@
+@use 'constants';
+
+:host {
+    position: sticky;
+    top: constants.$space-sm;
+    z-index: 100;
+}
+
+header.scrollable {
+    padding-bottom: constants.$space-sm;
+}

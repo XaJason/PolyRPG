@@ -1,0 +1,9 @@
+<canvas
+    #editorCanvas
+    (mousemove)="handleMouse($event, true)"
+    (mousedown)="handleMouse($event, false)"
+    (mouseenter)="onMouseEnter($event)"
+    (mouseleave)="onMouseLeave($event)"
+    (contextmenu)="$event.preventDefault()"
+    [class.disabled-cursor]="!isAnyToolActive()"
+></canvas>

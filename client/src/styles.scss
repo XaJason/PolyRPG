@@ -1,81 +1,260 @@
-// Custom Theming for Angular Material
-// For more information: https://material.angular.io/guide/theming
+/* =========================
+   Imports
+========================= */
+@use 'sass:color';
 @use '@angular/material' as mat;
-@use './app/pages/material-page/material-page.component.theme' as material-page;
-// Plus imports for other components in your app.
+@use 'colors';
+@use 'mixins';
+@use 'constants';
+@use 'palette';
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat.elevation-classes();
-@include mat.app-background();
-
-$indigo-pink-theme: mat.m2-define-light-theme(
-    (
-        color: (
-            primary: mat.m2-define-palette(mat.$m2-indigo-palette),
-            accent: mat.m2-define-palette(mat.$m2-pink-palette, A200, A100, A400),
-            warn: mat.m2-define-palette(mat.$m2-red-palette),
-        ),
-    )
-);
-
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-@include mat.all-component-themes($indigo-pink-theme);
-@include material-page.theme($indigo-pink-theme);
-
-.indigo-pink-theme {
-    // Nothing to do. This is the default theme
+/* =========================
+   Global reset & layout
+========================= */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
-
-.deeppurple-amber-theme {
-    $deeppurple-amber-theme: mat.m2-define-light-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-deep-purple-palette),
-                accent: mat.m2-define-palette(mat.$m2-amber-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($deeppurple-amber-theme);
-    @include material-page.theme($deeppurple-amber-theme);
-}
-
-.pink-bluegrey-theme {
-    $pink-bluegrey-theme: mat.m2-define-dark-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-pink-palette, 700, 500, 900),
-                accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($pink-bluegrey-theme);
-    @include material-page.theme($pink-bluegrey-theme);
-}
-
-.purple-green-theme {
-    $purple-green-theme: mat.m2-define-dark-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-purple-palette, 700, 500, 800),
-                accent: mat.m2-define-palette(mat.$m2-green-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($purple-green-theme);
-    @include material-page.theme($purple-green-theme);
-}
-
-/* You can add global styles to this file, and also import other style files */
 
 html,
 body {
     height: 100%;
-}
-body {
     margin: 0;
-    font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+img {
+    @include mixins.no-drag-select;
+}
+
+body {
+    padding: constants.$space-sm;
+    background-color: colors.$background-color;
+    color: colors.$text-color;
+    font-family: Quicksand, 'Helvetica Neue', sans-serif;
+    user-select: none;
+    caret-color: transparent;
+}
+
+/* =========================
+   App container
+========================= */
+app-root {
+    position: relative;
+}
+
+.main-container {
+    min-height: 100vh;
+    padding: constants.$space-md;
+    color: colors.$text-color;
+    font-family: Quicksand, 'Helvetica Neue', sans-serif;
+    position: relative;
+    background: transparent;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(135deg, palette.$color-300, palette.$color-600);
+    }
+}
+
+/* =========================
+   Layout helpers
+========================= */
+.row {
+    display: flex;
+    flex-direction: row;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+}
+
+.scroll-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+}
+
+/* =========================
+   Card
+========================= */
+.card {
+    display: flex;
+    gap: constants.$space-sm;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-md;
+    background-color: colors.$card-background-color;
+    color: colors.$text-color;
+    @include mixins.border(colors.$card-background-color);
+
+    .title {
+        font-size: constants.$font-size-md;
+        font-weight: 600;
+        letter-spacing: 0.0625rem;
+    }
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        gap: constants.$space-sm;
+        font-size: constants.$font-size-sm;
+        font-weight: 500;
+    }
+}
+
+/* =========================
+   Navbar
+========================= */
+.top-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: constants.$space-md;
+
+    .title-group {
+        display: flex;
+        align-items: center;
+        gap: constants.$space-sm;
+    }
+}
+
+.title {
+    font-size: constants.$font-size-lg;
+    font-weight: 600;
+    letter-spacing: 0.0625rem;
+}
+
+/* =========================
+   Buttons & inputs
+========================= */
+button,
+input,
+textarea {
+    font-family: Quicksand, 'Helvetica Neue', sans-serif;
+    transition: all 0.3s ease;
+}
+
+input,
+textarea {
+    width: 100%;
+    resize: none;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$input-background-color;
+    color: colors.$text-color;
+    font-size: constants.$font-size-sm;
+    font-weight: 500;
+    user-select: text;
+    caret-color: auto;
+    @include mixins.border(colors.$input-background-color);
+
+    &:focus {
+        outline: none;
+        @include mixins.border-focus(colors.$input-background-color);
+    }
+
+    &::placeholder {
+        color: colors.$input-placeholder-color;
+    }
+}
+
+.icon-button {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-xs;
+    padding: constants.$space-xs;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$button-background-color;
+    color: colors.$button-text-color;
+    cursor: pointer;
+
+    @include mixins.border(colors.$button-background-color);
+    &:not(.no-hover) {
+        @include mixins.button-hover(colors.$button-background-color);
+    }
+
+    mat-icon {
+        min-width: 24px;
+    }
+
+    span {
+        font-size: constants.$font-size-sm;
+        font-weight: 600;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 50%;
+    }
+
+    &:not(:disabled).selected {
+        background-color: colors.$button-selected-background-color;
+        color: colors.$button-selected-text-color;
+        @include mixins.border(colors.$button-selected-background-color);
+        &:not(.no-hover) {
+            @include mixins.button-hover(colors.$button-selected-background-color);
+        }
+    }
+}
+
+/* =========================
+   Material icons
+========================= */
+.material-symbols-rounded {
+    font-variation-settings:
+        'FILL' 1,
+        'wght' 600;
+}
+
+/* =========================
+   Material overrides
+========================= */
+:root {
+    @include mat.tooltip-overrides(
+        (
+            container-color: colors.$tooltip-background-color,
+            container-shape: constants.$radius-md,
+        )
+    );
+
+    @include mat.snack-bar-overrides(
+        (
+            container-color: colors.$button-background-color,
+            container-shape: constants.$radius-md,
+            supporting-text-weight: 600,
+        )
+    );
+}
+
+.mat-mdc-tooltip {
+    font-size: constants.$font-size-sm;
+    white-space: pre-line;
+
+    .mdc-tooltip__surface {
+        background-color: colors.$tooltip-background-color;
+        color: colors.$tooltip-text-color;
+        font-weight: 500;
+        @include mixins.border(colors.$tooltip-background-color);
+    }
+}
+
+.mdc-snackbar__surface {
+    background-color: colors.$button-background-color;
+    color: colors.$button-text-color;
+    font-size: constants.$font-size-md;
+    font-weight: 600;
+    white-space: pre-line;
+    @include mixins.border(colors.$button-background-color);
+}
+
+.mdc-snackbar__label {
+    padding: constants.$space-sm constants.$space-md;
 }

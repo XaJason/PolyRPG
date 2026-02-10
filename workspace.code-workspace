@@ -16,8 +16,15 @@
     "settings": {
         "conventionalCommits.scopes": [
             "pre-commit",
-            "workspace"
-        ]
+            "workspace",
+            "common",
+            "backend",
+            "database",
+            "dto",
+            "swagger",
+            "frontend"
+        ],
+        "typescript.tsdk": "server/node_modules/typescript/lib"
     },
     "extensions": {
         "recommendations": [

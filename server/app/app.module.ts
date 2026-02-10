@@ -1,18 +1,18 @@
-import { Logger, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { GameMap, gameMapSchema } from '@app/model/database/game-map';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { Course, courseSchema } from '@app/model/database/course';
-import { CourseController } from '@app/controllers/course/course.controller';
-import { CourseService } from '@app/services/course/course.service';
-import { DateController } from '@app/controllers/date/date.controller';
-import { DateService } from '@app/services/date/date.service';
-import { ChatGateway } from '@app/gateways/chat/chat.gateway';
-import { ExampleService } from '@app/services/example/example.service';
-import { ExampleController } from '@app/controllers/example/example.controller';
+import { MongooseModule } from '@nestjs/mongoose';
+import { GameMapController } from './controllers/game-map/game-map.controller';
+import { GameMapValidationService } from './services/game-map/game-map-validation.service';
+import { GameMapService } from './services/game-map/game-map.service';
+import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+        GeneralGatewayModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -20,9 +20,16 @@ import { ExampleController } from '@app/controllers/example/example.controller';
                 uri: config.get<string>('DATABASE_CONNECTION_STRING'), // Loaded from .env
             }),
         }),
-        MongooseModule.forFeature([{ name: Course.name, schema: courseSchema }]),
+        MongooseModule.forFeatureAsync([
+            {
+                name: GameMap.name,
+                imports: [GeneralGatewayModule],
+                useFactory: (generalGateway: GeneralGateway) => setupSchemaHooks(gameMapSchema, generalGateway),
+                inject: [GeneralGateway],
+            },
+        ]),
     ],
-    controllers: [CourseController, DateController, ExampleController],
-    providers: [ChatGateway, CourseService, DateService, ExampleService, Logger],
+    controllers: [GameMapController],
+    providers: [GameMapService, GameMapValidationService, Logger],
 })
 export class AppModule {}

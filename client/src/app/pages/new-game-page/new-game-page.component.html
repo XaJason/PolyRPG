@@ -1,0 +1,15 @@
+<app-nav-bar title="CRÉATION DE PARTIE" [scrollable]="true" />
+<div class="games-grid">
+    @for (game of games; track game.id) {
+    <app-new-game-card
+        [game]="game"
+        [imageUrl]="availableGames.get(game.id) || ''"
+        [isHovered]="hoveredGame === game.id"
+        (hover)="onGameHover($event)"
+        (leave)="onGameLeave()"
+        (select)="createGame()"
+    />
+    } @empty {
+    <app-no-games />
+    }
+</div>

@@ -1,0 +1,159 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, effect, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute } from '@angular/router';
+import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
+import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
+import { ToolResult } from '@app/enums/editor/tool-result.enum';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { EditorService } from '@app/services/editor.service';
+import { NavigationService } from '@app/services/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
+import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAX_NAME_LENGTH } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { ErrorResponse } from '@common/interface/error.interface';
+import { GameMap } from '@common/interface/game-map.interface';
+
+// Popup messages
+const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
+const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
+const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
+const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
+const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
+
+const ERROR_TYPE_MESSAGES = {
+    [ErrorType.NotFound]: 'Niveau non trouvé',
+    [ErrorType.Conflict]: 'Erreur de conflit',
+    [ErrorType.Internal]: 'Erreur serveur',
+    [ErrorType.Validation]: 'Erreurs de validation',
+};
+
+@Component({
+    selector: 'app-editor-page',
+    imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule],
+    templateUrl: './editor-page.component.html',
+    styleUrl: './editor-page.component.scss',
+})
+export class EditorPageComponent implements OnInit {
+    private editorService = inject(EditorService);
+    private navigationService = inject(NavigationService);
+    private popupMessageService = inject(PopupMessageService);
+    private route = inject(ActivatedRoute);
+
+    readonly tileArea = viewChild.required(EditorTileAreaComponent);
+
+    protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
+
+    protected nameInputMaxLength = MAX_NAME_LENGTH;
+    protected descriptionInputMaxLength = DESCRIPTION_MAX_LENGTH;
+
+    protected mapNameInput: WritableSignal<string> = signal('');
+    protected mapDescriptionInput: WritableSignal<string> = signal('');
+
+    constructor() {
+        effect(() => {
+            this.editorService.updateFields(this.mapNameInput(), this.mapDescriptionInput());
+        });
+    }
+
+    ngOnInit(): void {
+        const data = this.route.snapshot.data.editorData as GameMap;
+
+        this.editorService.initialize(data);
+
+        const mapInfo = this.editorService.getGameMap();
+        this.mapNameInput.set(mapInfo.name);
+        this.mapDescriptionInput.set(mapInfo.description);
+    }
+
+    protected goToAdmin(): void {
+        this.navigationService.goToAdmin();
+    }
+
+    protected onSaveClicked(): void {
+        this.mapNameInput.set(this.mapNameInput().trim());
+        this.mapDescriptionInput.set(this.mapDescriptionInput().trim());
+
+        this.popupMessageService.dismissPopup();
+
+        if (this.editorService.isInputValid()) {
+            this.editorService.saveMap(this.tileArea().createMapPreviewImage()).subscribe({
+                next: () => {
+                    this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
+                    this.goToAdmin();
+                },
+                error: (error: HttpErrorResponse) => this.handleSaveError(error),
+            });
+        } else {
+            this.popupMessageService.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+        }
+    }
+
+    private handleSaveError(error: HttpErrorResponse): void {
+        const response = error.error as ErrorResponse;
+        const typeMessage = ERROR_TYPE_MESSAGES[response.type];
+
+        if (response.messages !== undefined) {
+            let errorMessage = `${typeMessage}:`;
+            for (const message of response.messages) {
+                errorMessage += `\n• ${message}`;
+            }
+            this.popupMessageService.showPopup(errorMessage);
+        } else if (response.message !== undefined) {
+            this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
+        } else {
+            this.popupMessageService.showPopup(UNKNOWN_ERROR_MESSAGE);
+        }
+    }
+
+    protected onReinitializeClicked(): void {
+        const [initialName, initialDescription] = this.editorService.reinitializeMap();
+
+        this.mapNameInput.set(initialName);
+        this.mapDescriptionInput.set(initialDescription);
+    }
+
+    protected onTilePlacementResult(result: ToolResult): void {
+        if (result === ToolResult.Impossible) {
+            this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
+        } else {
+            this.popupMessageService.dismissPopup();
+        }
+    }
+
+    protected onTexturesLoadError(): void {
+        this.popupMessageService.showPopup(TEXTURE_LOAD_ERROR_MESSAGE);
+    }
+
+    protected get terrainTiles(): TerrainTile[] {
+        return this.editorService.getTerrainTiles();
+    }
+
+    protected get objectTiles(): ObjectTile[] {
+        return this.editorService.getObjectTiles();
+    }
+
+    protected isTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
+        return this.editorService.getTerrainToolActive(type);
+    }
+
+    protected isObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
+        return this.editorService.getObjectToolActive(type);
+    }
+
+    protected getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
+        return this.editorService.getObjectToolRemainingCount(type);
+    }
+
+    protected setActiveTerrainTool(type: MapTerrainType): void {
+        this.editorService.setActiveTerrainTool(type);
+    }
+
+    protected setActiveObjectTool(type: MapObjectType): void {
+        this.editorService.setActiveObjectTool(type);
+    }
+}

@@ -1,0 +1,84 @@
+@use 'colors';
+@use 'mixins';
+@use 'sass:color';
+@use 'constants';
+
+:host {
+    width: 100%;
+}
+
+.tool-button {
+    width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$tile-background-color;
+    gap: constants.$space-sm;
+    cursor: pointer;
+    font-size: constants.$font-size-sm;
+    font-weight: 500;
+    color: colors.$tile-text-color;
+    text-align: center;
+    justify-content: space-between;
+
+    @include mixins.border(colors.$tile-background-color);
+    &:not(.disabled) {
+        @include mixins.button-hover(colors.$tile-background-color);
+    }
+
+    &.selected {
+        background-color: colors.$tile-selected-background-color;
+        color: colors.$tile-selected-text-color;
+        @include mixins.border(colors.$tile-selected-background-color);
+        &:not(.disabled) {
+            @include mixins.button-hover(colors.$tile-selected-background-color);
+        }
+    }
+
+    &.disabled {
+        opacity: 0.5;
+        @include mixins.disabled(colors.$tile-text-color, colors.$tile-background-color);
+
+        &:not(.selected) {
+            cursor: not-allowed;
+        }
+    }
+
+    img {
+        display: block;
+        object-fit: fill;
+        border-radius: constants.$radius-xs;
+        pointer-events: none;
+    }
+
+    span {
+        flex-grow: 1;
+    }
+}
+
+.counter-badge {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.625rem;
+    width: 1.25rem;
+    height: 1rem;
+    padding: 0 0.125rem;
+    border-radius: 1rem;
+    background-color: color.scale(colors.$tile-selected-background-color, $saturation: 20%);
+    color: color.scale(colors.$tile-selected-text-color, $lightness: 10%);
+    @include mixins.border(color.scale(colors.$tile-selected-background-color, $saturation: 20%));
+    font-size: constants.$font-size-xs;
+    font-weight: bold;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+
+    &.empty {
+        @include mixins.disabled(colors.$tile-selected-text-color, colors.$tile-selected-background-color);
+    }
+}
