@@ -11,13 +11,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
 import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
-
-interface ToolBoxConfig {
-    terrainTiles: TerrainTile[];
-    objectTiles: ObjectTile[];
-    gameMap$: Observable<GameMap>;
-    destroyRef: DestroyRef;
-}
+import { ToolBoxConfig } from '@app/interfaces/editor/tool-box-config.interface';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
