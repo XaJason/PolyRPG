@@ -1,4 +1,4 @@
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 export interface Tile {

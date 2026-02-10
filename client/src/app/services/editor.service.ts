@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -26,22 +26,24 @@ const TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/brick.png',
         name: 'Mur',
-        description: "Outil Mur: Placer une tuile mur à l'endroit spécifié.",
+        description: 'Bloque les déplacements. Requis pour placer des portes.',
         type: MapTerrainType.Wall,
     },
     {
         textureUrl: 'assets/tiles/ice.png',
         name: 'Glace',
-        description: "Outil Glace: Placer une tuile glace à l'endroit spécifié.",
+        description: 'Gratuit (0 pt) mais -2 attaque/défense en combat.',
         type: MapTerrainType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
         name: 'Eau',
-        description: "Outil Eau: Placer une tuile eau à l'endroit spécifié.",
+        description: 'Coûte 2 pts de mouvement.',
         type: MapTerrainType.Water,
     },
 ];
+
+const STORED_MAP_KEY = 'initialMap';
 
 @Injectable({
     providedIn: 'root',
@@ -49,8 +51,6 @@ const TERRAIN_TILES: TerrainTile[] = [
 export class EditorService {
     private readonly gameMapService = inject(GameMapService);
     private destroyRef = inject(DestroyRef);
-
-    private readonly storedMapKey: string = 'initialMap';
 
     private gameMap: GameMap = {
         id: '',
@@ -62,13 +62,18 @@ export class EditorService {
         tiles: [],
     };
     private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
-    gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
+    readonly gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
     private terrainTiles: TerrainTile[] = TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
     private mapConfig: MapSizeSetting = MAP_SIZES_INFOS[MapSize.Size10X10];
 
-    private toolBox: ToolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
+    private toolBox: ToolBox = new ToolBox({
+        terrainTiles: this.terrainTiles,
+        objectTiles: this.objectTiles,
+        gameMap$: this.gameMap$,
+        destroyRef: this.destroyRef,
+    });
 
     private creatingNewMap: boolean = false;
 
@@ -91,10 +96,15 @@ export class EditorService {
 
         this.initializeAvailableTiles();
 
-        this.toolBox = new ToolBox(this.terrainTiles, this.objectTiles, this.gameMap$, this.destroyRef);
+        this.toolBox = new ToolBox({
+            terrainTiles: this.terrainTiles,
+            objectTiles: this.objectTiles,
+            gameMap$: this.gameMap$,
+            destroyRef: this.destroyRef,
+        });
 
         // Store the initial map for future reinitializations
-        sessionStorage.setItem(this.storedMapKey, JSON.stringify(this.gameMap));
+        sessionStorage.setItem(STORED_MAP_KEY, JSON.stringify(this.gameMap));
     }
 
     private initializeAvailableTiles(): void {
@@ -103,7 +113,7 @@ export class EditorService {
         this.objectTiles.push({
             textureUrl: 'assets/tiles/start.png',
             name: 'Point de départ',
-            description: "Outil Point de départ: Placer un point de départ à l'endroit spécifié, jusqu'à épuisement.",
+            description: 'Spawn du joueur. Réapparition. Objectif CTF.',
             maxInstances: this.mapConfig.maxStartPoints,
             tileSize: 1,
             type: MapObjectType.StartPoint,
@@ -133,10 +143,6 @@ export class EditorService {
 
     isInputValid(): boolean {
         return this.gameMap.name !== '' && this.gameMap.description !== '';
-    }
-
-    sanitizeInput(input: string): string {
-        return input.trim();
     }
 
     updateFields(name: string, description: string): void {
@@ -202,7 +208,7 @@ export class EditorService {
     }
 
     reinitializeMap(): [string, string] {
-        const initialMap: string | null = sessionStorage.getItem(this.storedMapKey);
+        const initialMap: string | null = sessionStorage.getItem(STORED_MAP_KEY);
 
         if (initialMap) {
             this.updateGameMap(JSON.parse(initialMap) as GameMap);
@@ -242,6 +248,26 @@ export class EditorService {
 
     getMapConfig(): MapSizeSetting {
         return this.mapConfig;
+    }
+
+    getTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
+        return this.toolBox.getTerrainToolActive(type);
+    }
+
+    getObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
+        return this.toolBox.getObjectToolActive(type);
+    }
+
+    getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
+        return this.toolBox.getObjectToolRemainingCount(type);
+    }
+
+    setActiveTerrainTool(type: MapTerrainType): void {
+        this.toolBox.setActiveTerrainTool(type);
+    }
+
+    setActiveObjectTool(type: MapObjectType): void {
+        this.toolBox.setActiveObjectTool(type);
     }
 
     isAnyToolActive(): boolean {

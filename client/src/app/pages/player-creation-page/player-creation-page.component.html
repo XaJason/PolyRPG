@@ -1,18 +1,4 @@
-<header>
-    <nav class="card top-navbar">
-        <span class="title-group">
-            <app-home-button (homeClick)="goToHome()" />
-            <span class="title">CRÉATION DE PERSONNAGE</span>
-        </span>
-
-        <span class="inline-button-group">
-            <button class="icon-button" (click)="generateRandomPlayer()">
-                <mat-icon>shuffle</mat-icon>
-                <span>Personnage aléatoire</span>
-            </button>
-        </span>
-    </nav>
-</header>
+<app-nav-bar title="CRÉATION DE PERSONNAGE" [buttons]="navbarButtons" />
 <div class="top-content">
     <div class="column">
         <div class="card column player-config">
@@ -23,8 +9,8 @@
                     [(ngModel)]="currentStats.name"
                     (input)="validateUsername()"
                     placeholder="Nom du joueur"
+                    [maxlength]="maxUserNameLength"
                     [class.invalid]="usernameError"
-                    [attr.maxlength]="maxUsernameLength"
                 />
                 @if (usernameError) {
                 <div class="error-message">{{ usernameError }}</div>
@@ -51,25 +37,21 @@
                     bonusIcon="bolt"
                     (bonusClick)="selectBonus(bonusAttribute.Speed)"
                 />
-                <app-stat-row
-                    statIcon="swords"
-                    [tooltip]="statDescriptions.attack + ' (fixé)'"
-                    [cubes]="getStatArray(currentStats.stats.attack, 'attack')"
-                />
+                <app-stat-row statIcon="swords" [tooltip]="statDescriptions.attack" [cubes]="getStatArray(currentStats.stats.attack, 'attack')" />
                 <app-stat-row
                     statIcon="security"
-                    [tooltip]="statDescriptions.defense + ' (fixé)'"
+                    [tooltip]="statDescriptions.defense"
                     [cubes]="getStatArray(currentStats.stats.defense, 'defense')"
                 />
             </div>
             <div class="mode-button-container">
                 <div class="mode-button" [class.selected]="currentStats.style === gameStyle.Offensive" (click)="selectGameStyle(gameStyle.Offensive)">
-                    <div>Offensif</div>
-                    <div class="mode-description">Dé 6 faces attaque, 4 défense</div>
+                    <div>Combattant</div>
+                    <div class="mode-description">Dés: D6 Attaque, D4 Défense. Dégâts privilégiés.</div>
                 </div>
                 <div class="mode-button" [class.selected]="currentStats.style === gameStyle.Defensive" (click)="selectGameStyle(gameStyle.Defensive)">
-                    <div>Défensif</div>
-                    <div class="mode-description">Dé 4 faces attaque, 6 défense</div>
+                    <div>Tank</div>
+                    <div class="mode-description">Dés: D4 Attaque, D6 Défense. Survie privilégiée.</div>
                 </div>
             </div>
         </div>
@@ -78,7 +60,7 @@
         <div class="selected-avatar-container">
             @if (currentStats.avatarNumber) {
             <img
-                [ngSrc]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
+                [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
                 width="256"
                 height="256"
                 priority
@@ -88,7 +70,7 @@
             } @else {
             <div class="no-avatar-selected">Sélectionner un avatar</div>
             }
-            <img ngSrc="assets/podium.svg" width="400" height="200" alt="Podium" priority class="podium-image" />
+            <img src="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
         <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
@@ -103,7 +85,7 @@
         @for (avatarId of avatars; track avatarId) {
         <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
             <img
-                [ngSrc]="'assets/avatars/face/avatar' + avatarId + '.png'"
+                [src]="'assets/avatars/face/avatar' + avatarId + '.png'"
                 width="128"
                 height="128"
                 [alt]="'Avatar ' + avatarId"

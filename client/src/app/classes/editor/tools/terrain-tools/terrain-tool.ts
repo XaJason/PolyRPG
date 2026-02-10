@@ -1,5 +1,5 @@
 import { EditorTool } from '@app/classes/editor/tools/editor-tool';
-import { TerrainTile } from '@app/interfaces/core/tiles';
+import { TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';

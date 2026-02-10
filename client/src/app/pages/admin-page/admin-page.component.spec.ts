@@ -1,10 +1,9 @@
 /**
- * AI-generated: Test strategy comments generated with AI assistance, reviewed and validated.
+ * AI-generated: Test strategy comments generated with AI assistance, reviewed and validated and tests refactored by AI to switch to bracket notation after changing the property and method visibility for the admin page component.
  *
  * TEST STRATEGY
  *
  * Validation category: Component ↔ Service interaction
- *
  * This file tests the admin page component that manages display, deletion, and visibility of games.
  *
  * Edge cases tested:
@@ -14,7 +13,9 @@
  * - Visibility toggle (visible ↔ hidden): Tested to validate both directions of the change
  */
 import { HttpStatusCode } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DestroyRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DeleteAction } from '@app/enums/delete-action.enum';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
@@ -27,10 +28,8 @@ import { of, Subject, throwError } from 'rxjs';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
-    let fixture: ComponentFixture<AdminPageComponent>;
     let gameMapServiceSpy: jasmine.SpyObj<GameMapService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
-    let socketServiceSpy: jasmine.SpyObj<SocketService>;
     let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
     let reloadSubject: Subject<void>;
 
@@ -55,31 +54,28 @@ describe('AdminPageComponent', () => {
         },
     ];
 
-    beforeEach(async () => {
+    beforeEach(() => {
         reloadSubject = new Subject<void>();
 
         gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility']);
-
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
+        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
 
-        socketServiceSpy = jasmine.createSpyObj('SocketService', [], {
+        const socketServiceSpy = jasmine.createSpyObj('SocketService', [], {
             onReloadRequested$: reloadSubject.asObservable(),
         });
 
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
-
-        await TestBed.configureTestingModule({
-            imports: [AdminPageComponent],
+        TestBed.configureTestingModule({
             providers: [
+                AdminPageComponent,
+                { provide: DestroyRef, useValue: jasmine.createSpyObj('DestroyRef', ['onDestroy']) },
                 { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
             ],
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(AdminPageComponent);
-        component = fixture.componentInstance;
+        });
+        component = TestBed.inject(AdminPageComponent);
     });
 
     it('should create', () => {
@@ -87,17 +83,25 @@ describe('AdminPageComponent', () => {
     });
 
     describe('ngOnInit', () => {
-        it('should load games on initialization', () => {
+        it('should load games and populate the games array on initialization', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
 
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
-            expect(component.games).toEqual(mockGames);
-            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalled();
+            expect(component['games']).toEqual(mockGames);
         });
 
-        it('should subscribe to socket reload requests', () => {
+        it('should set games to empty array when service returns empty list', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of([]));
+
+            component.ngOnInit();
+
+            expect(component['games']).toEqual([]);
+        });
+
+        it('should subscribe to socket reload requests and refresh games', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
@@ -119,58 +123,51 @@ describe('AdminPageComponent', () => {
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
-    });
 
-    describe('loadGames', () => {
-        it('should call getAllGameMaps and fetch images', () => {
-            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
-
-            component.loadGames();
-
-            expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
-            expect(component.games).toEqual(mockGames);
-            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
-        });
-
-        it('should show popup and redirect home on error', () => {
+        it('should show popup and redirect home on initial load error', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(throwError(() => new Error('load error')));
 
-            component.loadGames();
+            component.ngOnInit();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
     });
 
-    describe('fetchImages', () => {
-        it('should clear gameImages and call fetchImages on service', () => {
-            component.games = mockGames;
-            component.gameImages.set('old-id', 'old-image');
-
-            component.fetchImages();
-
-            expect(component.gameImages.size).toBe(0);
-            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledWith(mockGames, component.gameImages);
+    describe('handleDeleteAction', () => {
+        beforeEach(() => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
+            component.ngOnInit();
         });
-    });
 
-    describe('delete operations', () => {
-        it('should delete game and clear pendingDeleteId on confirmDelete', () => {
+        it('should set pendingDeleteId when delete is requested', () => {
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
+
+            expect(component['pendingDeleteId']).toBe('1');
+        });
+
+        it('should clear pendingDeleteId when cancel is requested', () => {
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Cancel, id: '1' });
+
+            expect(component['pendingDeleteId']).toBe('');
+        });
+
+        it('should call deleteGameMap and clear pendingDeleteId when confirm is requested', () => {
             gameMapServiceSpy.deleteGameMap.and.returnValue(of(void 0));
-            component.pendingDeleteId = '1';
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
 
-            component.confirmDelete('1');
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Confirm, id: '1' });
 
-            expect(component.pendingDeleteId).toBe('');
             expect(gameMapServiceSpy.deleteGameMap).toHaveBeenCalledWith('1');
+            expect(component['pendingDeleteId']).toBe('');
         });
 
-        it('should handle NotFound error on confirmDelete', () => {
+        it('should show popup on 404 error when confirming delete of already-deleted game', () => {
             const error = { status: HttpStatusCode.NotFound };
             gameMapServiceSpy.deleteGameMap.and.returnValue(throwError(() => error));
-            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
-            component.confirmDelete('1');
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Confirm, id: '1' });
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
@@ -178,85 +175,92 @@ describe('AdminPageComponent', () => {
     });
 
     describe('toggleVisibility', () => {
-        it('should call updateVisibility with opposite visibility value', () => {
-            const game = mockGames[0];
+        beforeEach(() => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
+            component.ngOnInit();
+        });
+
+        it('should call updateVisibility with toggled value for visible game', () => {
             gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
 
-            component.toggleVisibility(game);
+            component['toggleVisibility'](mockGames[0]);
 
             expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith('1', false);
         });
 
-        // AI-generated: Tests for visibility toggle state changes
-        it('should update game isVisible property in local state after successful toggle', () => {
-            const game = { ...mockGames[0], isVisible: true };
-            component.games = [game];
+        it('should call updateVisibility with toggled value for hidden game', () => {
             gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
 
-            component.toggleVisibility(game);
+            component['toggleVisibility'](mockGames[1]);
 
-            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith(game.id, false);
-        });
-
-        it('should toggle from hidden to visible', () => {
-            const hiddenGame = { ...mockGames[1], isVisible: false };
-            gameMapServiceSpy.updateVisibility.and.returnValue(of(void 0));
-
-            component.toggleVisibility(hiddenGame);
-
-            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith(hiddenGame.id, true);
+            expect(gameMapServiceSpy.updateVisibility).toHaveBeenCalledWith('2', true);
         });
     });
 
-    describe('handleAlreadyDeletedMap', () => {
-        it('should alert when pending delete game is already deleted', () => {
-            component.pendingDeleteId = '1';
+    describe('handleAlreadyDeletedMap via socket reload', () => {
+        it('should alert and clear pendingDeleteId when pending delete game is already deleted on reload', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
+            component.ngOnInit();
 
-            component['handleAlreadyDeletedMap']([mockGames[1]]);
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
+
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of([mockGames[1]]));
+            reloadSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
-            expect(component.pendingDeleteId).toBe('');
+            expect(component['pendingDeleteId']).toBe('');
         });
 
-        it('should not alert if pending delete game still exists', () => {
-            component.pendingDeleteId = '1';
+        it('should not alert if pending delete game still exists on reload', () => {
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
+            component.ngOnInit();
 
-            component['handleAlreadyDeletedMap'](mockGames);
+            component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
+            popupMessageServiceSpy.showPopup.calls.reset();
+
+            gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
+            reloadSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
-            expect(component.pendingDeleteId).toBe('1');
+            expect(component['pendingDeleteId']).toBe('1');
         });
     });
 
-    it('should open and close the create modal', () => {
-        component.openCreateModal();
-        expect(component.showCreateModal).toBeTrue();
+    describe('modal', () => {
+        it('should open and close the create modal', () => {
+            expect(component['showCreateModal']).toBeFalse();
 
-        component.closeCreateModal();
-        expect(component.showCreateModal).toBeFalse();
+            component['navbarButtons'][0].action();
+            expect(component['showCreateModal']).toBeTrue();
+
+            component['closeCreateModal']();
+            expect(component['showCreateModal']).toBeFalse();
+        });
     });
 
-    describe('navigation methods', () => {
-        it('should navigate to home', () => {
-            component.goToHome();
-            expect(navigationServiceSpy.goHome).toHaveBeenCalled();
-        });
-
-        it('should navigate to create with selected type and size', () => {
+    describe('navigation', () => {
+        it('should navigate to create with selected type and size and close modal', () => {
             const mockSelection = {
                 type: GameType.Classic,
                 size: MapSize.Size15X15,
             };
 
-            component.confirmCreate(mockSelection);
+            component['confirmCreate'](mockSelection);
 
             expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(mockSelection.type, mockSelection.size);
-            expect(component.showCreateModal).toBe(false);
+            expect(component['showCreateModal']).toBeFalse();
         });
 
         it('should navigate to edit game', () => {
-            component.editGame('test-id');
+            component['editGame']('test-id');
+
             expect(navigationServiceSpy.goToEdit).toHaveBeenCalledWith('test-id');
+        });
+
+        it('should navigate home via goToHome', () => {
+            component['goToHome']();
+
+            expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
     });
 });

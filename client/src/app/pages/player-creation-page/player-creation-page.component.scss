@@ -131,7 +131,9 @@
 .selected-avatar-image {
     width: auto;
     max-width: 100%;
+    aspect-ratio: 132 / 300;
     min-height: 0;
+    max-height: 35vh;
     flex: 1 1 0;
     height: auto;
     object-fit: contain;
@@ -143,6 +145,7 @@
 
 .podium-image {
     max-width: 100%;
+    max-height: 25vh;
     height: auto;
     object-fit: contain;
     flex-shrink: 0;
@@ -172,6 +175,8 @@
     min-width: 0;
     min-height: 0;
     cursor: pointer;
+    position: relative;
+
     transition: constants.$transition-default;
     border-radius: constants.$radius-sm;
     padding: 0;

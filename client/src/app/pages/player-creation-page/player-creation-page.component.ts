@@ -1,12 +1,13 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
+import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { NavigationService } from '@app/services/navigation.service';
-import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
+import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
@@ -18,49 +19,51 @@ const DEFAULT_HEALTH = 6;
 const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 1000;
-
-interface StatSegment {
-    isFilled: boolean;
-    isBonus: boolean;
-}
+const MAX_RANDOM_NAME_NUMBER = 999;
 
 @Component({
-    selector: 'app-player-creation',
-    imports: [FormsModule, MatIconModule, MatTooltipModule, NgOptimizedImage, HomeButtonComponent, StatRowComponent],
+    selector: 'app-player-creation-page',
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
-export class PlayerCreationComponent implements OnInit {
+export class PlayerCreationPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
+    protected readonly gameStyle = GameStyle;
+    protected readonly bonusAttribute = BonusAttribute;
+    protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
+    protected selectedBonus: BonusAttribute | null = null;
+    protected usernameError: string = '';
+    protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
 
-    readonly gameStyle = GameStyle;
-    readonly bonusAttribute = BonusAttribute;
-    readonly maxUsernameLength = MAX_USERNAME_LENGTH;
-    readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
-    selectedBonus: BonusAttribute | null = null;
-    usernameError: string = '';
+    protected readonly navbarButtons: NavBarButton[] = [
+        {
+            icon: 'shuffle',
+            label: 'Personnage aléatoire',
+            action: () => this.generateRandomPlayer(),
+        },
+    ];
 
-    baseStats: PlayerStats = {
+    private baseStats: PlayerStats = {
         health: DEFAULT_HEALTH,
         speed: DEFAULT_SPEED,
         attack: DEFAULT_ATTACK,
         defense: DEFAULT_DEFENSE,
     };
 
-    baseInfo: PlayerInfo = {
+    private baseInfo: PlayerInfo = {
         stats: { ...this.baseStats },
         avatarNumber: null,
         style: GameStyle.Offensive,
         name: '',
     };
 
-    currentStats: PlayerInfo = { ...this.baseInfo };
-    readonly statDescriptions = {
-        health: 'Vie: nombre de points de vie du personnage.',
-        speed: 'Rapidité: ordre des tours et points de mouvement par tour.',
-        attack: 'Attaque: force avec laquelle une attaque est faite (D4 ou D6).',
-        defense: "Défense: capacité à bloquer l'attaque (D4 ou D6).",
+    protected currentStats: PlayerInfo = { ...this.baseInfo };
+    protected readonly statDescriptions = {
+        health: 'Vie: Points de vie. À 0 = défaite.',
+        speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
+        attack: "Attaque: Force d'attaque en combat.",
+        defense: 'Défense: Résistance aux attaques.',
     };
 
     ngOnInit(): void {
@@ -71,15 +74,11 @@ export class PlayerCreationComponent implements OnInit {
         this.usernameError = '';
     }
 
-    goToHome(): void {
-        this.navigationService.goHome();
-    }
-
-    selectAvatar(avatarId: number): void {
+    protected selectAvatar(avatarId: number): void {
         this.currentStats.avatarNumber = avatarId;
     }
 
-    selectBonus(attribute: BonusAttribute): void {
+    protected selectBonus(attribute: BonusAttribute): void {
         if (this.selectedBonus) {
             this.currentStats.stats[this.selectedBonus] = this.baseStats[this.selectedBonus];
         }
@@ -87,11 +86,11 @@ export class PlayerCreationComponent implements OnInit {
         this.currentStats.stats[attribute] = this.baseStats[attribute] + 2;
     }
 
-    selectGameStyle(mode: GameStyle): void {
+    protected selectGameStyle(mode: GameStyle): void {
         this.currentStats.style = mode;
     }
 
-    validateUsername(): void {
+    protected validateUsername(): void {
         const username = this.currentStats.name;
         if (!username || username.trim().length === 0) {
             this.usernameError = "Le nom d'utilisateur ne peut pas être vide.";
@@ -101,8 +100,8 @@ export class PlayerCreationComponent implements OnInit {
             this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_USERNAME_LENGTH} caractères.`;
             return;
         }
-        if (username.length > MAX_USERNAME_LENGTH) {
-            this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${MAX_USERNAME_LENGTH} caractères.`;
+        if (username.length > this.maxUserNameLength) {
+            this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
             return;
         }
         if (USERNAME_VALID_PATTERN.test(username)) {
@@ -112,7 +111,7 @@ export class PlayerCreationComponent implements OnInit {
         }
     }
 
-    getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
+    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -129,7 +128,7 @@ export class PlayerCreationComponent implements OnInit {
         return array;
     }
 
-    generateRandomPlayer(): void {
+    private generateRandomPlayer(): void {
         this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         this.currentStats.name = this.generateRandomName();
 
@@ -142,8 +141,8 @@ export class PlayerCreationComponent implements OnInit {
     }
 
     private generateRandomName(): string {
-        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary'];
-        const suffixes = ['Diddler', 'DostoevskyCharacter', 'VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
+        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];
+        const suffixes = ['VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
 
         const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
         const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
@@ -152,7 +151,7 @@ export class PlayerCreationComponent implements OnInit {
         return `${prefix}${suffix}${number}`;
     }
 
-    isCharacterValid(): boolean {
+    protected isCharacterValid(): boolean {
         return (
             this.currentStats.avatarNumber !== null &&
             this.currentStats.style !== null &&
@@ -161,7 +160,7 @@ export class PlayerCreationComponent implements OnInit {
         );
     }
 
-    joinGame(): void {
+    protected joinGame(): void {
         if (this.isCharacterValid()) {
             this.navigationService.goToLobby();
         }

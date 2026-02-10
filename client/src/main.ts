@@ -27,10 +27,10 @@ const routes: Routes = [
     { path: RoutePath.Admin, loadComponent: () => import('@app/pages/admin-page/admin-page.component').then((m) => m.AdminPageComponent) },
     {
         path: RoutePath.Player,
-        loadComponent: () => import('@app/pages/player-creation-page/player-creation-page.component').then((m) => m.PlayerCreationComponent),
+        loadComponent: () => import('@app/pages/player-creation-page/player-creation-page.component').then((m) => m.PlayerCreationPageComponent),
     },
     { path: RoutePath.NewGame, loadComponent: () => import('@app/pages/new-game-page/new-game-page.component').then((m) => m.NewGamePageComponent) },
-    { path: RoutePath.Lobby, loadComponent: () => import('@app/pages/lobby-page/lobby-page.component').then((m) => m.GameLobbyComponent) },
+    { path: RoutePath.Lobby, loadComponent: () => import('@app/pages/lobby-page/lobby-page.component').then((m) => m.LobbyPageComponent) },
     { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 

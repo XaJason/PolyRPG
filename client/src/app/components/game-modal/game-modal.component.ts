@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { MaxPlayers } from '@common/enum/max-players.enum';
+import { MAP_SIZES_INFOS } from '@common/constants';
 
 @Component({
     selector: 'app-game-modal',
@@ -18,25 +18,33 @@ export class GameModalComponent {
 
     protected readonly gameType = GameType;
     protected readonly mapSize = MapSize;
-    protected readonly maxPlayers = MaxPlayers;
     readonly mapKeys = Object.keys(MapSize) as (keyof typeof MapSize)[];
-
-    selectedType: GameType = GameType.Classic;
-    selectedSizeKey: keyof typeof MapSize = 'Size10X10';
+    protected selectedType: GameType = GameType.Classic;
+    protected selectedMapSize: MapSize = MapSize.Size10X10;
 
     protected selectType(type: GameType): void {
         if (type === GameType.Ctf) return;
         this.selectedType = type;
     }
 
-    protected selectSize(key: keyof typeof MapSize): void {
-        this.selectedSizeKey = key;
+    protected selectSize(size: MapSize): void {
+        this.selectedMapSize = size;
+    }
+
+    protected getPlayerInfo(size: MapSize): string {
+        const { minPlayers, maxPlayers } = MAP_SIZES_INFOS[size];
+
+        if (minPlayers === maxPlayers) {
+            return `${minPlayers} joueurs`;
+        }
+
+        return `${minPlayers} - ${maxPlayers} joueurs`;
     }
 
     protected onConfirm(): void {
         this.confirm.emit({
             type: this.selectedType,
-            size: this.mapSize[this.selectedSizeKey],
+            size: this.selectedMapSize,
         });
     }
 

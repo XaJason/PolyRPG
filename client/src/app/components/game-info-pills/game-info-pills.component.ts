@@ -15,7 +15,7 @@ export class GameInfoPillsComponent {
 
     protected gameType = GameType;
 
-    get gameTypeDisplay(): string {
+    protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {
             case GameType.Classic:
                 return 'Classique';

@@ -25,6 +25,10 @@
         "test",
         "ci",
         "editor",
-        "angular"
+        "angular",
+        "style",
+        "copywriting",
+        "common",
+        "client"
     ],
 }

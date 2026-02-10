@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GameMapService } from '@app/services/game-map.service';
@@ -14,7 +14,7 @@ const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez r
 
 @Component({
     selector: 'app-new-game-page',
-    imports: [MatIconModule, NewGameCardComponent, HomeButtonComponent, NoGamesComponent],
+    imports: [MatIconModule, NewGameCardComponent, NoGamesComponent, NavBarComponent],
     templateUrl: './new-game-page.component.html',
     styleUrl: './new-game-page.component.scss',
 })
@@ -25,9 +25,9 @@ export class NewGamePageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
     private popupMessageService = inject(PopupMessageService);
 
-    hoveredGame: string | null = null;
-    games: GameMapInfo[] = [];
-    availableGames: Map<string, string> = new Map();
+    protected hoveredGame: string | null = null;
+    protected games: GameMapInfo[] = [];
+    protected availableGames: Map<string, string> = new Map();
 
     ngOnInit(): void {
         this.loadGames();
@@ -36,7 +36,7 @@ export class NewGamePageComponent implements OnInit {
         });
     }
 
-    loadGames(): void {
+    private loadGames(): void {
         this.gameService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
@@ -54,19 +54,15 @@ export class NewGamePageComponent implements OnInit {
         });
     }
 
-    goToHome(): void {
-        this.navigationService.goHome();
-    }
-
-    createGame(): void {
+    protected createGame(): void {
         this.navigationService.goToCreatePlayer();
     }
 
-    onGameHover(gameId: string): void {
+    protected onGameHover(gameId: string): void {
         this.hoveredGame = gameId;
     }
 
-    onGameLeave(): void {
+    protected onGameLeave(): void {
         this.hoveredGame = null;
     }
 }

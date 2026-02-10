@@ -18,8 +18,8 @@
  */
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { EditorService } from '@app/services/editor.service';
@@ -33,7 +33,6 @@ import { EditorPageComponent } from './editor-page.component';
 
 describe('EditorPageComponent', () => {
     let component: EditorPageComponent;
-    let fixture: ComponentFixture<EditorPageComponent>;
     let editorServiceSpy: jasmine.SpyObj<EditorService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
@@ -56,11 +55,10 @@ describe('EditorPageComponent', () => {
         setActiveObjectTool: jasmine.createSpy('setActiveObjectTool'),
     } as unknown as ToolBox;
 
-    beforeEach(async () => {
+    beforeEach(() => {
         editorServiceSpy = jasmine.createSpyObj('EditorService', [
             'initialize',
             'saveMap',
-            'sanitizeInput',
             'isInputValid',
             'updateFields',
             'reinitializeMap',
@@ -68,21 +66,28 @@ describe('EditorPageComponent', () => {
             'getTerrainTiles',
             'getObjectTiles',
             'getToolBox',
+            'getTerrainToolActive',
+            'getObjectToolActive',
+            'getObjectToolRemainingCount',
+            'setActiveTerrainTool',
+            'setActiveObjectTool',
         ]);
 
         editorServiceSpy.getGameMap.and.returnValue(mockGameMap);
         editorServiceSpy.getTerrainTiles.and.returnValue([]);
         editorServiceSpy.getObjectTiles.and.returnValue([]);
         editorServiceSpy.getToolBox.and.returnValue(mockToolBox);
-        editorServiceSpy.sanitizeInput.and.callFake((s: string) => s.trim());
+        editorServiceSpy.getTerrainToolActive.and.returnValue(signal(false));
+        editorServiceSpy.getObjectToolActive.and.returnValue(signal(false));
+        editorServiceSpy.getObjectToolRemainingCount.and.returnValue(signal(0));
         editorServiceSpy.reinitializeMap.and.returnValue(['Initial Name', 'Initial Description']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToAdmin']);
         popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup', 'dismissPopup']);
 
-        await TestBed.configureTestingModule({
-            imports: [EditorPageComponent],
+        TestBed.configureTestingModule({
             providers: [
+                EditorPageComponent,
                 { provide: EditorService, useValue: editorServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
@@ -91,11 +96,13 @@ describe('EditorPageComponent', () => {
                     useValue: { snapshot: { data: { editorData: mockGameMap } } },
                 },
             ],
-            schemas: [NO_ERRORS_SCHEMA],
-        }).compileComponents();
+        });
 
-        fixture = TestBed.createComponent(EditorPageComponent);
-        component = fixture.componentInstance;
+        component = TestBed.inject(EditorPageComponent);
+
+        // Override the viewChild.required signal with a mock since there is no template
+        const mockTileArea = { createMapPreviewImage: jasmine.createSpy('createMapPreviewImage').and.returnValue('mock-image-data') };
+        Object.defineProperty(component, 'tileArea', { value: signal(mockTileArea) });
     });
 
     describe('Component Creation', () => {
@@ -132,30 +139,28 @@ describe('EditorPageComponent', () => {
     });
 
     describe('Redirect After Successful Save', () => {
-        it('should redirect to admin after successful save', fakeAsync(() => {
+        it('should redirect to admin after successful save', () => {
             editorServiceSpy.isInputValid.and.returnValue(true);
             editorServiceSpy.saveMap.and.returnValue(of({ title: 'Success', body: 'Map saved' }));
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(navigationServiceSpy.goToAdmin).toHaveBeenCalled();
-        }));
+        });
 
-        it('should show success popup before redirecting', fakeAsync(() => {
+        it('should show success popup before redirecting', () => {
             editorServiceSpy.isInputValid.and.returnValue(true);
             editorServiceSpy.saveMap.and.returnValue(of({ title: 'Success', body: 'Map saved' }));
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(navigationServiceSpy.goToAdmin).toHaveBeenCalled();
-        }));
+        });
 
-        it('should NOT redirect when save fails', fakeAsync(() => {
+        it('should NOT redirect when save fails', () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Internal, message: 'Server error' },
                 status: 500,
@@ -166,14 +171,13 @@ describe('EditorPageComponent', () => {
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(navigationServiceSpy.goToAdmin).not.toHaveBeenCalled();
-        }));
+        });
     });
 
     describe('Error Message Display', () => {
-        it('should display multiple validation error messages from server', fakeAsync(() => {
+        it('should display multiple validation error messages from server', () => {
             const errorMessages = ['Le nom doit être unique', 'La description est requise', 'Pas assez de terrain'];
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Validation, messages: errorMessages },
@@ -185,16 +189,15 @@ describe('EditorPageComponent', () => {
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
             expect(popupMessage).toContain('Le nom doit être unique');
             expect(popupMessage).toContain('La description est requise');
             expect(popupMessage).toContain('Pas assez de terrain');
-        }));
+        });
 
-        it('should display single error message from server', fakeAsync(() => {
+        it('should display single error message from server', () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Conflict, message: 'Le nom existe déjà' },
                 status: 409,
@@ -205,14 +208,13 @@ describe('EditorPageComponent', () => {
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
             expect(popupMessage).toContain('Le nom existe déjà');
-        }));
+        });
 
-        it('should display unknown error for empty error response', fakeAsync(() => {
+        it('should display unknown error for empty error response', () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Internal },
                 status: 500,
@@ -223,14 +225,13 @@ describe('EditorPageComponent', () => {
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
             expect(popupMessage).toContain('inconnue');
-        }));
+        });
 
-        it('should display error for NotFound response', fakeAsync(() => {
+        it('should display error for NotFound response', () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.NotFound, message: 'Niveau non trouvé' },
                 status: 404,
@@ -241,12 +242,11 @@ describe('EditorPageComponent', () => {
 
             component.ngOnInit();
             component['onSaveClicked']();
-            tick();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
             expect(popupMessage).toContain('Niveau non trouvé');
-        }));
+        });
     });
 
     describe('Save Validation Flow', () => {
@@ -269,13 +269,16 @@ describe('EditorPageComponent', () => {
             expect(popupMessageServiceSpy.dismissPopup).toHaveBeenCalled();
         });
 
-        it('should sanitize inputs before validation', () => {
+        it('should trim inputs before validation', () => {
             editorServiceSpy.isInputValid.and.returnValue(false);
 
             component.ngOnInit();
+            component['mapNameInput'].set('  test  ');
+            component['mapDescriptionInput'].set('  desc  ');
             component['onSaveClicked']();
 
-            expect(editorServiceSpy.sanitizeInput).toHaveBeenCalled();
+            expect(component['mapNameInput']()).toBe('test');
+            expect(component['mapDescriptionInput']()).toBe('desc');
         });
     });
 

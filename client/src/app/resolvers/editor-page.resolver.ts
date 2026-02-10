@@ -25,9 +25,11 @@ export const editorPageResolver: ResolveFn<GameMap | RedirectCommand> = (route: 
     const mapSize: MapSize | null = parseEnum(MapSize, route.queryParamMap.get(MAP_SIZE_PARAM));
 
     if (mapId !== null) {
+        editorService.setCreatingNewMap(false);
         // Use of 'of' was recommended by AI to simplify the propagation of the observable.
         return gameMapService.getGameMap(mapId).pipe(catchError(() => of(redirectToAdmin())));
-    } else if (gameType !== null && mapSize !== null) {
+        // For sprint 1, the CTF mode is not yet implemented
+    } else if (gameType !== null && mapSize !== null && gameType !== GameType.Ctf) {
         editorService.setCreatingNewMap(true);
 
         return gameMapService.getTemplateGameMap(gameType, mapSize).pipe(catchError(() => of(redirectToAdmin())));

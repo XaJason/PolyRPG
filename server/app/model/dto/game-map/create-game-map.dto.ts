@@ -4,7 +4,7 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { Expose, Transform, Type } from 'class-transformer';
-import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '@common/constants';
+import { DESCRIPTION_MAX_LENGTH, MAX_NAME_LENGTH } from '@common/constants';
 import { TileDto } from '@app/model/dto/tile/tile.dto';
 
 export class CreateGameMapDto implements GameMapCreationCall {
@@ -12,7 +12,7 @@ export class CreateGameMapDto implements GameMapCreationCall {
     @IsNotEmpty({ message: 'Le nom de la carte de jeu ne doit pas être vide.' })
     @IsString({ message: 'Le nom de la carte de jeu doit être une chaîne de caractères.' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @Length(1, NAME_MAX_LENGTH, { message: `Le nom de la carte de jeu doit contenir entre 1 et ${NAME_MAX_LENGTH} caractères.` })
+    @Length(1, MAX_NAME_LENGTH, { message: `Le nom de la carte de jeu doit contenir entre 1 et ${MAX_NAME_LENGTH} caractères.` })
     @Expose()
     name: string;
 

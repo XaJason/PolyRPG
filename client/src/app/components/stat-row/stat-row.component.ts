@@ -1,12 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-interface StatSegment {
-    isFilled: boolean;
-    isBonus: boolean;
-}
+import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 
 @Component({
     selector: 'app-stat-row',
@@ -15,14 +11,14 @@ interface StatSegment {
     imports: [CommonModule, MatIconModule, MatTooltipModule],
 })
 export class StatRowComponent {
-    @Input({ required: true }) statIcon = '';
-    @Input({ required: true }) tooltip!: string;
-    @Input() cubes: StatSegment[] = [];
+    readonly statIcon = input.required<string>();
+    readonly tooltip = input.required<string>();
+    readonly cubes = input<StatSegment[]>([]);
 
-    @Input() hasBonus = false;
-    @Input() bonusIcon = '';
-    @Input() bonusTooltip: string = '';
-    @Input() bonusSelected = false;
+    readonly hasBonus = input(false);
+    readonly bonusIcon = input('');
+    readonly bonusTooltip = input<string>('');
+    readonly bonusSelected = input(false);
 
-    @Output() bonusClick = new EventEmitter<void>();
+    readonly bonusClick = output<void>();
 }

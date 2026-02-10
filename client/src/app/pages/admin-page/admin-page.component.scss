@@ -6,13 +6,6 @@
     display: block;
 }
 
-header {
-    position: sticky;
-    top: constants.$space-sm;
-    padding-bottom: constants.$space-md;
-    z-index: 100;
-}
-
 .games-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));

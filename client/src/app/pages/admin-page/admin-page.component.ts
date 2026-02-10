@@ -4,16 +4,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { switchMap } from 'rxjs';
 
 const GAME_ALREADY_DELETED_MESSAGE = 'Ce jeu a déjà été supprimé par un autre utilisateur.';
 const WEB_SOCKET_ERROR_MESSAGE = 'Erreur lors du chargement des parties dans le socket.';
@@ -24,7 +26,7 @@ const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilit�
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
-    imports: [AdminGameCardComponent, HomeButtonComponent, GameModalComponent, NoGamesComponent, MatIconModule],
+    imports: [AdminGameCardComponent, GameModalComponent, NoGamesComponent, MatIconModule, NavBarComponent],
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
@@ -33,17 +35,29 @@ export class AdminPageComponent implements OnInit {
     private socketService = inject(SocketService);
     private popupMessageService = inject(PopupMessageService);
 
-    games: GameMapInfo[] = [];
-    gameImages: Map<string, string> = new Map();
-    pendingDeleteId: string = '';
+    protected games: GameMapInfo[] = [];
+    protected gameImages: Map<string, string> = new Map();
+    protected pendingDeleteId: string = '';
 
-    showCreateModal = false;
+    protected navbarButtons: NavBarButton[] = [
+        {
+            icon: 'add',
+            label: 'Créer un nouveau jeu',
+            action: () => this.openCreateModal(),
+        },
+    ];
+
+    protected showCreateModal = false;
 
     ngOnInit(): void {
         this.loadGames();
 
-        this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.gameService.getAllGameMaps().subscribe({
+        this.socketService.onReloadRequested$
+            .pipe(
+                takeUntilDestroyed(this.destroyRef),
+                switchMap(() => this.gameService.getAllGameMaps()),
+            )
+            .subscribe({
                 next: (newData: GameMapInfo[]) => {
                     this.handleAlreadyDeletedMap(newData || []);
                     this.games = newData || [];
@@ -54,7 +68,6 @@ export class AdminPageComponent implements OnInit {
                     this.navigationService.goHome();
                 },
             });
-        });
     }
 
     private handleAlreadyDeletedMap(newData: GameMapInfo[]): void {
@@ -67,7 +80,7 @@ export class AdminPageComponent implements OnInit {
         this.pendingDeleteId = '';
     }
 
-    loadGames(): void {
+    private loadGames(): void {
         this.gameService.getAllGameMaps().subscribe({
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
@@ -80,13 +93,13 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
-    fetchImages(): void {
+    private fetchImages(): void {
         this.gameImages.clear();
         this.gameService.fetchImages(this.games, this.gameImages);
     }
 
     // AI use declaration. This management was suggested by claude
-    handleDeleteAction(event: DeleteActionData): void {
+    protected handleDeleteAction(event: DeleteActionData): void {
         switch (event.selectedAction) {
             case DeleteAction.Request:
                 this.pendingDeleteId = event.id;
@@ -100,7 +113,7 @@ export class AdminPageComponent implements OnInit {
         }
     }
 
-    confirmDelete(id: string): void {
+    private confirmDelete(id: string): void {
         this.pendingDeleteId = '';
 
         this.gameService.deleteGameMap(id).subscribe({
@@ -113,7 +126,7 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
-    toggleVisibility(game: GameMapInfo): void {
+    protected toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
         this.gameService.updateVisibility(game.id, newVisibility).subscribe({
             error: () => {
@@ -122,23 +135,23 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
-    openCreateModal(): void {
+    protected goToHome(): void {
+        this.navigationService.goHome();
+    }
+
+    private openCreateModal(): void {
         this.showCreateModal = true;
     }
-    closeCreateModal(): void {
+    protected closeCreateModal(): void {
         this.showCreateModal = false;
     }
 
-    confirmCreate(selection: GameSelection): void {
+    protected confirmCreate(selection: GameSelection): void {
         this.navigationService.goToCreate(selection.type, selection.size);
         this.closeCreateModal();
     }
 
-    editGame(id: string): void {
+    protected editGame(id: string): void {
         this.navigationService.goToEdit(id);
-    }
-
-    goToHome(): void {
-        this.navigationService.goHome();
     }
 }

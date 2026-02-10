@@ -3,14 +3,15 @@ import { EditorTool } from '@app/classes/editor/tools/editor-tool';
 import { ObjectTool } from '@app/classes/editor/tools/object-tool';
 import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles';
+import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
 import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
+import { ToolBoxConfig } from '@app/interfaces/editor/tool-box-config.interface';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
@@ -19,14 +20,11 @@ export class ToolBox {
     private activeTool: EditorTool | null = null;
 
     constructor(
-        terrainTiles: TerrainTile[],
-        objectTiles: ObjectTile[],
-        gameMap$: Observable<GameMap>,
-        destroyRef: DestroyRef,
+        config: ToolBoxConfig,
         private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
-        this.initializeTerrainTools(terrainTiles);
-        this.initializeObjectTools(objectTiles, gameMap$, destroyRef);
+        this.initializeTerrainTools(config.terrainTiles);
+        this.initializeObjectTools(config.objectTiles, config.gameMap$, config.destroyRef);
     }
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {

@@ -2,16 +2,12 @@ import { MapTerrainType } from './enum/map-terrain-type.enum';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
-export const NAME_MAX_LENGTH = 25;
-export const MAX_USERNAME_LENGTH = 25;
+export const MAX_NAME_LENGTH = 25;
 export const MIN_USERNAME_LENGTH = 3;
 export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
 export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
-
-export const DEFAULT_WIDTH = 200;
-export const DEFAULT_HEIGHT = 200;
 
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
 
@@ -21,18 +17,24 @@ export const MAP_SIZES_INFOS: MapSizesInfos = {
     '10x10': {
         name: 'Petite',
         size: 10,
+        minPlayers: 2,
+        maxPlayers: 2,
         maxStartPoints: 2,
         maxSanctuaries: 1,
     },
     '15x15': {
         name: 'Moyenne',
         size: 15,
+        minPlayers: 2,
+        maxPlayers: 4,
         maxStartPoints: 4,
         maxSanctuaries: 2,
     },
     '20x20': {
         name: 'Grande',
         size: 20,
+        minPlayers: 2,
+        maxPlayers: 6,
         maxStartPoints: 6,
         maxSanctuaries: 4,
     },

@@ -1,10 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, ValidateNested } from 'class-validator';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
-import { Tile, MapObject } from '@common/interface/tile.interface';
-import { Expose, Type } from 'class-transformer';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { MapObjectType } from '@common/enum/map-object-type.enums';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { MapObject, Tile } from '@common/interface/tile.interface';
+import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
+import { IsEnum, IsNotEmpty, IsOptional, ValidateNested } from 'class-validator';
 
 export class MapTileObjectDto implements MapObject {
     @ApiProperty()

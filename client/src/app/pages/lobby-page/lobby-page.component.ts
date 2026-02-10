@@ -1,19 +1,10 @@
-import { Component, inject } from '@angular/core';
-
-import { NavigationService } from '@app/services/navigation.service';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { Component } from '@angular/core';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 
 @Component({
-    selector: 'app-game-lobby',
-
-    imports: [HomeButtonComponent],
+    selector: 'app-lobby-page',
     templateUrl: './lobby-page.component.html',
     styleUrl: './lobby-page.component.scss',
+    imports: [NavBarComponent],
 })
-export class GameLobbyComponent {
-    private navigationService = inject(NavigationService);
-
-    goToHome(): void {
-        this.navigationService.goHome();
-    }
-}
+export class LobbyPageComponent {}

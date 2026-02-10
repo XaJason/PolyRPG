@@ -1,14 +1,14 @@
-<div class="icon-button no-hover" [matTooltip]="tooltip" matTooltipPosition="right">
-    <mat-icon>{{ statIcon }}</mat-icon>
+<div class="icon-button no-hover" [matTooltip]="tooltip()" matTooltipPosition="right">
+    <mat-icon>{{ statIcon() }}</mat-icon>
 </div>
 <div class="stat-cubes">
-    @for (cube of cubes; track $index) {
-    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus" [class.hasBonus]="hasBonus"></div>
+    @for (cube of cubes(); track $index) {
+    <div class="stat-cube" [class.filled]="cube.isFilled" [class.bonus]="cube.isBonus" [class.hasBonus]="hasBonus()"></div>
     }
 </div>
-@if (hasBonus) {
-<button class="icon-button" [class.selected]="bonusSelected" (click)="bonusClick.emit()" [matTooltip]="bonusTooltip" matTooltipPosition="above">
+@if (hasBonus()) {
+<button class="icon-button" [class.selected]="bonusSelected()" (click)="bonusClick.emit()" [matTooltip]="bonusTooltip()" matTooltipPosition="above">
     <span>+</span>
-    <mat-icon>{{ bonusIcon }}</mat-icon>
+    <mat-icon>{{ bonusIcon() }}</mat-icon>
 </button>
 }

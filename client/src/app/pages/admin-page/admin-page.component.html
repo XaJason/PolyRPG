@@ -1,18 +1,4 @@
-<header>
-    <nav class="card top-navbar">
-        <span class="title-group">
-            <app-home-button (homeClick)="goToHome()" />
-            <span class="title">ADMINISTRATION DES JEUX</span>
-        </span>
-
-        <span class="inline-button-group">
-            <button class="icon-button" (click)="openCreateModal()">
-                <mat-icon>add</mat-icon>
-                <span>Créer un nouveau jeu</span>
-            </button>
-        </span>
-    </nav>
-</header>
+<app-nav-bar title="ADMINISTRATION DES JEUX" [buttons]="navbarButtons" [scrollable]="true" />
 <app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
     @for (game of games; track game.id) {
