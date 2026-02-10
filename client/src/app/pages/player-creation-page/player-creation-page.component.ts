@@ -34,6 +34,7 @@ export class PlayerCreationPageComponent implements OnInit {
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
+    protected readonly maxUserNameLength: number = MAX_USERNAME_LENGTH;
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
@@ -99,8 +100,8 @@ export class PlayerCreationPageComponent implements OnInit {
             this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_USERNAME_LENGTH} caractères.`;
             return;
         }
-        if (username.length > MAX_USERNAME_LENGTH) {
-            this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${MAX_USERNAME_LENGTH} caractères.`;
+        if (username.length > this.maxUserNameLength) {
+            this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
             return;
         }
         if (USERNAME_VALID_PATTERN.test(username)) {
@@ -140,8 +141,8 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     private generateRandomName(): string {
-        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary'];
-        const suffixes = ['Diddler', 'DostoevskyCharacter', 'VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
+        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];
+        const suffixes = ['VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
 
         const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
         const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];

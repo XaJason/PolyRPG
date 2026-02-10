@@ -9,6 +9,7 @@
                     [(ngModel)]="currentStats.name"
                     (input)="validateUsername()"
                     placeholder="Nom du joueur"
+                    [maxlength]="maxUserNameLength"
                     [class.invalid]="usernameError"
                 />
                 @if (usernameError) {
