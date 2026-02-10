@@ -19,7 +19,7 @@ const DEFAULT_HEALTH = 6;
 const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 1000;
+const MAX_RANDOM_NAME_NUMBER = 999;
 
 @Component({
     selector: 'app-player-creation-page',
