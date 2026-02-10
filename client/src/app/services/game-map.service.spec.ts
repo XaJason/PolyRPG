@@ -7,6 +7,10 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
 
+// Test strategy (AI-generated comments):
+// - Verify each method sends the correct HTTP request to the right endpoint.
+// - Verify request bodies when a payload is expected.
+// - Add simple edge cases to confirm robustness with minimal data.
 describe('GameService', () => {
     let service: GameMapService;
     let httpMock: HttpTestingController;
@@ -45,6 +49,20 @@ describe('GameService', () => {
         req.flush(mockGames);
     });
 
+    // Edge case (AI-generated comment): empty list to ensure the service
+    // accepts no data without errors.
+    it('should return empty list on GET /game-map when no data', () => {
+        const mockGames: GameMapInfo[] = [];
+
+        service.getAllGameMaps().subscribe((games) => {
+            expect(games).toEqual(mockGames);
+        });
+
+        const req = httpMock.expectOne(apiUrl);
+        expect(req.request.method).toBe('GET');
+        req.flush(mockGames);
+    });
+
     it('should get game map by id', () => {
         const mockMap: GameMap = { id: '1', name: 'Test' } as GameMap;
 
@@ -71,6 +89,16 @@ describe('GameService', () => {
         const req = httpMock.expectOne(`${apiUrl}/1/visibility`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({ isVisible: true });
+        req.flush(null);
+    });
+
+    // Edge case (AI-generated comment): visibility set to false to confirm it is sent correctly.
+    it('should update visibility when false', () => {
+        service.updateVisibility('1', false).subscribe();
+
+        const req = httpMock.expectOne(`${apiUrl}/1/visibility`);
+        expect(req.request.method).toBe('PATCH');
+        expect(req.request.body).toEqual({ isVisible: false });
         req.flush(null);
     });
 });
