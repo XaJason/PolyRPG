@@ -7,7 +7,7 @@ import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { NavigationService } from '@app/services/navigation.service';
-import { MAX_USERNAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
+import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
@@ -34,7 +34,7 @@ export class PlayerCreationPageComponent implements OnInit {
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
-    protected readonly maxUserNameLength: number = MAX_USERNAME_LENGTH;
+    protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
