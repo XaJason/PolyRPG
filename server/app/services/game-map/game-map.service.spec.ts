@@ -163,7 +163,9 @@ describe('GameMapService', () => {
 
             const result = await service.getGameMapByName(GameMapTestHelper.mockGameMap.name);
 
-            expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ name: GameMapTestHelper.mockGameMap.name });
+            expect(mockGameMapModel.findOne).toHaveBeenCalledWith({
+                name: { $regex: `^${GameMapTestHelper.mockGameMap.name}$`, $options: 'i' },
+            });
             expect(plainToInstance).toHaveBeenCalledWith(GameMapDto, GameMapTestHelper.mockGameMap, { excludeExtraneousValues: true });
             expect(result).toBeDefined();
         });
@@ -269,13 +271,26 @@ describe('GameMapService', () => {
             jest.useRealTimers();
         });
 
-        it('should reject with Conflict when map name already exists', async () => {
-            const existingMap = GameMapTestHelper.mockGameMap;
+        it.each([
+            { existingName: GameMapTestHelper.mockGameMap.name, newName: GameMapTestHelper.mockGameMap.name, case: 'same name' },
+            {
+                existingName: GameMapTestHelper.mockGameMap.name.toUpperCase(),
+                newName: GameMapTestHelper.mockGameMap.name.toLowerCase(),
+                case: 'case-insensitive duplicate name',
+            },
+            {
+                existingName: GameMapTestHelper.mockGameMap.name + ' ',
+                newName: GameMapTestHelper.mockGameMap.name,
+                case: 'duplicate name with trailing space',
+            },
+        ])('should reject with Conflict when $case', async ({ existingName, newName }) => {
+            const existingMap = { ...GameMapTestHelper.mockGameMap, name: existingName };
+            const newMap = { ...MOCK_CREATE_GAME_MAP_DTO, name: newName };
 
             mockValidationService.validateGameMap.mockReturnValue(null);
             mockLean.mockResolvedValue(existingMap);
 
-            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toEqual({
+            await expect(service.addGameMap(newMap)).rejects.toEqual({
                 type: ErrorType.Conflict,
                 message: GameMapService.duplicateGameMapNameMessage,
             } as ErrorSchema);
@@ -473,7 +488,9 @@ describe('GameMapService', () => {
                 type: ErrorType.Conflict,
                 message: GameMapService.duplicateGameMapNameMessage,
             } as ErrorSchema);
-            expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ name: updateDto.name });
+            expect(mockGameMapModel.findOne).toHaveBeenNthCalledWith(2, {
+                name: { $regex: `^${updateDto.name}$`, $options: 'i' },
+            });
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
 

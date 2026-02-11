@@ -61,6 +61,16 @@
     background-color: colors.$tile-background-color;
 }
 
+#info-container {
+    min-height: 100px;
+}
+
+#info-content {
+    color: colors.$text-color;
+    font-size: constants.$font-size-sm;
+    font-weight: 600;
+}
+
 .keybind-group {
     display: flex;
     gap: constants.$space-sm;

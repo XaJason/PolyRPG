@@ -32,13 +32,13 @@ const TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/ice.png',
         name: 'Glace',
-        description: 'Gratuit (0 pt) mais -2 attaque/défense en combat.',
+        description: 'Gratuit (0 pt), mais -2 pts attaque/défense en combat.',
         type: MapTerrainType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
         name: 'Eau',
-        description: 'Coûte 2 pts de mouvement.',
+        description: 'Coute 2 pts de mouvement.',
         type: MapTerrainType.Water,
     },
 ];
@@ -113,7 +113,7 @@ export class EditorService {
         this.objectTiles.push({
             textureUrl: 'assets/tiles/start.png',
             name: 'Point de départ',
-            description: 'Spawn du joueur. Réapparition. Objectif CTF.',
+            description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
             maxInstances: this.mapConfig.maxStartPoints,
             tileSize: 1,
             type: MapObjectType.StartPoint,

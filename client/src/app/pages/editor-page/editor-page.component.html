@@ -38,6 +38,7 @@
                         [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
                         [remainingCount]="undefined"
                         (toolClicked)="setActiveTerrainTool(tile.type)"
+                        [hoverInfoDestination]="hoveredTileInfo"
                     />
                     }}
                 </div>
@@ -51,9 +52,20 @@
                         [isActive]="isObjectToolActive(tile.type)?.() ?? false"
                         [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
                         (toolClicked)="setActiveObjectTool(tile.type)"
+                        [hoverInfoDestination]="hoveredTileInfo"
                     />
                     }
                 </div>
+            </div>
+        </div>
+        <div class="card column" id="info-container">
+            <div class="title">INFOS</div>
+            <div class="content">
+                <span id="info-content">
+                    @if (hoveredTileInfo() !== '') {
+                    {{ hoveredTileInfo() }}
+                    } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
+                </span>
             </div>
         </div>
         <div class="card column">
@@ -82,7 +94,11 @@
 <div class="main-content">
     <div id="map-area">
         <div class="card">
-            <app-editor-tile-area (tilePlacementResult)="onTilePlacementResult($event)" (texturesLoadError)="onTexturesLoadError()" />
+            <app-editor-tile-area
+                (tilePlacementResult)="onTilePlacementResult($event)"
+                (texturesLoadError)="onTexturesLoadError()"
+                [hoverInfoDestination]="hoveredTileInfo"
+            />
         </div>
     </div>
 </div>

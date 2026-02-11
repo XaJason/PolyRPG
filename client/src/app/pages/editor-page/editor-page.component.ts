@@ -44,6 +44,8 @@ export class EditorPageComponent implements OnInit {
     private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
 
+    protected hoveredTileInfo: WritableSignal<string> = signal('');
+
     readonly tileArea = viewChild.required(EditorTileAreaComponent);
 
     protected defaultMapTerrainType = DEFAULT_TILE_TYPE;

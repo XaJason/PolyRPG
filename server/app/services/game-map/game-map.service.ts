@@ -27,6 +27,11 @@ export class GameMapService {
     static readonly duplicateGameMapNameMessage = 'Une carte de jeu avec le même nom existe déjà.';
     static readonly invalidMapSizeMessage = (mapSize: string) => `La taille de la carte de jeu "${mapSize}" est invalide.`;
 
+    /** AI Declaration used to generate the function to escape regex */
+    private static escapeRegExp(value: string): string {
+        return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
@@ -56,7 +61,8 @@ export class GameMapService {
 
     async getGameMapByName(name: string): Promise<GameMapDto | null> {
         try {
-            const gameMap = await this.gameMapModel.findOne({ name }).lean({ virtuals: ['id'] });
+            const escapedName = GameMapService.escapeRegExp(name.trim());
+            const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
             return plainToInstance(GameMapDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game map by name: ${error instanceof Error ? error.message : String(error)}`);
