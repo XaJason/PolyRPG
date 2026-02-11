@@ -6,7 +6,7 @@
     (mouseenter)="onHoverEnter()"
     (mouseleave)="onHoverExit()"
 >
-    <img [src]="tile().textureUrl" alt="{{ tile().name }}" width="64" height="64" />
+    <img [src]="tile().textureUrl" alt="{{ tile().name }}" [width]="iconSize" [height]="iconSize" />
     <span>{{ tile().name }}</span>
     @if (remainingCount() !== undefined) {
     <span class="counter-badge" [class.empty]="remainingCount() === 0">{{ remainingCount() }}</span>
