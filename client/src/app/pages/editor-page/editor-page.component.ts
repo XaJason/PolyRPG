@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, effect, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -56,6 +56,12 @@ export class EditorPageComponent implements OnInit {
     protected mapNameInput: WritableSignal<string> = signal('');
     protected mapDescriptionInput: WritableSignal<string> = signal('');
 
+    constructor() {
+        effect(() => {
+            this.editorService.updateFields(this.mapNameInput(), this.mapDescriptionInput());
+        });
+    }
+
     ngOnInit(): void {
         const data = this.route.snapshot.data.editorData as GameMap;
 
@@ -71,12 +77,8 @@ export class EditorPageComponent implements OnInit {
     }
 
     protected onSaveClicked(): void {
-        const sanitizedName = this.mapNameInput().trim();
-        const sanitizedDescription = this.mapDescriptionInput().trim();
-
-        this.mapNameInput.set(sanitizedName);
-        this.mapDescriptionInput.set(sanitizedDescription);
-        this.editorService.updateFields(sanitizedName, sanitizedDescription);
+        this.mapNameInput.set(this.mapNameInput().trim());
+        this.mapDescriptionInput.set(this.mapDescriptionInput().trim());
 
         this.popupMessageService.dismissPopup();
 
