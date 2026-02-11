@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, output, viewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, output, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
@@ -19,6 +19,7 @@ import { fromEvent } from 'rxjs';
     styleUrl: './editor-tile-area.component.scss',
 })
 export class EditorTileAreaComponent implements AfterViewInit {
+    readonly hoverInfoDestination = input<WritableSignal<string> | undefined>();
     tilePlacementResult = output<ToolResult>();
     texturesLoadError = output<void>();
 
@@ -32,6 +33,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private gridSize: number = 0;
     private tilePixelDimension: number = 0;
 
+    private previousHoveredOverTile: Coordinate | null = null;
     private previousTile: Coordinate | null = null;
     private dragStartedInCanvas: boolean = false;
 
@@ -201,9 +203,12 @@ export class EditorTileAreaComponent implements AfterViewInit {
         const mouseButtonState = this.getMouseButtons(event);
         this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, true));
         this.previousTile = point;
+        this.previousHoveredOverTile = null;
     }
 
     onMouseLeave(event: MouseEvent): void {
+        this.hoverInfoDestination()?.set('');
+        this.previousHoveredOverTile = null;
         if (event.buttons === 0 || !this.previousTile || !this.dragStartedInCanvas) {
             this.previousTile = null;
             return;
@@ -219,11 +224,29 @@ export class EditorTileAreaComponent implements AfterViewInit {
         this.previousTile = null;
     }
 
+    private updateInfoDescription(position: Coordinate) {
+        const isOverSameTile = this.previousHoveredOverTile?.x === position.x && this.previousHoveredOverTile.y === position.y;
+        if (isOverSameTile) return;
+
+        this.previousHoveredOverTile = position;
+
+        let description = '';
+        const currentTile = this.editorService.getGameMap().tiles[position.y][position.x];
+        if (currentTile.object) {
+            const objectTile = this.getObjectTiles().find((tile) => tile.type === currentTile.object?.type);
+            if (objectTile) description = objectTile.description;
+        }
+
+        this.hoverInfoDestination()?.set(description);
+    }
+
     protected handleMouse(event: MouseEvent, isDragging: boolean): void {
+        const currentTile = this.getMapCoordinate(event);
+        this.updateInfoDescription(currentTile);
+
         if (isDragging && !this.isValidDragOperation(event)) return;
 
         const mouseButtonState = this.getMouseButtons(event);
-        const currentTile = this.getMapCoordinate(event);
 
         if (this.isInitialClick(isDragging)) {
             this.handleInitialClick(currentTile, mouseButtonState, isDragging);

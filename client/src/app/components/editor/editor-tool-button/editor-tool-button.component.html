@@ -3,7 +3,8 @@
     [class.selected]="isActive()"
     [class.disabled]="remainingCount() !== undefined && remainingCount() === 0"
     (click)="onClick()"
-    matTooltip="{{ tile().description }}"
+    (mouseenter)="onHoverEnter()"
+    (mouseleave)="onHoverExit()"
 >
     <img [src]="tile().textureUrl" alt="{{ tile().name }}" width="64" height="64" />
     <span>{{ tile().name }}</span>
