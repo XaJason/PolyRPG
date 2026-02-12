@@ -1,4 +1,5 @@
 @use 'sass:color';
+@use 'constants';
 
 /*
 Source: https://stackoverflow.com/a/12906840
@@ -15,7 +16,7 @@ Retrieved 2026-02-06.
 }
 
 @mixin border($base-color) {
-    border: 0.125rem solid color.scale($base-color, $lightness: 15%);
+    border: constants.$border-thickness solid color.scale($base-color, $lightness: 15%);
 }
 
 @mixin button-hover($base-color) {

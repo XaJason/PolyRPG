@@ -14,9 +14,12 @@ $space-xl: $value-xl;
 
 // Border radius
 $radius-xs: $value-xs;
-$radius-sm: $value-sm;
-$radius-md: $value-md;
-$radius-lg: $value-lg;
+$radius-sm: $value-xs;
+$radius-md: $value-sm;
+$radius-lg: $value-md;
+
+// Border thickness
+$border-thickness: 0.25rem;
 
 // Font sizes
 $font-size-xxs: 0.875rem;

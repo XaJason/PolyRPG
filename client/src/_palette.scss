@@ -1,6 +1,6 @@
 @use 'sass:color';
 
-$base-color: #382b54;
+$base-color: #512424;
 
 $color-900: color.adjust($base-color, $lightness: -16%);
 $color-700: color.adjust($base-color, $lightness: -12%);
