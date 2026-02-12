@@ -60,7 +60,7 @@
         <div class="selected-avatar-container">
             @if (currentStats.avatarNumber) {
             <img
-                [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
+                [ngSrc]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
                 width="256"
                 height="256"
                 priority
@@ -70,7 +70,7 @@
             } @else {
             <div class="no-avatar-selected">Sélectionner un avatar</div>
             }
-            <img src="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
+            <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
         <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
@@ -85,7 +85,7 @@
         @for (avatarId of avatars; track avatarId) {
         <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
             <img
-                [src]="'assets/avatars/face/avatar' + avatarId + '.png'"
+                [ngSrc]="'assets/avatars/face/avatar' + avatarId + '.png'"
                 width="128"
                 height="128"
                 [alt]="'Avatar ' + avatarId"
