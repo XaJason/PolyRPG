@@ -42,7 +42,6 @@ export class GameMapService {
     private static async validateDto(dto: object): Promise<void> {
         const dtoErrors = await validate(dto);
         if (dtoErrors.length === 0) return Promise.resolve();
-
         // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
         return Promise.reject({
             type: ErrorType.Validation,
@@ -109,6 +108,7 @@ export class GameMapService {
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
         createGameMap = GameMapService.toDto(CreateGameMapDto, createGameMap);
+
         await GameMapService.validateDto(createGameMap);
 
         const validationErrors = this.gameMapValidationService.validateGameMap(createGameMap);
@@ -172,8 +172,7 @@ export class GameMapService {
         if (!existingGameMap) {
             return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
         }
-        const fullGameMap = { ...existingGameMap, ...gameMap };
-
+        const fullGameMap = { ...gameMap, ...existingGameMap };
         const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
         if (validationErrors) {
             return Promise.reject(validationErrors);
