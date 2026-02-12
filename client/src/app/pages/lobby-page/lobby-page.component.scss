@@ -1,5 +1,41 @@
 @use 'constants' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - #{$space-sm} * 2);
+    overflow: hidden;
+}
+
+.lobby-page {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+    gap: 2rem;
+    overflow: hidden;
+    justify-content: space-between;
+    padding: 0;
+}
+
+.lobby-avatars-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0;
+}
+
 .card.column {
     gap: $space-xs;
     padding: $space-xs $space-sm;
+}
+
+app-chat {
+    margin-left: auto;
+    max-width: 400px;
+    min-width: 280px;
+    flex: 1;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
 }
