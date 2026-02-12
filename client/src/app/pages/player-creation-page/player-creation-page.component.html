@@ -70,7 +70,7 @@
             } @else {
             <div class="no-avatar-selected">Sélectionner un avatar</div>
             }
-            <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
+            <img [ngSrc]="podiumSrc" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
         <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
