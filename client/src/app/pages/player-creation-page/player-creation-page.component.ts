@@ -49,13 +49,16 @@ export class PlayerCreationPageComponent implements OnInit {
         speed: DEFAULT_SPEED,
         attack: DEFAULT_ATTACK,
         defense: DEFAULT_DEFENSE,
+        style: GameStyle.Offensive,
     };
 
     private baseInfo: PlayerInfo = {
+        id: '',
         stats: { ...this.baseStats },
-        avatarNumber: null,
-        style: GameStyle.Offensive,
+        avatarIndex: -1,
         name: '',
+        numberOfBattlesWon: 0,
+        isHost: false,
     };
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
@@ -75,7 +78,7 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     protected selectAvatar(avatarId: number): void {
-        this.currentStats.avatarNumber = avatarId;
+        this.currentStats.avatarIndex = avatarId;
     }
 
     protected selectBonus(attribute: BonusAttribute): void {
@@ -87,7 +90,7 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     protected selectGameStyle(mode: GameStyle): void {
-        this.currentStats.style = mode;
+        this.currentStats.stats.style = mode;
     }
 
     protected validateUsername(): void {
@@ -129,7 +132,7 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     private generateRandomPlayer(): void {
-        this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
+        this.currentStats.avatarIndex = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         this.currentStats.name = this.generateRandomName();
 
         const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
@@ -153,8 +156,8 @@ export class PlayerCreationPageComponent implements OnInit {
 
     protected isCharacterValid(): boolean {
         return (
-            this.currentStats.avatarNumber !== null &&
-            this.currentStats.style !== null &&
+            this.currentStats.avatarIndex !== null &&
+            this.currentStats.stats.style !== null &&
             this.usernameError === '' &&
             this.currentStats.name.trim().length > 0
         );
