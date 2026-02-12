@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -22,9 +22,6 @@ const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 999;
 
-const PODIUM_PNG = 'assets/podium.png';
-const PODIUM_SVG = 'assets/podium.svg';
-
 @Component({
     selector: 'app-player-creation-page',
     imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent, NgOptimizedImage],
@@ -33,14 +30,12 @@ const PODIUM_SVG = 'assets/podium.svg';
 })
 export class PlayerCreationPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
-    private cdr = inject(ChangeDetectorRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
     protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
-    protected podiumSrc = PODIUM_PNG;
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
@@ -79,17 +74,6 @@ export class PlayerCreationPageComponent implements OnInit {
         const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
         this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
         this.usernameError = '';
-
-        this.lazyLoadPodiumSvg();
-    }
-
-    private lazyLoadPodiumSvg(): void {
-        const img = new Image();
-        img.onload = () => {
-            this.podiumSrc = PODIUM_SVG;
-            this.cdr.detectChanges();
-        };
-        img.src = PODIUM_SVG;
     }
 
     protected selectAvatar(avatarId: number): void {
