@@ -164,15 +164,15 @@ export class GameMapService {
     }
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
-        gameMap = GameMapService.toDto(UpdateGameMapDto, gameMap);
-        await GameMapService.validateDto(gameMap);
+        await GameMapService.validateDto(GameMapService.toDto(UpdateGameMapDto, gameMap));
 
         // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
         const existingGameMap = await this.getGameMap(gameMap.id);
         if (!existingGameMap) {
             return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
         }
-        const fullGameMap = { ...gameMap, ...existingGameMap };
+
+        const fullGameMap = { ...existingGameMap, ...gameMap, name: gameMap.name ? gameMap.name.trim() : existingGameMap.name };
         const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
         if (validationErrors) {
             return Promise.reject(validationErrors);
