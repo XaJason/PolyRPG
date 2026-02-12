@@ -32,28 +32,6 @@ export class GameMapService {
         return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    private static toDto<T, V>(dtoClass: new () => T, value: V): T {
-        return plainToInstance(dtoClass, value, { excludeExtraneousValues: true });
-    }
-    private static toDtos<T, V>(dtoClass: new () => T, values: V[]): T[] {
-        return plainToInstance(dtoClass, values, { excludeExtraneousValues: true });
-    }
-
-    private static async validateDto(dto: object): Promise<void> {
-        const dtoErrors = await validate(dto);
-        if (dtoErrors.length === 0) return Promise.resolve();
-        // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
-        return Promise.reject({
-            type: ErrorType.Validation,
-            messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
-        } as ErrorSchema);
-    }
-
-    private static validateMongoId(id: string): Promise<void> {
-        if (isMongoId(id)) return Promise.resolve();
-        return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
-    }
-
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
@@ -62,18 +40,20 @@ export class GameMapService {
     async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
             const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
-            return GameMapService.toDtos(GameMapInfoDto, gameMaps);
+            return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game maps: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
     async getGameMap(id: string): Promise<GameMapDto | null> {
-        await GameMapService.validateMongoId(id);
-
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
+            }
+
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
-            return GameMapService.toDto(GameMapDto, gameMap);
+            return plainToInstance(GameMapDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game map: ${error instanceof Error ? error.message : String(error)}`);
         }
@@ -83,7 +63,7 @@ export class GameMapService {
         try {
             const escapedName = GameMapService.escapeRegExp(name.trim());
             const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
-            return GameMapService.toDto(GameMapDto, gameMap);
+            return plainToInstance(GameMapDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game map by name: ${error instanceof Error ? error.message : String(error)}`);
         }
@@ -107,9 +87,14 @@ export class GameMapService {
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
-        createGameMap = GameMapService.toDto(CreateGameMapDto, createGameMap);
-
-        await GameMapService.validateDto(createGameMap);
+        const dtoErrors = await validate(plainToInstance(CreateGameMapDto, createGameMap, { excludeExtraneousValues: true }));
+        if (dtoErrors.length > 0) {
+            // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
+            return Promise.reject({
+                type: ErrorType.Validation,
+                messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
+            } as ErrorSchema);
+        }
 
         const validationErrors = this.gameMapValidationService.validateGameMap(createGameMap);
         if (validationErrors) {
@@ -136,9 +121,11 @@ export class GameMapService {
     }
 
     async deleteGameMap(id: string): Promise<void> {
-        await GameMapService.validateMongoId(id);
-
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
+            }
+
             const res = await this.gameMapModel.deleteOne({
                 _id: id,
             });
@@ -151,9 +138,11 @@ export class GameMapService {
     }
 
     async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
-        await GameMapService.validateMongoId(id);
-
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
+            }
+
             const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
@@ -164,15 +153,22 @@ export class GameMapService {
     }
 
     async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
-        await GameMapService.validateDto(GameMapService.toDto(UpdateGameMapDto, gameMap));
+        const dtoErrors = await validate(plainToInstance(UpdateGameMapDto, gameMap, { excludeExtraneousValues: true }));
+        if (dtoErrors.length > 0) {
+            // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Return the errors
+            return Promise.reject({
+                type: ErrorType.Validation,
+                messages: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')),
+            } as ErrorSchema);
+        }
 
         // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
         const existingGameMap = await this.getGameMap(gameMap.id);
         if (!existingGameMap) {
             return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
         }
+        const fullGameMap = { ...existingGameMap, ...gameMap };
 
-        const fullGameMap = { ...existingGameMap, ...gameMap, name: gameMap.name ? gameMap.name.trim() : existingGameMap.name };
         const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
         if (validationErrors) {
             return Promise.reject(validationErrors);
@@ -196,10 +192,15 @@ export class GameMapService {
     }
 
     async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
-        gameMapPreview = GameMapService.toDto(GameMapPreviewResponseDto, gameMapPreview);
-        await GameMapService.validateDto(gameMapPreview);
-
         try {
+            const errors = await validate(plainToInstance(GameMapPreviewResponseDto, gameMapPreview, { excludeExtraneousValues: true }));
+            if (errors.length > 0) {
+                return Promise.reject({
+                    type: ErrorType.Validation,
+                    messages: errors.map((e) => Object.values(e.constraints || {}).join(', ')),
+                } as ErrorSchema);
+            }
+
             const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
             if (res.matchedCount === 0) {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
@@ -210,39 +211,38 @@ export class GameMapService {
     }
 
     async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto | null> {
-        await GameMapService.validateMongoId(id);
-
         try {
+            if (!isMongoId(id)) {
+                return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
+            }
+
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             if (!gameMap) {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
-
             if (!gameMap.previewImage) {
                 return null;
             }
-
-            return GameMapService.toDto(GameMapPreviewResponseDto, gameMap);
+            return plainToInstance(GameMapPreviewResponseDto, gameMap, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get preview image: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
     async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = {};
-        if (filters.mapSize) {
-            filterQuery.mapSize = filters.mapSize;
-        }
-        if (filters.gameType) {
-            filterQuery.gameType = filters.gameType;
-        }
-        if (filters.isVisible !== undefined) {
-            filterQuery.isVisible = filters.isVisible;
-        }
-
         try {
+            const filterQuery: FilterQuery<GameMapDocument> = {};
+            if (filters.mapSize) {
+                filterQuery.mapSize = filters.mapSize;
+            }
+            if (filters.gameType) {
+                filterQuery.gameType = filters.gameType;
+            }
+            if (filters.isVisible !== undefined) {
+                filterQuery.isVisible = filters.isVisible;
+            }
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
-            return GameMapService.toDtos(GameMapInfoDto, gameMaps);
+            return plainToInstance(GameMapInfoDto, gameMaps, { excludeExtraneousValues: true });
         } catch (error) {
             return Promise.reject(`Failed to get game maps by filter: ${error instanceof Error ? error.message : String(error)}`);
         }

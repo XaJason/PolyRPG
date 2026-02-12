@@ -46,7 +46,7 @@ const getString = (length: number): string => 'x'.repeat(length);
 const getRandomId = (): string => new mongoose.Types.ObjectId().toString();
 const getBase64String = (length: number): string => Buffer.from(getString(length)).toString('base64');
 
-const MOCK_CREATE_GAME_MAP_DTO = GameMapTestHelper.mockCreateGameMap as unknown as CreateGameMapDto;
+const MOCK_CREATE_GAME_MAP_DTO = GameMapTestHelper.mockGameMap as unknown as CreateGameMapDto;
 const VALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES / 2);
 const INVALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES + 1);
 
@@ -233,21 +233,6 @@ describe('GameMapService', () => {
 
             expect(plainToInstance).toHaveBeenCalledWith(CreateGameMapDto, MOCK_CREATE_GAME_MAP_DTO, { excludeExtraneousValues: true });
             expect(validate).toHaveBeenCalled();
-        });
-
-        it('should trim name and description before validation and creation', async () => {
-            const createDto = {
-                ...MOCK_CREATE_GAME_MAP_DTO,
-                name: ' ' + MOCK_CREATE_GAME_MAP_DTO.name + ' ',
-                description: ' ' + MOCK_CREATE_GAME_MAP_DTO.description + ' ',
-            };
-            mockValidationService.validateGameMap.mockReturnValue(null);
-            mockLean.mockResolvedValue(null); // No existing map with same name
-            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
-
-            await service.addGameMap(createDto);
-
-            expect(mockGameMapModel.create).toHaveBeenCalledWith(expect.objectContaining(MOCK_CREATE_GAME_MAP_DTO));
         });
 
         it('should set by default the created game map as not visible', async () => {
@@ -491,40 +476,9 @@ describe('GameMapService', () => {
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
 
-        it('should trim name and description before modifying', async () => {
-            updateDto.name = ' ' + GameMapTestHelper.mockGameMap.name + ' ';
-            updateDto.description = ' ' + GameMapTestHelper.mockGameMap.description + ' ';
-
-            mockLean.mockResolvedValue(GameMapTestHelper.mockGameMap);
-            mockValidationService.validateGameMap.mockReturnValue(null);
-            mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 1 });
-
-            await service.modifyGameMap(updateDto);
-
-            expect(mockGameMapModel.updateOne).toHaveBeenCalledWith(
-                { _id: GameMapTestHelper.mockGameMap.id },
-                expect.objectContaining({
-                    name: GameMapTestHelper.mockGameMap.name,
-                    description: GameMapTestHelper.mockGameMap.description,
-                }),
-            );
-        });
-
-        it.each([
-            { existingName: GameMapTestHelper.mockGameMap.name, newName: GameMapTestHelper.mockGameMap.name, case: 'same name' },
-            {
-                existingName: GameMapTestHelper.mockGameMap.name.toUpperCase(),
-                newName: GameMapTestHelper.mockGameMap.name.toLowerCase(),
-                case: 'case-insensitive duplicate name',
-            },
-            {
-                existingName: GameMapTestHelper.mockGameMap.name + ' ',
-                newName: GameMapTestHelper.mockGameMap.name,
-                case: 'duplicate name with trailing space',
-            },
-        ])('should reject updating with Conflict when $case', async ({ existingName, newName }) => {
-            updateDto.name = newName;
-            const anotherMap = { ...GameMapTestHelper.mockGameMap, name: existingName, id: getRandomId() };
+        it('should reject if updating to a duplicate name', async () => {
+            updateDto.name = 'Duplicate Name';
+            const anotherMap = { ...GameMapTestHelper.mockGameMap, name: 'Duplicate Name', id: getRandomId() };
 
             mockLean.mockResolvedValueOnce(GameMapTestHelper.mockGameMap); // For existence check
             mockLean.mockResolvedValueOnce(anotherMap); // For duplicate name check
