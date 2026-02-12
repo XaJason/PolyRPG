@@ -1,0 +1,5 @@
+@use 'constants' as *;
+.card.column {
+    gap: $space-xs;
+    padding: $space-xs $space-sm;
+}
