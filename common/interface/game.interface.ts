@@ -3,6 +3,7 @@ import { Player, PlayerInfo } from "./player.interface";
 
 export interface GameInfo {
     id: string;
+    isStarted: boolean;
     players: Player[];
     maxPlayers: number;
     minPlayers: number;
