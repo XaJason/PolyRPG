@@ -13,11 +13,19 @@ export interface PlayerInfo {
     id: string;
     avatarIndex: number;
     name: string;
-    numberOfBattlesWon: number;
-    isHost: boolean;
     stats: PlayerStats;
 }
-export interface Player extends PlayerInfo {
-    startingPoint?: Coordinate;
+
+export interface PlayerState {
+    remainingHealth: number;
+    remainingMoves: number;
+    remainingActions: number;
+    numberOfBattlesWon: number;
     position?: Coordinate;
+    startingPoint?: Coordinate;
+}
+
+export interface Player extends PlayerInfo {
+    state: PlayerState;
+    readonly isHost: boolean;
 }

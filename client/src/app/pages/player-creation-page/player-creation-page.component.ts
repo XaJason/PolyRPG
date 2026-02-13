@@ -57,8 +57,6 @@ export class PlayerCreationPageComponent implements OnInit {
         stats: { ...this.baseStats },
         avatarIndex: -1,
         name: '',
-        numberOfBattlesWon: 0,
-        isHost: false,
     };
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
