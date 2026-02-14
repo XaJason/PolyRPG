@@ -3,8 +3,7 @@
     [class.selected]="isActive()"
     [class.disabled]="remainingCount() !== undefined && remainingCount() === 0"
     (click)="onClick()"
-    (mouseenter)="onHoverEnter()"
-    (mouseleave)="onHoverExit()"
+    [matTooltip]="tile().description"
 >
     <img [ngSrc]="tile().textureUrl" alt="{{ tile().name }}" [width]="iconSize" [height]="iconSize" />
     <span>{{ tile().name }}</span>

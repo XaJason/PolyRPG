@@ -38,7 +38,6 @@
                         [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
                         [remainingCount]="undefined"
                         (toolClicked)="setActiveTerrainTool(tile.type)"
-                        [hoverInfoDestination]="hoveredTileInfo"
                     />
                     }}
                 </div>
@@ -52,7 +51,6 @@
                         [isActive]="isObjectToolActive(tile.type)?.() ?? false"
                         [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
                         (toolClicked)="setActiveObjectTool(tile.type)"
-                        [hoverInfoDestination]="hoveredTileInfo"
                     />
                     }
                 </div>
