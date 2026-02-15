@@ -26,7 +26,7 @@ export class ChatComponent {
     sendMessage() {
         if (this.newMessage.trim()) {
             this.messages.push({
-                user: 'YOU',
+                user: 'TOI',
                 text: this.newMessage,
                 time: new Date().toLocaleTimeString(),
                 isMe: true,

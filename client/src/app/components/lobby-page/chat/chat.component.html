@@ -1,5 +1,5 @@
 <section class="chat-container" aria-label="Chat">
-    <header class="chat-title">CLAVARDAGE</header>
+    <header class="chat-title" style="text-align: left">CLAVARDAGE</header>
     <div class="chat-messages">
         @for (message of messages; track message) {
         <article class="chat-message" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
