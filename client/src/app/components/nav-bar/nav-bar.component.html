@@ -17,7 +17,7 @@
         <!-- Same here with the () -->
         @if (buttons().length > 0) {
         <span class="inline-button-group">
-            @for (button of buttons(); track button.label) {
+            @for (button of buttons(); track button) {
             <button class="icon-button" (click)="onButtonClick(button)">
                 <mat-icon>{{ button.icon }}</mat-icon>
                 @if (button.label) {
