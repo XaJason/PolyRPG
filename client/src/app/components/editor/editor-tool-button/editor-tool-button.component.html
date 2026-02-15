@@ -4,6 +4,7 @@
     [class.disabled]="remainingCount() !== undefined && remainingCount() === 0"
     (click)="onClick()"
     [matTooltip]="tile().description"
+    matTooltipPosition="left"
 >
     <img [ngSrc]="tile().textureUrl" alt="{{ tile().name }}" [width]="iconSize" [height]="iconSize" />
     <span>{{ tile().name }}</span>
