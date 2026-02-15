@@ -75,9 +75,9 @@
 }
 
 .chat-message.other {
-    background: colors.$tile-selected-background-color;
-    color: colors.$tile-selected-text-color;
-    @include mixins.border(colors.$tile-selected-background-color);
+    background: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    @include mixins.border(colors.$tile-background-color);
 }
 
 .chat-header {
@@ -102,7 +102,7 @@
     right: constants.$space-sm;
     bottom: constants.$space-xs;
     font-size: constants.$font-size-xs;
-    color: colors.$shade-dark-40;
+    color: colors.$text-color;
 }
 
 .chat-input-row {

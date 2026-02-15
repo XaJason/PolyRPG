@@ -3,8 +3,14 @@
 :host {
     display: flex;
     flex-direction: column;
+    gap: $space-sm;
     height: calc(100vh - #{$space-sm} * 2);
     overflow: hidden;
+}
+
+app-nav-bar {
+    position: relative;
+    top: 0;
 }
 
 .lobby-page {
