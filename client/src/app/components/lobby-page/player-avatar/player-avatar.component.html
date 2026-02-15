@@ -1,4 +1,11 @@
+<<<<<<< Updated upstream
 <div class="player-avatar-container">
     <img class="player-avatar-image" [src]="avatarUrl" alt="Avatar du joueur" />
     <span class="player-avatar-name">{{ playerName }}</span>
 </div>
+======= @if (playerInfo$ | async; as playerInfo) {
+<div class="player-avatar">
+    <img [ngSrc]="getAvatarUrl(playerInfo)" [alt]="playerInfo.name" width="80" height="80" />
+    <span class="player-name">{{ playerInfo.name }}</span>
+</div>
+} >>>>>>> Stashed changes

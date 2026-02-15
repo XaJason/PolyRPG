@@ -45,53 +45,70 @@
                 />
             </div>
             <div class="mode-button-container">
+                <<<<<<< Updated upstream
                 <div class="mode-button" [class.selected]="currentStats.style === gameStyle.Offensive" (click)="selectGameStyle(gameStyle.Offensive)">
                     <div>Combattant</div>
                     <div class="mode-description">Dés: D6 Attaque, D4 Défense. Dégâts privilégiés.</div>
                 </div>
                 <div class="mode-button" [class.selected]="currentStats.style === gameStyle.Defensive" (click)="selectGameStyle(gameStyle.Defensive)">
-                    <div>Tank</div>
-                    <div class="mode-description">Dés: D4 Attaque, D6 Défense. Survie privilégiée.</div>
+                    =======
+                    <div
+                        class="mode-button"
+                        [class.selected]="currentStats.stats.style === gameStyle.Offensive"
+                        (click)="selectGameStyle(gameStyle.Offensive)"
+                    >
+                        <div>Combattant</div>
+                        <div class="mode-description">Dés: D6 Attaque, D4 Défense. Dégâts privilégiés.</div>
+                    </div>
+                    <div
+                        class="mode-button"
+                        [class.selected]="currentStats.stats.style === gameStyle.Defensive"
+                        (click)="selectGameStyle(gameStyle.Defensive)"
+                    >
+                        >>>>>>> Stashed changes
+                        <div>Tank</div>
+                        <div class="mode-description">Dés: D4 Attaque, D6 Défense. Survie privilégiée.</div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="avatar-display">
-        <div class="selected-avatar-container">
-            @if (currentStats.avatarNumber) {
-            <img
-                [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
-                width="256"
-                height="256"
-                priority
-                alt="Avatar sélectionné"
-                class="selected-avatar-image"
-            />
-            } @else {
-            <div class="no-avatar-selected">Sélectionner un avatar</div>
-            }
-            <img src="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
-        </div>
+        <div class="avatar-display">
+            <div class="selected-avatar-container">
+                @if (currentStats.avatarNumber) {
+                <img
+                    [src]="'assets/avatars/face/avatar' + currentStats.avatarNumber + '.png'"
+                    width="256"
+                    height="256"
+                    priority
+                    alt="Avatar sélectionné"
+                    class="selected-avatar-image"
+                />
+                } @else {
+                <div class="no-avatar-selected">Sélectionner un avatar</div>
+                }
+                <img src="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
+            </div>
 
-        <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
-            <mat-icon>play_arrow</mat-icon>
-            <span>Rejoindre</span>
-        </button>
-    </div>
-</div>
-<div class="card column bottom-bar">
-    <div class="title">AVATARS</div>
-    <div class="avatar-container">
-        @for (avatarId of avatars; track avatarId) {
-        <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
-            <img
-                [src]="'assets/avatars/face/avatar' + avatarId + '.png'"
-                width="128"
-                height="128"
-                [alt]="'Avatar ' + avatarId"
-                class="avatar-thumbnail"
-            />
+            <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+                <mat-icon>play_arrow</mat-icon>
+                <span>Rejoindre</span>
+            </button>
         </div>
-        }
+    </div>
+    <div class="card column bottom-bar">
+        <div class="title">AVATARS</div>
+        <div class="avatar-container">
+            @for (avatarId of avatars; track avatarId) {
+            <div class="avatar-item" [class.selected]="currentStats.avatarNumber === avatarId" (click)="selectAvatar(avatarId)">
+                <img
+                    [src]="'assets/avatars/face/avatar' + avatarId + '.png'"
+                    width="128"
+                    height="128"
+                    [alt]="'Avatar ' + avatarId"
+                    class="avatar-thumbnail"
+                />
+            </div>
+            }
+        </div>
     </div>
 </div>
