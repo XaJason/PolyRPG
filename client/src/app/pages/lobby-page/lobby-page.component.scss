@@ -9,19 +9,15 @@
 }
 
 app-nav-bar {
-    position: relative;
     top: 0;
 }
 
 .lobby-page {
     display: flex;
-    flex-direction: row;
     flex: 1;
     min-height: 0;
     gap: $space-lg;
     overflow: hidden;
-    justify-content: flex-start;
-    padding: 0;
 }
 
 .lobby-avatars-list {
@@ -47,14 +43,12 @@ app-nav-bar {
 
     min-height: 120px;
     min-width: 120px;
-    box-sizing: border-box;
 }
 
 .avatar-wrapper {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 100%;
+    justify-content: center;    width: 100%;
     flex: 1;
     min-height: 80px;
     min-width: 80px;
