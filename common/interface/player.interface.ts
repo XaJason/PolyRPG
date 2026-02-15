@@ -1,15 +1,31 @@
-import { GameStyle } from '../enum/game-style.enum';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { Coordinate } from './coordinate.interface';
 
 export interface PlayerStats {
     health: number;
     speed: number;
     attack: number;
     defense: number;
+    style: GameStyle;
 }
 
 export interface PlayerInfo {
-    stats: PlayerStats;
-    avatarNumber: number | null;
-    style: GameStyle | null;
+    id: string;
+    avatarIndex: number;
     name: string;
+    stats: PlayerStats;
+}
+
+export interface PlayerState {
+    remainingHealth: number;
+    remainingMoves: number;
+    remainingActions: number;
+    numberOfBattlesWon: number;
+    position?: Coordinate;
+    startingPoint?: Coordinate;
+}
+
+export interface Player extends PlayerInfo {
+    state: PlayerState;
+    readonly isHost: boolean;
 }
