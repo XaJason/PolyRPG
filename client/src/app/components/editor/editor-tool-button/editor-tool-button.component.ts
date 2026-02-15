@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Tile } from '@app/interfaces/core/tiles.interface';
 
-const ICON_SIZE = 54;
+const ICON_SIZE = 48;
 
 @Component({
     selector: 'app-editor-tool-button',
