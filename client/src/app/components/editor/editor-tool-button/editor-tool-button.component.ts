@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, input, output, WritableSignal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Tile } from '@app/interfaces/core/tiles.interface';
@@ -6,7 +7,7 @@ const ICON_SIZE = 64;
 
 @Component({
     selector: 'app-editor-tool-button',
-    imports: [MatIconModule],
+    imports: [MatIconModule, NgOptimizedImage],
     templateUrl: './editor-tool-button.component.html',
     styleUrl: './editor-tool-button.component.scss',
 })
