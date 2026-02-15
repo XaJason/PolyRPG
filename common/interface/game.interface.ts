@@ -1,5 +1,5 @@
 import { GameMap } from "./game-map.interface";
-import { Player, PlayerInfo } from "./player.interface";
+import { Player } from "./player.interface";
 
 export interface CreateGameRequest {
     playerInfo: PlayerInfo;
