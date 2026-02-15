@@ -12,6 +12,7 @@ import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 export class NavBarComponent {
     readonly title = input<string>('');
     readonly buttons = input<NavBarButton[]>([]);
+    readonly homeButtonOverride = input<NavBarButton>();
     readonly scrollable = input<boolean>(false);
 
     protected onButtonClick(button: NavBarButton): void {
