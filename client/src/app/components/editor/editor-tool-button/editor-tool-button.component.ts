@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Tile } from '@app/interfaces/core/tiles.interface';
 
-const ICON_SIZE = 64;
+const ICON_SIZE = 54;
 
 @Component({
     selector: 'app-editor-tool-button',
@@ -17,7 +17,6 @@ export class EditorToolButtonComponent {
     readonly isActive = input<boolean>(false);
     readonly tooltip = input.required<string>;
     readonly remainingCount = input<number | undefined>(undefined);
-    // readonly hoverInfoDestination = input<WritableSignal<string> | undefined>();
     protected iconSize = ICON_SIZE;
 
     readonly toolClicked = output<void>();
