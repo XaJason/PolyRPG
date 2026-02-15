@@ -45,6 +45,7 @@ export class EditorPageComponent implements OnInit {
     private route = inject(ActivatedRoute);
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
+    protected controlsVisibility: WritableSignal<boolean> = signal(false);
 
     readonly tileArea = viewChild.required(EditorTileAreaComponent);
 
@@ -115,6 +116,10 @@ export class EditorPageComponent implements OnInit {
 
         this.mapNameInput.set(initialName);
         this.mapDescriptionInput.set(initialDescription);
+    }
+
+    protected setControlsVisibility(state: boolean): void {
+        this.controlsVisibility.set(state);
     }
 
     protected onTilePlacementResult(result: ToolResult): void {
