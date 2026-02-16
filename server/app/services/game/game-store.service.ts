@@ -36,7 +36,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage });
         }
 
-        const player = this.playerService.createPlayer(host, true);
+        const player = await this.playerService.createPlayer(host, true);
 
         gameMap.previewImage = null; // Remove preview image to save memory
 

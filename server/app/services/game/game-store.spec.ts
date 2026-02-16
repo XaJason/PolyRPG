@@ -86,7 +86,7 @@ describe('GameStoreService', () => {
     describe('createGame', () => {
         beforeEach(() => {
             gameMapService.getGameMap.mockResolvedValue(GameMapTestHelper.mockGameMap as GameMapDto);
-            playerService.createPlayer.mockReturnValue({ ...GameTestHelper.mockPlayer, isHost: true } as PlayerDto);
+            playerService.createPlayer.mockReturnValue(Promise.resolve({ ...GameTestHelper.mockPlayer, isHost: true } as PlayerDto));
         });
 
         it('should create a new game successfully', async () => {
