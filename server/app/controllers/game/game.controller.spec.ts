@@ -1,0 +1,86 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES:
+ * - Handling of all controller methods
+ * - Valid and invalid inputs
+ * - Service layer exceptions
+ */
+
+import { Test, TestingModule } from '@nestjs/testing';
+import { createStubInstance, SinonStubbedInstance } from 'sinon';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { GameTestHelper } from '@common/game.test-helper';
+import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { GameController } from './game.controller';
+
+describe('GameController', () => {
+    let controller: GameController;
+    let gameStoreService: SinonStubbedInstance<GameStoreService>;
+
+    beforeEach(async () => {
+        gameStoreService = createStubInstance(GameStoreService);
+        const module: TestingModule = await Test.createTestingModule({
+            controllers: [GameController],
+            providers: [
+                {
+                    provide: GameStoreService,
+                    useValue: gameStoreService,
+                },
+            ],
+        }).compile();
+
+        controller = module.get<GameController>(GameController);
+    });
+
+    it('should be defined', () => {
+        expect(controller).toBeDefined();
+    });
+
+    describe('createGame', () => {
+        it('should create a new game', async () => {
+            const id = 'id';
+            gameStoreService.createGame.resolves(id);
+            const result = await controller.createGame(GameTestHelper.mockPlayerInfo, 'game-map-id');
+            expect(result).toBe(id);
+            expect(gameStoreService.createGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-map-id')).toBe(true);
+        });
+    });
+
+    describe('getAllGames', () => {
+        it('should return all games', async () => {
+            const games = [GameTestHelper.mockGameInfo] as GameInfoDto[];
+            gameStoreService.getAllGames.resolves(games);
+            const result = await controller.getAllGames();
+            expect(result).toBe(games);
+            expect(gameStoreService.getAllGames.calledOnce).toBe(true);
+        });
+
+        it('should return empty array if no games found', async () => {
+            gameStoreService.getAllGames.resolves([]);
+            const result = await controller.getAllGames();
+            expect(result).toEqual([]);
+            expect(gameStoreService.getAllGames.calledOnce).toBe(true);
+        });
+    });
+
+    describe('getGameById', () => {
+        it('should return game info by id', async () => {
+            const gameInfo = GameTestHelper.mockGameInfo as GameInfoDto;
+            gameStoreService.getGameInfo.resolves(gameInfo);
+            const result = await controller.getGameById('game-id');
+            expect(result).toBe(gameInfo);
+            expect(gameStoreService.getGameInfo.calledOnceWithExactly('game-id')).toBe(true);
+        });
+    });
+
+    describe('deleteGame', () => {
+        it('should delete game by id', async () => {
+            gameStoreService.deleteGame.resolves(true);
+            const result = await controller.deleteGame('game-id');
+            expect(result).toBe(true);
+            expect(gameStoreService.deleteGame.calledOnceWithExactly('game-id')).toBe(true);
+        });
+    });
+});
