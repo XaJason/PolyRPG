@@ -1,97 +1,51 @@
-<div class="sidebar">
-    <header>
-        <nav class="card top-navbar">
-            <span class="title-group">
-                <button class="icon-button" (click)="goToAdmin()" matTooltip="Retour à la page d'administration">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-                <span class="title">ÉDITEUR</span>
-            </span>
-
-            <span class="inline-button-group">
-                <button class="icon-button" (click)="onReinitializeClicked()" matTooltip="Reinitialiser le niveau">
-                    <mat-icon>restart_alt</mat-icon>
-                </button>
-                <button class="icon-button" (click)="onSaveClicked()" matTooltip="Sauvegarder le niveau">
-                    <mat-icon>save</mat-icon>
-                </button>
-            </span>
-        </nav>
-    </header>
-    <div class="sidebar-content">
-        <div class="scroll-container">
-            <div class="card column">
-                <div class="title">NIVEAU</div>
-                <div class="content">
-                    <div>Nom</div>
-                    <input type="text" [(ngModel)]="mapNameInput" [maxlength]="nameInputMaxLength" required />
-                    <div>Description</div>
-                    <textarea rows="5" [(ngModel)]="mapDescriptionInput" [maxlength]="descriptionInputMaxLength" required></textarea>
-                </div>
-            </div>
-            <div class="card column">
-                <div class="title">TUILES</div>
-                <div class="content grid">
-                    @for (tile of terrainTiles; track tile.type) { @if (tile.type !== defaultMapTerrainType) {
-                    <app-editor-tool-button
-                        [tile]="tile"
-                        [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
-                        [remainingCount]="undefined"
-                        (toolClicked)="setActiveTerrainTool(tile.type)"
-                        [hoverInfoDestination]="hoveredTileInfo"
-                    />
-                    }}
-                </div>
-            </div>
-            <div class="card column">
-                <div class="title">OBJETS</div>
-                <div class="content grid">
-                    @for (tile of objectTiles; track tile.type) {
-                    <app-editor-tool-button
-                        [tile]="tile"
-                        [isActive]="isObjectToolActive(tile.type)?.() ?? false"
-                        [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
-                        (toolClicked)="setActiveObjectTool(tile.type)"
-                        [hoverInfoDestination]="hoveredTileInfo"
-                    />
-                    }
-                </div>
-            </div>
-        </div>
-        <div class="card column" id="info-container">
-            <div class="title">INFOS</div>
-            <div class="content">
-                <span id="info-content">
-                    @if (hoveredTileInfo() !== '') {
-                    {{ hoveredTileInfo() }}
-                    } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
-                </span>
-            </div>
-        </div>
-        <div class="card column">
-            <div class="title">CONTRÔLES</div>
-            <div class="content">
-                <div class="control-group">
-                    <div class="keybind">Clic gauche</div>
-                    <div>Placer une tuile avec l'outil sélectionné</div>
-                </div>
-                <div class="control-group">
-                    <div class="keybind">Clic droit</div>
-                    <div>Effacer une tuile de terrain</div>
-                </div>
-                <div class="control-group">
-                    <div class="keybind-group">
-                        <span class="keybind">Shift</span>
-                        <span>+</span>
-                        <span class="keybind">Clic droit</span>
+<app-nav-bar title="ÉDITEUR" [homeButtonOverride]="navbarHomeOverride" [buttons]="navbarButtons"></app-nav-bar>
+<div class="page-content">
+    <div class="sidebar" id="level-info-sidebar">
+        <div class="sidebar-content">
+            <div class="scroll-container">
+                <div class="card column">
+                    <div class="title">NIVEAU</div>
+                    <div class="content">
+                        <div>Nom</div>
+                        <input type="text" [(ngModel)]="mapNameInput" [maxlength]="nameInputMaxLength" />
+                        <div>Description</div>
+                        <textarea rows="7" [(ngModel)]="mapDescriptionInput" [maxlength]="descriptionInputMaxLength"></textarea>
                     </div>
-                    <div>Effacer une tuile d'objet</div>
+                </div>
+                <div class="card column" id="info-container">
+                    <div class="title">INFOS</div>
+                    <div class="content">
+                        <span id="info-content">
+                            @if (hoveredTileInfo() !== '') {
+                            {{ hoveredTileInfo() }}
+                            } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card column">
+                <div class="title">CONTRÔLES</div>
+                <div class="content">
+                    <div class="control-group">
+                        <div class="keybind">Clic gauche</div>
+                        <div>Placer une tuile avec l'outil sélectionné</div>
+                    </div>
+                    <div class="control-group">
+                        <div class="keybind">Clic droit</div>
+                        <div>Effacer une tuile de terrain</div>
+                    </div>
+                    <div class="control-group">
+                        <div class="keybind-group">
+                            <span class="keybind">Shift</span>
+                            <span>+</span>
+                            <span class="keybind">Clic droit</span>
+                        </div>
+                        <div>Effacer une tuile d'objet</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="main-content">
     <div id="map-area">
         <div class="card">
             <app-editor-tile-area
@@ -99,6 +53,38 @@
                 (texturesLoadError)="onTexturesLoadError()"
                 [hoverInfoDestination]="hoveredTileInfo"
             />
+        </div>
+    </div>
+    <div class="sidebar">
+        <div class="sidebar-content">
+            <div class="scroll-container">
+                <div class="card column">
+                    <div class="title">TUILES</div>
+                    <div class="content grid">
+                        @for (tile of terrainTiles; track tile.type) { @if (tile.type !== defaultMapTerrainType) {
+                        <app-editor-tool-button
+                            [tile]="tile"
+                            [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
+                            [remainingCount]="undefined"
+                            (toolClicked)="setActiveTerrainTool(tile.type)"
+                        />
+                        }}
+                    </div>
+                </div>
+                <div class="card column">
+                    <div class="title">OBJETS</div>
+                    <div class="content grid">
+                        @for (tile of objectTiles; track tile.type) {
+                        <app-editor-tool-button
+                            [tile]="tile"
+                            [isActive]="isObjectToolActive(tile.type)?.() ?? false"
+                            [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
+                            (toolClicked)="setActiveObjectTool(tile.type)"
+                        />
+                        }
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

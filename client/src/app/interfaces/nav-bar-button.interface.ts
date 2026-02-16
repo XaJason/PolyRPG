@@ -1,5 +1,5 @@
 export interface NavBarButton {
     icon: string;
-    label: string;
+    label?: string;
     action: () => void;
 }
