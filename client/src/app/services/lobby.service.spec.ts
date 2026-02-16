@@ -13,9 +13,13 @@
  * 3. clearLobby() – clearing current lobby
  * 4. isInLobby() – state derived from current lobby
  * 5. getCurrentLobby() – exposing current lobby
+<<<<<<< HEAD
  * 6. getCurrentGameId() – convenience for current lobby id
  * 7. updateLobby() – updating lobby from server push
  * 8. currentLobby$ – observable emission on set/clear
+=======
+ * 6. currentLobby$ – observable emission on set/clear
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
  *
  * Mocking approach:
  * - No external service dependencies; LobbyService is tested in isolation.
@@ -29,14 +33,29 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+<<<<<<< HEAD
 import { GameTestHelper } from '@common/game.test-helper';
+=======
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
 import { GameInfo } from '@common/interface/game.interface';
 import { LobbyService } from './lobby.service';
 
 describe('LobbyService', () => {
     let service: LobbyService;
 
+<<<<<<< HEAD
     const mockGameInfo: GameInfo = GameTestHelper.mockGameInfo;
+=======
+    const mockGameInfo: GameInfo = {
+        id: 'lobby-123',
+        isStarted: false,
+        players: [],
+        maxPlayers: 6,
+        minPlayers: 2,
+        gameMap: GameMapTestHelper.mockGameMap,
+    };
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -55,6 +74,7 @@ describe('LobbyService', () => {
             expect(service.isInLobby()).toBeFalse();
         });
 
+<<<<<<< HEAD
         it('should have null lobby by default', () => {
             expect(service.getLobby()).toBeNull();
         });
@@ -91,6 +111,44 @@ describe('LobbyService', () => {
             service.reset();
 
             expect(service.getLobby()).toBeNull();
+=======
+        it('should have null current lobby by default', () => {
+            expect(service.getCurrentLobby()).toBeNull();
+        });
+    });
+
+    describe('initialize()', () => {
+        it('should set current lobby when initialized with GameInfo', () => {
+            service.initialize(mockGameInfo);
+
+            expect(service.isInLobby()).toBeTrue();
+            expect(service.getCurrentLobby()).toEqual(mockGameInfo);
+        });
+
+        it('should overwrite existing lobby when initialize is called again', () => {
+            const otherLobby: GameInfo = { ...mockGameInfo, id: 'lobby-456' };
+            service.initialize(mockGameInfo);
+            service.initialize(otherLobby);
+
+            expect(service.getCurrentLobby()).toEqual(otherLobby);
+        });
+    });
+
+    describe('clearLobby()', () => {
+        it('should clear current lobby', () => {
+            service.initialize(mockGameInfo);
+            service.clearLobby();
+
+            expect(service.isInLobby()).toBeFalse();
+            expect(service.getCurrentLobby()).toBeNull();
+        });
+
+        it('should be idempotent when lobby is already empty', () => {
+            service.clearLobby();
+            service.clearLobby();
+
+            expect(service.getCurrentLobby()).toBeNull();
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
         });
     });
 
@@ -100,6 +158,7 @@ describe('LobbyService', () => {
         });
 
         it('should return true when lobby is set', () => {
+<<<<<<< HEAD
             service.setLobby(mockGameInfo);
             expect(service.isInLobby()).toBeTrue();
         });
@@ -107,10 +166,20 @@ describe('LobbyService', () => {
         it('should return false after reset', () => {
             service.setLobby(mockGameInfo);
             service.reset();
+=======
+            service.initialize(mockGameInfo);
+            expect(service.isInLobby()).toBeTrue();
+        });
+
+        it('should return false after clearLobby', () => {
+            service.initialize(mockGameInfo);
+            service.clearLobby();
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
             expect(service.isInLobby()).toBeFalse();
         });
     });
 
+<<<<<<< HEAD
     describe('getLobby()', () => {
         it('should return null when no lobby', () => {
             expect(service.getLobby()).toBeNull();
@@ -163,23 +232,52 @@ describe('LobbyService', () => {
     describe('lobby$', () => {
         it('should emit null initially', (done) => {
             service.lobby$.subscribe((lobby: GameInfo | null) => {
+=======
+    describe('getCurrentLobby()', () => {
+        it('should return null when no lobby', () => {
+            expect(service.getCurrentLobby()).toBeNull();
+        });
+
+        it('should return the same reference as passed to initialize', () => {
+            service.initialize(mockGameInfo);
+            expect(service.getCurrentLobby()).toBe(mockGameInfo);
+        });
+    });
+
+    describe('currentLobby$', () => {
+        it('should emit null initially', (done) => {
+            service.currentLobby$.subscribe((lobby) => {
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
                 expect(lobby).toBeNull();
                 done();
             });
         });
 
+<<<<<<< HEAD
         it('should emit lobby after setLobby', (done) => {
             service.setLobby(mockGameInfo);
             service.lobby$.subscribe((lobby: GameInfo | null) => {
+=======
+        it('should emit lobby after initialize', (done) => {
+            service.initialize(mockGameInfo);
+            service.currentLobby$.subscribe((lobby) => {
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
                 expect(lobby).toEqual(mockGameInfo);
                 done();
             });
         });
 
+<<<<<<< HEAD
         it('should emit null after reset', (done) => {
             service.setLobby(mockGameInfo);
             service.reset();
             service.lobby$.subscribe((lobby: GameInfo | null) => {
+=======
+        it('should emit null after clearLobby', (done) => {
+            service.initialize(mockGameInfo);
+            service.clearLobby();
+            service.currentLobby$.subscribe((lobby) => {
+>>>>>>> 0c6b2f9 (feat(frontend): unit tests for lobby service)
                 expect(lobby).toBeNull();
                 done();
             });
