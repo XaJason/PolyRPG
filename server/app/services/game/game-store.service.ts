@@ -9,9 +9,14 @@ import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { plainToInstance } from 'class-transformer';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { PlayerService } from '@app/services/player/player.service';
+import { validate } from 'class-validator';
+import { ErrorSchema } from '@app/model/schema/error.schema';
+import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 
 @Injectable()
 export class GameStoreService {
+    static readonly gameNotFoundMessage = "Le jeu spécifié n'existe pas";
+
     private games: Map<string, Game> = new Map();
 
     constructor(
@@ -51,33 +56,48 @@ export class GameStoreService {
         return gameId;
     }
 
-    deleteGame(gameId: string): void {
-        this.games.delete(gameId);
+    async deleteGame(gameId: string): Promise<boolean> {
+        return this.games.delete(gameId);
     }
 
-    getAllGames(): GameInfoDto[] {
+    async getAllGames(): Promise<GameInfoDto[]> {
         return plainToInstance(GameInfoDto, Array.from(this.games.values()), { excludeExtraneousValues: true });
     }
 
-    getGame(gameId: string): GameDto | null {
+    async getGame(gameId: string): Promise<GameDto> {
         const game = this.games.get(gameId);
         if (!game) {
-            return null;
+            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
         }
 
         return plainToInstance(GameDto, game, { excludeExtraneousValues: true });
     }
 
-    getGameInfo(gameId: string): GameInfoDto | null {
+    async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = this.getGame(gameId);
         if (!game) {
-            return null;
+            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
         }
 
         return plainToInstance(GameInfoDto, game, { excludeExtraneousValues: true });
     }
 
-    updateGame(game: Game): void {
-        this.games.set(game.id, game);
+    async updateGame(game: UpdateGameDto): Promise<void> {
+        game = plainToInstance(UpdateGameDto, game, { excludeExtraneousValues: true });
+        const dtoErrors = await validate(game);
+        if (dtoErrors.length > 0)
+            return Promise.reject({
+                type: ErrorType.Validation,
+                message: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')).join('; '),
+            } as ErrorSchema);
+
+        const existingGame = await this.getGame(game.id);
+        if (!existingGame) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage });
+        }
+
+        const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
+        const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
+        this.games.set(game.id, updatedGame);
     }
 }

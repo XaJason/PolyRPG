@@ -22,7 +22,8 @@
             "database",
             "dto",
             "swagger",
-            "frontend"
+            "frontend",
+            "backend-service"
         ],
         "typescript.tsdk": "server/node_modules/typescript/lib"
     },
