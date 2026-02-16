@@ -1,0 +1,20 @@
+import { GameMap } from '@common/interface/game-map.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { Tile } from '@common/interface/tile.interface';
+import { Coordinate } from '@common/interface/coordinate.interface';
+
+export function getStartingPositions(map: GameMap) {
+    let startingPositions: Coordinate[];
+    const tiles: Tile[][] = map.tiles;
+    for (let i = 0; i < tiles.length; i++) {
+        for (let j = 0; j < tiles[i].length; j++) {
+            if (tiles[i][j].object && tiles[i][j].object.type === MapObjectType.StartPoint) {
+                startingPositions.push({
+                    x: i,
+                    y: j,
+                });
+            }
+        }
+    }
+    return startingPositions;
+}
