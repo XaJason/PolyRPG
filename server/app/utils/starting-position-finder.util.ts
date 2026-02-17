@@ -4,7 +4,7 @@ import { Tile } from '@common/interface/tile.interface';
 import { Coordinate } from '@common/interface/coordinate.interface';
 
 export function getStartingPositions(map: GameMap) {
-    let startingPositions: Coordinate[];
+    const startingPositions: Coordinate[] = [];
     const tiles: Tile[][] = map.tiles;
     for (let i = 0; i < tiles.length; i++) {
         for (let j = 0; j < tiles[i].length; j++) {
