@@ -42,7 +42,7 @@ describe('PlayerService', () => {
 
     describe('generatePlayerId', () => {
         it('should generate a valid UUID', () => {
-            const playerId = service.generatePlayerId();
+            const playerId = service['generatePlayerId']();
             expect(isUUID(playerId)).toBe(true);
         });
     });

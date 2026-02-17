@@ -5,7 +5,6 @@
  * EDGE CASES:
  * - Handling of all controller methods
  * - Valid and invalid inputs
- * - Service layer exceptions
  */
 
 import { Test, TestingModule } from '@nestjs/testing';
@@ -42,7 +41,7 @@ describe('GameController', () => {
         it('should create a new game', async () => {
             const id = 'id';
             gameStoreService.createGame.resolves(id);
-            const result = await controller.createGame(GameTestHelper.mockPlayerInfo, 'game-map-id');
+            const result = await controller.createGame({ playerInfo: GameTestHelper.mockPlayerInfo, gameMapId: 'game-map-id' });
             expect(result).toBe(id);
             expect(gameStoreService.createGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-map-id')).toBe(true);
         });
@@ -77,9 +76,8 @@ describe('GameController', () => {
 
     describe('deleteGame', () => {
         it('should delete game by id', async () => {
-            gameStoreService.deleteGame.resolves(true);
-            const result = await controller.deleteGame('game-id');
-            expect(result).toBe(true);
+            gameStoreService.deleteGame.resolves();
+            await controller.deleteGame('game-id');
             expect(gameStoreService.deleteGame.calledOnceWithExactly('game-id')).toBe(true);
         });
     });

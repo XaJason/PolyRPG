@@ -11,7 +11,7 @@ import { randomUUID } from 'crypto';
 
 @Injectable()
 export class PlayerService {
-    generatePlayerId(): string {
+    private generatePlayerId(): string {
         return randomUUID();
     }
 
@@ -21,7 +21,7 @@ export class PlayerService {
         if (dtoErrors.length > 0) {
             return Promise.reject({
                 type: ErrorType.Validation,
-                message: `Invalid player info: ${dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')).join('; ')}`,
+                message: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')).join('; '),
             });
         }
 

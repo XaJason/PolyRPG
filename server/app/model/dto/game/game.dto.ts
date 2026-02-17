@@ -1,7 +1,7 @@
 import { Game } from '@common/interface/game.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsUUID, Min, ValidateBy, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsInt, IsUUID, ValidateBy } from 'class-validator';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 
 export class GameDto extends GameInfoDto implements Game {
@@ -12,7 +12,6 @@ export class GameDto extends GameInfoDto implements Game {
 
     @ApiProperty()
     @IsInt({ message: "L'index du joueur actif doit être un entier." })
-    @Min(0, { message: "L'index du joueur actif doit être un entier positif." })
     @ValidateBy({
         name: 'activePlayerIndexValid',
         validator: {
@@ -38,7 +37,6 @@ export class GameDto extends GameInfoDto implements Game {
             defaultMessage: () => `L'ordre des joueurs doit être un tableau de la même longueur que le nombre de joueurs dans la partie.`,
         },
     })
-    @ValidateNested({ each: true })
     @IsUUID(undefined, { each: true, message: "Chaque identifiant de joueur dans l'ordre des joueurs doit être un UUID valide." })
     @Expose()
     turnOrder: string[];

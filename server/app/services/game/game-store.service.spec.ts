@@ -78,7 +78,7 @@ describe('GameStoreService', () => {
 
     describe('generateGameId', () => {
         it('should generate a valid UUID', () => {
-            const gameId = service.generateGameId();
+            const gameId = service['generateGameId']();
             expect(isUUID(gameId)).toBe(true);
         });
     });
@@ -167,14 +167,15 @@ describe('GameStoreService', () => {
             addGameToService(GameTestHelper.mockGame as Game);
             const gameId = GameTestHelper.mockGame.id;
 
-            const result = await service.deleteGame(gameId);
-            expect(result).toBe(true);
+            await service.deleteGame(gameId);
             expect(getGameFromService(gameId)).toBeNull();
         });
 
-        it('should return false when trying to delete a non-existent game', async () => {
-            const result = await service.deleteGame('non-existent');
-            expect(result).toBe(false);
+        it('should reject when trying to delete a non-existent game', async () => {
+            await expect(service.deleteGame('non-existent')).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GameStoreService.gameNotFoundMessage,
+            });
         });
     });
 
@@ -295,7 +296,7 @@ describe('GameStoreService', () => {
             const game = GameTestHelper.mockGame as Game;
             addGameToService(game);
 
-            const invalidGameDto: Partial<GameDto> = {
+            const invalidGameDto: Partial<UpdateGameDto> = {
                 id: game.id,
                 players: [],
                 currentPlayerIndex: -1, // Invalid value

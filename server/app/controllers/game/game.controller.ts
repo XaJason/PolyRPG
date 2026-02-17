@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
     ApiCreatedResponse,
@@ -10,8 +10,8 @@ import {
 } from '@nestjs/swagger';
 import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
 import { GameStoreService } from '@app/services/game/game-store.service';
-import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { CreateGameRequest } from '@common/interface/game.interface';
 
 @ApiTags('Game')
 @Controller('game')
@@ -30,8 +30,8 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    async createGame(@Body() playerInfo: PlayerInfoDto, @Query('gameMapId') gameMapId: string): Promise<string> {
-        return await this.gameStore.createGame(playerInfo, gameMapId);
+    async createGame(@Body() newGame: CreateGameRequest): Promise<string> {
+        return this.gameStore.createGame(newGame.playerInfo, newGame.gameMapId);
     }
 
     @ApiOkResponse({
@@ -49,7 +49,7 @@ export class GameController {
     @HttpCode(HttpStatus.OK)
     @Get('/')
     async getAllGames(): Promise<GameInfoDto[]> {
-        return await this.gameStore.getAllGames();
+        return this.gameStore.getAllGames();
     }
 
     @ApiOkResponse({
@@ -65,7 +65,7 @@ export class GameController {
     @HttpCode(HttpStatus.OK)
     @Get('/:id')
     async getGameById(@Param('id') id: string): Promise<GameInfoDto> {
-        return await this.gameStore.getGameInfo(id);
+        return this.gameStore.getGameInfo(id);
     }
 
     @ApiOkResponse({
@@ -80,7 +80,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
-    async deleteGame(@Param('id') id: string): Promise<boolean> {
-        return await this.gameStore.deleteGame(id);
+    async deleteGame(@Param('id') id: string): Promise<void> {
+        return this.gameStore.deleteGame(id);
     }
 }

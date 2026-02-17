@@ -24,7 +24,7 @@ export class GameStoreService {
         private readonly playerService: PlayerService,
     ) {}
 
-    generateGameId(): string {
+    private generateGameId(): string {
         return randomUUID();
     }
 
@@ -33,12 +33,12 @@ export class GameStoreService {
         const gameMap = await this.gameMapService.getGameMap(gameMapId);
 
         if (!gameMap) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage });
+            return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
         }
 
         const player = await this.playerService.createPlayer(host, true);
 
-        gameMap.previewImage = null; // Remove preview image to save memory
+        const cleanMap = { ...gameMap, previewImage: null as null };
 
         const game: Game = {
             id: gameId,
@@ -46,7 +46,7 @@ export class GameStoreService {
             players: [player],
             maxPlayers: MAP_SIZES_INFOS[gameMap.mapSize].maxPlayers,
             minPlayers: MAP_SIZES_INFOS[gameMap.mapSize].minPlayers,
-            gameMap,
+            gameMap: cleanMap,
             debugMode: false,
             currentPlayerIndex: 0,
             turnOrder: [],
@@ -56,8 +56,12 @@ export class GameStoreService {
         return gameId;
     }
 
-    async deleteGame(gameId: string): Promise<boolean> {
-        return this.games.delete(gameId);
+    async deleteGame(gameId: string): Promise<void> {
+        const res = this.games.delete(gameId);
+
+        if (res) return Promise.resolve();
+
+        return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
@@ -74,10 +78,7 @@ export class GameStoreService {
     }
 
     async getGameInfo(gameId: string): Promise<GameInfoDto> {
-        const game = this.getGame(gameId);
-        if (!game) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
-        }
+        const game = await this.getGame(gameId);
 
         return plainToInstance(GameInfoDto, game, { excludeExtraneousValues: true });
     }
@@ -92,9 +93,6 @@ export class GameStoreService {
             } as ErrorSchema);
 
         const existingGame = await this.getGame(game.id);
-        if (!existingGame) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage });
-        }
 
         const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
