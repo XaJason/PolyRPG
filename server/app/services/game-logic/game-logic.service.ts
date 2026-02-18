@@ -14,13 +14,13 @@ interface PathQueueNode {
 @Injectable()
 export class GameLogicService {
     private game: Game;
-
     private players: Player[];
     private startingPositions: Map<string, Coordinate>;
 
     constructor(gameToManage: Game) {
         this.game = gameToManage;
         this.players = gameToManage.players;
+        this.startingPositions = new Map();
     }
 
     private startGame() {
@@ -55,6 +55,7 @@ export class GameLogicService {
                 player.state.position = newPos;
                 return true;
             }
+            return false;
         } else {
             return false;
         }
@@ -85,8 +86,7 @@ export class GameLogicService {
             // Ignore the current tile in the queue if we already have a lower cost to get to that tile
             if (cost > costMap[position.x][position.y]) continue;
 
-            // De-comment line if we want to prevent no-movement during a turn
-            // if (!(position.x === start.x && position.y === start.y)) reachableTiles.push({ ...position });
+            if (!(position.x === start.x && position.y === start.y)) reachableTiles.push({ ...position });
 
             // Check up down left right
             for (const direction of Object.values(MOVEMENTS)) {
