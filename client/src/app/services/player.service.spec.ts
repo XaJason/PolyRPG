@@ -145,6 +145,20 @@ describe('PlayerService', () => {
         });
 
         /**
+         * Test: Observable emits after reset
+         * Reason: Subscribers to player$ must receive null when reset() is called.
+         */
+        it('should emit null via observable after reset', () => {
+            const emissions: (Player | null)[] = [];
+            service.player$.subscribe((player) => emissions.push(player));
+            service.setPlayer(mockPlayer);
+            service.reset();
+            const EXPECTED_EMISSION_COUNT = 3; // initial null, then player, then null
+            expect(emissions.length).toBe(EXPECTED_EMISSION_COUNT);
+            expect(emissions[2]).toBeNull();
+        });
+
+        /**
          * EDGE CASE: Reset when already null
          * Reason: Calling reset when no player exists should not throw.
          */
