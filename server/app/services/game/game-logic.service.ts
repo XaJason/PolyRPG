@@ -1,7 +1,6 @@
 import { getStartingPositions } from '@app/utils/starting-position-finder.util';
 import { MOVEMENTS, RANDOM_PLAYER_SORTING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
-import { TileCost } from '@common/enum/tile-cost.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -103,7 +102,8 @@ export class GameLogicService {
                         occupyingPlayer.state.position?.y === neighbor.y,
                 );
 
-                if (terrainCost === TileCost.Wall || isOccupied) continue;
+                // terrainCost === -1 if wall
+                if (terrainCost === -1 || isOccupied) continue;
 
                 const newCost = cost + terrainCost;
                 if (newCost <= remainingMoves && newCost < costMap[neighbor.x][neighbor.y]) {
