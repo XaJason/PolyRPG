@@ -1,13 +1,21 @@
+import { getStartingPositions } from '@app/utils/starting-position-finder.util';
+import { MOVEMENTS, RANDOM_PLAYER_SORTING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
+import { Direction } from '@common/enum/direction.enum';
+import { TileCost } from '@common/enum/tile-cost.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { Coordinate } from '@common/interface/coordinate.interface';
 import { Injectable } from '@nestjs/common';
-import { getStartingPositions } from '@app/utils/starting-position-finder.util';
-import { RANDOM_PLAYER_SORTING_FACTOR } from '@common/constants';
+
+interface PathQueueNode {
+    cost: number;
+    position: Coordinate;
+}
 
 @Injectable()
 export class GameLogicService {
     private game: Game;
+
     private players: Player[];
     private startingPositions: Map<string, Coordinate>;
 
@@ -16,13 +24,12 @@ export class GameLogicService {
         this.players = gameToManage.players;
     }
 
-    private initializeGame() {
+    private startGame() {
         this.assignStartingPositions();
         this.initializeTurnOrder();
     }
 
     private initializeTurnOrder(): void {
-        // AI use declaration : sort based on speed
         const sortedTurnOrder = [...this.players].sort((a, b) => {
             const speedDiff = b.stats.speed - a.stats.speed;
             return speedDiff !== 0 ? speedDiff : Math.random() - RANDOM_PLAYER_SORTING_FACTOR;
@@ -39,5 +46,72 @@ export class GameLogicService {
         for (let i = 0; i < this.players.length; i++) {
             this.startingPositions.set(this.players[i].id, shuffledPositions[i]);
         }
+    }
+
+    playerMove(player: Player, direction: Direction): boolean {
+        if (player.state.remainingMoves) {
+            const movement = MOVEMENTS[direction];
+            const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
+            if (this.computeReachableTiles(player).includes(newPos)) {
+                player.state.position = newPos;
+                return true;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    // AI use declaration, implement Dijkstra's algorithm with a cost map to find the list
+    // of reachable tiles during a player's turn
+    private computeReachableTiles(player: Player): Coordinate[] {
+        const start = player.state.position;
+        const remainingMoves = player.state.remainingMoves;
+        const tiles = this.game.gameMap.tiles;
+        const rows = tiles.length;
+        const cols = tiles[0].length;
+
+        // Just like we would with a graph, initialize the cost map with infinity everywhere except start
+        const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
+        costMap[start.x][start.y] = 0;
+
+        const queue: PathQueueNode[] = [{ cost: 0, position: start }];
+        const reachableTiles: Coordinate[] = [];
+
+        while (queue.length > 0) {
+            queue.sort((a, b) => a.cost - b.cost);
+            const node = queue.shift();
+            if (!node) break;
+            const { cost, position } = node;
+
+            // Ignore the current tile in the queue if we already have a lower cost to get to that tile
+            if (cost > costMap[position.x][position.y]) continue;
+
+            // De-comment line if we want to prevent no-movement during a turn
+            // if (!(position.x === start.x && position.y === start.y)) reachableTiles.push({ ...position });
+
+            // Check up down left right
+            for (const direction of Object.values(MOVEMENTS)) {
+                const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
+
+                if (neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols) continue;
+
+                const terrainCost = TILE_MOVEMENT_COST[tiles[neighbor.x][neighbor.y].terrainType];
+                const isOccupied = this.players.some(
+                    (occupyingPlayer) =>
+                        occupyingPlayer.id !== player.id &&
+                        occupyingPlayer.state.position?.x === neighbor.x &&
+                        occupyingPlayer.state.position?.y === neighbor.y,
+                );
+
+                if (terrainCost === TileCost.Wall || isOccupied) continue;
+
+                const newCost = cost + terrainCost;
+                if (newCost <= remainingMoves && newCost < costMap[neighbor.x][neighbor.y]) {
+                    costMap[neighbor.x][neighbor.y] = newCost;
+                    queue.push({ cost: newCost, position: neighbor });
+                }
+            }
+        }
+        return reachableTiles;
     }
 }

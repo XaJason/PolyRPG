@@ -1,4 +1,7 @@
+import { Direction } from './enum/direction.enum';
 import { MapTerrainType } from './enum/map-terrain-type.enum';
+import { TileCost } from './enum/tile-cost.enum';
+import { Coordinate } from './interface/coordinate.interface';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
@@ -45,4 +48,18 @@ export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
     resolution: 512,
     type: 'image/jpeg',
     quality: 0.67,
+};
+
+export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
+    [MapTerrainType.Ground]: TileCost.Ground,
+    [MapTerrainType.Ice]:    TileCost.Ice,
+    [MapTerrainType.Water]:  TileCost.Water,
+    [MapTerrainType.Wall]:   TileCost.Wall,
+};
+
+export const MOVEMENTS: Record<Direction, Coordinate> = {
+    [Direction.Left]: { x: -1, y: 0 },
+    [Direction.Right]: { x: 1,  y: 0 },
+    [Direction.Down]: { x: 0,  y: -1 },
+    [Direction.Up]: { x: 0,  y: 1 },
 };
