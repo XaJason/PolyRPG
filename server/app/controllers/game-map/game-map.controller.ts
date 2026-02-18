@@ -119,7 +119,7 @@ export class GameMapController {
     }
 
     @ApiOkResponse({
-        description: 'Set delete a game map by id',
+        description: 'Set visibility of a game map by id',
     })
     @ApiBadRequestResponse({
         description: 'Return BAD_REQUEST http status if id or new visibility data is invalid',

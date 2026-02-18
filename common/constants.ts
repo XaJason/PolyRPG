@@ -9,6 +9,8 @@ export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 
+export const PLAYER_ACTIONS_PER_TURN = 1;
+
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
 
 export const MAX_FLAGS_PER_MAP = 1;
