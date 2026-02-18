@@ -9,9 +9,9 @@
  *
  * Elements tested:
  * 1. Service creation
- * 2. Storing player info via setPlayerInfo
- * 3. Reading player info via getPlayerInfo and the observable
- * 4. Resetting player info
+ * 2. Storing player via setPlayer
+ * 3. Reading player via getPlayer and the observable
+ * 4. Resetting player
  *
  * Mocking approach:
  * - No external dependencies; the service is self-contained (BehaviorSubject-based state)
@@ -25,7 +25,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player.service';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { PlayerInfo } from '@common/interface/player.interface';
+import { Player } from '@common/interface/player.interface';
 
 const MOCK_AVATAR_INDEX = 3;
 const UPDATED_AVATAR_INDEX = 7;
@@ -37,7 +37,7 @@ const MOCK_DEFENSE = 4;
 describe('PlayerService', () => {
     let service: PlayerService;
 
-    const mockPlayerInfo: PlayerInfo = {
+    const mockPlayer: Player = {
         id: '',
         avatarIndex: MOCK_AVATAR_INDEX,
         name: 'TestPlayer',
@@ -48,6 +48,13 @@ describe('PlayerService', () => {
             defense: MOCK_DEFENSE,
             style: GameStyle.Offensive,
         },
+        state: {
+            remainingHealth: MOCK_HEALTH,
+            remainingMoves: 0,
+            remainingActions: 0,
+            numberOfBattlesWon: 0,
+        },
+        isHost: false,
     };
 
     beforeEach(() => {
@@ -63,63 +70,63 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('getPlayerInfo()', () => {
+    describe('getPlayer()', () => {
         /**
          * EDGE CASE: Initial state
          * Reason: Before any player is set, the service should return null.
          */
-        it('should return null initially when no player info has been set', () => {
-            expect(service.getPlayerInfo()).toBeNull();
+        it('should return null initially when no player has been set', () => {
+            expect(service.getPlayer()).toBeNull();
         });
     });
 
-    describe('setPlayerInfo()', () => {
+    describe('setPlayer()', () => {
         /**
-         * Test: Store player info
-         * Reason: Verifies the service correctly stores the player info
-         * and makes it retrievable via getPlayerInfo.
+         * Test: Store player
+         * Reason: Verifies the service correctly stores the player
+         * and makes it retrievable via getPlayer.
          */
-        it('should store player info and make it retrievable', () => {
-            service.setPlayerInfo(mockPlayerInfo);
-            expect(service.getPlayerInfo()).toEqual(mockPlayerInfo);
+        it('should store player and make it retrievable', () => {
+            service.setPlayer(mockPlayer);
+            expect(service.getPlayer()).toEqual(mockPlayer);
         });
 
         /**
-         * EDGE CASE: Overwriting existing player info
+         * EDGE CASE: Overwriting existing player
          * Reason: A player could re-enter the creation page and submit new info;
          * the service must replace the previous data entirely.
          */
-        it('should overwrite previous player info with new data', () => {
-            service.setPlayerInfo(mockPlayerInfo);
+        it('should overwrite previous player with new data', () => {
+            service.setPlayer(mockPlayer);
 
-            const updatedInfo: PlayerInfo = {
-                ...mockPlayerInfo,
+            const updatedPlayer: Player = {
+                ...mockPlayer,
                 name: 'UpdatedPlayer',
                 avatarIndex: UPDATED_AVATAR_INDEX,
             };
-            service.setPlayerInfo(updatedInfo);
+            service.setPlayer(updatedPlayer);
 
-            expect(service.getPlayerInfo()).toEqual(updatedInfo);
+            expect(service.getPlayer()).toEqual(updatedPlayer);
         });
     });
 
-    describe('playerInfo$ (observable)', () => {
+    describe('player$ (observable)', () => {
         /**
          * Test: Observable exposure
          * Reason: Components consuming the service should be able to reactively
-         * read the player info through the observable.
+         * read the player through the observable.
          */
-        it('should expose player info as an observable', (done) => {
-            service.setPlayerInfo(mockPlayerInfo);
-            service.playerInfo$.subscribe((info) => {
-                expect(info).toEqual(mockPlayerInfo);
+        it('should expose player as an observable', (done) => {
+            service.setPlayer(mockPlayer);
+            service.player$.subscribe((player) => {
+                expect(player).toEqual(mockPlayer);
                 done();
             });
         });
 
-        it('should emit null from the observable when no player info has been set', (done) => {
-            service.playerInfo$.subscribe((info) => {
-                expect(info).toBeNull();
+        it('should emit null from the observable when no player has been set', (done) => {
+            service.player$.subscribe((player) => {
+                expect(player).toBeNull();
                 done();
             });
         });
@@ -127,23 +134,23 @@ describe('PlayerService', () => {
 
     describe('reset()', () => {
         /**
-         * Test: Reset player info
+         * Test: Reset player
          * Reason: When the player leaves a game or returns to the main menu,
-         * the stored info should be cleared.
+         * the stored player should be cleared.
          */
-        it('should reset player info to null', () => {
-            service.setPlayerInfo(mockPlayerInfo);
+        it('should reset player to null', () => {
+            service.setPlayer(mockPlayer);
             service.reset();
-            expect(service.getPlayerInfo()).toBeNull();
+            expect(service.getPlayer()).toBeNull();
         });
 
         /**
          * EDGE CASE: Reset when already null
-         * Reason: Calling reset when no player info exists should not throw.
+         * Reason: Calling reset when no player exists should not throw.
          */
-        it('should not throw when resetting with no existing player info', () => {
+        it('should not throw when resetting with no existing player', () => {
             expect(() => service.reset()).not.toThrow();
-            expect(service.getPlayerInfo()).toBeNull();
+            expect(service.getPlayer()).toBeNull();
         });
     });
 });

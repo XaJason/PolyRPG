@@ -1,26 +1,26 @@
 import { Injectable } from '@angular/core';
-import { PlayerInfo } from '@common/interface/player.interface';
+import { Player } from '@common/interface/player.interface';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PlayerService {
-    private playerInfo: PlayerInfo | null = null;
-    private playerInfoSubject: BehaviorSubject<PlayerInfo | null> = new BehaviorSubject<PlayerInfo | null>(this.playerInfo);
-    readonly playerInfo$: Observable<PlayerInfo | null> = this.playerInfoSubject.asObservable();
+    private player: Player | null = null;
+    private playerSubject: BehaviorSubject<Player | null> = new BehaviorSubject<Player | null>(this.player);
+    readonly player$: Observable<Player | null> = this.playerSubject.asObservable();
 
-    setPlayerInfo(info: PlayerInfo): void {
-        this.playerInfo = info;
-        this.playerInfoSubject.next(this.playerInfo);
+    setPlayer(player: Player): void {
+        this.player = player;
+        this.playerSubject.next(this.player);
     }
 
-    getPlayerInfo(): PlayerInfo | null {
-        return this.playerInfo;
+    getPlayer(): Player | null {
+        return this.player;
     }
 
     reset(): void {
-        this.playerInfo = null;
-        this.playerInfoSubject.next(this.playerInfo);
+        this.player = null;
+        this.playerSubject.next(this.player);
     }
 }
