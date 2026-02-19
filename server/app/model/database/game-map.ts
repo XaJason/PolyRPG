@@ -5,11 +5,15 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
+import { FullGameMap } from '@app/model/schema/full-game-map.schema';
 
 export type GameMapDocument = GameMap & Document;
 
 @Schema()
-export class GameMap {
+export class GameMap implements FullGameMap {
+    @ApiProperty()
+    readonly id: string;
+
     @ApiProperty()
     @Prop({ required: true, unique: true })
     name: string;
@@ -38,8 +42,8 @@ export class GameMap {
     tiles: Tile[][];
 
     @ApiProperty()
-    @Prop({ required: false })
-    previewImage?: string;
+    @Prop({ required: true })
+    previewImage: string;
 
     @ApiProperty()
     _id?: Types.ObjectId;
