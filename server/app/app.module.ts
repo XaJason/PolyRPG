@@ -12,6 +12,7 @@ import { GameMapValidationService } from './services/game-map/game-map-validatio
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameStoreService } from './services/game/game-store.service';
 import { PlayerService } from './services/player/player.service';
+import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
 
