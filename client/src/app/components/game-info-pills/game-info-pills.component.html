@@ -6,7 +6,14 @@
     <mat-icon>sports_esports</mat-icon>
     <span>{{ gameTypeDisplay }}</span>
 </div>
+@if (isJoinGame()) {
+<div class="info-pill">
+    <mat-icon>person</mat-icon>
+    <span>{{ playerCount() }} / {{ playerLimit() }}</span>
+</div>
+} @else {
 <div class="info-pill">
     <mat-icon>calendar_today</mat-icon>
     <span>{{ game().lastModified | date: 'mediumDate' }}</span>
 </div>
+}

@@ -7,7 +7,10 @@
         [isHovered]="hoveredGame === game.id"
         (hover)="onGameHover($event)"
         (leave)="onGameLeave()"
-        (select)="createGame()"
+        (select)="joinGame(game.id)"
+        [isJoinGame]="true"
+        [playerCount]="game.players.length"
+        [playerLimit]="game.maxPlayers"
     />
     } @empty {
     <app-no-games />

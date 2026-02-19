@@ -13,7 +13,12 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 export class GameInfoPillsComponent {
     readonly game = input.required<GameMapInfo>();
 
+    playerCount = input<number>(0);
+    readonly playerLimit = input<number>(0);
+
     protected gameType = GameType;
+
+    readonly isJoinGame = input<boolean>(false);
 
     protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {

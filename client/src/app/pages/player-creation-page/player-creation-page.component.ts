@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
@@ -29,6 +30,7 @@ const MAX_RANDOM_NAME_NUMBER = 999;
     styleUrl: './player-creation-page.component.scss',
 })
 export class PlayerCreationPageComponent implements OnInit {
+    private readonly route = inject(ActivatedRoute);
     private navigationService = inject(NavigationService);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
@@ -36,6 +38,10 @@ export class PlayerCreationPageComponent implements OnInit {
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
     protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
+
+    protected readonly gameId: string | null = this.route.snapshot.queryParamMap.get('gameId');
+
+    protected readonly isJoiner: boolean = this.gameId !== null;
 
     protected readonly navbarButtons: NavBarButton[] = [
         {

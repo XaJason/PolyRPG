@@ -10,13 +10,13 @@
                 <div class="game-details">
                     <p>{{ game().description }}</p>
                 </div>
-                <app-game-info-pills [game]="game()" />
+                <app-game-info-pills [game]="game()" [playerCount]="playerCount()" [playerLimit]="playerLimit()" [isJoinGame]="isJoinGame()" />
             </div>
         </div>
         } @else {
         <div class="create-game-overlay">
-            <mat-icon class="create-icon">add_circle</mat-icon>
-            <span class="create-text">Créer une partie</span>
+            <mat-icon class="create-icon">{{ overlayIcon() }}</mat-icon>
+            <span class="create-text">{{ overlayText() }}</span>
         </div>
         }
     </div>
