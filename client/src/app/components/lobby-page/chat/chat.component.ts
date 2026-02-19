@@ -1,13 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-
-interface ChatMessage {
-    user: string;
-    text: string;
-    time: string;
-    isMe: boolean;
-}
+import { SocketService } from '@app/services/socket.service';
 
 @Component({
     selector: 'app-chat',
@@ -15,23 +9,29 @@ interface ChatMessage {
     styleUrls: ['./chat.component.scss'],
     imports: [FormsModule, MatIconModule],
 })
-export class ChatComponent {
-    messages: ChatMessage[] = [
-        { user: 'TOI', text: '', time: '12:00:01', isMe: true },
-        { user: 'UNE AUTRE PERSONNE', text: "Message de l'autre personne", time: '12:00:02', isMe: false },
-        { user: 'TOI', text: "Ceci est mon message que j'ai envoyé", time: '12:00:03', isMe: true },
-    ];
-    newMessage: string = '';
+export class ChatComponent implements OnInit, OnDestroy {
+    private socketService = inject(SocketService);
+    @Input({ required: true }) roomId!: string;
+    newMessage = signal('');
+    readonly messages = this.socketService.messages;
+
+    ngOnInit() {
+        if (this.roomId) {
+            this.socketService.joinRoom(this.roomId);
+        }
+    }
+
+    ngOnDestroy() {
+        if (this.roomId) {
+            this.socketService.leaveRoom(this.roomId);
+        }
+    }
 
     sendMessage() {
-        if (this.newMessage.trim()) {
-            this.messages.push({
-                user: 'TOI',
-                text: this.newMessage,
-                time: new Date().toLocaleTimeString(),
-                isMe: true,
-            });
-            this.newMessage = '';
+        const text = this.newMessage().trim();
+        if (text && this.roomId) {
+            this.socketService.sendChatMessage(this.roomId, text);
+            this.newMessage.set('');
         }
     }
 }
