@@ -1,4 +1,4 @@
-import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
@@ -15,9 +15,9 @@ export class PlayerService {
         return randomUUID();
     }
 
-    async createPlayer(playerInfo: PlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
-        playerInfo = plainToInstance(PlayerInfoDto, playerInfo, { excludeExtraneousValues: true });
-        const dtoErrors = await validate(playerInfo);
+    async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
+        newPlayerInfo = plainToInstance(NewPlayerInfoDto, newPlayerInfo, { excludeExtraneousValues: true });
+        const dtoErrors = await validate(newPlayerInfo);
         if (dtoErrors.length > 0) {
             return Promise.reject({
                 type: ErrorType.Validation,
@@ -26,9 +26,9 @@ export class PlayerService {
         }
 
         const playerId = this.generatePlayerId();
-        const state = this.getBlankPlayerState(playerInfo.stats);
+        const state = this.getBlankPlayerState(newPlayerInfo.stats);
         return {
-            ...playerInfo,
+            ...newPlayerInfo,
             id: playerId,
             isHost,
             state,
