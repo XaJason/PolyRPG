@@ -5,35 +5,41 @@
 
 :host {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     gap: constants.$space-sm;
     flex-grow: 1;
     height: 100%;
+}
+
+.page-content {
+    display: flex;
+    flex-direction: row;
+    gap: constants.$space-sm;
+    flex-grow: 1;
+    min-height: 0;
 }
 
 .sidebar {
     display: flex;
     flex-direction: column;
     gap: constants.$space-sm;
-    flex: 0 0 clamp(constants.$sidebar-min-width, 25vw, constants.$sidebar-max-width);
-    height: 100%;
+    min-height: 0;
 }
-.main-content {
-    display: flex;
-    flex-grow: 1;
-    min-width: 0;
-    flex-direction: column;
-    height: 100%;
+
+#level-info-sidebar {
+    width: constants.$sidebar-min-width;
 }
 
 .grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: constants.$space-sm;
-    justify-items: stretch;
+    @media (max-height: 530px) {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: constants.$space-sm;
+        justify-items: stretch;
 
-    & > *:last-child:nth-child(odd) {
-        grid-column: 1 / span 2;
+        & > *:last-child:nth-child(odd) {
+            grid-column: 1 / span 2;
+        }
     }
 }
 
@@ -42,7 +48,7 @@
     flex-direction: column;
     gap: constants.$space-sm;
     flex-grow: 1;
-    overflow-y: auto;
+    min-height: 0;
     justify-content: space-between;
 }
 
