@@ -1,0 +1,132 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.chat-container {
+    background: colors.$card-background-color;
+    border-radius: constants.$radius-md;
+    box-shadow: 0 constants.$space-sm constants.$space-md colors.$shade-dark-30;
+    @include mixins.border(colors.$card-background-color);
+    padding: constants.$space-md;
+    width: 100%;
+    max-width: 400px;
+    min-width: 280px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.chat-title {
+    font-size: constants.$font-size-lg;
+    font-weight: 600;
+    margin: constants.$space-sm 0;
+    letter-spacing: 0.05em;
+    color: colors.$text-color;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    word-break: break-word;
+    padding: constants.$space-xs;
+    margin-bottom: constants.$space-sm;
+}
+
+.chat-message {
+    @include mixins.border(colors.$tile-background-color);
+    border-radius: constants.$radius-sm;
+    padding: constants.$space-sm constants.$space-sm constants.$space-lg constants.$space-sm;
+    background: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    position: relative;
+    font-size: constants.$font-size-sm;
+    transition: constants.$transition-default;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    flex-shrink: 0;
+}
+
+.chat-message.me {
+    background: colors.$keybind-background-color;
+    color: colors.$keybind-text-color;
+    @include mixins.border(colors.$keybind-background-color);
+}
+
+.chat-message.other {
+    background: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.chat-header {
+    font-weight: 600;
+    margin-bottom: constants.$space-xs;
+    color: colors.$text-color;
+}
+
+.chat-user {
+    font-weight: bold;
+    text-transform: uppercase;
+    color: colors.$button-selected-text-color;
+}
+
+.chat-text {
+    margin-bottom: constants.$space-xs;
+    color: colors.$text-color;
+}
+
+.chat-time {
+    position: absolute;
+    right: constants.$space-sm;
+    bottom: constants.$space-xs;
+    font-size: constants.$font-size-xs;
+    color: colors.$text-color;
+}
+
+.chat-input-row {
+    display: flex;
+    align-items: center;
+    @include mixins.border(colors.$input-background-color);
+    background: colors.$input-background-color;
+    margin-top: auto;
+    padding: constants.$space-sm;
+    box-sizing: border-box;
+    border-radius: constants.$radius-sm;
+    flex-shrink: 0;
+}
+
+.chat-input {
+    flex: 1;
+    border: none;
+    font-size: constants.$font-size-sm;
+    padding: constants.$space-xs;
+    outline: none;
+    background: transparent;
+    color: colors.$text-color;
+
+    &::placeholder {
+        color: colors.$input-placeholder-color;
+    }
+}
