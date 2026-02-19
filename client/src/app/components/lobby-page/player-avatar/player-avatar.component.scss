@@ -1,0 +1,26 @@
+@use 'colors' as *;
+
+.player-avatar-container {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+}
+
+.player-avatar-image {
+    width: 8.6rem;
+    height: 8.6rem;
+    object-fit: cover;
+}
+
+.player-avatar-name {
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: $text-color;
+    line-height: 1.2;
+}
+
+.kick-button {
+    margin-left: 0.5rem;
+}

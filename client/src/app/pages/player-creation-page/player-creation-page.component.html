@@ -66,7 +66,7 @@
     </div>
     <div class="avatar-display">
         <div class="selected-avatar-container">
-            @if (currentStats.avatarIndex) {
+            @if (currentStats.avatarIndex >= 0) {
             <img
                 [ngSrc]="'assets/avatars/face/avatar' + currentStats.avatarIndex + '.png'"
                 width="256"
