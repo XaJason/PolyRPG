@@ -66,7 +66,13 @@ export class GameMapService {
     }
 
     fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
-        for (const game of selectedGames) {
+        const selectedIds = new Set(selectedGames.map((game) => game.id));
+
+        Array.from(gamePreviews.keys())
+            .filter((gameId) => !selectedIds.has(gameId))
+            .forEach((gameId) => gamePreviews.delete(gameId));
+
+        selectedGames.forEach((game) => {
             this.getGameMapPreview(game.id).subscribe({
                 next: (imageData) => {
                     gamePreviews.set(game.id, imageData.previewImage || FALLBACK_PREVIEW);
@@ -75,6 +81,6 @@ export class GameMapService {
                     gamePreviews.set(game.id, FALLBACK_PREVIEW);
                 },
             });
-        }
+        });
     }
 }
