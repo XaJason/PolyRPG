@@ -9,6 +9,7 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
+import { CacheModule } from '@nestjs/cache-manager';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { GameTestHelper } from '@common/game.test-helper';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
@@ -21,6 +22,7 @@ describe('GameController', () => {
     beforeEach(async () => {
         gameStoreService = createStubInstance(GameStoreService);
         const module: TestingModule = await Test.createTestingModule({
+            imports: [CacheModule.register()],
             controllers: [GameController],
             providers: [
                 {
@@ -71,6 +73,16 @@ describe('GameController', () => {
             const result = await controller.getGameById('game-id');
             expect(result).toBe(gameInfo);
             expect(gameStoreService.getGameInfo.calledOnceWithExactly('game-id')).toBe(true);
+        });
+    });
+
+    describe('getGamePreviewImage', () => {
+        it('should return game preview image by id', async () => {
+            const previewImage = 'preview-image';
+            gameStoreService.getGamePreviewImage.resolves(previewImage);
+            const result = await controller.getGamePreviewImage('game-id');
+            expect(result).toBe(previewImage);
+            expect(gameStoreService.getGamePreviewImage.calledOnceWithExactly('game-id')).toBe(true);
         });
     });
 
