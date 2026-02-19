@@ -6,6 +6,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
+import { ChatGateway } from './gateways/chat/chat.gateway';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameStoreService } from './services/game/game-store.service';
@@ -33,6 +34,6 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         ]),
     ],
     controllers: [GameMapController, GameController],
-    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger, ChatGateway],
 })
 export class AppModule {}
