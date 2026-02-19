@@ -8,9 +8,7 @@
         (hover)="onGameHover($event)"
         (leave)="onGameLeave()"
         (select)="joinGame(game.id)"
-        [isJoinGame]="true"
-        [playerCount]="game.players.length"
-        [playerLimit]="game.maxPlayers"
+        [gameInfo]="game"
     />
     } @empty {
     <app-no-games />

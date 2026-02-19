@@ -6,10 +6,10 @@
     <mat-icon>sports_esports</mat-icon>
     <span>{{ gameTypeDisplay }}</span>
 </div>
-@if (isJoinGame()) {
+@if (gameInfo(); as gameInformation) {
 <div class="info-pill">
     <mat-icon>person</mat-icon>
-    <span>{{ playerCount() }} / {{ playerLimit() }}</span>
+    <span>{{ gameInformation.players.length }} / {{ gameInformation.maxPlayers }}</span>
 </div>
 } @else {
 <div class="info-pill">

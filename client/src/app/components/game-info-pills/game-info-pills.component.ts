@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
+import { GameInfo } from '@common/interface/game.interface';
 
 @Component({
     selector: 'app-game-info-pills',
@@ -12,13 +13,9 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
 })
 export class GameInfoPillsComponent {
     readonly game = input.required<GameMapInfo>();
-
-    playerCount = input<number>(0);
-    readonly playerLimit = input<number>(0);
+    readonly gameInfo = input<GameInfo | null>(null);
 
     protected gameType = GameType;
-
-    readonly isJoinGame = input<boolean>(false);
 
     protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {
