@@ -207,11 +207,13 @@ describe('GameStoreService', () => {
             expect(games).toEqual([]);
         });
 
-        it('should return all games', async () => {
+        it('should return all games that are not started', async () => {
             const game1 = gameToFullGame(GameTestHelper.mockGameWithId('game-1') as Game);
             const game2 = gameToFullGame(GameTestHelper.mockGameWithId('another-game-id') as Game);
+            const game3 = { ...gameToFullGame(GameTestHelper.mockGameWithId('started-game-id') as Game), isStarted: true };
             addGameToService(game1);
             addGameToService(game2);
+            addGameToService(game3);
 
             const games = await service.getAllGames();
             expect(games.length).toBe(2);

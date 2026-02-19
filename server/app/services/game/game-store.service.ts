@@ -81,7 +81,8 @@ export class GameStoreService {
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
-        return plainToInstance(GameInfoDto, Array.from(this.games.values()), { excludeExtraneousValues: true });
+        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
+        return plainToInstance(GameInfoDto, availableGames, { excludeExtraneousValues: true });
     }
 
     async getGame(gameId: string): Promise<GameDto> {

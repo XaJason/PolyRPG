@@ -18,6 +18,7 @@ import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -62,7 +63,7 @@ describe('PlayerService', () => {
             await expect(service.createPlayer(playerInfo)).rejects.toMatchObject({
                 type: ErrorType.Validation,
             });
-            expect(plainToInstance).toHaveBeenCalledWith(PlayerInfoDto, playerInfo, { excludeExtraneousValues: true });
+            expect(plainToInstance).toHaveBeenCalledWith(NewPlayerInfoDto, playerInfo, { excludeExtraneousValues: true });
             expect(validate).toHaveBeenCalled();
         });
 
