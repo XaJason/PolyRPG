@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { ChatEvents } from '@common/enum/chat-events.enum';
 import { GameEvents } from '@common/enum/game-events.enum';
+import { ChatMessage } from '@common/interface/chat-message.interface';
 import { environment } from '@env/environment';
 import { Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
@@ -14,6 +16,7 @@ export class SocketService {
     private reloadSubject = new Subject<void>();
 
     readonly onReloadRequested$ = this.reloadSubject.asObservable();
+    readonly messages = signal<ChatMessage[]>([]);
 
     constructor() {
         this.socket = io(environment.socketUrl, {
@@ -31,6 +34,32 @@ export class SocketService {
 
         this.socket.on(SOCKET_CONNECT_EVENT, () => {
             this.socket.emit(GameEvents.JoinAdminRoom);
+        });
+
+        this.socket.on(ChatEvents.RoomMessage, (data) => {
+            const isMe = data.user === this.socket.id;
+            const message: ChatMessage = {
+                ...data,
+                isMe,
+            };
+            this.messages.update((prev) => [...prev, message]);
+        });
+    }
+
+    joinRoom(roomId: string) {
+        this.messages.set([]);
+        this.socket.emit(ChatEvents.JoinRoom, roomId);
+    }
+
+    leaveRoom(roomId: string) {
+        this.socket.emit(ChatEvents.LeaveRoom, roomId);
+        this.messages.set([]);
+    }
+
+    sendChatMessage(roomId: string, text: string) {
+        this.socket.emit(ChatEvents.RoomMessage, {
+            roomId,
+            message: text,
         });
     }
 }
