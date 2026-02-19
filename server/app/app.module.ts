@@ -8,6 +8,9 @@ import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
+import { GameController } from './controllers/game/game.controller';
+import { GameStoreService } from './services/game/game-store.service';
+import { PlayerService } from './services/player/player.service';
 
 @Module({
     imports: [
@@ -29,7 +32,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
             },
         ]),
     ],
-    controllers: [GameMapController],
-    providers: [GameMapService, GameMapValidationService, Logger],
+    controllers: [GameMapController, GameController],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger],
 })
 export class AppModule {}

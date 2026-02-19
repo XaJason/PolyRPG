@@ -1,18 +1,28 @@
 <header [class.scrollable]="scrollable()">
     <nav class="card top-navbar">
         <span class="title-group">
+            @if (homeButtonOverride(); as homeButton) {
+            <button class="icon-button" (click)="onButtonClick(homeButton)">
+                <mat-icon>{{ homeButton.icon }}</mat-icon>
+                @if (homeButton.label) {
+                <span>{{ homeButton.label }}</span>
+                }
+            </button>
+            } @else {
             <app-home-button />
-
+            }
             <!-- AI used to debug. Turns out you need to add () to get the signal value -->
             <span class="title">{{ title() }}</span>
         </span>
         <!-- Same here with the () -->
         @if (buttons().length > 0) {
         <span class="inline-button-group">
-            @for (button of buttons(); track button.label) {
+            @for (button of buttons(); track button) {
             <button class="icon-button" (click)="onButtonClick(button)">
                 <mat-icon>{{ button.icon }}</mat-icon>
+                @if (button.label) {
                 <span>{{ button.label }}</span>
+                }
             </button>
             }
         </span>

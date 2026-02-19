@@ -6,8 +6,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
+import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
@@ -34,7 +36,7 @@ const ERROR_TYPE_MESSAGES = {
 
 @Component({
     selector: 'app-editor-page',
-    imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule],
+    imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule, NavBarComponent],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',
 })
@@ -43,6 +45,22 @@ export class EditorPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
     private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
+
+    protected readonly navbarHomeOverride: NavBarButton = {
+        icon: 'arrow_back',
+        action: () => this.goToAdmin(),
+    };
+
+    protected readonly navbarButtons: NavBarButton[] = [
+        {
+            icon: 'restart_alt',
+            action: () => this.onReinitializeClicked(),
+        },
+        {
+            icon: 'save',
+            action: () => this.onSaveClicked(),
+        },
+    ];
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 
