@@ -26,12 +26,20 @@ export class LobbyService {
     readonly currentLobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
     initialize(lobby: GameInfo): void {
-        this.updateLobby(lobby);
+        this.setLobbyState(lobby);
+    }
+
+    updateLobby(lobby: GameInfo): void {
+        this.setLobbyState(lobby);
     }
 
     clearLobby(): void {
+<<<<<<< HEAD
         this.updateLobby(null);
 >>>>>>> f24bce1 (feat(frontend): lobby service ts)
+=======
+        this.setLobbyState(null);
+>>>>>>> 7eb48aa (feat(frontend): added lobby service update and current game ID)
     }
 
     isInLobby(): boolean {
@@ -53,8 +61,16 @@ export class LobbyService {
         return this.currentLobby;
     }
 
+<<<<<<< HEAD
     private updateLobby(lobby: GameInfo | null): void {
 >>>>>>> f24bce1 (feat(frontend): lobby service ts)
+=======
+    getCurrentGameId(): string | null {
+        return this.currentLobby?.id ?? null;
+    }
+
+    private setLobbyState(lobby: GameInfo | null): void {
+>>>>>>> 7eb48aa (feat(frontend): added lobby service update and current game ID)
         this.currentLobby = lobby;
         this.lobbySubject.next(this.currentLobby);
     }
