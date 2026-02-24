@@ -7,10 +7,10 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class LobbyService {
     private currentLobby: GameInfo | null = null;
-    private lobbySubject: BehaviorSubject<GameInfo | null> = new BehaviorSubject<GameInfo | null>(this.currentLobby);
-    readonly currentLobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
+    private lobbySubject = new BehaviorSubject<GameInfo | null>(this.currentLobby);
+    readonly lobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
-    initialize(lobby: GameInfo): void {
+    setLobby(lobby: GameInfo): void {
         this.setLobbyState(lobby);
     }
 
@@ -18,7 +18,7 @@ export class LobbyService {
         this.setLobbyState(lobby);
     }
 
-    clearLobby(): void {
+    reset(): void {
         this.setLobbyState(null);
     }
 
@@ -26,11 +26,11 @@ export class LobbyService {
         return this.currentLobby !== null;
     }
 
-    getCurrentLobby(): GameInfo | null {
+    getLobby(): GameInfo | null {
         return this.currentLobby;
     }
 
-    getCurrentGameId(): string | null {
+    getLobbyId(): string | null {
         return this.currentLobby?.id ?? null;
     }
 
