@@ -62,42 +62,42 @@ describe('LobbyService', () => {
             expect(service.isInLobby()).toBeFalse();
         });
 
-        it('should have null current lobby by default', () => {
-            expect(service.getCurrentLobby()).toBeNull();
+        it('should have null lobby by default', () => {
+            expect(service.getLobby()).toBeNull();
         });
     });
 
-    describe('initialize()', () => {
-        it('should set current lobby when initialized with GameInfo', () => {
-            service.initialize(mockGameInfo);
+    describe('setLobby()', () => {
+        it('should set lobby when called with GameInfo', () => {
+            service.setLobby(mockGameInfo);
 
             expect(service.isInLobby()).toBeTrue();
-            expect(service.getCurrentLobby()).toEqual(mockGameInfo);
+            expect(service.getLobby()).toEqual(mockGameInfo);
         });
 
-        it('should overwrite existing lobby when initialize is called again', () => {
+        it('should overwrite existing lobby when setLobby is called again', () => {
             const otherLobby: GameInfo = { ...mockGameInfo, id: 'lobby-456' };
-            service.initialize(mockGameInfo);
-            service.initialize(otherLobby);
+            service.setLobby(mockGameInfo);
+            service.setLobby(otherLobby);
 
-            expect(service.getCurrentLobby()).toEqual(otherLobby);
+            expect(service.getLobby()).toEqual(otherLobby);
         });
     });
 
-    describe('clearLobby()', () => {
-        it('should clear current lobby', () => {
-            service.initialize(mockGameInfo);
-            service.clearLobby();
+    describe('reset()', () => {
+        it('should clear lobby', () => {
+            service.setLobby(mockGameInfo);
+            service.reset();
 
             expect(service.isInLobby()).toBeFalse();
-            expect(service.getCurrentLobby()).toBeNull();
+            expect(service.getLobby()).toBeNull();
         });
 
         it('should be idempotent when lobby is already empty', () => {
-            service.clearLobby();
-            service.clearLobby();
+            service.reset();
+            service.reset();
 
-            expect(service.getCurrentLobby()).toBeNull();
+            expect(service.getLobby()).toBeNull();
         });
     });
 
@@ -107,86 +107,86 @@ describe('LobbyService', () => {
         });
 
         it('should return true when lobby is set', () => {
-            service.initialize(mockGameInfo);
+            service.setLobby(mockGameInfo);
             expect(service.isInLobby()).toBeTrue();
         });
 
-        it('should return false after clearLobby', () => {
-            service.initialize(mockGameInfo);
-            service.clearLobby();
+        it('should return false after reset', () => {
+            service.setLobby(mockGameInfo);
+            service.reset();
             expect(service.isInLobby()).toBeFalse();
         });
     });
 
-    describe('getCurrentLobby()', () => {
+    describe('getLobby()', () => {
         it('should return null when no lobby', () => {
-            expect(service.getCurrentLobby()).toBeNull();
+            expect(service.getLobby()).toBeNull();
         });
 
-        it('should return the same reference as passed to initialize', () => {
-            service.initialize(mockGameInfo);
-            expect(service.getCurrentLobby()).toBe(mockGameInfo);
+        it('should return the same reference as passed to setLobby', () => {
+            service.setLobby(mockGameInfo);
+            expect(service.getLobby()).toBe(mockGameInfo);
         });
     });
 
-    describe('getCurrentGameId()', () => {
+    describe('getLobbyId()', () => {
         it('should return null when no lobby', () => {
-            expect(service.getCurrentGameId()).toBeNull();
+            expect(service.getLobbyId()).toBeNull();
         });
 
         it('should return lobby id when lobby is set', () => {
-            service.initialize(mockGameInfo);
-            expect(service.getCurrentGameId()).toBe('lobby-123');
+            service.setLobby(mockGameInfo);
+            expect(service.getLobbyId()).toBe('lobby-123');
         });
 
-        it('should return null after clearLobby', () => {
-            service.initialize(mockGameInfo);
-            service.clearLobby();
-            expect(service.getCurrentGameId()).toBeNull();
+        it('should return null after reset', () => {
+            service.setLobby(mockGameInfo);
+            service.reset();
+            expect(service.getLobbyId()).toBeNull();
         });
     });
 
     describe('updateLobby()', () => {
-        it('should replace current lobby with updated GameInfo', () => {
-            service.initialize(mockGameInfo);
+        it('should replace lobby with updated GameInfo', () => {
+            service.setLobby(mockGameInfo);
             const updated: GameInfo = { ...mockGameInfo, isStarted: true, id: 'lobby-123' };
             service.updateLobby(updated);
 
-            expect(service.getCurrentLobby()).toEqual(updated);
-            expect(service.getCurrentGameId()).toBe('lobby-123');
+            expect(service.getLobby()).toEqual(updated);
+            expect(service.getLobbyId()).toBe('lobby-123');
         });
 
-        it('should emit updated lobby on currentLobby$', (done) => {
-            service.initialize(mockGameInfo);
+        it('should emit updated lobby on lobby$', (done) => {
+            service.setLobby(mockGameInfo);
             const updated: GameInfo = { ...mockGameInfo, isStarted: true };
             service.updateLobby(updated);
-            service.currentLobby$.subscribe((lobby) => {
+            service.lobby$.subscribe((lobby: GameInfo | null) => {
                 expect(lobby?.isStarted).toBeTrue();
                 done();
             });
         });
     });
 
-    describe('currentLobby$', () => {
+    describe('lobby$', () => {
         it('should emit null initially', (done) => {
-            service.currentLobby$.subscribe((lobby) => {
+            service.lobby$.subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toBeNull();
                 done();
             });
         });
 
-        it('should emit lobby after initialize', (done) => {
-            service.initialize(mockGameInfo);
-            service.currentLobby$.subscribe((lobby) => {
+        it('should emit lobby after setLobby', (done) => {
+            service.setLobby(mockGameInfo);
+            service.lobby$.subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toEqual(mockGameInfo);
                 done();
             });
         });
 
-        it('should emit null after clearLobby', (done) => {
-            service.initialize(mockGameInfo);
-            service.clearLobby();
-            service.currentLobby$.subscribe((lobby) => {
+        it('should emit null after reset', (done) => {
+            service.setLobby(mockGameInfo);
+            service.reset();
+            service.lobby$.subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toBeNull();
                 done();
             });
