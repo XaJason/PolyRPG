@@ -31,6 +31,7 @@ const routes: Routes = [
     },
     { path: RoutePath.NewGame, loadComponent: () => import('@app/pages/new-game-page/new-game-page.component').then((m) => m.NewGamePageComponent) },
     { path: RoutePath.Lobby, loadComponent: () => import('@app/pages/lobby-page/lobby-page.component').then((m) => m.LobbyPageComponent) },
+    { path: RoutePath.JoinGame, loadComponent: () => import('@app/pages/join-page/join-page.component').then((m) => m.JoinPageComponent) },
     { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 
