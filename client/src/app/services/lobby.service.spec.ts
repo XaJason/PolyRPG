@@ -13,7 +13,9 @@
  * 3. clearLobby() – clearing current lobby
  * 4. isInLobby() – state derived from current lobby
  * 5. getCurrentLobby() – exposing current lobby
- * 6. currentLobby$ – observable emission on set/clear
+ * 6. getCurrentGameId() – convenience for current lobby id
+ * 7. updateLobby() – updating lobby from server push
+ * 8. currentLobby$ – observable emission on set/clear
  *
  * Mocking approach:
  * - No external service dependencies; LobbyService is tested in isolation.
@@ -124,6 +126,44 @@ describe('LobbyService', () => {
         it('should return the same reference as passed to initialize', () => {
             service.initialize(mockGameInfo);
             expect(service.getCurrentLobby()).toBe(mockGameInfo);
+        });
+    });
+
+    describe('getCurrentGameId()', () => {
+        it('should return null when no lobby', () => {
+            expect(service.getCurrentGameId()).toBeNull();
+        });
+
+        it('should return lobby id when lobby is set', () => {
+            service.initialize(mockGameInfo);
+            expect(service.getCurrentGameId()).toBe('lobby-123');
+        });
+
+        it('should return null after clearLobby', () => {
+            service.initialize(mockGameInfo);
+            service.clearLobby();
+            expect(service.getCurrentGameId()).toBeNull();
+        });
+    });
+
+    describe('updateLobby()', () => {
+        it('should replace current lobby with updated GameInfo', () => {
+            service.initialize(mockGameInfo);
+            const updated: GameInfo = { ...mockGameInfo, isStarted: true, id: 'lobby-123' };
+            service.updateLobby(updated);
+
+            expect(service.getCurrentLobby()).toEqual(updated);
+            expect(service.getCurrentGameId()).toBe('lobby-123');
+        });
+
+        it('should emit updated lobby on currentLobby$', (done) => {
+            service.initialize(mockGameInfo);
+            const updated: GameInfo = { ...mockGameInfo, isStarted: true };
+            service.updateLobby(updated);
+            service.currentLobby$.subscribe((lobby) => {
+                expect(lobby?.isStarted).toBeTrue();
+                done();
+            });
         });
     });
 

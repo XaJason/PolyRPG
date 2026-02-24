@@ -11,11 +11,15 @@ export class LobbyService {
     readonly currentLobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
     initialize(lobby: GameInfo): void {
-        this.updateLobby(lobby);
+        this.setLobbyState(lobby);
+    }
+
+    updateLobby(lobby: GameInfo): void {
+        this.setLobbyState(lobby);
     }
 
     clearLobby(): void {
-        this.updateLobby(null);
+        this.setLobbyState(null);
     }
 
     isInLobby(): boolean {
@@ -26,7 +30,11 @@ export class LobbyService {
         return this.currentLobby;
     }
 
-    private updateLobby(lobby: GameInfo | null): void {
+    getCurrentGameId(): string | null {
+        return this.currentLobby?.id ?? null;
+    }
+
+    private setLobbyState(lobby: GameInfo | null): void {
         this.currentLobby = lobby;
         this.lobbySubject.next(this.currentLobby);
     }
