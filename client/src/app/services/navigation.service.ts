@@ -22,6 +22,14 @@ export class NavigationService {
         this.router.navigate(['/', RoutePath.Player]);
     }
 
+    goToPlayerCreation(gameId: string): void {
+        this.router.navigate(['/', RoutePath.Player], {
+            queryParams: {
+                gameId,
+            },
+        });
+    }
+
     goToAdmin(): void {
         this.router.navigate(['/', RoutePath.Admin]);
     }

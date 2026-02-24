@@ -1,0 +1,16 @@
+<app-nav-bar title="JOINDRE UNE PARTIE" [scrollable]="true" />
+<div class="games-grid">
+    @for (game of games; track game.id) {
+    <app-new-game-card
+        [game]="game.gameMap"
+        [imageUrl]="getImageUrl(game)"
+        [isHovered]="hoveredGame === game.id"
+        (hover)="onGameHover($event)"
+        (leave)="onGameLeave()"
+        (select)="joinGame(game.id)"
+        [gameInfo]="game"
+    />
+    } @empty {
+    <app-no-games />
+    }
+</div>
