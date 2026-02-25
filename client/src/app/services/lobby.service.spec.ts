@@ -29,21 +29,14 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { GameTestHelper } from '@common/game.test-helper';
 import { GameInfo } from '@common/interface/game.interface';
 import { LobbyService } from './lobby.service';
 
 describe('LobbyService', () => {
     let service: LobbyService;
 
-    const mockGameInfo: GameInfo = {
-        id: 'lobby-123',
-        isStarted: false,
-        players: [],
-        maxPlayers: 6,
-        minPlayers: 2,
-        gameMap: GameMapTestHelper.mockGameMap,
-    };
+    const mockGameInfo: GameInfo = GameTestHelper.mockGameInfo;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
