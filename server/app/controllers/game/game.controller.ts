@@ -11,7 +11,8 @@ import {
 import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { CreateGameRequest } from '@common/interface/game.interface';
+import { CacheInterceptor } from '@nestjs/cache-manager';
+import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 
 @ApiTags('Game')
 @Controller('game')
@@ -30,7 +31,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    async createGame(@Body() newGame: CreateGameRequest): Promise<string> {
+    async createGame(@Body() newGame: CreateGameDto): Promise<string> {
         return this.gameStore.createGame(newGame.playerInfo, newGame.gameMapId);
     }
 
@@ -66,6 +67,23 @@ export class GameController {
     @Get('/:id')
     async getGameById(@Param('id') id: string): Promise<GameInfoDto> {
         return this.gameStore.getGameInfo(id);
+    }
+
+    @ApiOkResponse({
+        description: 'Get the preview image of a game by its ID',
+        type: String,
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if the specified game does not exist or does not have a preview image',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @HttpCode(HttpStatus.OK)
+    @UseInterceptors(CacheInterceptor)
+    @Get('/:id/preview-image')
+    async getGamePreviewImage(@Param('id') id: string): Promise<string> {
+        return this.gameStore.getGamePreviewImage(id);
     }
 
     @ApiOkResponse({

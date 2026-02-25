@@ -94,7 +94,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     private fetchImages(): void {
-        this.gameImages.clear();
         this.gameService.fetchImages(this.games, this.gameImages);
     }
 

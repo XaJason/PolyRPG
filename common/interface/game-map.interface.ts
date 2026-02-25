@@ -33,7 +33,6 @@ export interface GameMap {
     readonly isVisible: boolean;
     tiles: Tile[][];
     lastModified?: Date;
-    previewImage?: string;
 }
 
 export interface GameMapUpdateCall {

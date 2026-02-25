@@ -1,6 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapInfo, GameMapUpdateCall } from '@common/interface/game-map.interface';
+import {
+    GameMap,
+    GameMapCreationCall,
+    GameMapCreationResponse,
+    GameMapInfo,
+    GameMapPreviewResponse,
+    GameMapUpdateCall,
+} from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
@@ -22,8 +29,8 @@ export class GameMapService {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
     }
 
-    getGameMapPreview(id: string): Observable<GameMap> {
-        return this.http.get<GameMap>(`${this.apiUrl}/${id}/preview`);
+    getGameMapPreview(id: string): Observable<GameMapPreviewResponse> {
+        return this.http.get<GameMapPreviewResponse>(`${this.apiUrl}/${id}/preview`);
     }
 
     updateGameMapPreview(id: string, previewImage: string): Observable<Message> {
@@ -59,17 +66,21 @@ export class GameMapService {
     }
 
     fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
-        for (const game of selectedGames) {
+        const selectedIds = new Set(selectedGames.map((game) => game.id));
+
+        Array.from(gamePreviews.keys())
+            .filter((gameId) => !selectedIds.has(gameId))
+            .forEach((gameId) => gamePreviews.delete(gameId));
+
+        selectedGames.forEach((game) => {
             this.getGameMapPreview(game.id).subscribe({
                 next: (imageData) => {
-                    if (imageData.previewImage) {
-                        gamePreviews.set(game.id, imageData.previewImage);
-                    }
+                    gamePreviews.set(game.id, imageData.previewImage || FALLBACK_PREVIEW);
                 },
                 error: () => {
                     gamePreviews.set(game.id, FALLBACK_PREVIEW);
                 },
             });
-        }
+        });
     }
 }

@@ -19,6 +19,7 @@ import { plainToInstance } from 'class-transformer';
 import { isMongoId, validate } from 'class-validator';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { ErrorSchema } from '@app/model/schema/error.schema';
+import { FullGameMap } from '@app/model/schema/full-game-map.schema';
 
 @Injectable()
 export class GameMapService {
@@ -122,7 +123,7 @@ export class GameMapService {
                 return Promise.reject({ type: ErrorType.Conflict, message: GameMapService.duplicateGameMapNameMessage } as ErrorSchema);
             }
 
-            const gameMap: GameMap = {
+            const gameMap: Omit<FullGameMap, 'id' | 'previewImage'> = {
                 ...createGameMap,
                 isVisible: false,
                 lastModified: new Date(),

@@ -24,7 +24,6 @@ export namespace GameMapTestHelper {
         ...mockCreateGameMap,
         id: '6988a560b2a039a486625602',
         isVisible: false,
-        previewImage: '',
     };
 
     export const mockEmptyGameMap: GameMap = {
@@ -35,6 +34,5 @@ export namespace GameMapTestHelper {
         gameType: GameType.Classic,
         isVisible: true,
         tiles: mockTiles,
-        previewImage: '',
     };
 }
