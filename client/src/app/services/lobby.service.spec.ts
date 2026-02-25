@@ -129,7 +129,7 @@ describe('LobbyService', () => {
 
         it('should return lobby id when lobby is set', () => {
             service.setLobby(mockGameInfo);
-            expect(service.getLobbyId()).toBe('lobby-123');
+            expect(service.getLobbyId()).toBe('68260ab9-e245-43f6-9552-2c4b89ce2e19');
         });
 
         it('should return null after reset', () => {
