@@ -170,11 +170,11 @@ describe('LobbyService', () => {
         });
 
         it('should emit lobby after setLobby', (done) => {
-            service.setLobby(mockGameInfo);
-            service.lobby$.subscribe((lobby: GameInfo | null) => {
+            service.lobby$.pipe(skip(1), take(1)).subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toEqual(mockGameInfo);
                 done();
             });
+            service.setLobby(mockGameInfo);
         });
 
         it('should emit null after reset', (done) => {
