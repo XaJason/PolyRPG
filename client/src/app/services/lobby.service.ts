@@ -25,7 +25,7 @@ export class LobbyService {
      * @throws Error if not currently in a lobby.
      */
     updateLobby(lobby: GameInfo): void {
-        if (!this.isInLobby()) {
+        if (!this.hasActiveLobby()) {
             throw new Error('Cannot update lobby: not currently in a lobby.');
         }
         this.setLobbyState(lobby);
@@ -35,16 +35,16 @@ export class LobbyService {
         this.setLobbyState(null);
     }
 
-    isInLobby(): boolean {
+    hasActiveLobby(): boolean {
         return this.lobbySubject.getValue() !== null;
     }
 
-    getLobby(): GameInfo | null {
+    get lobby(): GameInfo | null {
         return this.lobbySubject.getValue();
     }
 
     getLobbyId(): string | null {
-        return this.lobbySubject.getValue()?.id ?? null;
+        return this.lobby?.id ?? null;
     }
 
     private setLobbyState(lobby: GameInfo | null): void {
