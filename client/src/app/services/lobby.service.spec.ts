@@ -9,13 +9,13 @@
  *
  * Elements tested:
  * 1. Service initialization
- * 2. initialize() – setting current lobby from GameInfo
- * 3. clearLobby() – clearing current lobby
+ * 2. setLobby() – setting current lobby from GameInfo
+ * 3. reset() – clearing current lobby
  * 4. isInLobby() – state derived from current lobby
- * 5. getCurrentLobby() – exposing current lobby
- * 6. getCurrentGameId() – convenience for current lobby id
+ * 5. getLobby() – exposing current lobby
+ * 6. getLobbyId() – convenience for current lobby id
  * 7. updateLobby() – updating lobby from server push
- * 8. currentLobby$ – observable emission on set/clear
+ * 8. lobby$ – observable emission on set/clear
  *
  * Mocking approach:
  * - No external service dependencies; LobbyService is tested in isolation.
@@ -24,7 +24,7 @@
  * Edge cases tested:
  * - Initial state (no lobby)
  * - Clearing when already empty (idempotent)
- * - Observable emits on initialize and clearLobby
+ * - Observable emits on setLobby and reset
  *
  */
 
