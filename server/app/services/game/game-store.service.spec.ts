@@ -140,7 +140,7 @@ describe('GameStoreService', () => {
                 expect(game.turnOrder.length).toBe(game.players.length);
             }
 
-            // We expect to have at least 4 unique turn orders knowing that theres 3! potibilities (6)
+            // We expect to have at least 4 unique turn orders knowing that there are 3! permutations (6)
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- This is a reasonable threshold to avoid test errors while still ensuring randomness
             expect(turnOrders.size).toBeGreaterThanOrEqual(4);
         });
