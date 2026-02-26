@@ -17,6 +17,8 @@ import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 export class GameStoreService {
     static readonly gameNotFoundMessage = "Le jeu spécifié n'existe pas";
     static readonly gameMapPreviewNotFoundMessage = "La carte de jeu spécifiée n'existe pas ou n'a pas d'image de prévisualisation";
+    static readonly gameIsFullMessage = 'Le jeu est complet et ne peut pas accueillir de nouveaux joueurs';
+    static readonly gameIsStartedMessage = 'Le jeu a déjà commencé et ne peut pas accueillir de nouveaux joueurs';
 
     private games: Map<string, FullGame> = new Map();
 
@@ -36,6 +38,21 @@ export class GameStoreService {
         }
 
         return game;
+    }
+
+    private updateTurnOrder(game: FullGame): void {
+        if (game.players.length <= 1) {
+            game.turnOrder = [];
+            return;
+        }
+
+        const turnOrder = game.players.map((player) => player.id);
+        // Shuffle the turn order https://www.geeksforgeeks.org/dsa/shuffle-a-given-array-using-fisher-yates-shuffle-algorithm/
+        for (let i = turnOrder.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [turnOrder[i], turnOrder[j]] = [turnOrder[j], turnOrder[i]];
+        }
+        game.turnOrder = turnOrder;
     }
 
     async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<string> {
@@ -78,6 +95,29 @@ export class GameStoreService {
         if (res) return Promise.resolve();
 
         return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+    }
+
+    async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<void> {
+        const game = await this.getFullGame(gameId);
+
+        if (game.isStarted) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsStartedMessage } as ErrorSchema);
+        }
+
+        if (game.players.length >= game.maxPlayers) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsFullMessage } as ErrorSchema);
+        }
+
+        const player = await this.playerService.createPlayer(playerInfo, false);
+
+        const error = await this.playerService.canInsertPlayer(player, game.players);
+        if (error) {
+            return Promise.reject(error);
+        }
+
+        game.players.push(player);
+        this.updateTurnOrder(game);
+        this.games.set(gameId, game);
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
