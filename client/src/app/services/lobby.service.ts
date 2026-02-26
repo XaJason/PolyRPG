@@ -9,10 +9,18 @@ export class LobbyService {
     private lobbySubject = new BehaviorSubject<GameInfo | null>(null);
     readonly lobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
+    /**
+     * Sets the current lobby state, typically when the user initially joins or
+     * when a lobby is explicitly loaded for the first time.
+     */
     setLobby(lobby: GameInfo): void {
         this.setLobbyState(lobby);
     }
 
+    /**
+     * Updates the lobby state for an existing lobby (e.g., server push).
+     * Throws if there is no active lobby to prevent inconsistent state.
+     */
     updateLobby(lobby: GameInfo): void {
         if (!this.hasActiveLobby()) {
             throw new Error('Cannot update lobby: not currently in a lobby.');
@@ -29,10 +37,10 @@ export class LobbyService {
     }
 
     getLobbyId(): string | null {
-        return this.getLobby()?.id ?? null;
+        return this.lobby?.id ?? null;
     }
 
-    getLobby(): GameInfo | null {
+    get lobby(): GameInfo | null {
         return this.lobbySubject.getValue();
     }
 

@@ -3,19 +3,19 @@
  *
  * TEST STRATEGY:
  * This file tests the LobbyService which manages lobby state (current game info).
- * It covers lobby initialization, clearing, and state exposure via getters and observable.
+ * It covers lobby initialization, clearing, and state exposure via getter and observable.
  *
  * Validation category: Client-side service logic
  *
  * Elements tested:
  * 1. Service initialization
- * 2. initialize() – setting current lobby from GameInfo
- * 3. clearLobby() – clearing current lobby
+ * 2. setLobby() – setting current lobby from GameInfo
+ * 3. reset() – clearing current lobby
  * 4. hasActiveLobby() – state derived from current lobby
- * 5. getCurrentLobby() – exposing current lobby
- * 6. getCurrentGameId() – convenience for current lobby id
+ * 5. lobby getter – exposing current lobby
+ * 6. getLobbyId() – convenience for current lobby id
  * 7. updateLobby() – updating lobby from server push
- * 8. currentLobby$ – observable emission on set/clear
+ * 8. lobby$ – observable emission on set/clear
  *
  * Mocking approach:
  * - No external service dependencies; LobbyService is tested in isolation.
@@ -31,6 +31,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { GameInfo } from '@common/interface/game.interface';
+import { skip, take } from 'rxjs';
 import { LobbyService } from './lobby.service';
 
 describe('LobbyService', () => {
@@ -63,7 +64,7 @@ describe('LobbyService', () => {
         });
 
         it('should have null lobby by default', () => {
-            expect(service.getLobby()).toBeNull();
+            expect(service.lobby).toBeNull();
         });
     });
 
@@ -72,7 +73,7 @@ describe('LobbyService', () => {
             service.setLobby(mockGameInfo);
 
             expect(service.hasActiveLobby()).toBeTrue();
-            expect(service.getLobby()).toEqual(mockGameInfo);
+            expect(service.lobby).toEqual(mockGameInfo);
         });
 
         it('should overwrite existing lobby when setLobby is called again', () => {
@@ -80,7 +81,7 @@ describe('LobbyService', () => {
             service.setLobby(mockGameInfo);
             service.setLobby(otherLobby);
 
-            expect(service.getLobby()).toEqual(otherLobby);
+            expect(service.lobby).toEqual(otherLobby);
         });
     });
 
@@ -90,14 +91,14 @@ describe('LobbyService', () => {
             service.reset();
 
             expect(service.hasActiveLobby()).toBeFalse();
-            expect(service.getLobby()).toBeNull();
+            expect(service.lobby).toBeNull();
         });
 
         it('should be idempotent when lobby is already empty', () => {
             service.reset();
             service.reset();
 
-            expect(service.getLobby()).toBeNull();
+            expect(service.lobby).toBeNull();
         });
     });
 
@@ -118,14 +119,14 @@ describe('LobbyService', () => {
         });
     });
 
-    describe('getLobby()', () => {
+    describe('lobby getter', () => {
         it('should return null when no lobby', () => {
-            expect(service.getLobby()).toBeNull();
+            expect(service.lobby).toBeNull();
         });
 
         it('should return the same reference as passed to setLobby', () => {
             service.setLobby(mockGameInfo);
-            expect(service.getLobby()).toBe(mockGameInfo);
+            expect(service.lobby).toBe(mockGameInfo);
         });
     });
 
@@ -136,7 +137,7 @@ describe('LobbyService', () => {
 
         it('should return lobby id when lobby is set', () => {
             service.setLobby(mockGameInfo);
-            expect(service.getLobbyId()).toBe('lobby-123');
+            expect(service.getLobbyId()).toBe(mockGameInfo.id);
         });
 
         it('should return null after reset', () => {
@@ -152,18 +153,18 @@ describe('LobbyService', () => {
             const updated: GameInfo = { ...mockGameInfo, isStarted: true, id: 'lobby-123' };
             service.updateLobby(updated);
 
-            expect(service.getLobby()).toEqual(updated);
-            expect(service.getLobbyId()).toBe('lobby-123');
+            expect(service.lobby).toEqual(updated);
+            expect(service.getLobbyId()).toBe(mockGameInfo.id);
         });
 
         it('should emit updated lobby on lobby$', (done) => {
             service.setLobby(mockGameInfo);
             const updated: GameInfo = { ...mockGameInfo, isStarted: true };
-            service.updateLobby(updated);
-            service.lobby$.subscribe((lobby: GameInfo | null) => {
+            service.lobby$.pipe(skip(1), take(1)).subscribe((lobby: GameInfo | null) => {
                 expect(lobby?.isStarted).toBeTrue();
                 done();
             });
+            service.updateLobby(updated);
         });
     });
 
@@ -176,20 +177,20 @@ describe('LobbyService', () => {
         });
 
         it('should emit lobby after setLobby', (done) => {
-            service.setLobby(mockGameInfo);
-            service.lobby$.subscribe((lobby: GameInfo | null) => {
+            service.lobby$.pipe(skip(1), take(1)).subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toEqual(mockGameInfo);
                 done();
             });
+            service.setLobby(mockGameInfo);
         });
 
         it('should emit null after reset', (done) => {
             service.setLobby(mockGameInfo);
-            service.reset();
-            service.lobby$.subscribe((lobby: GameInfo | null) => {
+            service.lobby$.pipe(skip(1), take(1)).subscribe((lobby: GameInfo | null) => {
                 expect(lobby).toBeNull();
                 done();
             });
+            service.reset();
         });
     });
 });
