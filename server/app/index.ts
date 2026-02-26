@@ -10,7 +10,7 @@ const bootstrap = async () => {
     app.useGlobalPipes(new ValidationPipe());
     app.useGlobalInterceptors(new ErrorInterceptor());
     app.enableCors({
-        origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io'],
+        origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io', 'https://67.nilon.me'],
     });
 
     const config = new DocumentBuilder()
