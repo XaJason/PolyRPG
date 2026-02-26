@@ -14,6 +14,12 @@ export class LobbyService {
     }
 
     updateLobby(lobby: GameInfo): void {
+<<<<<<< HEAD
+=======
+        if (!this.hasActiveLobby()) {
+            throw new Error('Cannot update lobby: not currently in a lobby.');
+        }
+>>>>>>> 0db9637 (refactor(frontend): modified method name for active lobby, fixed redundancy with currentLobby)
         this.setLobbyState(lobby);
     }
 
@@ -21,16 +27,16 @@ export class LobbyService {
         this.setLobbyState(null);
     }
 
-    isInLobby(): boolean {
+    hasActiveLobby(): boolean {
         return this.lobbySubject.getValue() !== null;
     }
 
-    getLobby(): GameInfo | null {
+    get lobby(): GameInfo | null {
         return this.lobbySubject.getValue();
     }
 
     getLobbyId(): string | null {
-        return this.lobbySubject.getValue()?.id ?? null;
+        return this.lobby?.id ?? null;
     }
 
     private setLobbyState(lobby: GameInfo | null): void {
