@@ -31,6 +31,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GameTestHelper } from '@common/game.test-helper';
 import { GameInfo } from '@common/interface/game.interface';
+import { skip, take } from 'rxjs/operators';
 import { LobbyService } from './lobby.service';
 
 describe('LobbyService', () => {
@@ -129,7 +130,7 @@ describe('LobbyService', () => {
 
         it('should return lobby id when lobby is set', () => {
             service.setLobby(mockGameInfo);
-            expect(service.getLobbyId()).toBe('68260ab9-e245-43f6-9552-2c4b89ce2e19');
+            expect(service.getLobbyId()).toBe(mockGameInfo.id);
         });
 
         it('should return null after reset', () => {
@@ -152,11 +153,11 @@ describe('LobbyService', () => {
         it('should emit updated lobby on lobby$', (done) => {
             service.setLobby(mockGameInfo);
             const updated: GameInfo = { ...mockGameInfo, isStarted: true };
-            service.updateLobby(updated);
-            service.lobby$.subscribe((lobby: GameInfo | null) => {
+            service.lobby$.pipe(skip(1), take(1)).subscribe((lobby: GameInfo | null) => {
                 expect(lobby?.isStarted).toBeTrue();
                 done();
             });
+            service.updateLobby(updated);
         });
     });
 
