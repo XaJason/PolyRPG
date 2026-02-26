@@ -1,5 +1,3 @@
-import { Game } from '@common/interface/game.interface';
-import { PlayerInfo } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { randomUUID } from 'crypto';
@@ -12,12 +10,15 @@ import { PlayerService } from '@app/services/player/player.service';
 import { validate } from 'class-validator';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
+import { FullGame } from '@app/model/schema/full-game.schema';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 
 @Injectable()
 export class GameStoreService {
     static readonly gameNotFoundMessage = "Le jeu spécifié n'existe pas";
+    static readonly gameMapPreviewNotFoundMessage = "La carte de jeu spécifiée n'existe pas ou n'a pas d'image de prévisualisation";
 
-    private games: Map<string, Game> = new Map();
+    private games: Map<string, FullGame> = new Map();
 
     constructor(
         private readonly gameMapService: GameMapService,
@@ -28,28 +29,43 @@ export class GameStoreService {
         return randomUUID();
     }
 
-    async createGame(host: PlayerInfo, gameMapId: string): Promise<string> {
+    private async getFullGame(gameId: string): Promise<FullGame> {
+        const game = this.games.get(gameId);
+        if (!game) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+        }
+
+        return game;
+    }
+
+    async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<string> {
         const gameId = this.generateGameId();
-        const gameMap = await this.gameMapService.getGameMap(gameMapId);
+        const [gameMap, previewImage] = await Promise.all([
+            this.gameMapService.getGameMap(gameMapId),
+            this.gameMapService.getGameMapPreviewImage(gameMapId),
+        ]);
 
         if (!gameMap) {
             return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
         }
 
+        if (!previewImage) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameMapPreviewNotFoundMessage } as ErrorSchema);
+        }
+
         const player = await this.playerService.createPlayer(host, true);
 
-        const cleanMap = { ...gameMap, previewImage: null as null };
-
-        const game: Game = {
+        const game: FullGame = {
             id: gameId,
             isStarted: false,
             players: [player],
             maxPlayers: MAP_SIZES_INFOS[gameMap.mapSize].maxPlayers,
             minPlayers: MAP_SIZES_INFOS[gameMap.mapSize].minPlayers,
-            gameMap: cleanMap,
+            gameMap,
             debugMode: false,
             currentPlayerIndex: 0,
             turnOrder: [],
+            previewImage: previewImage.previewImage,
         };
 
         this.games.set(gameId, game);
@@ -65,14 +81,12 @@ export class GameStoreService {
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
-        return plainToInstance(GameInfoDto, Array.from(this.games.values()), { excludeExtraneousValues: true });
+        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
+        return plainToInstance(GameInfoDto, availableGames, { excludeExtraneousValues: true });
     }
 
     async getGame(gameId: string): Promise<GameDto> {
-        const game = this.games.get(gameId);
-        if (!game) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
-        }
+        const game = await this.getFullGame(gameId);
 
         return plainToInstance(GameDto, game, { excludeExtraneousValues: true });
     }
@@ -81,6 +95,12 @@ export class GameStoreService {
         const game = await this.getGame(gameId);
 
         return plainToInstance(GameInfoDto, game, { excludeExtraneousValues: true });
+    }
+
+    async getGamePreviewImage(gameId: string): Promise<string> {
+        const game = await this.getFullGame(gameId);
+
+        return game.previewImage;
     }
 
     async updateGame(game: UpdateGameDto): Promise<void> {
@@ -92,7 +112,7 @@ export class GameStoreService {
                 message: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')).join('; '),
             } as ErrorSchema);
 
-        const existingGame = await this.getGame(game.id);
+        const existingGame = await this.getFullGame(game.id);
 
         const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));

@@ -31,22 +31,30 @@ import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { FullGame } from '@app/model/schema/full-game.schema';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 
 describe('GameStoreService', () => {
+    const gameToFullGame = (game: Game): FullGame => ({
+        ...game,
+        previewImage: '',
+    });
+    const MOCK_FULL_GAME: FullGame = gameToFullGame(GameTestHelper.mockGame);
+
     let service: GameStoreService;
     let gameMapService: jest.Mocked<GameMapService>;
     let playerService: jest.Mocked<PlayerService>;
     let plainToInstance: jest.SpyInstance<typeof classTransformer.plainToInstance>;
 
-    const getGamesFromService: () => Game[] = () => {
+    const getGamesFromService: () => FullGame[] = () => {
         return Array.from(service['games'].values());
     };
 
-    const getGameFromService: (gameId: string) => Game | null = (gameId) => {
+    const getGameFromService: (gameId: string) => FullGame | null = (gameId) => {
         return service['games'].get(gameId) || null;
     };
 
-    const addGameToService: (game: Game) => void = (game) => {
+    const addGameToService: (game: FullGame) => void = (game) => {
         service['games'].set(game.id, game);
     };
 
@@ -56,7 +64,7 @@ describe('GameStoreService', () => {
                 GameStoreService,
                 {
                     provide: GameMapService,
-                    useValue: { getGameMap: jest.fn() },
+                    useValue: { getGameMap: jest.fn(), getGameMapPreviewImage: jest.fn() },
                 },
                 {
                     provide: PlayerService,
@@ -70,6 +78,8 @@ describe('GameStoreService', () => {
         playerService = module.get(PlayerService) as jest.Mocked<PlayerService>;
 
         plainToInstance = jest.spyOn(classTransformer, 'plainToInstance') as unknown as jest.SpyInstance<typeof classTransformer.plainToInstance>;
+
+        jest.clearAllMocks();
     });
 
     it('should be defined', () => {
@@ -83,9 +93,28 @@ describe('GameStoreService', () => {
         });
     });
 
+    describe('getFullGame', () => {
+        it('should reject for non-existent game', async () => {
+            await expect(service['getFullGame']('non-existent')).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GameStoreService.gameNotFoundMessage,
+            });
+        });
+
+        it('should return the game for a valid game ID', async () => {
+            const game = gameToFullGame(GameTestHelper.mockGame);
+            addGameToService(game);
+
+            const result = await service['getFullGame'](game.id);
+            expect(result).not.toBeNull();
+            expect(result.id).toBe(game.id);
+        });
+    });
+
     describe('createGame', () => {
         beforeEach(() => {
             gameMapService.getGameMap.mockResolvedValue(GameMapTestHelper.mockGameMap as GameMapDto);
+            gameMapService.getGameMapPreviewImage.mockResolvedValue({ id: '', previewImage: '' } as GameMapPreviewResponseDto);
             playerService.createPlayer.mockReturnValue(Promise.resolve({ ...GameTestHelper.mockPlayer, isHost: true } as PlayerDto));
         });
 
@@ -112,13 +141,6 @@ describe('GameStoreService', () => {
 
             expect(game.maxPlayers).toBe(MAP_SIZES_INFOS[mapSize].maxPlayers);
             expect(game.minPlayers).toBe(MAP_SIZES_INFOS[mapSize].minPlayers);
-        });
-
-        it('should not include preview image in game map', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
-
-            expect(game.gameMap.previewImage).toBeNull();
         });
 
         it('should not be in debug mode', async () => {
@@ -164,8 +186,8 @@ describe('GameStoreService', () => {
 
     describe('deleteGame', () => {
         it('should delete a game', async () => {
-            addGameToService(GameTestHelper.mockGame as Game);
-            const gameId = GameTestHelper.mockGame.id;
+            addGameToService(MOCK_FULL_GAME);
+            const gameId = MOCK_FULL_GAME.id;
 
             await service.deleteGame(gameId);
             expect(getGameFromService(gameId)).toBeNull();
@@ -185,11 +207,13 @@ describe('GameStoreService', () => {
             expect(games).toEqual([]);
         });
 
-        it('should return all games', async () => {
-            const game1 = GameTestHelper.mockGameWithId('game-1') as Game;
-            const game2 = GameTestHelper.mockGameWithId('another-game-id') as Game;
+        it('should return all games that are not started', async () => {
+            const game1 = gameToFullGame(GameTestHelper.mockGameWithId('game-1') as Game);
+            const game2 = gameToFullGame(GameTestHelper.mockGameWithId('another-game-id') as Game);
+            const game3 = { ...gameToFullGame(GameTestHelper.mockGameWithId('started-game-id') as Game), isStarted: true };
             addGameToService(game1);
             addGameToService(game2);
+            addGameToService(game3);
 
             const games = await service.getAllGames();
             expect(games.length).toBe(2);
@@ -198,7 +222,7 @@ describe('GameStoreService', () => {
         });
 
         it('should return plain objects without methods', async () => {
-            const game = GameTestHelper.mockGameWithId('plain-game-id') as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
             const games = await service.getAllGames();
@@ -216,19 +240,19 @@ describe('GameStoreService', () => {
         });
 
         it('should return the game for a valid game ID', async () => {
-            const game = GameTestHelper.mockGameWithId('valid-game-id') as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
-            const result = await service.getGame('valid-game-id');
+            const result = await service.getGame(game.id);
             expect(result).not.toBeNull();
             expect(result.id).toBe(game.id);
         });
 
         it('should return plain object without methods', async () => {
-            const game = GameTestHelper.mockGameWithId('plain-game-id') as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
-            const result = await service.getGame('plain-game-id');
+            const result = await service.getGame(game.id);
             expect(plainToInstance).toHaveBeenCalledWith(GameDto, game, { excludeExtraneousValues: true });
             expect(result).toBeInstanceOf(GameDto);
         });
@@ -243,10 +267,10 @@ describe('GameStoreService', () => {
         });
 
         it('should return game info for a valid game ID', async () => {
-            const game = GameTestHelper.mockGameWithId('info-game-id') as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
-            const gameInfo = await service.getGameInfo('info-game-id');
+            const gameInfo = await service.getGameInfo(game.id);
             expect(gameInfo).not.toBeNull();
             expect(gameInfo.id).toBe(game.id);
             expect(gameInfo.players.length).toBe(game.players.length);
@@ -255,7 +279,7 @@ describe('GameStoreService', () => {
 
         it('should return plain object without methods', async () => {
             const game = GameTestHelper.mockGameWithId('plain-info-game-id') as Game;
-            addGameToService(game);
+            addGameToService(gameToFullGame(game));
 
             const gameInfo = await service.getGameInfo('plain-info-game-id');
             const lastPlainToInstanceCall = plainToInstance.mock.calls[plainToInstance.mock.calls.length - 1];
@@ -264,9 +288,26 @@ describe('GameStoreService', () => {
         });
     });
 
+    describe('getGamePreviewImage', () => {
+        it('should reject for non-existent game', async () => {
+            await expect(service.getGamePreviewImage('non-existent')).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GameStoreService.gameNotFoundMessage,
+            });
+        });
+
+        it('should return the preview image for a valid game ID', async () => {
+            const game = MOCK_FULL_GAME;
+            addGameToService(game);
+
+            const previewImage = await service.getGamePreviewImage(game.id);
+            expect(previewImage).toBe(game.previewImage);
+        });
+    });
+
     describe('updateGame', () => {
         it('should update an existing game', async () => {
-            const game = GameTestHelper.mockGame as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
             const updatedGameDto: UpdateGameDto = {
@@ -284,7 +325,7 @@ describe('GameStoreService', () => {
         });
 
         it('should reject if game does not exist', async () => {
-            const nonExistentGameDto: UpdateGameDto = { id: GameTestHelper.mockGame.id, isStarted: true };
+            const nonExistentGameDto: UpdateGameDto = { id: MOCK_FULL_GAME.id, isStarted: true };
 
             await expect(service.updateGame(nonExistentGameDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
@@ -293,7 +334,7 @@ describe('GameStoreService', () => {
         });
 
         it('should reject if validation fails', async () => {
-            const game = GameTestHelper.mockGame as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
             const invalidGameDto: Partial<UpdateGameDto> = {
@@ -310,7 +351,7 @@ describe('GameStoreService', () => {
         });
 
         it('should only update provided fields', async () => {
-            const game = GameTestHelper.mockGame as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
             const partialUpdateDto: Partial<GameDto> = {
@@ -327,7 +368,7 @@ describe('GameStoreService', () => {
         });
 
         it('should ignore game map modifications in update', async () => {
-            const game = GameTestHelper.mockGame as Game;
+            const game = MOCK_FULL_GAME;
             addGameToService(game);
 
             const modifiedMap: GameMapDto = {

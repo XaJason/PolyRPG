@@ -11,10 +11,16 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
 import { GameController } from './controllers/game/game.controller';
 import { GameStoreService } from './services/game/game-store.service';
 import { PlayerService } from './services/player/player.service';
+import { CacheModule } from '@nestjs/cache-manager';
+
+const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+        CacheModule.register({
+            ttl: DEFAULT_CACHE_TTL,
+        }),
         GeneralGatewayModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
