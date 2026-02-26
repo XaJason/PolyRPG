@@ -49,13 +49,23 @@ export class PlayerService {
         if (list.length === 0) return null;
 
         const messages: string[] = [];
+        let hasNameCollision = false;
+        let hasAvatarCollision = false;
 
         for (const p of list) {
             if (p.id === player.id) return { type: ErrorType.Internal, message: PlayerService.playerIdDuplicateMessage } as ErrorSchema;
 
-            if (p.name === player.name) messages.push(PlayerService.playerNameTakenMessage);
+            if (!hasNameCollision && p.name === player.name) {
+                messages.push(PlayerService.playerNameTakenMessage);
+                hasNameCollision = true;
+            }
 
-            if (p.avatarIndex === player.avatarIndex) messages.push(PlayerService.playerAvatarTakenMessage);
+            if (!hasAvatarCollision && p.avatarIndex === player.avatarIndex) {
+                messages.push(PlayerService.playerAvatarTakenMessage);
+                hasAvatarCollision = true;
+            }
+
+            if (hasNameCollision && hasAvatarCollision) break;
         }
 
         return messages.length > 0

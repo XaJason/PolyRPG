@@ -4,14 +4,13 @@ import { randomUUID } from 'crypto';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { plainToInstance } from 'class-transformer';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { PlayerService } from '@app/services/player/player.service';
-import { validate } from 'class-validator';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { FullGame } from '@app/model/schema/full-game.schema';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { DtoHelper } from '@app/utils/dto-helper.util';
 
 @Injectable()
 export class GameStoreService {
@@ -122,19 +121,19 @@ export class GameStoreService {
 
     async getAllGames(): Promise<GameInfoDto[]> {
         const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
-        return plainToInstance(GameInfoDto, availableGames, { excludeExtraneousValues: true });
+        return DtoHelper.toDtos(GameInfoDto, availableGames);
     }
 
     async getGame(gameId: string): Promise<GameDto> {
         const game = await this.getFullGame(gameId);
 
-        return plainToInstance(GameDto, game, { excludeExtraneousValues: true });
+        return DtoHelper.toDto(GameDto, game);
     }
 
     async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = await this.getGame(gameId);
 
-        return plainToInstance(GameInfoDto, game, { excludeExtraneousValues: true });
+        return DtoHelper.toDto(GameInfoDto, game);
     }
 
     async getGamePreviewImage(gameId: string): Promise<string> {
@@ -144,13 +143,8 @@ export class GameStoreService {
     }
 
     async updateGame(game: UpdateGameDto): Promise<void> {
-        game = plainToInstance(UpdateGameDto, game, { excludeExtraneousValues: true });
-        const dtoErrors = await validate(game);
-        if (dtoErrors.length > 0)
-            return Promise.reject({
-                type: ErrorType.Validation,
-                message: dtoErrors.map((e) => Object.values(e.constraints || {}).join(', ')).join('; '),
-            } as ErrorSchema);
+        game = DtoHelper.toDto(UpdateGameDto, game);
+        await DtoHelper.validateDto(game);
 
         const existingGame = await this.getFullGame(game.id);
 

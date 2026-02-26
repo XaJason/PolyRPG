@@ -386,7 +386,7 @@ describe('GameStoreService', () => {
 
             await expect(service.updateGame(invalidGameDto)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: expect.any(String),
+                messages: expect.any(Array),
             });
             expect(getGameFromService(game.id).currentPlayerIndex).toBe(game.currentPlayerIndex);
         });
