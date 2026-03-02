@@ -5,7 +5,7 @@
         <div class="lobby-avatars-list">
             @for (player of lobby.players; track player.id) {
             <div class="card column">
-                <app-player-avatar></app-player-avatar>
+                <app-player-avatar [player]="player" [isMe]="currentPlayerId === player.id" [isHost]="player.isHost"></app-player-avatar>
             </div>
             }
         </div>
