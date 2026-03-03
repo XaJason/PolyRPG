@@ -7,6 +7,7 @@ export const MIN_USERNAME_LENGTH = 3;
 export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
 export const MAX_VALUE = 8;
 export const DESCRIPTION_MAX_LENGTH = 200;
+export const CHAT_MESSAGE_MAX_LENGTH = 250;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 
 export const PLAYER_ACTIONS_PER_TURN = 1;

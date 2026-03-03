@@ -1,18 +1,25 @@
-<section class="chat-container" aria-label="Chat">
-    <header class="chat-title" style="text-align: left">CLAVARDAGE</header>
-    <div class="chat-messages">
-        @for (message of messages; track message) {
+<section class="card column chat-container" aria-label="Chat">
+    <header class="title">CHAT</header>
+    <div class="content scroll-container" #messagesContainer>
+        @for (message of messages(); track message) {
         <article class="chat-message" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
-            <div class="chat-header">
-                <span class="chat-user">{{ message.user }}</span>
-            </div>
+            <div class="chat-user">{{ message.user }}</div>
             <div class="chat-text">{{ message.text }}</div>
             <time class="chat-time" [attr.datetime]="message.time">{{ message.time }}</time>
         </article>
         }
     </div>
-    <form class="chat-input-row" (ngSubmit)="sendMessage()" autocomplete="off">
-        <input class="chat-input" [(ngModel)]="newMessage" name="message" placeholder="Écris quelque chose ici..." autocomplete="off" />
+    <form class="input-container" [class.focused]="inputFocused()" (ngSubmit)="sendMessage()" autocomplete="off">
+        <textarea
+            class="text-grow"
+            name="message"
+            [(ngModel)]="newMessage"
+            placeholder="Écris un message..."
+            autocomplete="off"
+            (focus)="inputFocused.set(true)"
+            (blur)="inputFocused.set(false)"
+            [maxlength]="chatMessageMaxLength"
+        ></textarea>
         <button class="icon-button" type="submit" aria-label="Send">
             <mat-icon>send</mat-icon>
         </button>
