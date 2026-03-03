@@ -34,6 +34,7 @@ body {
     font-family: Quicksand, 'Helvetica Neue', sans-serif;
     user-select: none;
     caret-color: transparent;
+    scrollbar-color: color.scale(colors.$card-background-color, $lightness: 15%) colors.$background-color;
 }
 
 /* =========================
@@ -93,6 +94,7 @@ app-root {
     border-radius: constants.$radius-md;
     background-color: colors.$card-background-color;
     color: colors.$text-color;
+    scrollbar-color: color.scale(colors.$card-background-color, $lightness: 15%) colors.$card-background-color;
     @include mixins.border(colors.$card-background-color);
 
     .title {
@@ -146,23 +148,36 @@ input,
 textarea {
     width: 100%;
     resize: none;
-    padding: constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    background-color: colors.$input-background-color;
     color: colors.$text-color;
     font-size: constants.$font-size-sm;
     font-weight: 500;
     user-select: text;
     caret-color: auto;
-    @include mixins.border(colors.$input-background-color);
+    border: none;
+    background-color: transparent;
+    scrollbar-color: color.scale(colors.$input-background-color, $lightness: 15%) colors.$input-background-color;
 
-    &:focus {
-        outline: none;
-        @include mixins.border-focus(colors.$input-background-color);
+    &.outline {
+        padding: constants.$space-sm;
+        border-radius: constants.$radius-sm;
+        background-color: colors.$input-background-color;
+
+        @include mixins.border(colors.$input-background-color);
+
+        &:focus {
+            outline: none;
+            @include mixins.border-focus(colors.$input-background-color);
+        }
     }
 
     &::placeholder {
         color: colors.$input-placeholder-color;
+    }
+
+    &.text-grow {
+        field-sizing: content;
+        max-block-size: 6lh;
+        overflow-y: auto;
     }
 }
 
@@ -202,6 +217,24 @@ textarea {
         &:not(.no-hover) {
             @include mixins.button-hover(colors.$button-selected-background-color);
         }
+    }
+}
+
+.large-icon-button {
+    @extend .icon-button;
+    padding: constants.$space-sm constants.$space-lg;
+    border-radius: constants.$radius-md;
+    flex-shrink: 0;
+
+    mat-icon {
+        font-size: 36px;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+
+    span {
+        font-size: constants.$font-size-md;
     }
 }
 

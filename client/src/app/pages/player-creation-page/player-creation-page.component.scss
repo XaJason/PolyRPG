@@ -86,23 +86,6 @@
     font-weight: 500;
 }
 
-.join-button {
-    padding: constants.$space-sm constants.$space-lg;
-    border-radius: constants.$radius-md;
-    flex-shrink: 0;
-
-    mat-icon {
-        font-size: 36px;
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-    }
-
-    span {
-        font-size: constants.$font-size-md;
-    }
-}
-
 /* Center: Avatar Display */
 .avatar-display {
     display: flex;
