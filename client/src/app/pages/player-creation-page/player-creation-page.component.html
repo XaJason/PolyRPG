@@ -6,6 +6,7 @@
             <div class="player-name-section">
                 <input
                     type="text"
+                    class="outline"
                     [(ngModel)]="currentStats.name"
                     (input)="validateUsername()"
                     placeholder="Nom du joueur"
@@ -81,7 +82,7 @@
             <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
-        <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+        <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
             <mat-icon>play_arrow</mat-icon>
             <span>Rejoindre</span>
         </button>
