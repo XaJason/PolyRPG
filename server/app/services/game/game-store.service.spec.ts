@@ -12,6 +12,7 @@
  * - Game map update ignored: Tested because updates should not mutate stored map
  * - Plain object mapping: Tested to ensure DTO conversion strips methods
  */
+/* eslint-disable max-lines -- The game-store service has a lot of tests to do */
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameStoreService } from './game-store.service';
 import { GameMapService } from '@app/services/game-map/game-map.service';
@@ -68,7 +69,7 @@ describe('GameStoreService', () => {
                 },
                 {
                     provide: PlayerService,
-                    useValue: { createPlayer: jest.fn() },
+                    useValue: { createPlayer: jest.fn(), canInsertPlayer: jest.fn() },
                 },
             ],
         }).compile();
@@ -111,12 +112,62 @@ describe('GameStoreService', () => {
         });
     });
 
+    describe('updateTurnOrder', () => {
+        let game: FullGame;
+        const players = [
+            { ...GameTestHelper.mockPlayer, id: 'player-1' },
+            { ...GameTestHelper.mockPlayer, id: 'player-2' },
+            { ...GameTestHelper.mockPlayer, id: 'player-3' },
+        ];
+        beforeEach(() => {
+            game = gameToFullGame(GameTestHelper.mockGame);
+            game.players = players;
+        });
+
+        it('should update the turn order of the game', () => {
+            service['updateTurnOrder'](game);
+
+            expect(game.turnOrder.length).toBe(game.players.length);
+            expect(game.turnOrder).toEqual(expect.arrayContaining(players.map((p) => p.id)));
+        });
+
+        it('should produce different turn orders on multiple calls', () => {
+            const turnOrders = new Set<string>();
+            const ITERATIONS = 20;
+            for (let i = 0; i < ITERATIONS; i++) {
+                service['updateTurnOrder'](game);
+                turnOrders.add(game.turnOrder.join(','));
+                expect(game.turnOrder.length).toBe(game.players.length);
+            }
+
+            // We expect to have at least 4 unique turn orders knowing that there are 3! permutations (6)
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- This is a reasonable threshold to avoid test errors while still ensuring randomness
+            expect(turnOrders.size).toBeGreaterThanOrEqual(4);
+        });
+
+        it.each([{ updatedPlayer: [] }, { updatedPlayer: [{ ...GameTestHelper.mockPlayer, id: 'player-1' }] }])(
+            'should set turn order to empty array if there are 0 or 1 players',
+            ({ updatedPlayer }) => {
+                game.players = updatedPlayer as PlayerDto[];
+
+                service['updateTurnOrder'](game);
+
+                expect(game.turnOrder).toEqual([]);
+            },
+        );
+    });
+
     describe('createGame', () => {
         beforeEach(() => {
             gameMapService.getGameMap.mockResolvedValue(GameMapTestHelper.mockGameMap as GameMapDto);
             gameMapService.getGameMapPreviewImage.mockResolvedValue({ id: '', previewImage: '' } as GameMapPreviewResponseDto);
             playerService.createPlayer.mockReturnValue(Promise.resolve({ ...GameTestHelper.mockPlayer, isHost: true } as PlayerDto));
         });
+
+        const createTestGame = async () => {
+            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            return { gameId, game: getGameFromService(gameId) };
+        };
 
         it('should create a new game successfully', async () => {
             const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
@@ -127,43 +178,33 @@ describe('GameStoreService', () => {
             expect(getGamesFromService().length).toBe(1);
         });
 
-        it('should not be started', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
+        it.each([
+            { property: 'isStarted' as const, expectedValue: false },
+            { property: 'debugMode' as const, expectedValue: false },
+            { property: 'currentPlayerIndex' as const, expectedValue: 0 },
+        ])('should have $property set to $expectedValue', async ({ property, expectedValue }) => {
+            const { game } = await createTestGame();
+            expect(game[property]).toBe(expectedValue);
+        });
 
-            expect(game.isStarted).toBe(false);
+        it('should have turnOrder initialized to empty array', async () => {
+            const { game } = await createTestGame();
+            expect(game.turnOrder).toEqual([]);
         });
 
         it('should set max and min players based on map size', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
+            const { game } = await createTestGame();
             const mapSize = GameMapTestHelper.mockGameMap.mapSize as keyof typeof MAP_SIZES_INFOS;
 
             expect(game.maxPlayers).toBe(MAP_SIZES_INFOS[mapSize].maxPlayers);
             expect(game.minPlayers).toBe(MAP_SIZES_INFOS[mapSize].minPlayers);
         });
 
-        it('should not be in debug mode', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
-
-            expect(game.debugMode).toBe(false);
-        });
-
         it('should have exactly one player who is the host', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
+            const { game } = await createTestGame();
 
             expect(game.players.length).toBe(1);
             expect(game.players[0].isHost).toBe(true);
-        });
-
-        it('should have currentPlayerIndex and turnOrder initialized', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const game = getGameFromService(gameId);
-
-            expect(game.currentPlayerIndex).toBe(0);
-            expect(game.turnOrder).toEqual([]);
         });
 
         it('should not create two games with the same ID', async () => {
@@ -345,7 +386,7 @@ describe('GameStoreService', () => {
 
             await expect(service.updateGame(invalidGameDto)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: expect.any(String),
+                messages: expect.any(Array),
             });
             expect(getGameFromService(game.id).currentPlayerIndex).toBe(game.currentPlayerIndex);
         });
@@ -388,6 +429,89 @@ describe('GameStoreService', () => {
 
             expect(updatedGame).not.toBeNull();
             expect(updatedGame.gameMap.id).toBe(game.gameMap.id);
+        });
+    });
+
+    describe('addPlayerToGame', () => {
+        let initialLength: number;
+        let game: FullGame;
+        let createdPlayer: PlayerDto;
+
+        beforeEach(() => {
+            game = { ...MOCK_FULL_GAME, players: [...MOCK_FULL_GAME.players] };
+            initialLength = game.players.length;
+            addGameToService(game);
+
+            createdPlayer = { ...GameTestHelper.mockPlayer, id: 'new-player-id', name: GameTestHelper.mockPlayerInfo.name } as PlayerDto;
+            playerService.createPlayer.mockResolvedValue(createdPlayer);
+            playerService.canInsertPlayer.mockResolvedValue(null);
+        });
+
+        it('should add a player to the game', async () => {
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+            const updatedGame = getGameFromService(game.id);
+
+            expect(updatedGame).not.toBeNull();
+            expect(updatedGame.players.length).toBe(initialLength + 1);
+            expect(updatedGame.players[updatedGame.players.length - 1].id).toBe(createdPlayer.id);
+        });
+
+        it('should update turn order after adding a player', async () => {
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+            const updatedGame = getGameFromService(game.id);
+
+            expect(updatedGame.turnOrder.length).toBe(updatedGame.players.length);
+            expect(updatedGame.turnOrder).toEqual(
+                expect.arrayContaining([GameTestHelper.mockHostPlayer.id, GameTestHelper.mockPlayer.id, 'new-player-id']),
+            );
+        });
+
+        it('should throw if it cannot get the game', async () => {
+            await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, 'non-existent')).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GameStoreService.gameNotFoundMessage,
+            });
+        });
+
+        it.each([
+            {
+                setup: 'game is already started',
+                editGame: (g: FullGame) => {
+                    g.isStarted = true;
+                },
+                expectedMessage: GameStoreService.gameIsStartedMessage,
+            },
+            {
+                setup: 'game is full',
+                editGame: (g: FullGame) => {
+                    g.maxPlayers = 2;
+                },
+                expectedMessage: GameStoreService.gameIsFullMessage,
+            },
+        ])('should throw if the $setup', async ({ editGame, expectedMessage }) => {
+            editGame(game);
+
+            await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id)).rejects.toEqual({
+                type: ErrorType.Conflict,
+                message: expectedMessage,
+            });
+        });
+
+        it.each([
+            {
+                scenario: 'player creation fails',
+                mockSetup: () => playerService.createPlayer.mockRejectedValue({ error: 'creation error' }),
+                expectedError: { error: 'creation error' },
+            },
+            {
+                scenario: 'player cannot be inserted',
+                mockSetup: () => playerService.canInsertPlayer.mockResolvedValue({ type: ErrorType.Validation, messages: ['validation error'] }),
+                expectedError: { type: ErrorType.Validation, messages: ['validation error'] },
+            },
+        ])('should throw if $scenario', async ({ mockSetup, expectedError }) => {
+            mockSetup();
+
+            await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id)).rejects.toEqual(expectedError);
         });
     });
 });

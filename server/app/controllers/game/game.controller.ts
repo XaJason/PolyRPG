@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
+    ApiConflictResponse,
     ApiCreatedResponse,
     ApiInternalServerErrorResponse,
     ApiNoContentResponse,
@@ -13,6 +14,7 @@ import { GameStoreService } from '@app/services/game/game-store.service';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { CacheInterceptor } from '@nestjs/cache-manager';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 
 @ApiTags('Game')
 @Controller('game')
@@ -100,5 +102,26 @@ export class GameController {
     @Delete('/:id')
     async deleteGame(@Param('id') id: string): Promise<void> {
         return this.gameStore.deleteGame(id);
+    }
+
+    @ApiCreatedResponse({
+        description: 'Add a player to a game',
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if the request body is invalid',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if the specified game does not exist',
+    })
+    @ApiConflictResponse({
+        description: 'Return CONFLICT http status if the game is already started or full',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @HttpCode(HttpStatus.CREATED)
+    @Post('/:id/player')
+    async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<void> {
+        return this.gameStore.addPlayerToGame(playerInfo, id);
     }
 }

@@ -93,4 +93,12 @@ describe('GameController', () => {
             expect(gameStoreService.deleteGame.calledOnceWithExactly('game-id')).toBe(true);
         });
     });
+
+    describe('addPlayerToGame', () => {
+        it('should add player to game', async () => {
+            gameStoreService.addPlayerToGame.resolves();
+            await controller.addPlayerToGame('game-id', GameTestHelper.mockPlayerInfo);
+            expect(gameStoreService.addPlayerToGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-id')).toBe(true);
+        });
+    });
 });
