@@ -40,5 +40,6 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
     ],
     controllers: [GameMapController, GameController],
     providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger, ChatGateway],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger, ChatGateway],
 })
 export class AppModule {}
