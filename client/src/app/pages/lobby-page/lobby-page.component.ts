@@ -12,5 +12,5 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 })
 export class LobbyPageComponent {
     private route = inject(ActivatedRoute);
-    protected roomId: string = this.route.snapshot.paramMap.get('id') ?? 'lobby-defaut';
+    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? 'lobby-default'}-chat`;
 }
