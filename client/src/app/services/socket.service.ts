@@ -12,52 +12,51 @@ const SOCKET_CONNECT_EVENT = 'connect';
     providedIn: 'root',
 })
 export class SocketService {
-    private socket: Socket;
+    private mainSocket: Socket;
+    private chatSocket: Socket;
     private reloadSubject = new Subject<void>();
 
     readonly onReloadRequested$ = this.reloadSubject.asObservable();
     readonly messages = signal<ChatMessage[]>([]);
+    readonly socketId = signal<string | undefined>(undefined);
 
     constructor() {
-        this.socket = io(environment.socketUrl, {
-            transports: ['websocket'],
-            upgrade: false,
-        });
+        this.mainSocket = io(environment.socketUrl, { transports: ['websocket'] });
+        this.chatSocket = io(`${environment.socketUrl}/chat`, { transports: ['websocket'] });
 
         this.setupListeners();
     }
 
     private setupListeners() {
-        this.socket.on(GameEvents.RequestReload, () => {
+        this.mainSocket.on(GameEvents.RequestReload, () => {
             this.reloadSubject.next();
         });
 
-        this.socket.on(SOCKET_CONNECT_EVENT, () => {
-            this.socket.emit(GameEvents.JoinAdminRoom);
+        this.mainSocket.on(SOCKET_CONNECT_EVENT, () => {
+            this.mainSocket.emit(GameEvents.JoinAdminRoom);
         });
 
-        this.socket.on(ChatEvents.RoomMessage, (data) => {
-            const isMe = data.user === this.socket.id;
-            const message: ChatMessage = {
-                ...data,
-                isMe,
-            };
-            this.messages.update((prev) => [...prev, message]);
+        this.chatSocket.on(SOCKET_CONNECT_EVENT, () => {
+            this.socketId.set(this.chatSocket.id);
+        });
+
+        this.chatSocket.on(ChatEvents.RoomMessage, (data: ChatMessage) => {
+            this.messages.update((prev) => [...prev, data]);
         });
     }
 
     joinRoom(roomId: string) {
         this.messages.set([]);
-        this.socket.emit(ChatEvents.JoinRoom, roomId);
+        this.chatSocket.emit(ChatEvents.JoinRoom, roomId);
     }
 
     leaveRoom(roomId: string) {
-        this.socket.emit(ChatEvents.LeaveRoom, roomId);
+        this.chatSocket.emit(ChatEvents.LeaveRoom, roomId);
         this.messages.set([]);
     }
 
     sendChatMessage(roomId: string, text: string) {
-        this.socket.emit(ChatEvents.RoomMessage, {
+        this.chatSocket.emit(ChatEvents.RoomMessage, {
             roomId,
             message: text,
         });
