@@ -2,7 +2,7 @@ export interface ChatMessage {
     user: string;
     text: string;
     time: string;
-    isMe: boolean;
+    isMe?: boolean;
 }
 
 export interface RoomMessagePayload {

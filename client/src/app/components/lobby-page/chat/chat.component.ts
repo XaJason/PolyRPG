@@ -14,6 +14,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     @Input({ required: true }) roomId!: string;
     protected newMessage = signal('');
     protected readonly messages = this.socketService.messages;
+    protected readonly myId = this.socketService.socketId;
 
     ngOnInit() {
         if (this.roomId) {
