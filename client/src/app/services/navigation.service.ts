@@ -14,12 +14,20 @@ export class NavigationService {
         this.router.navigate(['/', RoutePath.Home]);
     }
 
-    goToLobby(): void {
-        this.router.navigate(['/', RoutePath.Lobby]);
+    goToLobby(gameId: string): void {
+        this.router.navigate(['/', RoutePath.Lobby], {
+            queryParams: {
+                gameId,
+            },
+        });
     }
 
-    goToCreatePlayer(): void {
-        this.router.navigate(['/', RoutePath.Player]);
+    goToCreatePlayer(mapId: string): void {
+        this.router.navigate(['/', RoutePath.Player], {
+            queryParams: {
+                mapId,
+            },
+        });
     }
 
     goToPlayerCreation(gameId: string): void {

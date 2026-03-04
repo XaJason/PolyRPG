@@ -8,7 +8,9 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
+import { GameService } from '@app/services/game.service';
 import { NavigationService } from '@app/services/navigation.service';
+import { PlayerService } from '@app/services/player.service';
 import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
@@ -32,6 +34,8 @@ const MAX_RANDOM_NAME_NUMBER = 999;
 export class PlayerCreationPageComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private navigationService = inject(NavigationService);
+    private gameService = inject(GameService);
+    private playerService = inject(PlayerService);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
@@ -40,6 +44,7 @@ export class PlayerCreationPageComponent implements OnInit {
     protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
 
     protected readonly gameId: string | null = this.route.snapshot.queryParamMap.get('gameId');
+    protected readonly mapId: string | null = this.route.snapshot.queryParamMap.get('mapId');
 
     protected readonly isJoiner: boolean = this.gameId !== null;
 
@@ -169,8 +174,33 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     protected joinGame(): void {
-        if (this.isCharacterValid()) {
-            this.navigationService.goToLobby();
+        if (!this.isCharacterValid()) return;
+
+        const gameIdFromUrl = this.gameId;
+        const mapIdFromUrl = this.mapId;
+
+        if (this.isJoiner && gameIdFromUrl) {
+            this.gameService.addPlayerToGame(gameIdFromUrl, this.currentStats).subscribe({
+                next: () => {
+                    this.playerService.setPlayer({
+                        ...this.currentStats,
+                        isHost: false,
+                        state: { remainingHealth: 0, remainingMoves: 0, remainingActions: 0, numberOfBattlesWon: 0 },
+                    });
+                    this.navigationService.goToLobby(gameIdFromUrl);
+                },
+            });
+        } else if (!this.isJoiner && mapIdFromUrl) {
+            this.gameService.createGame(this.currentStats, mapIdFromUrl).subscribe({
+                next: (newGameId) => {
+                    this.playerService.setPlayer({
+                        ...this.currentStats,
+                        isHost: true,
+                        state: { remainingHealth: 0, remainingMoves: 0, remainingActions: 0, numberOfBattlesWon: 0 },
+                    });
+                    this.navigationService.goToLobby(newGameId);
+                },
+            });
         }
     }
 }
