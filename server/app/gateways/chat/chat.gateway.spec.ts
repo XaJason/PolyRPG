@@ -48,6 +48,7 @@ describe('ChatGateway', () => {
     });
 
     it('roomMessage() should send message if socket in the room', () => {
+        expect.assertions(2);
         stub(socket, 'rooms').value(new Set([testRoomId]));
         server.to.returns({
             emit: (event: string, data: ChatMessage) => {
