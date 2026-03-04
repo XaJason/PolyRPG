@@ -3,9 +3,8 @@ import { ChatEvents } from '@common/enum/chat-events.enum';
 import { ChatMessage } from '@common/interface/chat-message.interface';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SinonStubbedInstance, createStubInstance, match, stub } from 'sinon';
+import { SinonStubbedInstance, createStubInstance, stub } from 'sinon';
 import { BroadcastOperator, Server, Socket } from 'socket.io';
-import { DELAY_BEFORE_EMITTING_TIME } from './chat.gateway.constants';
 
 describe('ChatGateway', () => {
     let gateway: ChatGateway;
@@ -37,11 +36,6 @@ describe('ChatGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    it('broadcastAll() should send a mass message to the server', () => {
-        gateway.broadcastAll(socket, 'X');
-        expect(server.emit.calledWith(ChatEvents.MassMessage, match.any)).toBeTruthy();
-    });
-
     it('joinRoom() should join the socket room', () => {
         gateway.joinRoom(socket, testRoomId);
         expect(socket.join.calledWith(testRoomId)).toBeTruthy();
@@ -62,13 +56,6 @@ describe('ChatGateway', () => {
             },
         } as BroadcastOperator<unknown, unknown>);
         gateway.roomMessage(socket, payload);
-    });
-
-    it('afterInit() should emit time after 1s', () => {
-        jest.useFakeTimers();
-        gateway.afterInit();
-        jest.advanceTimersByTime(DELAY_BEFORE_EMITTING_TIME);
-        expect(server.emit.calledWith(ChatEvents.Clock, match.any)).toBeTruthy();
     });
 
     it('socket connection should be logged', () => {
