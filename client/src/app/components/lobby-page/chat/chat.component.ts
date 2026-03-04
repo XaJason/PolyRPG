@@ -12,8 +12,8 @@ import { SocketService } from '@app/services/socket.service';
 export class ChatComponent implements OnInit, OnDestroy {
     private socketService = inject(SocketService);
     @Input({ required: true }) roomId!: string;
-    newMessage = signal('');
-    readonly messages = this.socketService.messages;
+    protected newMessage = signal('');
+    protected readonly messages = this.socketService.messages;
 
     ngOnInit() {
         if (this.roomId) {
@@ -27,7 +27,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         }
     }
 
-    sendMessage() {
+    protected sendMessage() {
         const text = this.newMessage().trim();
         if (text && this.roomId) {
             this.socketService.sendChatMessage(this.roomId, text);

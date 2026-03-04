@@ -3,7 +3,7 @@ import { RoomMessagePayload } from '@common/interface/chat-message.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { DELAY_BEFORE_EMITTING_TIME, WORD_MIN_LENGTH } from './chat.gateway.constants';
+import { DELAY_BEFORE_EMITTING_TIME } from './chat.gateway.constants';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -11,16 +11,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     @WebSocketServer() private server: Server;
 
     constructor(private readonly logger: Logger) {}
-
-    @SubscribeMessage(ChatEvents.Validate)
-    validate(socket: Socket, word: string) {
-        socket.emit(ChatEvents.WordValidated, word?.length > WORD_MIN_LENGTH);
-    }
-
-    @SubscribeMessage(ChatEvents.ValidateACK)
-    validateWithAck(_: Socket, word: string) {
-        return { isValid: word?.length > WORD_MIN_LENGTH };
-    }
 
     @SubscribeMessage(ChatEvents.BroadcastAll)
     broadcastAll(socket: Socket, message: string) {
@@ -47,7 +37,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
                 isMe: false,
             };
             this.server.to(payload.roomId).emit(ChatEvents.RoomMessage, messageToSend);
+            return true;
         }
+        return false;
     }
 
     afterInit() {
