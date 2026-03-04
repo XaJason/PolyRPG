@@ -1,0 +1,36 @@
+import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+
+export interface PlayerJoinedLobbyRoomPayload {
+    gameId: string;
+    socketId: string;
+}
+
+export interface PlayerJoinedGameRoomPayload {
+    gameId: string;
+    playerId: string;
+    socketId: string;
+}
+
+export interface PlayerSocketDisconnectedPayload {
+    socketId: string;
+}
+
+export interface AvatarTakenPayload {
+    gameId: string;
+    avatarIndex: number;
+}
+
+export interface AvatarReleasedPayload {
+    gameId: string;
+    avatarIndex: number;
+}
+
+export interface PlayerKickPayload {
+    gameId: string;
+    kickedPlayerId: string;
+    requesterSocketId: string;
+}
+
+export interface MessageSentPayload extends SendMessagePayload {
+    socketId: string;
+}

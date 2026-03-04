@@ -1,3 +1,4 @@
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
@@ -7,13 +8,30 @@ import { DtoHelper } from '@app/utils/dto-helper.util';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Injectable } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+
+interface PlayerSocketInfo {
+    gameId: string;
+    playerId: string;
+}
 
 @Injectable()
 export class PlayerService {
     static readonly playerNameTakenMessage = 'Le nom de joueur est déjà pris dans ce jeu';
     static readonly playerAvatarTakenMessage = "L'avatar est déjà pris dans ce jeu";
     static readonly playerIdDuplicateMessage = 'Un joueur avec le même ID existe déjà dans ce jeu';
+    static readonly unauthorizedRequestMessage = 'Requête non autorisée';
+    static readonly onlyHostCanKickMessage = "Seul l'hôte peut expulser des joueurs";
+    static readonly kickedPlayerNotFoundMessage = "Le joueur à expulser n'existe pas dans ce jeu";
+    static readonly hostCannotKickSelfMessage = "L'hôte ne peut pas s'expulser lui-même";
+    static readonly socketNotFoundForKickedPlayerMessage = 'Impossible de trouver le socket du joueur à expulser';
+    static readonly playerKickedMessage = "Vous avez été expulsé du jeu par l'hôte";
+
+    private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
+
+    constructor(private readonly socketEmitService: SocketEmitService) {}
 
     private generatePlayerId(): string {
         return randomUUID();
@@ -74,5 +92,63 @@ export class PlayerService {
                   messages,
               } as ErrorSchema)
             : null;
+    }
+
+    @OnEvent(DomainEvents.PlayerJoinedGameRoom)
+    handlePlayerJoinedGameRoom(payload: { gameId: string; playerId: string; socketId: string }): void {
+        this.playerSocketIds.set(payload.playerId, { gameId: payload.gameId, playerId: payload.playerId });
+    }
+
+    removePlayerSocket(socketId: string): void {
+        const playerInfo = this.playerSocketIds.get(socketId);
+        if (!playerInfo) return;
+
+        this.playerSocketIds.delete(socketId);
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+    }
+
+    getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
+        return this.playerSocketIds.get(socketId) || null;
+    }
+
+    getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
+        for (const [socketId, info] of this.playerSocketIds.entries()) {
+            if (info.gameId !== gameId) continue;
+            if (info.playerId !== playerId) continue;
+            return socketId;
+        }
+        return null;
+    }
+
+    async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
+        const requesterId = this.getPlayerAndGameFromSocketId(requesterSocketId);
+        const requester = requesterId ? players.find((player) => player.id === requesterId.playerId) : null;
+
+        if (!requester) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.unauthorizedRequestMessage } as ErrorSchema);
+        }
+
+        if (!requester.isHost) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.onlyHostCanKickMessage } as ErrorSchema);
+        }
+
+        const kickedPlayer = players.find((player) => player.id === kickedPlayerId);
+        if (!kickedPlayer) {
+            return Promise.reject({ type: ErrorType.NotFound, message: PlayerService.kickedPlayerNotFoundMessage } as ErrorSchema);
+        }
+
+        if (requester.id === kickedPlayerId) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.hostCannotKickSelfMessage } as ErrorSchema);
+        }
+
+        const kickedSocketId = this.getSocketIdFromPlayerId(requesterId.gameId, kickedPlayerId);
+        if (!kickedSocketId) {
+            return Promise.reject({ type: ErrorType.Internal, message: PlayerService.socketNotFoundForKickedPlayerMessage } as ErrorSchema);
+        }
+
+        this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PlayerService.playerKickedMessage });
+        this.removePlayerSocket(kickedSocketId);
+
+        return kickedPlayer;
     }
 }

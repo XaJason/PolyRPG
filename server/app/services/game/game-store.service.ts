@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { randomUUID } from 'crypto';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -11,6 +13,8 @@ import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { FullGame } from '@app/model/schema/full-game.schema';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { DtoHelper } from '@app/utils/dto-helper.util';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 @Injectable()
 export class GameStoreService {
@@ -18,12 +22,18 @@ export class GameStoreService {
     static readonly gameMapPreviewNotFoundMessage = "La carte de jeu spécifiée n'existe pas ou n'a pas d'image de prévisualisation";
     static readonly gameIsFullMessage = 'Le jeu est complet et ne peut pas accueillir de nouveaux joueurs';
     static readonly gameIsStartedMessage = 'Le jeu a déjà commencé et ne peut pas accueillir de nouveaux joueurs';
+    static readonly playerNotFoundFromSocketMessage = 'Impossible de trouver le joueur à partir du socket';
+    static readonly playerNotFoundInGameMessage = 'Impossible de trouver le joueur dans le jeu';
+    static readonly avatarAlreadySelectedMessage = "L'avatar {avatarIndex} est déjà sélectionné";
+    static readonly avatarNotSelectedMessage = "L'avatar {avatarIndex} n'est pas sélectionné";
 
     private games: Map<string, FullGame> = new Map();
 
     constructor(
         private readonly gameMapService: GameMapService,
         private readonly playerService: PlayerService,
+        private readonly eventEmitter: EventEmitter2,
+        private readonly socketEmitService: SocketEmitService,
     ) {}
 
     private generateGameId(): string {
@@ -82,16 +92,23 @@ export class GameStoreService {
             currentPlayerIndex: 0,
             turnOrder: [],
             previewImage: previewImage.previewImage,
+            selectedAvatars: new Set([player.avatarIndex]),
         };
 
         this.games.set(gameId, game);
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+
         return gameId;
     }
 
     async deleteGame(gameId: string): Promise<void> {
         const res = this.games.delete(gameId);
 
-        if (res) return Promise.resolve();
+        if (res) {
+            this.socketEmitService.emitAvailableGamesUpdate();
+            return Promise.resolve();
+        }
 
         return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
     }
@@ -115,8 +132,14 @@ export class GameStoreService {
         }
 
         game.players.push(player);
+        game.selectedAvatars.add(player.avatarIndex);
         this.updateTurnOrder(game);
         this.games.set(gameId, game);
+
+        this.socketEmitService.emitPlayerJoined(gameId, { player });
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
@@ -142,6 +165,99 @@ export class GameStoreService {
         return game.previewImage;
     }
 
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom, { async: true })
+    async handlePlayerJoinedLobbyRoom(payload: { gameId: string; socketId: string }): Promise<void> {
+        const game = await this.getFullGame(payload.gameId);
+
+        const avatarIndexes = Array.from(game.selectedAvatars);
+        this.socketEmitService.emitTakenAvatars(payload.gameId, { takenAvatars: avatarIndexes });
+    }
+
+    @OnEvent(DomainEvents.PlayerSocketDisconnected, { async: true })
+    async handlePlayerSocketDisconnected(payload: { socketId: string }): Promise<void> {
+        const playerInfo = this.playerService.getPlayerAndGameFromSocketId(payload.socketId);
+        if (!playerInfo) {
+            this.playerService.removePlayerSocket(payload.socketId);
+            return;
+        }
+
+        const game = await this.getFullGame(playerInfo.gameId);
+
+        game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
+        game.selectedAvatars.delete(game.players.find((player) => player.id === playerInfo.playerId)?.avatarIndex || -1);
+        this.updateTurnOrder(game);
+        this.games.set(playerInfo.gameId, game);
+
+        this.playerService.removePlayerSocket(payload.socketId);
+    }
+
+    @OnEvent(DomainEvents.MessageSent, { async: true })
+    async handleMessageSent(data: MessageSentPayload): Promise<void> {
+        const player = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!player) {
+            return Promise.reject({ type: ErrorType.Internal, message: GameStoreService.playerNotFoundFromSocketMessage } as ErrorSchema);
+        }
+
+        const game = await this.getFullGame(player.gameId);
+        const playerInfo = game.players.find((p) => p.id === player.playerId);
+        if (!playerInfo) {
+            return Promise.reject({ type: ErrorType.Internal, message: GameStoreService.playerNotFoundInGameMessage } as ErrorSchema);
+        }
+
+        this.socketEmitService.emitReceivedMessage(data.gameId, {
+            message: data.message,
+            senderName: playerInfo.name,
+        });
+    }
+
+    async getSelectedAvatars(gameId: string): Promise<number[]> {
+        const game = await this.getFullGame(gameId);
+
+        return Array.from(game.selectedAvatars);
+    }
+
+    @OnEvent(DomainEvents.AvatarTaken, { async: true })
+    handleAvatarTaken(payload: { gameId: string; avatarIndex: number }): Promise<void> {
+        return this.addSelectedAvatar(payload.gameId, payload.avatarIndex);
+    }
+
+    async addSelectedAvatar(gameId: string, avatarIndex: number): Promise<void> {
+        const game = await this.getFullGame(gameId);
+
+        if (game.selectedAvatars.has(avatarIndex)) {
+            return Promise.reject({
+                type: ErrorType.Conflict,
+                message: GameStoreService.avatarAlreadySelectedMessage.replace('{avatarIndex}', String(avatarIndex)),
+            } as ErrorSchema);
+        }
+
+        game.selectedAvatars.add(avatarIndex);
+        this.games.set(gameId, game);
+
+        this.eventEmitter.emit(DomainEvents.AvatarTaken, { gameId, avatarIndex });
+    }
+
+    @OnEvent(DomainEvents.AvatarReleased, { async: true })
+    handleAvatarReleased(payload: { gameId: string; avatarIndex: number }): Promise<void> {
+        return this.removeSelectedAvatar(payload.gameId, payload.avatarIndex);
+    }
+
+    async removeSelectedAvatar(gameId: string, avatarIndex: number): Promise<void> {
+        const game = await this.getFullGame(gameId);
+
+        if (!game.selectedAvatars.has(avatarIndex)) {
+            return Promise.reject({
+                type: ErrorType.Conflict,
+                message: GameStoreService.avatarNotSelectedMessage.replace('{avatarIndex}', String(avatarIndex)),
+            } as ErrorSchema);
+        }
+
+        game.selectedAvatars.delete(avatarIndex);
+        this.games.set(gameId, game);
+
+        this.socketEmitService.emitAvatarReleased(gameId, { avatarIndex });
+    }
+
     async updateGame(game: UpdateGameDto): Promise<void> {
         game = DtoHelper.toDto(UpdateGameDto, game);
         await DtoHelper.validateDto(game);
@@ -151,5 +267,23 @@ export class GameStoreService {
         const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
         this.games.set(game.id, updatedGame);
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game: updatedGame });
+    }
+
+    @OnEvent(DomainEvents.PlayerKick, { async: true })
+    async handlePlayerKick(payload: { gameId: string; kickedPlayerId: string; requesterSocketId: string }): Promise<void> {
+        const game = await this.getFullGame(payload.gameId);
+
+        const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);
+
+        game.players = game.players.filter((player) => player.id !== payload.kickedPlayerId);
+        this.updateTurnOrder(game);
+        this.games.set(payload.gameId, game);
+        this.removeSelectedAvatar(payload.gameId, kickedPlayer.avatarIndex);
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 }
