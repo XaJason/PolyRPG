@@ -1,21 +1,15 @@
 import { ChatEvents } from '@common/enum/chat-events.enum';
 import { RoomMessagePayload } from '@common/interface/chat-message.interface';
 import { Injectable, Logger } from '@nestjs/common';
-import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { DELAY_BEFORE_EMITTING_TIME } from './chat.gateway.constants';
 
-@WebSocketGateway({ cors: true })
+@WebSocketGateway({ cors: { origin: '*' } })
 @Injectable()
-export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
+export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
     constructor(private readonly logger: Logger) {}
-
-    @SubscribeMessage(ChatEvents.BroadcastAll)
-    broadcastAll(socket: Socket, message: string) {
-        this.server.emit(ChatEvents.MassMessage, `${socket.id} : ${message}`);
-    }
 
     @SubscribeMessage(ChatEvents.JoinRoom)
     joinRoom(socket: Socket, roomId: string) {
@@ -33,7 +27,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             const messageToSend = {
                 user: socket.id,
                 text: payload.message,
-                time: new Date().toLocaleTimeString(),
+                time: new Date().toISOString(),
                 isMe: false,
             };
             this.server.to(payload.roomId).emit(ChatEvents.RoomMessage, messageToSend);
@@ -42,21 +36,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
         return false;
     }
 
-    afterInit() {
-        setInterval(() => {
-            this.emitTime();
-        }, DELAY_BEFORE_EMITTING_TIME);
-    }
-
     handleConnection(socket: Socket) {
         this.logger.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
     }
 
     handleDisconnect(socket: Socket) {
         this.logger.log(`Déconnexion par l'utilisateur avec id : ${socket.id}`);
-    }
-
-    private emitTime() {
-        this.server.emit(ChatEvents.Clock, new Date().toLocaleTimeString());
     }
 }
