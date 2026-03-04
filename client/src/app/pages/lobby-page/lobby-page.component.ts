@@ -4,6 +4,8 @@ import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 
+const DEFAULT_LOBBY_ID = 'lobby-default';
+
 @Component({
     selector: 'app-lobby-page',
     templateUrl: './lobby-page.component.html',
@@ -12,5 +14,5 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 })
 export class LobbyPageComponent {
     private route = inject(ActivatedRoute);
-    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? 'lobby-default'}-chat`;
+    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? DEFAULT_LOBBY_ID}-chat`;
 }

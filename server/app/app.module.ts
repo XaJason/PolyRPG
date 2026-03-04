@@ -7,7 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
-import { ChatGateway } from './gateways/chat/chat.gateway';
+import { ChatGatewayModule } from './gateways/chat/chat,gateway.module';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameStoreService } from './services/game/game-store.service';
@@ -23,6 +23,7 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
             ttl: DEFAULT_CACHE_TTL,
         }),
         GeneralGatewayModule,
+        ChatGatewayModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -40,6 +41,6 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
         ]),
     ],
     controllers: [GameMapController, GameController],
-    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger, ChatGateway],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger],
 })
 export class AppModule {}
