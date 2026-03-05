@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
@@ -18,11 +18,11 @@ const DEFAULT_LOBBY_ID = 'lobby-default';
     imports: [NavBarComponent, PlayerAvatarComponent, ChatComponent, AsyncPipe],
 })
 export class LobbyPageComponent {
-    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? DEFAULT_LOBBY_ID}-chat`;
-    protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
-    protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
-
     private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
     private route = inject(ActivatedRoute);
+
+    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? DEFAULT_LOBBY_ID}-chat`;
+    protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
+    protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
 }
