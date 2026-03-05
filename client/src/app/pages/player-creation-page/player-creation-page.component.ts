@@ -60,7 +60,6 @@ export class PlayerCreationPageComponent implements OnInit {
 
     protected readonly gameId: string | null = this.route.snapshot.queryParamMap.get('gameId');
     protected readonly mapId: string | null = this.route.snapshot.queryParamMap.get('mapId');
-    protected readonly mapId: string | null = this.route.snapshot.queryParamMap.get('mapId');
 
     protected readonly isJoiner: boolean = this.gameId !== null;
 
@@ -230,13 +229,6 @@ export class PlayerCreationPageComponent implements OnInit {
             this.lobbyService.setLobby(game);
             this.navigationService.goToLobby(gameId);
         }
-    }
-
-    private handleApiError(error: HttpErrorResponse): void {
-        const defaultMessage = 'Une erreur inattendue est survenue.';
-        const errorType = error.error?.type as ErrorType;
-        const message = ERROR_MESSAGES[errorType] || defaultMessage;
-        this.popupMessageService.showPopup(message);
     }
 
     private handleApiError(error: HttpErrorResponse): void {

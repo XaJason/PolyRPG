@@ -22,22 +22,6 @@ export class NavigationService {
         });
     }
 
-    goToCreatePlayer(mapId: string): void {
-        this.router.navigate(['/', RoutePath.Player], {
-            queryParams: {
-                mapId,
-            },
-        });
-    }
-
-    goToPlayerCreation(gameId: string): void {
-        this.router.navigate(['/', RoutePath.Player], {
-            queryParams: {
-                gameId,
-            },
-        });
-    }
-
     goToPlayerPage(params: { mapId?: string; gameId?: string }) {
         this.router.navigate([RoutePath.Player], { queryParams: params });
     }
