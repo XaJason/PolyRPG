@@ -1,4 +1,8 @@
-<app-nav-bar title="SALON D'ATTENTE" />
+@if (isClientHost()) {
+<app-nav-bar title="SALON D'ATTENTE" [buttons]="hostNavButtons"></app-nav-bar>
+} @else {
+<app-nav-bar title="SALON D'ATTENTE"></app-nav-bar>
+}
 <div class="lobby-page">
     @if (lobby$ | async; as lobby) {
     <div class="avatars-column">
