@@ -25,7 +25,7 @@ export class ChatMessageService {
     @OnEvent(DomainEvents.MessageSent, { async: true })
     async handleMessageSent(data: MessageSentPayload): Promise<void> {
         data = DtoHelper.toDto(MessageSentPayloadDto, data);
-        DtoHelper.validateDto(data);
+        await DtoHelper.validateDto(data);
 
         const player = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!player) {

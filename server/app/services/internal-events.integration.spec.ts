@@ -40,6 +40,7 @@ import {
     MessageSentPayload,
     PlayerSocketDisconnectedPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
+import { randomUUID } from 'crypto';
 
 interface MockSocket extends Partial<Socket> {
     emit: jest.Mock;
@@ -75,12 +76,12 @@ describe('Internal Events Flow Integration Tests', () => {
 
     // Mock game data
     const mockGame = {
-        id: 'test-game-456',
+        id: randomUUID(),
         name: 'Integration Test Game',
         hostName: 'Host Player',
         players: [
             {
-                id: 'player-1',
+                id: randomUUID(),
                 name: 'Player One',
                 avatarIndex: 0,
                 isHost: true,
@@ -88,7 +89,7 @@ describe('Internal Events Flow Integration Tests', () => {
                 state: { remainingHealth: 100, remainingMoves: 3, remainingActions: 2, numberOfBattlesWon: 0 },
             },
             {
-                id: 'player-2',
+                id: randomUUID(),
                 name: 'Player Two',
                 avatarIndex: 1,
                 isHost: false,
@@ -237,7 +238,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'socket-123',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
@@ -258,13 +259,13 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: customGame.id,
-                socketId: 'socket-456',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
             await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
 
-            expect(spy).toHaveBeenCalledWith('socket-456', {
+            expect(spy).toHaveBeenCalledWith(payload.socketId, {
                 takenAvatars: [0, 1, 2, AVATAR_INDEX_5],
             });
         });
@@ -274,8 +275,8 @@ describe('Internal Events Flow Integration Tests', () => {
         it('should register player socket mapping on PlayerJoinedGameRoom', () => {
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
-                playerId: 'player-1',
-                socketId: 'socket-789',
+                playerId: randomUUID(),
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
@@ -289,8 +290,8 @@ describe('Internal Events Flow Integration Tests', () => {
         it('should create bidirectional socket-player mapping', () => {
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
-                playerId: 'player-2',
-                socketId: 'socket-bidirectional',
+                playerId: randomUUID(),
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
@@ -396,12 +397,17 @@ describe('Internal Events Flow Integration Tests', () => {
     });
 
     describe('MessageSent Event Flow', () => {
+        let testSocketId: string;
+        let testPlayerId: string;
+
         beforeEach(() => {
-            // Setup player socket mapping for message tests
+            // Setup player socket mapping for message tests using actual player ID from mockGame
+            testSocketId = 'ojIckSD2jqNzOqIrAGz1';
+            testPlayerId = mockGame.players[0].id;
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
-                playerId: 'player-1',
-                socketId: 'socket-message-test',
+                playerId: testPlayerId,
+                socketId: testSocketId,
             };
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
         });
@@ -411,7 +417,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Hello from integration test!',
-                socketId: 'socket-message-test',
+                socketId: testSocketId,
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
@@ -432,7 +438,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Test message with sender',
-                socketId: 'socket-message-test',
+                socketId: testSocketId,
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
@@ -446,7 +452,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'This should fail',
-                socketId: 'unknown-socket-id',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             try {
@@ -465,7 +471,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Time test',
-                socketId: 'socket-message-test',
+                socketId: testSocketId,
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
@@ -482,7 +488,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
     describe('PlayerSocketDisconnected Event Flow', () => {
         it('should clean up player socket on disconnect', () => {
-            const socketId = 'socket-disconnect-test';
+            const socketId = 'ojIckSD2jqNzOqIrAGz2';
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
                 playerId: 'player-2',
@@ -502,8 +508,8 @@ describe('Internal Events Flow Integration Tests', () => {
 
         it('should emit PlayerDisconnected to game room', () => {
             const spy = jest.spyOn(socketEmitService, 'emitPlayerDisconnected');
-            const socketId = 'socket-disconnect-broadcast';
-            const playerId = 'player-1';
+            const socketId = 'ojIckSD2jqNzOqIrAGz2';
+            const playerId = randomUUID();
 
             // Setup player in game
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
@@ -520,7 +526,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
         it('should handle disconnect of non-existent socket gracefully', () => {
             const disconnectPayload: PlayerSocketDisconnectedPayload = {
-                socketId: 'non-existent-socket',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             expect(() => {
@@ -535,7 +541,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'cascade-test-socket',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
@@ -625,17 +631,18 @@ describe('Internal Events Flow Integration Tests', () => {
         it('should handle events with complete valid payloads', async () => {
             const spy = jest.spyOn(socketEmitService, 'emitReceivedMessage');
 
-            // Register player first
+            const testSocketId = 'ojIskSD2jqNzOqIrAGz2';
+            const testPlayerId = mockGame.players[0].id;
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
                 gameId: mockGame.id,
-                playerId: 'player-1',
-                socketId: 'validation-test-socket',
+                playerId: testPlayerId,
+                socketId: testSocketId,
             });
 
             const validPayload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Valid message with all fields',
-                socketId: 'validation-test-socket',
+                socketId: testSocketId,
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, validPayload);
@@ -646,9 +653,9 @@ describe('Internal Events Flow Integration Tests', () => {
 
         it('should handle missing optional fields in payloads', () => {
             const minimalPayload: PlayerJoinedGameRoomPayload = {
-                gameId: 'game-123',
-                playerId: 'player-123',
-                socketId: 'socket-123',
+                gameId: randomUUID(),
+                playerId: randomUUID(),
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             expect(() => {
@@ -695,7 +702,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'integration-socket',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
@@ -708,8 +715,8 @@ describe('Internal Events Flow Integration Tests', () => {
             // Setup player mapping
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
                 gameId: mockGame.id,
-                playerId: 'player-1',
-                socketId: 'chat-integration-socket',
+                playerId: randomUUID(),
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             });
 
             const handleMessageSpy = jest.spyOn(chatMessageService, 'handleMessageSent');
@@ -717,7 +724,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Integration test message',
-                socketId: 'chat-integration-socket',
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
@@ -731,8 +738,8 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
-                playerId: 'player-2',
-                socketId: 'player-service-socket',
+                playerId: randomUUID(),
+                socketId: 'ojIckSD2jqNzOqIrAGz2',
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
