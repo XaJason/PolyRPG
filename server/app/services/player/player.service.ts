@@ -11,7 +11,7 @@ import { ErrorType } from '@common/enum/error-type.enum';
 import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerJoinedGameRoomPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 interface PlayerSocketInfo {
     gameId: string;
@@ -101,6 +101,11 @@ export class PlayerService {
     handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
         this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
+    }
+
+    @OnEvent(DomainEvents.PlayerSocketDisconnected)
+    handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
+        this.removePlayerSocket(payload.socketId);
     }
 
     removePlayerSocket(socketId: string): void {

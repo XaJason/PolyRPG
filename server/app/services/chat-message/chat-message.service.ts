@@ -7,6 +7,8 @@ import { ErrorSchema } from '@app/model/schema/error.schema';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { DtoHelper } from '@app/utils/dto-helper.util';
+import { MessageSentPayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 
 @Injectable()
 export class ChatMessageService {
@@ -22,6 +24,9 @@ export class ChatMessageService {
 
     @OnEvent(DomainEvents.MessageSent, { async: true })
     async handleMessageSent(data: MessageSentPayload): Promise<void> {
+        data = DtoHelper.toDto(MessageSentPayloadDto, data);
+        DtoHelper.validateDto(data);
+
         const player = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!player) {
             return Promise.reject({
@@ -39,8 +44,6 @@ export class ChatMessageService {
                 message: ChatMessageService.playerNotFoundInGameMessage,
             } as ErrorSchema);
         }
-
-        // TODO: Handle message sanitation and validation
 
         this.socketEmitService.emitReceivedMessage(data.gameId, {
             message: data.message,
