@@ -204,9 +204,12 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Internal, message: GameStoreService.playerNotFoundInGameMessage } as ErrorSchema);
         }
 
+        // TODO: Handle message sanitation and validation
+
         this.socketEmitService.emitReceivedMessage(data.gameId, {
             message: data.message,
             senderName: playerInfo.name,
+            time: new Date().toISOString(),
         });
     }
 

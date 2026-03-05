@@ -33,4 +33,5 @@ export interface SendMessagePayload {
 export interface ReceiveMessagePayload {
     message: string;
     senderName: string;
+    time: string;
 }
