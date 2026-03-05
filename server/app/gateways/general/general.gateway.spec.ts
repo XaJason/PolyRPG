@@ -1,50 +1,216 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Gateway event emission and socket room management
  *
  * EDGE CASES:
- * - handleJoinAdmin: Ensure that the socket joins the correct room.
- * - emitGameUpdate: Verify that the correct event is emitted to the admin room.
- * - onModuleDestroy: Confirm that the server is properly closed without errors.
+ * - Various socket room join operations (GameMapRoom, AvailableGamesRoom, GameLobbyRoom, GameRoom, ChatRoom)
+ * - Event emission for avatar selection, player kick, and messaging
+ * - Socket disconnection and module cleanup
+ * - Error handling in onModuleDestroy
  */
 
-import { GameEvents } from '@common/enum/game-events.enum';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { GeneralGateway } from './general.gateway';
+import { SocketRooms } from '@common/enum/rooms.enum';
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { Server, Socket } from 'socket.io';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('GeneralGateway', () => {
     let gateway: GeneralGateway;
-    let server: Server;
-    let socket: Socket;
+    let mockServer: jest.Mocked<Server>;
+    let mockSocket: jest.Mocked<Socket>;
+    let mockEventEmitter: jest.Mocked<EventEmitter2>;
 
     beforeEach(() => {
-        gateway = new GeneralGateway();
-        server = {
-            to: jest.fn().mockReturnThis(),
-            emit: jest.fn(),
+        mockSocket = {
+            join: jest.fn(),
+            id: 'test-socket-id',
+        } as unknown as jest.Mocked<Socket>;
+
+        mockServer = {
             close: jest.fn((cb: (err?: Error) => void) => cb()),
-        } as unknown as Server;
-        socket = { join: jest.fn() } as unknown as Socket;
-        (gateway as unknown as { server: Server }).server = server;
+        } as unknown as jest.Mocked<Server>;
+
+        mockEventEmitter = {
+            emit: jest.fn(),
+        } as unknown as jest.Mocked<EventEmitter2>;
+
+        gateway = new GeneralGateway(mockEventEmitter);
+        (gateway as unknown as { server: Server }).server = mockServer;
+
+        jest.clearAllMocks();
     });
 
-    it('should join admin room on handleJoinAdmin', () => {
-        gateway.handleJoinAdmin(socket);
-
-        expect(socket.join).toHaveBeenCalledTimes(1);
-        expect(socket.join).toHaveBeenCalledWith(SocketRooms.AdminRoom);
+    it('should be defined', () => {
+        expect(gateway).toBeDefined();
     });
 
-    it('should emit game update to admin room', () => {
-        gateway.emitGameUpdate();
-
-        expect(server.to).toHaveBeenCalledWith(SocketRooms.AdminRoom);
-        expect(server.emit).toHaveBeenCalledWith(GameEvents.RequestReload);
+    describe('roomName', () => {
+        it.each([
+            ['GameLobbyRoom', 'game-1', 'GameLobbyRoomgame-1'],
+            ['GameRoom', 'game-2', 'GameRoomgame-2'],
+            ['ChatRoom', 'game-3', 'ChatRoomgame-3'],
+            ['', 'id', 'id'],
+        ])('should construct room name from base %s and id %s', (base, id, expected) => {
+            const result = gateway.roomName(base, id);
+            expect(result).toBe(expected);
+        });
     });
 
-    it('should close server on module destroy', async () => {
-        await expect(gateway.onModuleDestroy()).resolves.toBeUndefined();
-        expect(server.close).toHaveBeenCalled();
+    describe('getServer', () => {
+        it('should return the websocket server instance', () => {
+            const server = gateway.getServer();
+            expect(server).toBe(mockServer);
+        });
+    });
+
+    describe('Room Join Handlers', () => {
+        describe('handleJoinAdminRoom (GameMapRoom)', () => {
+            it('should join socket to GameMapRoom', () => {
+                gateway.handleJoinAdminRoom(mockSocket);
+
+                expect(mockSocket.join).toHaveBeenCalledWith(SocketRooms.GameMapRoom);
+            });
+        });
+
+        describe('handleJoinAvailableGamesRoom', () => {
+            it('should join socket to AvailableGamesRoom', () => {
+                gateway.handleJoinAvailableGamesRoom(mockSocket);
+
+                expect(mockSocket.join).toHaveBeenCalledWith(SocketRooms.AvailableGamesRoom);
+            });
+        });
+
+        describe('handleJoinGameLobbyRoom', () => {
+            it('should join socket to GameLobbyRoom with correct game ID', () => {
+                const data = { gameId: 'game-123' };
+
+                gateway.handleJoinGameLobbyRoom(mockSocket, data);
+
+                expect(mockSocket.join).toHaveBeenCalledWith('lobby-game-123');
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
+                    gameId: data.gameId,
+                    socketId: mockSocket.id,
+                });
+            });
+        });
+
+        describe('handleJoinGameRoom', () => {
+            it('should join socket to GameRoom and emit event', () => {
+                const data = { gameId: 'game-123', playerId: 'player-1' };
+
+                gateway.handleJoinGameRoom(mockSocket, data);
+
+                expect(mockSocket.join).toHaveBeenCalledWith('game-game-123');
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedGameRoom, {
+                    gameId: data.gameId,
+                    playerId: data.playerId,
+                    socketId: mockSocket.id,
+                });
+            });
+        });
+
+        describe('handleJoinChatRoom', () => {
+            it('should join socket to ChatRoom with correct game ID', () => {
+                const data = { gameId: 'game-123' };
+
+                gateway.handleJoinChatRoom(mockSocket, data);
+
+                expect(mockSocket.join).toHaveBeenCalledWith('chat-game-123');
+            });
+        });
+    });
+
+    describe('Event Emission Handlers', () => {
+        describe('handleAvatarTaken', () => {
+            it('should emit AvatarTaken event', () => {
+                const data = { gameId: 'game-1', avatarIndex: 5 };
+
+                gateway.handleAvatarTaken(mockSocket, data);
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
+                    gameId: data.gameId,
+                    avatarIndex: data.avatarIndex,
+                });
+            });
+        });
+
+        describe('handleAvatarReleased', () => {
+            it('should emit AvatarReleased event', () => {
+                const data = { gameId: 'game-1', avatarIndex: 3 };
+
+                gateway.handleAvatarReleased(mockSocket, data);
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                    gameId: data.gameId,
+                    avatarIndex: data.avatarIndex,
+                });
+            });
+        });
+
+        describe('handlePlayerKick', () => {
+            it('should emit PlayerKick event with requester socket ID', () => {
+                const data = { gameId: 'game-123', kickedPlayerId: 'player-1' };
+
+                gateway.handlePlayerKick(mockSocket, data);
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerKick, {
+                    gameId: data.gameId,
+                    kickedPlayerId: data.kickedPlayerId,
+                    requesterSocketId: mockSocket.id,
+                });
+            });
+        });
+
+        describe('handleSendMessage', () => {
+            it('should emit MessageSent event with socket ID included', () => {
+                const data = { message: 'Hello!', gameId: 'game-123' };
+
+                gateway.handleSendMessage(mockSocket, data);
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.MessageSent, {
+                    message: data.message,
+                    gameId: data.gameId,
+                    socketId: mockSocket.id,
+                });
+            });
+        });
+    });
+
+    describe('handleDisconnect', () => {
+        it('should emit PlayerSocketDisconnected event with socket ID', () => {
+            gateway.handleDisconnect(mockSocket);
+
+            expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerSocketDisconnected, {
+                socketId: mockSocket.id,
+            });
+        });
+    });
+
+    describe('onModuleDestroy', () => {
+        it('should close server without error', async () => {
+            (mockServer.close as unknown as jest.Mock<void, [(err?: Error) => void]>) = jest.fn((cb: (err?: Error) => void) => {
+                cb();
+            });
+
+            await expect(gateway.onModuleDestroy()).resolves.toBeUndefined();
+            expect(mockServer.close).toHaveBeenCalled();
+        });
+
+        it('should handle server close error', async () => {
+            const closeError = new Error('Server close failed');
+            (mockServer.close as unknown as jest.Mock<void, [(err?: Error) => void]>) = jest.fn((cb: (err?: Error) => void) => {
+                cb(closeError);
+            });
+
+            await expect(gateway.onModuleDestroy()).rejects.toEqual(closeError);
+        });
+
+        it('should handle missing server', async () => {
+            (gateway as unknown as { server: Server }).server = null;
+
+            await expect(gateway.onModuleDestroy()).resolves.toBeUndefined();
+            expect(mockServer.close).not.toHaveBeenCalled();
+        });
     });
 });

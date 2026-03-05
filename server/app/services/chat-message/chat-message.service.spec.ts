@@ -1,0 +1,186 @@
+/**
+ * TEST STRATEGY
+ * Validation category: Server service logic + Event-driven architecture
+ *
+ * EDGE CASES:
+ * - handleMessageSent: Player not found from socket ID (500 Internal)
+ * - handleMessageSent: Player not found in game (500 Internal)
+ * - handleMessageSent: Game not found (propagated from GameStoreService)
+ * - Message transformation: Timestamp generation and payload structure
+ */
+
+import { Test, TestingModule } from '@nestjs/testing';
+import { ChatMessageService } from './chat-message.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { ErrorSchema } from '@app/model/schema/error.schema';
+import { FullGame } from '@app/model/schema/full-game.schema';
+import { GameTestHelper } from '@common/game.test-helper';
+
+describe('ChatMessageService', () => {
+    let service: ChatMessageService;
+    let socketEmitService: jest.Mocked<SocketEmitService>;
+    let playerService: jest.Mocked<PlayerService>;
+    let gameStoreService: jest.Mocked<GameStoreService>;
+
+    const mockGame: FullGame = {
+        ...GameTestHelper.mockGame,
+        previewImage: '',
+        selectedAvatars: new Set<number>(),
+        players: [
+            { ...GameTestHelper.mockHostPlayer, id: 'player-1', name: 'Alice', avatarIndex: 1 },
+            { ...GameTestHelper.mockPlayer, id: 'player-2', name: 'Bob', avatarIndex: 2 },
+        ],
+    };
+
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                ChatMessageService,
+                {
+                    provide: SocketEmitService,
+                    useValue: {
+                        emitReceivedMessage: jest.fn(),
+                    },
+                },
+                {
+                    provide: PlayerService,
+                    useValue: {
+                        getPlayerAndGameFromSocketId: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameStoreService,
+                    useValue: {
+                        getFullGame: jest.fn(),
+                    },
+                },
+            ],
+        }).compile();
+
+        service = module.get<ChatMessageService>(ChatMessageService);
+        socketEmitService = module.get(SocketEmitService) as jest.Mocked<SocketEmitService>;
+        playerService = module.get(PlayerService) as jest.Mocked<PlayerService>;
+        gameStoreService = module.get(GameStoreService) as jest.Mocked<GameStoreService>;
+
+        jest.clearAllMocks();
+    });
+
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
+
+    describe('handleMessageSent', () => {
+        let socketId: string;
+        let gameId: string;
+        let playerId: string;
+        let senderName: string;
+
+        beforeEach(() => {
+            socketId = 'socket-123';
+            gameId = 'game-123';
+            playerId = 'player-1';
+            senderName = 'Alice';
+        });
+
+        it('should emit message with player name', async () => {
+            const message = 'Hi';
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ playerId, gameId });
+            gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
+
+            await service.handleMessageSent({ socketId, gameId, message });
+
+            expect(playerService.getPlayerAndGameFromSocketId).toHaveBeenCalledWith(socketId);
+            expect(gameStoreService.getFullGame).toHaveBeenCalledWith(gameId);
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenCalledWith(gameId, {
+                message,
+                senderName,
+                time: expect.any(String),
+            });
+        });
+
+        it('should reject when player not found from socket ID', async () => {
+            socketId = 'invalid-socket-1';
+            const message = 'Hello';
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue(null);
+
+            await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
+                type: ErrorType.Internal,
+                message: ChatMessageService.playerNotFoundFromSocketMessage,
+            } as ErrorSchema);
+
+            expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
+        });
+
+        it('should reject when player not found in game', async () => {
+            const message = 'Hello';
+            playerId = 'player-999';
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ playerId, gameId });
+            gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
+
+            await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
+                type: ErrorType.Internal,
+                message: ChatMessageService.playerNotFoundInGameMessage,
+            } as ErrorSchema);
+
+            expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
+        });
+
+        it('should propagate error when game not found', async () => {
+            gameId = 'invalid-game-1';
+            const message = 'Hello';
+            const error = {
+                type: ErrorType.NotFound,
+                message: 'Game not found',
+            } as ErrorSchema;
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ playerId, gameId });
+            gameStoreService.getFullGame.mockRejectedValue(error);
+
+            await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual(error);
+
+            expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
+        });
+
+        it('should handle multiple players sending messages', async () => {
+            playerService.getPlayerAndGameFromSocketId.mockReturnValueOnce({ playerId: 'player-1', gameId });
+            gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
+
+            await service.handleMessageSent({ socketId: 'socket-1', gameId, message: 'First message' });
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValueOnce({ playerId: 'player-2', gameId });
+            gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
+
+            await service.handleMessageSent({ socketId: 'socket-2', gameId, message: 'Second message' });
+
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenCalledTimes(2);
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(1, gameId, {
+                message: 'First message',
+                senderName: mockGame.players[0].name,
+                time: expect.any(String),
+            });
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(2, gameId, {
+                message: 'Second message',
+                senderName: mockGame.players[1].name,
+                time: expect.any(String),
+            });
+        });
+
+        it('should generate timestamp in ISO format', async () => {
+            const message = 'Hello';
+
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ playerId, gameId });
+            gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
+
+            await service.handleMessageSent({ socketId, gameId, message });
+
+            const emitCall = socketEmitService.emitReceivedMessage.mock.calls[0][1];
+            expect(emitCall.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/); // iso regex time format YYYY-MM-DDTHH:mm:ss.sssZ
+        });
+    });
+});
