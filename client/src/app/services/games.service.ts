@@ -18,7 +18,7 @@ export class GamesService implements OnDestroy {
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
     constructor() {
-        this.socketService.joinOnConnect(SocketEvents.JoinAvailableGamesRoom);
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinAvailableGamesRoom));
         this.socketService.subscribe(SocketEvents.AvailableGamesUpdated, this.onAvailableGamesUpdated$);
     }
 
@@ -28,5 +28,6 @@ export class GamesService implements OnDestroy {
 
     ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
+        this.socketService.unSubscribe(SocketEvents.AvailableGamesUpdated);
     }
 }

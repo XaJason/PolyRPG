@@ -1,4 +1,4 @@
-import { Inject, Injectable, InjectionToken, OnDestroy, inject } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Subject, Subscription } from 'rxjs';
 import { SocketService } from './socket.service';
@@ -9,13 +9,14 @@ import {
     PlayerJoinedPayload,
     PlayerKickPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+import { GAME_ID } from '@app/tokens';
 
-export const GAME_ID = new InjectionToken<string>('gameId');
 @Injectable({
     providedIn: 'root',
 })
 export class GameService implements OnDestroy {
     private socketService = inject(SocketService);
+    private gameId = inject(GAME_ID);
     private subscriptions = new Subscription();
 
     readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
@@ -23,8 +24,8 @@ export class GameService implements OnDestroy {
     readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
-    constructor(@Inject(GAME_ID) gameId: string) {
-        this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId });
+    constructor() {
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         this.setupSubscriptions();
     }
 
@@ -41,7 +42,6 @@ export class GameService implements OnDestroy {
 
     ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
-        this.socketService.unSubscribe(SocketEvents.AvailableGamesUpdated);
         this.socketService.unSubscribe(SocketEvents.PlayerJoined);
         this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
         this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);

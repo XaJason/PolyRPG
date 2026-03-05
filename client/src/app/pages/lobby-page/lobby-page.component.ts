@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import { GAME_ID } from '@app/tokens';
 
 const DEFAULT_LOBBY_ID = 'lobby-default';
 
@@ -11,6 +12,13 @@ const DEFAULT_LOBBY_ID = 'lobby-default';
     templateUrl: './lobby-page.component.html',
     styleUrls: ['./lobby-page.component.scss'],
     imports: [NavBarComponent, PlayerAvatarComponent, ChatComponent],
+    providers: [
+        {
+            provide: GAME_ID,
+            useFactory: (route: ActivatedRoute) => route.snapshot.paramMap.get('id') ?? DEFAULT_LOBBY_ID,
+            deps: [ActivatedRoute],
+        },
+    ],
 })
 export class LobbyPageComponent {
     private route = inject(ActivatedRoute);

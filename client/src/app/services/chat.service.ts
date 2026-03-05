@@ -1,23 +1,25 @@
-import { Injectable, OnDestroy, inject, Inject, InjectionToken, signal } from '@angular/core';
+import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Subject, Subscription } from 'rxjs';
 import { SocketService } from './socket.service';
 import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { ChatMessage } from '@common/interface/chat-message.interface';
+import { GAME_ID } from '@app/tokens';
 
-export const GAME_ID = new InjectionToken<string>('gameId');
+const SELF_MESSAGE_LABEL = 'TOI';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ChatService implements OnDestroy {
     private socketService = inject(SocketService);
+    private gameId = inject(GAME_ID);
     private subscriptions = new Subscription();
     private messageReceived$ = new Subject<ReceiveMessagePayload>();
 
     readonly messages = signal<ChatMessage[]>([]);
 
-    constructor(@Inject(GAME_ID) gameId: string) {
+    constructor() {
         this.socketService.subscribe(SocketEvents.MessageReceived, this.messageReceived$);
         this.subscriptions.add(
             this.messageReceived$.subscribe((message: ReceiveMessagePayload) => {
@@ -30,13 +32,13 @@ export class ChatService implements OnDestroy {
                 this.messages.update((msgs) => [...msgs, chatMessage]);
             }),
         );
-        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId }));
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinChatRoom, { gameId: this.gameId }));
     }
 
     sendMessage(payload: SendMessagePayload): void {
         this.socketService.emit(SocketEvents.SendMessage, payload);
         const myMessage: ChatMessage = {
-            user: 'TOI',
+            user: SELF_MESSAGE_LABEL,
             text: payload.message,
             time: new Date().toISOString(),
             isMe: true,

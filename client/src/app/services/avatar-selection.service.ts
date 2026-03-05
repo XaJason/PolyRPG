@@ -1,16 +1,17 @@
-import { Injectable, InjectionToken, OnDestroy, inject, Inject } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { SocketService } from './socket.service';
 import { AvatarPayload } from '@common/interface/socket-emit-payloads.interface';
-
-export const GAME_ID = new InjectionToken<string>('gameId');
+import { GAME_ID } from '@app/tokens';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AvatarSelectionService implements OnDestroy {
     private socketService = inject(SocketService);
+    private gameId = inject(GAME_ID);
+    private subscriptions = new Subscription();
 
     private takenAvatarsSubject = new BehaviorSubject<number[]>([]);
     private avatarTakenSubject = new Subject<AvatarPayload>();
@@ -18,22 +19,26 @@ export class AvatarSelectionService implements OnDestroy {
 
     readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
 
-    constructor(@Inject(GAME_ID) gameId: string) {
-        this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId });
+    constructor() {
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         this.socketService.subscribe(SocketEvents.AvatarTaken, this.avatarTakenSubject);
-        this.avatarTakenSubject.subscribe((data: AvatarPayload) => {
-            const current = this.takenAvatarsSubject.getValue();
-            if (!current.includes(data.avatarIndex)) {
-                this.takenAvatarsSubject.next([...current, data.avatarIndex]);
-            }
-        });
+        this.subscriptions.add(
+            this.avatarTakenSubject.subscribe((data: AvatarPayload) => {
+                const current = this.takenAvatarsSubject.getValue();
+                if (!current.includes(data.avatarIndex)) {
+                    this.takenAvatarsSubject.next([...current, data.avatarIndex]);
+                }
+            }),
+        );
         this.socketService.subscribe(SocketEvents.AvatarReleased, this.avatarReleasedSubject);
-        this.avatarReleasedSubject.subscribe((data: AvatarPayload) => {
-            const current = this.takenAvatarsSubject.getValue();
-            if (current.includes(data.avatarIndex)) {
-                this.takenAvatarsSubject.next(current.filter((index) => index !== data.avatarIndex));
-            }
-        });
+        this.subscriptions.add(
+            this.avatarReleasedSubject.subscribe((data: AvatarPayload) => {
+                const current = this.takenAvatarsSubject.getValue();
+                if (current.includes(data.avatarIndex)) {
+                    this.takenAvatarsSubject.next(current.filter((index) => index !== data.avatarIndex));
+                }
+            }),
+        );
         this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsSubject);
     }
 
@@ -42,11 +47,11 @@ export class AvatarSelectionService implements OnDestroy {
     }
 
     takeAvatar(avatarIndex: number): void {
-        this.socketService.emit(SocketEvents.AvatarTaken, { gameId: GAME_ID, avatarIndex });
+        this.socketService.emit(SocketEvents.AvatarTaken, { gameId: this.gameId, avatarIndex });
     }
 
     releaseAvatar(avatarIndex: number): void {
-        this.socketService.emit(SocketEvents.AvatarReleased, { gameId: GAME_ID, avatarIndex });
+        this.socketService.emit(SocketEvents.AvatarReleased, { gameId: this.gameId, avatarIndex });
     }
 
     isAvatarTaken(avatarIndex: number): boolean {
@@ -54,12 +59,12 @@ export class AvatarSelectionService implements OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.subscriptions.unsubscribe();
         this.takenAvatarsSubject.complete();
         this.avatarTakenSubject.complete();
         this.avatarReleasedSubject.complete();
         this.socketService.unSubscribe(SocketEvents.TakenAvatars);
         this.socketService.unSubscribe(SocketEvents.AvatarTaken);
         this.socketService.unSubscribe(SocketEvents.AvatarReleased);
-        this.socketService.unSubscribe(SocketEvents.GameStateChanged);
     }
 }
