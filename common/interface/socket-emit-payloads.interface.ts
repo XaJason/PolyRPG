@@ -1,6 +1,18 @@
 import { Game } from "./game.interface";
 import { PlayerInfo } from "./player.interface";
 
+export interface JoinGameLobbyPayload {
+    gameId: string;
+}
+
+export interface JoinGamePayload {
+    gameId: string;
+    playerId: string;
+}
+
+export interface JoinChatRoomPayload {
+    gameId: string;
+}
 export interface GameStateChangedPayload {
     game: Game;
 }
@@ -28,7 +40,7 @@ export interface PlayerDisconnectedPayload {
 
 export interface PlayerKickPayload {
     gameId: string;
-    kickedPlayerId: string
+    kickedPlayerId: string;
 }
 
 export interface ClosedGameRoomPayload {

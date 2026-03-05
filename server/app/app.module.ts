@@ -13,6 +13,8 @@ import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 import { GameStoreService } from './services/game/game-store.service';
 import { PlayerService } from './services/player/player.service';
+import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
+import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
@@ -43,6 +45,6 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
         ]),
     ],
     controllers: [GameMapController, GameController],
-    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, AvatarSelectionService, ChatMessageService, Logger],
 })
 export class AppModule {}

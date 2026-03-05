@@ -3,10 +3,17 @@ import { SocketRooms } from '@common/enum/rooms.enum';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody } from '@nestjs/websockets';
+import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody, OnGatewayDisconnect } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { AvatarUpdatePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
-import { MessageSentPayload, PlayerKickPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    AvatarUpdatePayload,
+    SendMessagePayload,
+    PlayerKickPayload,
+    JoinGameLobbyPayload,
+    JoinGamePayload,
+    JoinChatRoomPayload,
+} from '@common/interface/socket-emit-payloads.interface';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 @WebSocketGateway({
     cors: {
@@ -16,7 +23,7 @@ import { MessageSentPayload, PlayerKickPayload } from '@app/model/schema/events/
     transports: ['websocket'],
 })
 @Injectable()
-export class GeneralGateway implements OnModuleDestroy {
+export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
     constructor(private readonly eventEmitter: EventEmitter2) {}
@@ -47,14 +54,14 @@ export class GeneralGateway implements OnModuleDestroy {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
-    handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string }): void {
+    handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayload): void {
         socket.join(this.roomName(SocketRooms.GameLobbyRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
-    handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string; playerId: string }): void {
+    handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayload): void {
         socket.join(this.roomName(SocketRooms.GameRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
@@ -65,7 +72,7 @@ export class GeneralGateway implements OnModuleDestroy {
     }
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
-    handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string }): void {
+    handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayload): void {
         socket.join(this.roomName(SocketRooms.ChatRoom, data.gameId));
     }
 
@@ -101,7 +108,7 @@ export class GeneralGateway implements OnModuleDestroy {
         return this.server;
     }
 
-    handleDisconnect(socket: Socket): void {
+    handleDisconnect(@ConnectedSocket() socket: Socket): void {
         this.eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, {
             socketId: socket.id,
         });

@@ -25,7 +25,7 @@ export interface AvatarReleasedPayload {
     avatarIndex: number;
 }
 
-export interface PlayerKickPayload {
+export interface InternalPlayerKickPayload {
     gameId: string;
     kickedPlayerId: string;
     requesterSocketId: string;

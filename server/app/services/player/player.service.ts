@@ -3,14 +3,15 @@ import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
+import { Injectable, Logger } from '@nestjs/common';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { DtoHelper } from '@app/utils/dto-helper.util';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 interface PlayerSocketInfo {
     gameId: string;
@@ -19,6 +20,7 @@ interface PlayerSocketInfo {
 
 @Injectable()
 export class PlayerService {
+    private readonly logger = new Logger(PlayerService.name);
     static readonly playerNameTakenMessage = 'Le nom de joueur est déjà pris dans ce jeu';
     static readonly playerAvatarTakenMessage = "L'avatar est déjà pris dans ce jeu";
     static readonly playerIdDuplicateMessage = 'Un joueur avec le même ID existe déjà dans ce jeu';
@@ -30,6 +32,7 @@ export class PlayerService {
     static readonly playerKickedMessage = "Vous avez été expulsé du jeu par l'hôte";
 
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
+    private playerIdToSocketId: Map<string, string> = new Map();
 
     constructor(private readonly socketEmitService: SocketEmitService) {}
 
@@ -95,8 +98,9 @@ export class PlayerService {
     }
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
-    handlePlayerJoinedGameRoom(payload: { gameId: string; playerId: string; socketId: string }): void {
-        this.playerSocketIds.set(payload.playerId, { gameId: payload.gameId, playerId: payload.playerId });
+    handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
+        this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
+        this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
     removePlayerSocket(socketId: string): void {
@@ -104,6 +108,7 @@ export class PlayerService {
         if (!playerInfo) return;
 
         this.playerSocketIds.delete(socketId);
+        this.playerIdToSocketId.delete(playerInfo.playerId);
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
     }
 
@@ -112,12 +117,13 @@ export class PlayerService {
     }
 
     getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
-        for (const [socketId, info] of this.playerSocketIds.entries()) {
-            if (info.gameId !== gameId) continue;
-            if (info.playerId !== playerId) continue;
-            return socketId;
-        }
-        return null;
+        const socketId = this.playerIdToSocketId.get(playerId);
+        if (!socketId) return null;
+
+        const info = this.playerSocketIds.get(socketId);
+        if (!info || info.gameId !== gameId) return null;
+
+        return socketId;
     }
 
     async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
@@ -146,7 +152,10 @@ export class PlayerService {
             return Promise.reject({ type: ErrorType.Internal, message: PlayerService.socketNotFoundForKickedPlayerMessage } as ErrorSchema);
         }
 
-        this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PlayerService.playerKickedMessage });
+        const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PlayerService.playerKickedMessage });
+        if (!emitted) {
+            this.logger.warn(`Failed to emit ClosedGameRoom to socket ${kickedSocketId}: socket not found`);
+        }
         this.removePlayerSocket(kickedSocketId);
 
         return kickedPlayer;
