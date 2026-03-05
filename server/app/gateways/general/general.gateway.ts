@@ -9,7 +9,9 @@ import { AvatarUpdatePayload, SendMessagePayload } from '@common/interface/socke
 import { MessageSentPayload, PlayerKickPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 @WebSocketGateway({
-    cors: { origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io', 'https://67.nilon.me'] },
+    cors: {
+        origin: process.env.CORS_ORIGINS?.split(',') ?? ['http://localhost:4200'],
+    },
     namespace: '/',
     transports: ['websocket'],
 })
