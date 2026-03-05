@@ -56,7 +56,7 @@ export class NewGamePageComponent implements OnInit {
 
     protected createGame(): void {
         if (this.hoveredGame) {
-            this.navigationService.goToCreatePlayer(this.hoveredGame);
+            this.navigationService.goToPlayerPage({ mapId: this.hoveredGame });
         }
     }
 

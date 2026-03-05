@@ -1,4 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,12 +10,17 @@ import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { GameService } from '@app/services/game.service';
+import { LobbyService } from '@app/services/lobby.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PlayerService } from '@app/services/player.service';
+import { PopupMessageService } from '@app/services/popup-message.service';
 import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
 import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { GameInfo } from '@common/interface/game.interface';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { switchMap } from 'rxjs/operators';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -24,6 +30,13 @@ const DEFAULT_SPEED = 6;
 const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 999;
+
+const ERROR_MESSAGES = {
+    [ErrorType.NotFound]: "La partie spécifiée n'existe pas ou a été supprimée.",
+    [ErrorType.Conflict]: 'Impossible de rejoindre : la partie est complète ou a déjà débuté.',
+    [ErrorType.Validation]: 'Les informations fournies sont invalides (nom, avatar ou statistiques).',
+    [ErrorType.Internal]: 'Une erreur interne du serveur est survenue. Veuillez réessayer plus tard.',
+};
 
 @Component({
     selector: 'app-player-creation-page',
@@ -36,6 +49,8 @@ export class PlayerCreationPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
     private gameService = inject(GameService);
     private playerService = inject(PlayerService);
+    private lobbyService = inject(LobbyService);
+    private popupMessageService = inject(PopupMessageService);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
@@ -180,27 +195,46 @@ export class PlayerCreationPageComponent implements OnInit {
         const mapIdFromUrl = this.mapId;
 
         if (this.isJoiner && gameIdFromUrl) {
-            this.gameService.addPlayerToGame(gameIdFromUrl, this.currentStats).subscribe({
-                next: () => {
-                    this.playerService.setPlayer({
-                        ...this.currentStats,
-                        isHost: false,
-                        state: { remainingHealth: 0, remainingMoves: 0, remainingActions: 0, numberOfBattlesWon: 0 },
-                    });
-                    this.navigationService.goToLobby(gameIdFromUrl);
-                },
-            });
+            this.handleJoinGame(gameIdFromUrl);
         } else if (!this.isJoiner && mapIdFromUrl) {
-            this.gameService.createGame(this.currentStats, mapIdFromUrl).subscribe({
-                next: (newGameId) => {
-                    this.playerService.setPlayer({
-                        ...this.currentStats,
-                        isHost: true,
-                        state: { remainingHealth: 0, remainingMoves: 0, remainingActions: 0, numberOfBattlesWon: 0 },
-                    });
-                    this.navigationService.goToLobby(newGameId);
-                },
-            });
+            this.handleCreateGame(mapIdFromUrl);
         }
+    }
+
+    private handleCreateGame(mapIdFromUrl: string): void {
+        this.gameService
+            .createGame(this.currentStats, mapIdFromUrl)
+            .pipe(switchMap((newId) => this.gameService.getGameById(newId)))
+            .subscribe({
+                next: (game) => this.finalizeNavigation(game, game.id),
+                error: (err) => this.handleApiError(err),
+            });
+    }
+
+    private handleJoinGame(gameIdFromUrl: string): void {
+        this.gameService
+            .addPlayerToGame(gameIdFromUrl, this.currentStats)
+            .pipe(switchMap(() => this.gameService.getGameById(gameIdFromUrl)))
+            .subscribe({
+                next: (game) => this.finalizeNavigation(game, gameIdFromUrl),
+                error: (err) => this.handleApiError(err),
+            });
+    }
+
+    private finalizeNavigation(game: GameInfo, gameId: string): void {
+        const me = game.players.find((p) => p.name === this.currentStats.name);
+
+        if (me) {
+            this.playerService.setPlayer(me);
+            this.lobbyService.setLobby(game);
+            this.navigationService.goToLobby(gameId);
+        }
+    }
+
+    private handleApiError(error: HttpErrorResponse): void {
+        const defaultMessage = 'Une erreur inattendue est survenue.';
+        const errorType = error.error?.type as ErrorType;
+        const message = ERROR_MESSAGES[errorType] || defaultMessage;
+        this.popupMessageService.showPopup(message);
     }
 }

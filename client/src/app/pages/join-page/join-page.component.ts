@@ -59,7 +59,7 @@ export class JoinPageComponent implements OnInit {
     }
 
     protected joinGame(gameId: string): void {
-        this.navigationService.goToPlayerCreation(gameId);
+        this.navigationService.goToPlayerPage({ gameId });
     }
 
     protected getImageUrl(game: GameInfo): string {

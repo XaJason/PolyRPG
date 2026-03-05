@@ -17,6 +17,10 @@ export class GameService {
         return this.http.get<GameInfo[]>(this.apiUrl);
     }
 
+    getGameById(gameId: string): Observable<GameInfo> {
+        return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
+    }
+
     createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<string> {
         const body: CreateGameRequest = {
             playerInfo,
