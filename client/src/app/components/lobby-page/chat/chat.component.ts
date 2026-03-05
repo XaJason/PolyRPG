@@ -17,7 +17,7 @@ export class ChatComponent {
 
     protected sendMessage() {
         const text = this.newMessage().trim();
-        if (text && this.roomId) {
+        if (text && this.roomId()) {
             this.chatService.sendMessage({ gameId: this.roomId(), message: text });
             this.newMessage.set('');
         }
