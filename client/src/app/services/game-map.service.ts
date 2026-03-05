@@ -10,7 +10,9 @@ import {
 } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
+import { SocketService } from './socket.service';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 
 /* AI IMAGE DECLARATION */
 /* The transparent PNG fallback for background/preview was made with the help of Claude */
@@ -22,8 +24,16 @@ const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB
 })
 export class GameMapService {
     private http = inject(HttpClient);
+    private socketService = inject(SocketService);
 
     private readonly apiUrl = `${environment.serverUrl}/game-map`;
+
+    readonly gameMapUpdated$ = new Subject<void>();
+
+    constructor() {
+        this.socketService.joinOnConnect(SocketEvents.JoinGameMapRoom);
+        this.socketService.subscribe(SocketEvents.GameMapUpdated, this.gameMapUpdated$);
+    }
 
     getAllGameMaps(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);

@@ -9,6 +9,11 @@ export interface TakenAvatarsPayload {
     takenAvatars: number[];
 }
 
+export interface AvatarUpdatePayload {
+    avatarIndex: number;
+    gameId: string;
+}
+
 export interface AvatarPayload {
     avatarIndex: number;
 }
@@ -19,6 +24,11 @@ export interface PlayerJoinedPayload {
 
 export interface PlayerDisconnectedPayload {
     playerId: string;
+}
+
+export interface PlayerKickPayload {
+    gameId: string;
+    kickedPlayerId: string
 }
 
 export interface ClosedGameRoomPayload {

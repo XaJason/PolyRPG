@@ -13,7 +13,6 @@ import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { switchMap } from 'rxjs';
 
@@ -30,9 +29,8 @@ const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilitÃ
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
-    private gameService = inject(GameMapService);
+    private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private socketService = inject(SocketService);
     private popupMessageService = inject(PopupMessageService);
 
     protected games: GameMapInfo[] = [];
@@ -52,10 +50,10 @@ export class AdminPageComponent implements OnInit {
     ngOnInit(): void {
         this.loadGames();
 
-        this.socketService.onReloadRequested$
+        this.gameMapService.gameMapUpdated$
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
-                switchMap(() => this.gameService.getAllGameMaps()),
+                switchMap(() => this.gameMapService.getAllGameMaps()),
             )
             .subscribe({
                 next: (newData: GameMapInfo[]) => {
@@ -81,7 +79,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     private loadGames(): void {
-        this.gameService.getAllGameMaps().subscribe({
+        this.gameMapService.getAllGameMaps().subscribe({
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
                 this.fetchImages();
@@ -94,7 +92,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     private fetchImages(): void {
-        this.gameService.fetchImages(this.games, this.gameImages);
+        this.gameMapService.fetchImages(this.games, this.gameImages);
     }
 
     // AI use declaration. This management was suggested by claude
@@ -115,7 +113,7 @@ export class AdminPageComponent implements OnInit {
     private confirmDelete(id: string): void {
         this.pendingDeleteId = '';
 
-        this.gameService.deleteGameMap(id).subscribe({
+        this.gameMapService.deleteGameMap(id).subscribe({
             error: (err) => {
                 if (err.status === HttpStatusCode.NotFound) {
                     this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
@@ -127,7 +125,7 @@ export class AdminPageComponent implements OnInit {
 
     protected toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe({
+        this.gameMapService.updateVisibility(game.id, newVisibility).subscribe({
             error: () => {
                 this.popupMessageService.showPopup(VISIBILITY_CHANGE_ERROR_MESSAGE);
             },

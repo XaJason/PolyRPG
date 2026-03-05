@@ -5,8 +5,8 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { AvatarUpdatePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+import { MessageSentPayload, PlayerKickPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 @WebSocketGateway({
     cors: { origin: ['http://localhost:4200', 'https://polytechnique-montr-al.gitlab.io', 'https://67.nilon.me'] },
@@ -68,17 +68,17 @@ export class GeneralGateway implements OnModuleDestroy {
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)
-    handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string; avatarIndex: number }): void {
+    handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayload): void {
         this.eventEmitter.emit(DomainEvents.AvatarTaken, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
     @SubscribeMessage(SocketEvents.AvatarReleased)
-    handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string; avatarIndex: number }): void {
+    handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayload): void {
         this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
     @SubscribeMessage(SocketEvents.PlayerKick)
-    handlePlayerKick(@ConnectedSocket() socket: Socket, @MessageBody() data: { gameId: string; playerId: string; kickedPlayerId: string }): void {
+    handlePlayerKick(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerKickPayload): void {
         this.eventEmitter.emit(DomainEvents.PlayerKick, {
             gameId: data.gameId,
             kickedPlayerId: data.kickedPlayerId,

@@ -8,6 +8,7 @@ import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
+import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 import { GameStoreService } from './services/game/game-store.service';
@@ -24,6 +25,7 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
             ttl: DEFAULT_CACHE_TTL,
         }),
         GeneralGatewayModule,
+        SocketEmitModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -34,13 +36,13 @@ const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
         MongooseModule.forFeatureAsync([
             {
                 name: GameMap.name,
-                imports: [SocketEmitService],
+                imports: [SocketEmitModule],
                 useFactory: (socketEmit: SocketEmitService) => setupSchemaHooks(gameMapSchema, socketEmit),
                 inject: [SocketEmitService],
             },
         ]),
     ],
     controllers: [GameMapController, GameController],
-    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, SocketEmitService, Logger],
+    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, Logger],
 })
 export class AppModule {}
