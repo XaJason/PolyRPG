@@ -50,7 +50,7 @@ const STORED_MAP_KEY = 'initialMap';
 })
 export class EditorService {
     private readonly gameMapService = inject(GameMapService);
-    private destroyRef = inject(DestroyRef);
+    private readonly destroyRef = inject(DestroyRef);
 
     private gameMap: GameMap = {
         id: '',

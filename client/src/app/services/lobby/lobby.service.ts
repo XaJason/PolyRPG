@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class LobbyService {
-    private lobbySubject = new BehaviorSubject<GameInfo | null>(null);
+    private readonly lobbySubject = new BehaviorSubject<GameInfo | null>(null);
     readonly lobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
     /**

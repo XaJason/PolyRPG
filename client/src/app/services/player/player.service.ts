@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerService {
-    private playerSubject = new BehaviorSubject<Player | null>(null);
+    private readonly playerSubject = new BehaviorSubject<Player | null>(null);
     readonly player$: Observable<Player | null> = this.playerSubject.asObservable();
 
     setPlayer(player: Player): void {

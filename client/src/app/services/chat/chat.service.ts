@@ -1,10 +1,10 @@
 import { Injectable, OnDestroy, inject, signal } from '@angular/core';
-import { SocketEvents } from '@common/enum/socket-events.enum';
-import { Subject, Subscription } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
-import { ChatMessage } from '@common/interface/chat-message.interface';
 import { GAME_ID } from '@app/tokens';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { ChatMessage } from '@common/interface/chat-message.interface';
+import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+import { Subject, Subscription } from 'rxjs';
 
 const SELF_MESSAGE_LABEL = 'TOI';
 
@@ -12,10 +12,10 @@ const SELF_MESSAGE_LABEL = 'TOI';
     providedIn: 'root',
 })
 export class ChatService implements OnDestroy {
-    private socketService = inject(SocketService);
-    private gameId = inject(GAME_ID);
-    private subscriptions = new Subscription();
-    private messageReceived$ = new Subject<ReceiveMessagePayload>();
+    private readonly socketService = inject(SocketService);
+    private readonly gameId = inject(GAME_ID);
+    private readonly subscriptions = new Subscription();
+    private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
 
     readonly messages = signal<ChatMessage[]>([]);
 

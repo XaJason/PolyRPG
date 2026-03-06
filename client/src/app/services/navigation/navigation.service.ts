@@ -8,7 +8,7 @@ import { MapSize } from '@common/enum/map-size.enum';
     providedIn: 'root',
 })
 export class NavigationService {
-    private router = inject(Router);
+    private readonly router = inject(Router);
 
     goHome(): void {
         this.router.navigate(['/', RoutePath.Home]);

@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { SocketService } from '@app/services/socket/socket.service';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     GameMap,
     GameMapCreationCall,
@@ -11,8 +13,6 @@ import {
 import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
-import { SocketService } from '@app/services/socket/socket.service';
-import { SocketEvents } from '@common/enum/socket-events.enum';
 
 /* AI IMAGE DECLARATION */
 /* The transparent PNG fallback for background/preview was made with the help of Claude */
@@ -23,8 +23,8 @@ const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB
     providedIn: 'root',
 })
 export class GameMapService {
-    private http = inject(HttpClient);
-    private socketService = inject(SocketService);
+    private readonly http = inject(HttpClient);
+    private readonly socketService = inject(SocketService);
 
     private readonly apiUrl = `${environment.serverUrl}/game-map`;
 

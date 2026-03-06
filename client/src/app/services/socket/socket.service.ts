@@ -12,8 +12,8 @@ const SOCKET_DISCONNECT_EVENT = 'disconnect';
 })
 export class SocketService implements OnDestroy {
     private socket: Socket;
-    private connectionState$ = new Subject<boolean>();
-    private registeredEvents = new Set<string>();
+    private readonly connectionState$ = new Subject<boolean>();
+    private readonly registeredEvents = new Set<string>();
 
     readonly isConnected$ = this.connectionState$.asObservable();
 

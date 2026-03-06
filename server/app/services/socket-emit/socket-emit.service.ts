@@ -1,7 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { SocketEvents } from '@common/enum/socket-events.enum';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { SocketRooms } from '@common/enum/rooms.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
     ClosedGameRoomPayload,
@@ -11,6 +10,7 @@ import {
     ReceiveMessagePayload,
     TakenAvatarsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SocketEmitService {

@@ -1,21 +1,21 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
-import { SocketEvents } from '@common/enum/socket-events.enum';
-import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
-import { AvatarPayload } from '@common/interface/socket-emit-payloads.interface';
 import { GAME_ID } from '@app/tokens';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { AvatarPayload } from '@common/interface/socket-emit-payloads.interface';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AvatarSelectionService implements OnDestroy {
-    private socketService = inject(SocketService);
-    private gameId = inject(GAME_ID);
-    private subscriptions = new Subscription();
+    private readonly socketService = inject(SocketService);
+    private readonly gameId = inject(GAME_ID);
+    private readonly subscriptions = new Subscription();
 
-    private takenAvatarsSubject = new BehaviorSubject<number[]>([]);
-    private avatarTakenSubject = new Subject<AvatarPayload>();
-    private avatarReleasedSubject = new Subject<AvatarPayload>();
+    private readonly takenAvatarsSubject = new BehaviorSubject<number[]>([]);
+    private readonly avatarTakenSubject = new Subject<AvatarPayload>();
+    private readonly avatarReleasedSubject = new Subject<AvatarPayload>();
 
     readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
 

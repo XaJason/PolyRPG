@@ -9,17 +9,17 @@ import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dt
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { ErrorSchema } from '@app/model/schema/error.schema';
+import { FullGameMap } from '@app/model/schema/full-game-map.schema';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { DtoHelper } from '@app/utils/dto-helper.util';
 import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 import { isMongoId } from 'class-validator';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { FullGameMap } from '@app/model/schema/full-game-map.schema';
-import { DtoHelper } from '@app/utils/dto-helper.util';
 
 @Injectable()
 export class GameMapService {
