@@ -33,7 +33,7 @@ import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
-import { FullGame } from '@app/model/schema/full-game.schema';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import * as classTransformer from 'class-transformer';

@@ -12,8 +12,8 @@
  */
 
 import { GameTestHelper } from '@app/game.test-helper';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { FullGame } from '@app/model/schema/full-game.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';

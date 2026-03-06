@@ -9,8 +9,8 @@ import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dt
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { FullGameMap } from '@app/model/schema/full-game-map.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { DtoHelper } from '@app/utils/dto-helper.util';
 import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
@@ -168,8 +168,12 @@ export class GameMapService {
             return Promise.reject({ type: ErrorType.Conflict, message: GameMapService.duplicateGameMapNameMessage } as ErrorSchema);
         }
 
-        const filterQuery = { _id: gameMap.id };
-        const updateData = { ...gameMap, lastModified: new Date(), isVisible: false };
+        const filterQuery: FilterQuery<GameMapDocument> = { _id: gameMap.id };
+        const updateData: UpdateGameMapDto & { lastModified: Date; isVisible: boolean } = {
+            ...gameMap,
+            lastModified: new Date(),
+            isVisible: false,
+        };
         try {
             const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {

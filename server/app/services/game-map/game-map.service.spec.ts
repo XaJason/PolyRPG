@@ -29,7 +29,7 @@ import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import {
     DEFAULT_TILE_TYPE,

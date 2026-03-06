@@ -1,4 +1,4 @@
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 

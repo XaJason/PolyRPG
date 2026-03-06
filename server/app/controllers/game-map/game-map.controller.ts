@@ -6,7 +6,7 @@ import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibilit
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';

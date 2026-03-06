@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 
 export class DtoHelper {
     /** AI Declaration used to generate the function to escape regex */

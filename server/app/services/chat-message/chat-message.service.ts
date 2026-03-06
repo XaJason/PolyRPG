@@ -3,7 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';

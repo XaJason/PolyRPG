@@ -7,7 +7,7 @@
  * - Masking of internal error messages
  */
 
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import * as errorHandler from '@app/utils/error-handler.util';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';

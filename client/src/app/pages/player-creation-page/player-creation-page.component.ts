@@ -19,6 +19,7 @@ import {
 } from '@app/constants/player-creation.constants';
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
+import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
@@ -76,7 +77,7 @@ export class PlayerCreationPageComponent implements OnInit {
     };
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
-    protected readonly statDescriptions = {
+    protected readonly statDescriptions: StatDescriptions = {
         health: 'Vie: Points de vie. À 0 = défaite.',
         speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
         attack: "Attaque: Force d'attaque en combat.",

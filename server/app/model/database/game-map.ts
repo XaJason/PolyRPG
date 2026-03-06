@@ -5,7 +5,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
-import { FullGameMap } from '@app/model/schema/full-game-map.schema';
+import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 
 export type GameMapDocument = GameMap & Document;
 

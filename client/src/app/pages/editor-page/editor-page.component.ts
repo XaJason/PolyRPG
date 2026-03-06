@@ -17,6 +17,7 @@ import {
 } from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { ErrorTypeMessages } from '@app/interfaces/editor/error-type-messages.interface';
 import { ErrorResponse } from '@app/interfaces/error.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
@@ -45,6 +46,7 @@ export class EditorPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
     private popupMessageService = inject(PopupMessageService);
     private route = inject(ActivatedRoute);
+    private readonly errorTypeMessages: ErrorTypeMessages = EDITOR_ERROR_TYPE_MESSAGES;
 
     protected readonly navbarHomeOverride: NavBarButton = {
         icon: 'arrow_back',
@@ -115,7 +117,7 @@ export class EditorPageComponent implements OnInit {
 
     private handleSaveError(error: HttpErrorResponse): void {
         const response = error.error as ErrorResponse;
-        const typeMessage = EDITOR_ERROR_TYPE_MESSAGES[response.type];
+        const typeMessage = this.errorTypeMessages[response.type];
         const messages = response.messages;
 
         if (Array.isArray(messages) && messages.length > 0) {
