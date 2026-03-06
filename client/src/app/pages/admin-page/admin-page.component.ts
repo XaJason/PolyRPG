@@ -11,9 +11,9 @@ import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { GameMapService } from '@app/services/game-map.service';
-import { NavigationService } from '@app/services/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { switchMap } from 'rxjs';
 

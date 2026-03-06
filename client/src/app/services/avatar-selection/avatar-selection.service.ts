@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
-import { SocketService } from './socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { AvatarPayload } from '@common/interface/socket-emit-payloads.interface';
 import { GAME_ID } from '@app/tokens';
 

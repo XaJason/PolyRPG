@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { GameMapService } from '@app/services/game-map.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';

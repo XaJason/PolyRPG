@@ -39,7 +39,7 @@ import { GameMapCreationResponse } from '@common/interface/game-map.interface';
 import { Message } from '@common/interface/message.interface';
 import { of, throwError } from 'rxjs';
 import { EditorService } from './editor.service';
-import { GameMapService } from './game-map.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 
 describe('EditorService', () => {
     let service: EditorService;

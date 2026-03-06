@@ -11,7 +11,7 @@ import {
 import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
-import { SocketService } from './socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 
 /* AI IMAGE DECLARATION */

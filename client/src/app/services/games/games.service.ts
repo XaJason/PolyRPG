@@ -4,7 +4,7 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject, Subscription } from 'rxjs';
-import { SocketService } from './socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',

@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
-import { EditorService } from '@app/services/editor.service';
-import { GameMapService } from '@app/services/game-map.service';
+import { EditorService } from '@app/services/editor/editor.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMap } from '@common/interface/game-map.interface';

@@ -23,7 +23,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { PlayerService } from '@app/services/player.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Player } from '@common/interface/player.interface';
 
