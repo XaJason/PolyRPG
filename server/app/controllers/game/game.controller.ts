@@ -1,3 +1,11 @@
+import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
+import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
+import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { Player } from '@common/interface/player.interface';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
@@ -9,12 +17,6 @@ import {
     ApiOkResponse,
     ApiTags,
 } from '@nestjs/swagger';
-import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
-import { GameStoreService } from '@app/services/game/game-store.service';
-import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { CacheInterceptor } from '@nestjs/cache-manager';
-import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
-import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 
 @ApiTags('Game')
 @Controller('game')
@@ -33,7 +35,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    async createGame(@Body() newGame: CreateGameDto): Promise<string> {
+    async createGame(@Body() newGame: CreateGameDto): Promise<CreateGameResponse> {
         return this.gameStore.createGame(newGame.playerInfo, newGame.gameMapId);
     }
 
@@ -121,7 +123,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/:id/player')
-    async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<void> {
+    async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<Player> {
         return this.gameStore.addPlayerToGame(playerInfo, id);
     }
 }

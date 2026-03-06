@@ -19,8 +19,8 @@ import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameInfo } from '@common/interface/game.interface';
-import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
-import { switchMap } from 'rxjs/operators';
+import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { map, switchMap } from 'rxjs/operators';
 
 const MIN_AVATAR_ID = 1;
 const MAX_AVATAR_ID = 12;
@@ -204,9 +204,16 @@ export class PlayerCreationPageComponent implements OnInit {
     private handleCreateGame(mapIdFromUrl: string): void {
         this.gameService
             .createGame(this.currentStats, mapIdFromUrl)
-            .pipe(switchMap((newId) => this.gameService.getGameById(newId)))
+            .pipe(
+                switchMap((response) => {
+                    const myId = response.player.id;
+                    const gameId = response.gameId;
+
+                    return this.gameService.getGameById(gameId).pipe(map((game) => ({ game, myId })));
+                }),
+            )
             .subscribe({
-                next: (game) => this.finalizeNavigation(game, game.id),
+                next: ({ game, myId }) => this.finalizeNavigation(game, game.id, myId),
                 error: (err) => this.handleApiError(err),
             });
     }
@@ -214,15 +221,20 @@ export class PlayerCreationPageComponent implements OnInit {
     private handleJoinGame(gameIdFromUrl: string): void {
         this.gameService
             .addPlayerToGame(gameIdFromUrl, this.currentStats)
-            .pipe(switchMap(() => this.gameService.getGameById(gameIdFromUrl)))
+            .pipe(
+                switchMap((newPlayer: Player) => {
+                    const myId = newPlayer.id;
+                    return this.gameService.getGameById(gameIdFromUrl).pipe(map((game: GameInfo) => ({ game, myId })));
+                }),
+            )
             .subscribe({
-                next: (game) => this.finalizeNavigation(game, gameIdFromUrl),
+                next: ({ game, myId }) => this.finalizeNavigation(game, game.id, myId),
                 error: (err) => this.handleApiError(err),
             });
     }
 
-    private finalizeNavigation(game: GameInfo, gameId: string): void {
-        const me = game.players.find((p) => p.name === this.currentStats.name);
+    private finalizeNavigation(game: GameInfo, gameId: string, myId: string): void {
+        const me = game.players.find((p) => p.id === myId);
 
         if (me) {
             this.playerService.setPlayer(me);
