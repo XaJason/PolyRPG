@@ -11,20 +11,20 @@
  * - Signal emission on socket remove and for kicked players
  * - Authorization checks: Only hosts can kick players, cannot kick self
  */
-import { Test, TestingModule } from '@nestjs/testing';
+import { GameTestHelper } from '@app/game.test-helper';
 import { PlayerService } from '@app/services/player/player.service';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { isUUID } from 'class-validator';
-import { GameTestHelper } from '@common/game.test-helper';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { Test, TestingModule } from '@nestjs/testing';
+import { isUUID } from 'class-validator';
 
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { PlayerDto } from '@app/model/dto/player/player.dto';
+import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
-import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
-import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 describe('PlayerService', () => {
     let service: PlayerService;

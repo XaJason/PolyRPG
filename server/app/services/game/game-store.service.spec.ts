@@ -14,6 +14,7 @@
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
@@ -22,7 +23,6 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
-import { GameTestHelper } from '@common/game.test-helper';
 import { Game } from '@common/interface/game.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

@@ -3,9 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { GAME_ID } from '@app/tokens';
-
-const DEFAULT_LOBBY_ID = 'lobby-default';
 
 @Component({
     selector: 'app-lobby-page',

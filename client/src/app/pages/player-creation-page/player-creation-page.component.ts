@@ -7,6 +7,17 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
+import {
+    MAX_AVATAR_ID,
+    MAX_RANDOM_NAME_NUMBER,
+    MIN_AVATAR_ID,
+    PLAYER_CREATION_DEFAULT_STATS,
+    PLAYER_CREATION_ERROR_MESSAGES,
+    PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
+    RANDOM_NAME_PREFIXES,
+    RANDOM_NAME_SUFFIXES,
+} from '@app/constants/player-creation.constants';
+import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { GameService } from '@app/services/game/game.service';
@@ -15,29 +26,11 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
-import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 import { map, switchMap } from 'rxjs/operators';
-
-const MIN_AVATAR_ID = 1;
-const MAX_AVATAR_ID = 12;
-
-const DEFAULT_HEALTH = 6;
-const DEFAULT_SPEED = 6;
-const DEFAULT_ATTACK = 4;
-const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 999;
-
-const ERROR_MESSAGES: Record<string, string> = {
-    [ErrorType.NotFound]: "La partie spécifiée n'existe pas ou a été supprimée.",
-    [ErrorType.Conflict]: 'Impossible de rejoindre : la partie est complète ou a déjà débuté.',
-    [ErrorType.Validation]: 'Les informations fournies sont invalides (nom, avatar ou statistiques).',
-    [ErrorType.Internal]: 'Une erreur interne du serveur est survenue. Veuillez réessayer plus tard.',
-    [ErrorType.Forbidden]: "L'accès à cette partie est interdit.",
-};
 
 @Component({
     selector: 'app-player-creation-page',
@@ -73,13 +66,7 @@ export class PlayerCreationPageComponent implements OnInit {
         },
     ];
 
-    private baseStats: PlayerStats = {
-        health: DEFAULT_HEALTH,
-        speed: DEFAULT_SPEED,
-        attack: DEFAULT_ATTACK,
-        defense: DEFAULT_DEFENSE,
-        style: GameStyle.Offensive,
-    };
+    private baseStats: PlayerStats = { ...PLAYER_CREATION_DEFAULT_STATS };
 
     private baseInfo: PlayerInfo = {
         id: '',
@@ -171,11 +158,8 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     private generateRandomName(): string {
-        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];
-        const suffixes = ['VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
-
-        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-        const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+        const prefix = RANDOM_NAME_PREFIXES[Math.floor(Math.random() * RANDOM_NAME_PREFIXES.length)];
+        const suffix = RANDOM_NAME_SUFFIXES[Math.floor(Math.random() * RANDOM_NAME_SUFFIXES.length)];
         const number = Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER);
 
         return `${prefix}${suffix}${number}`;
@@ -249,9 +233,8 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     private handleApiError(error: HttpErrorResponse): void {
-        const defaultMessage = 'Une erreur inattendue est survenue.';
         const errorType = error.error?.type as ErrorType;
-        const message = ERROR_MESSAGES[errorType] || defaultMessage;
+        const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
         this.popupMessageService.showPopup(message);
     }
 }

@@ -9,11 +9,11 @@
  * - Error handling in onModuleDestroy
  */
 
-import { GeneralGateway } from './general.gateway';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { Server, Socket } from 'socket.io';
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Server, Socket } from 'socket.io';
+import { GeneralGateway } from './general.gateway';
 
 describe('GeneralGateway', () => {
     let gateway: GeneralGateway;

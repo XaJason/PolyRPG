@@ -7,33 +7,25 @@ import { EditorLevelInfoSidebarComponent } from '@app/components/editor/editor-l
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools-sidebar/editor-tools-sidebar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import {
+    EDITOR_ERROR_TYPE_MESSAGES,
+    IMPOSSIBLE_PLACEMENT_MESSAGE,
+    INVALID_NAME_DESCRIPTION_MESSAGE,
+    SAVED_SUCCESSFULLY_MESSAGE,
+    TEXTURE_LOAD_ERROR_MESSAGE,
+    UNKNOWN_ERROR_MESSAGE,
+} from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { ErrorResponse } from '@app/interfaces/error.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAX_NAME_LENGTH } from '@common/constants';
-import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
-import { ErrorResponse } from '@common/interface/error.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-
-// Popup messages
-const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
-const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
-const UNKNOWN_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
-const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
-const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
-
-const ERROR_TYPE_MESSAGES = {
-    [ErrorType.NotFound]: 'Niveau non trouvé',
-    [ErrorType.Conflict]: 'Erreur de conflit',
-    [ErrorType.Internal]: 'Erreur serveur',
-    [ErrorType.Validation]: 'Erreurs de validation',
-    [ErrorType.Forbidden]: 'Accès interdit',
-};
 
 @Component({
     selector: 'app-editor-page',
@@ -123,7 +115,7 @@ export class EditorPageComponent implements OnInit {
 
     private handleSaveError(error: HttpErrorResponse): void {
         const response = error.error as ErrorResponse;
-        const typeMessage = ERROR_TYPE_MESSAGES[response.type];
+        const typeMessage = EDITOR_ERROR_TYPE_MESSAGES[response.type];
 
         if (response.messages !== undefined) {
             let errorMessage = `${typeMessage}:`;

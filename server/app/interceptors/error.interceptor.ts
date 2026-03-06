@@ -1,12 +1,11 @@
+import { INTERNAL_ERROR_MESSAGE, SERVER_ERROR_STATUS_MIN } from '@app/constants/error.constants';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.util';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-
-export const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
-const SERVER_ERROR_STATUS_MIN = 500;
+export { INTERNAL_ERROR_MESSAGE };
 
 @Injectable()
 export class ErrorInterceptor implements NestInterceptor {

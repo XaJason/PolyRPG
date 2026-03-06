@@ -1,11 +1,9 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { SOCKET_CONNECT_EVENT, SOCKET_DISCONNECT_EVENT } from '@app/constants/socket.constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
 import { Subject, Subscription } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-
-const SOCKET_CONNECT_EVENT = 'connect';
-const SOCKET_DISCONNECT_EVENT = 'disconnect';
 
 @Injectable({
     providedIn: 'root',

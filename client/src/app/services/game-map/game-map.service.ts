@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { FALLBACK_PREVIEW_IMAGE } from '@app/constants/app.constants';
+import { Message } from '@app/interfaces/message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
@@ -10,14 +12,8 @@ import {
     GameMapPreviewResponse,
     GameMapUpdateCall,
 } from '@common/interface/game-map.interface';
-import { Message } from '@common/interface/message.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
-
-/* AI IMAGE DECLARATION */
-/* The transparent PNG fallback for background/preview was made with the help of Claude */
-/** 1x1 transparent PNG – used when preview fails so template never gets undefined. */
-const FALLBACK_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 @Injectable({
     providedIn: 'root',
@@ -85,10 +81,10 @@ export class GameMapService {
         selectedGames.forEach((game) => {
             this.getGameMapPreview(game.id).subscribe({
                 next: (imageData) => {
-                    gamePreviews.set(game.id, imageData.previewImage || FALLBACK_PREVIEW);
+                    gamePreviews.set(game.id, imageData.previewImage || FALLBACK_PREVIEW_IMAGE);
                 },
                 error: () => {
-                    gamePreviews.set(game.id, FALLBACK_PREVIEW);
+                    gamePreviews.set(game.id, FALLBACK_PREVIEW_IMAGE);
                 },
             });
         });

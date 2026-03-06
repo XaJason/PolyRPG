@@ -1,8 +1,8 @@
-import { GameStyle } from './enum/game-style.enum';
-import { Game, GameInfo } from './interface/game.interface';
-import { Player, PlayerInfo, PlayerState, PlayerStats } from './interface/player.interface';
-import { GameMapTestHelper } from './game-map.test-helper';
-import { PLAYER_ACTIONS_PER_TURN } from './constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Game, GameInfo } from '@common/interface/game.interface';
+import { Player, PlayerInfo, PlayerState, PlayerStats } from '@common/interface/player.interface';
 
 export namespace GameTestHelper {
     export const mockPlayerStats: PlayerStats = {

@@ -32,14 +32,14 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { Message } from '@app/interfaces/message.interface';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { GameMapCreationResponse } from '@common/interface/game-map.interface';
-import { Message } from '@common/interface/message.interface';
 import { of, throwError } from 'rxjs';
 import { EditorService } from './editor.service';
-import { GameMapService } from '@app/services/game-map/game-map.service';
 
 describe('EditorService', () => {
     let service: EditorService;

@@ -1,9 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
+import { EDITOR_START_POINT_TILE_FACTORY, EDITOR_STORED_MAP_KEY, EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
+import { Message } from '@app/interfaces/message.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -13,37 +15,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
-import { Message } from '@common/interface/message.interface';
 import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
-
-const TERRAIN_TILES: TerrainTile[] = [
-    {
-        textureUrl: 'assets/tiles/grass.png',
-        name: 'Gazon',
-        description: "Outil Gazon: Placer une tuile gazon à l'endroit spécifié.",
-        type: MapTerrainType.Ground,
-    },
-    {
-        textureUrl: 'assets/tiles/brick.png',
-        name: 'Mur',
-        description: 'Bloque les déplacements. Requis pour placer des portes.',
-        type: MapTerrainType.Wall,
-    },
-    {
-        textureUrl: 'assets/tiles/ice.png',
-        name: 'Glace',
-        description: 'Gratuit (0 pt), mais -2 pts attaque/défense en combat.',
-        type: MapTerrainType.Ice,
-    },
-    {
-        textureUrl: 'assets/tiles/water.png',
-        name: 'Eau',
-        description: 'Coute 2 pts de mouvement.',
-        type: MapTerrainType.Water,
-    },
-];
-
-const STORED_MAP_KEY = 'initialMap';
 
 @Injectable({
     providedIn: 'root',
@@ -64,7 +36,7 @@ export class EditorService {
     private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
     readonly gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
-    private terrainTiles: TerrainTile[] = TERRAIN_TILES;
+    private terrainTiles: TerrainTile[] = EDITOR_TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
     private mapConfig: MapSizeSetting = MAP_SIZES_INFOS[MapSize.Size10X10];
 
@@ -104,20 +76,13 @@ export class EditorService {
         });
 
         // Store the initial map for future reinitializations
-        sessionStorage.setItem(STORED_MAP_KEY, JSON.stringify(this.gameMap));
+        sessionStorage.setItem(EDITOR_STORED_MAP_KEY, JSON.stringify(this.gameMap));
     }
 
     private initializeAvailableTiles(): void {
         this.objectTiles = [];
 
-        this.objectTiles.push({
-            textureUrl: 'assets/tiles/start.png',
-            name: 'Point de départ',
-            description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
-            maxInstances: this.mapConfig.maxStartPoints,
-            tileSize: 1,
-            type: MapObjectType.StartPoint,
-        });
+        this.objectTiles.push(EDITOR_START_POINT_TILE_FACTORY(this.mapConfig.maxStartPoints));
     }
 
     handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {
@@ -208,7 +173,7 @@ export class EditorService {
     }
 
     reinitializeMap(): [string, string] {
-        const initialMap: string | null = sessionStorage.getItem(STORED_MAP_KEY);
+        const initialMap: string | null = sessionStorage.getItem(EDITOR_STORED_MAP_KEY);
 
         if (initialMap) {
             this.updateGameMap(JSON.parse(initialMap) as GameMap);

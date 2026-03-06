@@ -1,14 +1,14 @@
-import { SocketEvents } from '@common/enum/socket-events.enum';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody, OnGatewayDisconnect } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
+import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
     cors: {

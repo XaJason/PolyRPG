@@ -11,14 +11,14 @@
  * - Set-based tracking: Multiple avatars selected/released in sequence
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { AvatarSelectionService } from './avatar-selection.service';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { GameStoreService } from '@app/services/game/game-store.service';
-import { ErrorType } from '@common/enum/error-type.enum';
+import { GameTestHelper } from '@app/game.test-helper';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { FullGame } from '@app/model/schema/full-game.schema';
-import { GameTestHelper } from '@common/game.test-helper';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { Test, TestingModule } from '@nestjs/testing';
+import { AvatarSelectionService } from './avatar-selection.service';
 
 describe('AvatarSelectionService', () => {
     let service: AvatarSelectionService;

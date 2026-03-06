@@ -1,23 +1,22 @@
+import { DEFAULT_CACHE_TTL } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
+import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
+import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
+import { GameStoreService } from './services/game/game-store.service';
+import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
-import { GameStoreService } from './services/game/game-store.service';
-import { PlayerService } from './services/player/player.service';
-import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
-import { ChatMessageService } from './services/chat-message/chat-message.service';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-
-const DEFAULT_CACHE_TTL = 240; // 4 minutes in seconds
 
 @Module({
     imports: [

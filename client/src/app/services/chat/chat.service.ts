@@ -1,12 +1,11 @@
 import { Injectable, OnDestroy, inject, signal } from '@angular/core';
+import { SELF_MESSAGE_LABEL } from '@app/constants/socket.constants';
+import { ChatMessage } from '@app/interfaces/chat-message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { ChatMessage } from '@common/interface/chat-message.interface';
 import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject, Subscription } from 'rxjs';
-
-const SELF_MESSAGE_LABEL = 'TOI';
 
 @Injectable({
     providedIn: 'root',

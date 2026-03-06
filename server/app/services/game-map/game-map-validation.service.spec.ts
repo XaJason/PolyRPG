@@ -12,6 +12,7 @@
  * - Duplicate start points: no start point should be duplicated
  */
 
+import { MINIMAL_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
@@ -23,8 +24,6 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Tile } from '@common/interface/tile.interface';
 import { GameMapValidationService } from './game-map-validation.service';
-
-const MINIMAL_LAND_TILE_RATIO = 0.5;
 
 const buildTileMatrixFromTerrainTypeArray = (terrainTypeArray: MapTerrainType[][]): Tile[][] => {
     return terrainTypeArray.map((row) =>

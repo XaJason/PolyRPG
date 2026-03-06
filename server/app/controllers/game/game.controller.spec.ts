@@ -7,9 +7,9 @@
  * - Valid and invalid inputs
  */
 
+import { GameTestHelper } from '@app/game.test-helper';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
-import { GameTestHelper } from '@common/game.test-helper';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';

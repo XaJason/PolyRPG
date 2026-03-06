@@ -9,13 +9,13 @@
  * - Multiple avatar indexes
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { SocketEmitService } from './socket-emit.service';
+import { SocketRooms } from '@app/enum/rooms.enum';
+import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { SocketRooms } from '@common/enum/rooms.enum';
+import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { GameTestHelper } from '@common/game.test-helper';
+import { SocketEmitService } from './socket-emit.service';
 
 describe('SocketEmitService', () => {
     let service: SocketEmitService;

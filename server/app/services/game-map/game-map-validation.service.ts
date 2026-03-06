@@ -1,6 +1,6 @@
+import { CARDINAL_DIRECTIONS, MINIMAL_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
-import { Direction } from '@app/model/schema/game-map/direction.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -10,14 +10,6 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
-
-const MINIMAL_LAND_TILE_RATIO = 0.5;
-const CARDINAL_DIRECTIONS: Direction[] = [
-    { row: -1, col: 0 },
-    { row: 1, col: 0 },
-    { row: 0, col: -1 },
-    { row: 0, col: 1 },
-];
 
 @Injectable()
 export class GameMapValidationService {
