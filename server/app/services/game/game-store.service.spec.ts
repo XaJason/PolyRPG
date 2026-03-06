@@ -13,25 +13,18 @@
  * - Plain object mapping: Tested to ensure DTO conversion strips methods
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { DomainEvents } from '@app/enum/domain-events.enum';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { isUUID } from 'class-validator';
-import { GameMapTestHelper } from '@common/game-map.test-helper';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameTestHelper } from '@common/game.test-helper';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { Game } from '@common/interface/game.interface';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { GameTestHelper } from '@common/game.test-helper';
 import { Game } from '@common/interface/game.interface';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 import { GameStoreService } from './game-store.service';
