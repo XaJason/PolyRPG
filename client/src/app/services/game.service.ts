@@ -1,7 +1,10 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy, inject } from '@angular/core';
+import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { Subject, Subscription } from 'rxjs';
-import { SocketService } from './socket.service';
+import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
+import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     GameStateChangedPayload,
@@ -9,21 +12,18 @@ import {
     PlayerJoinedPayload,
     PlayerKickPayload,
 } from '@common/interface/socket-emit-payloads.interface';
-import { GAME_ID } from '@app/tokens';
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { CreateGameResponse } from '@common/interface/create-game-response.interface';
-import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
-import { Player, PlayerInfo } from '@common/interface/player.interface';
 import { environment } from '@env/environment';
-import { Observable } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
+import { SocketService } from './socket.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameService implements OnDestroy {
+    private http = inject(HttpClient);
     private socketService = inject(SocketService);
     private gameId = inject(GAME_ID);
+    private readonly apiUrl = `${environment.serverUrl}/game`;
     private subscriptions = new Subscription();
 
     readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
