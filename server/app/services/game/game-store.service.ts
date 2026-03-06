@@ -186,7 +186,7 @@ export class GameStoreService {
 
         game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
 
-        if (avatarIndex !== undefined) {
+        if (typeof avatarIndex === 'number') {
             game.selectedAvatars.delete(avatarIndex);
         }
 

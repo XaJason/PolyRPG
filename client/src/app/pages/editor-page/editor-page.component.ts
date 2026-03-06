@@ -116,14 +116,15 @@ export class EditorPageComponent implements OnInit {
     private handleSaveError(error: HttpErrorResponse): void {
         const response = error.error as ErrorResponse;
         const typeMessage = EDITOR_ERROR_TYPE_MESSAGES[response.type];
+        const messages = response.messages;
 
-        if (response.messages !== undefined) {
+        if (Array.isArray(messages) && messages.length > 0) {
             let errorMessage = `${typeMessage}:`;
-            for (const message of response.messages) {
+            for (const message of messages) {
                 errorMessage += `\n• ${message}`;
             }
             this.popupMessageService.showPopup(errorMessage);
-        } else if (response.message !== undefined) {
+        } else if (typeof response.message === 'string' && response.message.length > 0) {
             this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
         } else {
             this.popupMessageService.showPopup(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);

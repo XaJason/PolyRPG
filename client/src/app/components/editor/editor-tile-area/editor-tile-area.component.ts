@@ -47,6 +47,10 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private objectTextures: Map<MapObjectType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
 
+    private hasAlternateTerrainTexture(tile: TerrainTile): tile is TerrainTile & { alternateType: MapTerrainType; alternateTextureUrl: string } {
+        return 'alternateType' in tile && 'alternateTextureUrl' in tile;
+    }
+
     ngAfterViewInit(): void {
         this.context = this.canvas().nativeElement.getContext('2d');
 
@@ -101,9 +105,8 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
         loadPromises.push(
             ...this.getTerrainTiles()
-                .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
-                .map(async (tile: TerrainTile) => {
-                    if (!tile.alternateTextureUrl || !tile.alternateType) return;
+                .filter((tile: TerrainTile) => this.hasAlternateTerrainTexture(tile))
+                .map(async (tile) => {
                     const image = await loadImage(tile.alternateTextureUrl);
                     this.terrainTextures.set(tile.alternateType, image);
                 }),
@@ -163,7 +166,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
                 const tileType: MapTerrainType = tile.terrainType;
                 const texture = this.terrainTextures.get(tileType);
 
-                if (this.context === null || texture === undefined) return;
+                if (this.context === null || !texture) return;
 
                 this.context.drawImage(
                     texture,
@@ -184,7 +187,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
                 const texture = this.objectTextures.get(type);
                 const tileSize = this.getObjectTiles().find((objTile) => objTile.type === type)?.tileSize || 1;
 
-                if (texture === undefined) return;
+                if (!texture) return;
                 if (this.context === null) return;
 
                 this.context.drawImage(

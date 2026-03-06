@@ -1,7 +1,7 @@
 import { CallHandler, ExecutionContext, HttpStatus, Injectable, NestInterceptor } from '@nestjs/common';
+import { Response } from 'express';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Response } from 'express';
 
 @Injectable()
 export class NoContentInterceptor implements NestInterceptor {
@@ -10,8 +10,10 @@ export class NoContentInterceptor implements NestInterceptor {
         return next.handle().pipe(
             map((data) => {
                 const response = context.switchToHttp().getResponse<Response>();
+                const nullishSentinel = Symbol('nullish');
+                const isNullish = (data ?? nullishSentinel) === nullishSentinel;
 
-                const isEmpty = data === null || data === undefined || (Array.isArray(data) && data.length === 0);
+                const isEmpty = isNullish || (Array.isArray(data) && data.length === 0);
 
                 if (!isEmpty) return data;
 
