@@ -9,13 +9,13 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {
     MAX_AVATAR_ID,
-    MAX_RANDOM_NAME_NUMBER,
     MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_STATS,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     RANDOM_NAME_PREFIXES,
     RANDOM_NAME_SUFFIXES,
+    RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
 } from '@app/constants/player-creation.constants';
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
@@ -25,7 +25,7 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameInfo } from '@common/interface/game.interface';
@@ -51,7 +51,7 @@ export class PlayerCreationPageComponent implements OnInit {
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
-    protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
+    protected readonly maxUserNameLength: number = MAX_PLAYER_NAME_LENGTH;
 
     protected readonly gameId: string | null = this.queryParams.get('gameId');
     protected readonly mapId: string | null = this.queryParams.get('mapId');
@@ -113,22 +113,22 @@ export class PlayerCreationPageComponent implements OnInit {
             this.usernameError = "Le nom d'utilisateur ne peut pas être vide.";
             return;
         }
-        if (username.length < MIN_USERNAME_LENGTH) {
-            this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_USERNAME_LENGTH} caractères.`;
+        if (username.length < MIN_PLAYER_NAME_LENGTH) {
+            this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_PLAYER_NAME_LENGTH} caractères.`;
             return;
         }
         if (username.length > this.maxUserNameLength) {
             this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
             return;
         }
-        if (USERNAME_VALID_PATTERN.test(username)) {
+        if (PLAYER_NAME_VALID_PATTERN.test(username)) {
             this.usernameError = '';
         } else {
             this.usernameError = "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
         }
     }
 
-    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
+    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -160,7 +160,7 @@ export class PlayerCreationPageComponent implements OnInit {
     private generateRandomName(): string {
         const prefix = RANDOM_NAME_PREFIXES[Math.floor(Math.random() * RANDOM_NAME_PREFIXES.length)];
         const suffix = RANDOM_NAME_SUFFIXES[Math.floor(Math.random() * RANDOM_NAME_SUFFIXES.length)];
-        const number = Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER);
+        const number = Math.floor(Math.random() * RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER);
 
         return `${prefix}${suffix}${number}`;
     }

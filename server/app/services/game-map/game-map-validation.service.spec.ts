@@ -12,7 +12,7 @@
  * - Duplicate start points: no start point should be duplicated
  */
 
-import { MINIMAL_LAND_TILE_RATIO } from '@app/constants/validation.constants';
+import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
@@ -192,7 +192,7 @@ describe('GameMapValidationService', () => {
         it('should return error when surface ratio is invalid', () => {
             validGameMap.tiles = WALL_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
+            expect(errors.messages).toContain(GameMapValidationService.getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         });
 
         it('should return error when map is not connected', () => {

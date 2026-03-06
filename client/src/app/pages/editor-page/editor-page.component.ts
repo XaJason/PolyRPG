@@ -9,11 +9,11 @@ import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
     EDITOR_ERROR_TYPE_MESSAGES,
+    EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE,
     IMPOSSIBLE_PLACEMENT_MESSAGE,
     INVALID_NAME_DESCRIPTION_MESSAGE,
     SAVED_SUCCESSFULLY_MESSAGE,
     TEXTURE_LOAD_ERROR_MESSAGE,
-    UNKNOWN_ERROR_MESSAGE,
 } from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
@@ -22,7 +22,7 @@ import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAX_NAME_LENGTH } from '@common/constants';
+import { DEFAULT_TILE_TYPE, MAX_GAME_MAP_DESCRIPTION_LENGTH, MAX_GAME_MAP_NAME_LENGTH } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -68,8 +68,8 @@ export class EditorPageComponent implements OnInit {
 
     protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
 
-    protected nameInputMaxLength = MAX_NAME_LENGTH;
-    protected descriptionInputMaxLength = DESCRIPTION_MAX_LENGTH;
+    protected nameInputMaxLength = MAX_GAME_MAP_NAME_LENGTH;
+    protected descriptionInputMaxLength = MAX_GAME_MAP_DESCRIPTION_LENGTH;
 
     protected mapNameInput: WritableSignal<string> = signal('');
     protected mapDescriptionInput: WritableSignal<string> = signal('');
@@ -126,7 +126,7 @@ export class EditorPageComponent implements OnInit {
         } else if (response.message !== undefined) {
             this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
         } else {
-            this.popupMessageService.showPopup(UNKNOWN_ERROR_MESSAGE);
+            this.popupMessageService.showPopup(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
         }
     }
 

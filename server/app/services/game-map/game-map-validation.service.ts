@@ -1,4 +1,4 @@
-import { CARDINAL_DIRECTIONS, MINIMAL_LAND_TILE_RATIO } from '@app/constants/validation.constants';
+import { CARDINAL_DIRECTIONS, MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
@@ -43,7 +43,7 @@ export class GameMapValidationService {
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            messages.push(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
+            messages.push(GameMapValidationService.getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
@@ -103,7 +103,7 @@ export class GameMapValidationService {
                 }
             }
         }
-        return landTileCount / totalTileCount > MINIMAL_LAND_TILE_RATIO;
+        return landTileCount / totalTileCount > MIN_GAME_MAP_LAND_TILE_RATIO;
     }
 
     isLandTile(tile: MapTerrainType): boolean {

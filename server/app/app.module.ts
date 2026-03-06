@@ -1,4 +1,4 @@
-import { DEFAULT_CACHE_TTL } from '@app/constants/app.constants';
+import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -23,7 +23,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         ConfigModule.forRoot({ isGlobal: true }),
         EventEmitterModule.forRoot(),
         CacheModule.register({
-            ttl: DEFAULT_CACHE_TTL,
+            ttl: APP_CACHE_TTL_SECONDS,
         }),
         GeneralGatewayModule,
         SocketEmitModule,

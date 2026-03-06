@@ -1,4 +1,4 @@
-import { INTERNAL_ERROR_MESSAGE, SERVER_ERROR_STATUS_MIN } from '@app/constants/error.constants';
+import { HTTP_SERVER_ERROR_STATUS_MIN, INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.util';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -20,7 +20,7 @@ export class ErrorInterceptor implements NestInterceptor {
                 const errorObject = error.type ? (error as ErrorSchema) : getErrorObject(error);
                 const statusCode = getErrorResponseCode(errorObject.type);
 
-                if (statusCode >= SERVER_ERROR_STATUS_MIN) {
+                if (statusCode >= HTTP_SERVER_ERROR_STATUS_MIN) {
                     this.logger.error(
                         `${method} ${url} - Status: ${statusCode} - Error: ${errorObject.message || errorObject.messages}`,
                         error.stack,

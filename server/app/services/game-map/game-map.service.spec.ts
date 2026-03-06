@@ -9,7 +9,7 @@
  * - Non-existent game (404 error): Tested because a game can be deleted between requests
  * - Duplicate name (409 Conflict error): Tested because names must be unique
  * - Image too large (MAX_PREVIEW_IMAGE_SIZE_BYTES): Tested to validate size limit
- * - Description too long (DESCRIPTION_MAX_LENGTH): Tested to validate character limits
+ * - Description too long (MAX_GAME_MAP_DESCRIPTION_LENGTH): Tested to validate character limits
  * - Name too long (NAME_MAX_LENGTH): Tested to validate name field limit
  * - Database errors: Tested to ensure DB errors are handled properly
  * - List order preserved after modification: Tested because updateOne should not change position
@@ -31,7 +31,13 @@ import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
-import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, MAX_PREVIEW_IMAGE_SIZE_BYTES, MAX_NAME_LENGTH } from '@common/constants';
+import {
+    DEFAULT_TILE_TYPE,
+    MAP_SIZES_INFOS,
+    MAX_GAME_MAP_DESCRIPTION_LENGTH,
+    MAX_GAME_MAP_NAME_LENGTH,
+    MAX_PREVIEW_IMAGE_SIZE_BYTES,
+} from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -343,7 +349,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when name is too long', async () => {
-            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, name: getString(MAX_NAME_LENGTH + 1) };
+            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, name: getString(MAX_GAME_MAP_NAME_LENGTH + 1) };
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -353,7 +359,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when description is too long', async () => {
-            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, description: getString(DESCRIPTION_MAX_LENGTH + 1) };
+            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, description: getString(MAX_GAME_MAP_DESCRIPTION_LENGTH + 1) };
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -599,7 +605,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when name is too long', async () => {
-            updateDto.name = getString(MAX_NAME_LENGTH + 1);
+            updateDto.name = getString(MAX_GAME_MAP_NAME_LENGTH + 1);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -609,7 +615,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when description is too long', async () => {
-            updateDto.description = getString(DESCRIPTION_MAX_LENGTH + 1);
+            updateDto.description = getString(MAX_GAME_MAP_DESCRIPTION_LENGTH + 1);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,

@@ -4,7 +4,7 @@ import { PlayerStats } from '@common/interface/player.interface';
 
 export const MIN_AVATAR_ID = 1;
 export const MAX_AVATAR_ID = 12;
-export const MAX_RANDOM_NAME_NUMBER = 999;
+export const RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER = 999;
 
 export const PLAYER_CREATION_DEFAULT_STATS: PlayerStats = {
     health: 6,
