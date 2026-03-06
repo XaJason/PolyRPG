@@ -21,31 +21,31 @@
  * - Event ordering and timing
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
-import { ConsoleLogger, Logger } from '@nestjs/common';
-import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
-import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
-import { PlayerService } from '@app/services/player/player.service';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { GameStoreService } from '@app/services/game/game-store.service';
-import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { Server, Socket } from 'socket.io';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import {
-    PlayerJoinedLobbyRoomPayload,
-    PlayerJoinedGameRoomPayload,
-    AvatarTakenPayload,
     AvatarReleasedPayload,
+    AvatarTakenPayload,
     MessageSentPayload,
+    PlayerJoinedGameRoomPayload,
+    PlayerJoinedLobbyRoomPayload,
     PlayerSocketDisconnectedPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
+import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
+import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { ConsoleLogger, Logger } from '@nestjs/common';
+import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
+import { Server, Socket } from 'socket.io';
 
-interface MockSocket extends Partial<Socket> {
+type MockSocket = Partial<Socket> & {
     emit: jest.Mock;
     disconnect: jest.Mock;
-}
+};
 
 describe('Internal Events Flow Integration Tests', () => {
     let module: TestingModule;
