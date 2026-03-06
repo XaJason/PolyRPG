@@ -25,4 +25,17 @@ export enum SocketEvents {
     JoinChatRoom = 'joinChatRoom',
     SendMessage = 'sendMessage',
     MessageReceived = 'messageReceived',
+
+    // Game Events
+    GetMoves = 'getMoves',
+    MovesReceived = 'movesReceived',
+    GetTileInfo = 'getTileInfo',
+    TileInfoReceived = 'tileInfoReceived',
+    PlayerMove = 'playerMove',
+    PlayerAttack = 'playerAttack',
+
+    // Turn events
+    TurnStarting = 'turnStarting',
+    TurnEnded = 'turnEnded',
+    Idle = 'idle',
 }

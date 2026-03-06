@@ -1,5 +1,7 @@
 import { Game } from "./game.interface";
 import { PlayerInfo } from "./player.interface";
+import { Coordinate } from "./coordinate.interface";
+import { TurnState } from "@common/enum/turn-state.enum";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -56,4 +58,26 @@ export interface ReceiveMessagePayload {
     message: string;
     senderName: string;
     time: string;
+}
+
+export interface GetPossibleMovesPayload {
+    gameId: string;
+    playerId: string;
+}
+
+export interface GetTileInfoPayload {
+    gameId: string;
+    tileCoordinate: Coordinate;
+}
+
+export interface PlayerActionPayload {
+    gameId: string;
+    playerId: string;
+    tileCoordinate: Coordinate;
+}
+
+export interface TurnInfoPayload {
+    turnState: TurnState;
+    currentPlayerId: string;
+    timeRemaining: number;
 }

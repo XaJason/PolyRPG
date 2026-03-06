@@ -11,6 +11,9 @@ import {
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
+    GetPossibleMovesPayload,
+    GetTileInfoPayload,
+    PlayerActionPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -31,6 +34,8 @@ export class GameService implements OnDestroy {
     readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
+    readonly onMovesReceived$ = new Subject<GetPossibleMovesPayload>();
+    readonly onTileInfoReceived$ = new Subject<GetTileInfoPayload>();
     constructor() {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         this.setupSubscriptions();
@@ -41,10 +46,29 @@ export class GameService implements OnDestroy {
         this.socketService.subscribe(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+
+        this.socketService.subscribe(SocketEvents.MovesReceived, this.onMovesReceived$);
+        this.socketService.subscribe(SocketEvents.TileInfoReceived, this.onTileInfoReceived$);
     }
 
     kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
+    }
+
+    getMoves(payload: GetPossibleMovesPayload): void {
+        this.socketService.emit(SocketEvents.GetMoves, payload);
+    }
+
+    getTileInfo(payload: GetTileInfoPayload): void {
+        this.socketService.emit(SocketEvents.GetTileInfo, payload);
+    }
+
+    playerAttack(payload: PlayerActionPayload): void {
+        this.socketService.emit(SocketEvents.PlayerAttack, payload);
+    }
+
+    playerMove(payload: PlayerActionPayload): void {
+        this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
     ngOnDestroy(): void {
