@@ -22,5 +22,5 @@ const DEFAULT_LOBBY_ID = 'lobby-default';
 })
 export class LobbyPageComponent {
     private route = inject(ActivatedRoute);
-    protected roomId: string = `${this.route.snapshot.paramMap.get('id') ?? DEFAULT_LOBBY_ID}-chat`;
+    protected roomId: string = `${this.route.snapshot.queryParamMap.get('gameId') ?? DEFAULT_LOBBY_ID}-chat`;
 }

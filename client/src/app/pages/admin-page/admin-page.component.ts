@@ -6,6 +6,7 @@ import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-ga
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
@@ -18,7 +19,6 @@ import { switchMap } from 'rxjs';
 
 const GAME_ALREADY_DELETED_MESSAGE = 'Ce jeu a déjà été supprimé par un autre utilisateur.';
 const WEB_SOCKET_ERROR_MESSAGE = 'Erreur lors du chargement des parties dans le socket.';
-const MAP_LOADING_ERROR_MESSAGE = 'Erreur lors du chargement des parties.';
 const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilité du niveau.';
 
 @Component({
