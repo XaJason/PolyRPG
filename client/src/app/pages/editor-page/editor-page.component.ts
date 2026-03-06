@@ -83,7 +83,9 @@ export class EditorPageComponent implements OnInit {
     protected mapDescriptionInput: WritableSignal<string> = signal('');
 
     ngOnInit(): void {
-        const data = this.route.snapshot.data.editorData as GameMap;
+        const routeSnapshot = this.route.snapshot;
+        const routeData = routeSnapshot.data;
+        const data = routeData.editorData as GameMap;
 
         this.editorService.initialize(data);
 

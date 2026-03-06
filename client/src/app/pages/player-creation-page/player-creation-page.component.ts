@@ -47,6 +47,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 })
 export class PlayerCreationPageComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
+    private readonly queryParams = this.route.snapshot.queryParamMap;
     private navigationService = inject(NavigationService);
     private gameService = inject(GameService);
     private playerService = inject(PlayerService);
@@ -59,8 +60,8 @@ export class PlayerCreationPageComponent implements OnInit {
     protected usernameError: string = '';
     protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
 
-    protected readonly gameId: string | null = this.route.snapshot.queryParamMap.get('gameId');
-    protected readonly mapId: string | null = this.route.snapshot.queryParamMap.get('mapId');
+    protected readonly gameId: string | null = this.queryParams.get('gameId');
+    protected readonly mapId: string | null = this.queryParams.get('mapId');
 
     protected readonly isJoiner: boolean = this.gameId !== null;
 

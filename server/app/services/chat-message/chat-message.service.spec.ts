@@ -9,16 +9,16 @@
  * - Message transformation: Timestamp generation and payload structure
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { ChatMessageService } from './chat-message.service';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerService } from '@app/services/player/player.service';
-import { GameStoreService } from '@app/services/game/game-store.service';
-import { ErrorType } from '@common/enum/error-type.enum';
 import { ErrorSchema } from '@app/model/schema/error.schema';
 import { FullGame } from '@app/model/schema/full-game.schema';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { GameTestHelper } from '@common/game.test-helper';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
+import { ChatMessageService } from './chat-message.service';
 
 describe('ChatMessageService', () => {
     let service: ChatMessageService;
@@ -183,7 +183,9 @@ describe('ChatMessageService', () => {
 
             await service.handleMessageSent({ socketId, gameId, message });
 
-            const emitCall = socketEmitService.emitReceivedMessage.mock.calls[0][1];
+            const emitMock = socketEmitService.emitReceivedMessage.mock;
+            const firstCall = emitMock.calls[0];
+            const emitCall = firstCall[1];
             expect(emitCall.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/); // iso regex time format YYYY-MM-DDTHH:mm:ss.sssZ
         });
     });
