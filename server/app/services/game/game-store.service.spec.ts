@@ -13,27 +13,27 @@
  * - Plain object mapping: Tested to ensure DTO conversion strips methods
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameStoreService } from './game-store.service';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { isUUID } from 'class-validator';
-import { GameMapTestHelper } from '@common/game-map.test-helper';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameTestHelper } from '@common/game.test-helper';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { Game } from '@common/interface/game.interface';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { GameTestHelper } from '@common/game.test-helper';
+import { Game } from '@common/interface/game.interface';
+import { Test, TestingModule } from '@nestjs/testing';
+import { isUUID } from 'class-validator';
+import { GameStoreService } from './game-store.service';
 
-import * as classTransformer from 'class-transformer';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
-import { MapSize } from '@common/enum/map-size.enum';
-import { GameType } from '@common/enum/game-type.enum';
 import { FullGame } from '@app/model/schema/full-game.schema';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import * as classTransformer from 'class-transformer';
 
 describe('GameStoreService', () => {
     const gameToFullGame = (game: Game): FullGame => ({
@@ -165,14 +165,16 @@ describe('GameStoreService', () => {
         });
 
         const createTestGame = async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            return { gameId, game: getGameFromService(gameId) };
+            const { gameId } = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            return { gameId, game: await getGameFromService(gameId) };
         };
 
         it('should create a new game successfully', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const { gameId, player } = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
             expect(gameId).toBeDefined();
+            expect(player).toBeDefined();
+            expect(player.isHost).toBe(true);
             expect(gameMapService.getGameMap).toHaveBeenCalledWith(GameMapTestHelper.mockGameMap.id);
             expect(playerService.createPlayer).toHaveBeenCalledWith(GameTestHelper.mockPlayerInfo, true);
             expect(getGamesFromService().length).toBe(1);
@@ -208,10 +210,10 @@ describe('GameStoreService', () => {
         });
 
         it('should not create two games with the same ID', async () => {
-            const gameId1 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const gameId2 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const res1 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const res2 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(gameId1).not.toBe(gameId2);
+            expect(res1.gameId).not.toBe(res2.gameId);
         });
 
         it('should reject if game map is not found', async () => {

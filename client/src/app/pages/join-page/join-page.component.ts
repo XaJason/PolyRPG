@@ -4,14 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { GameMapService } from '@app/services/game-map.service';
 import { GameService } from '@app/services/game.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
 import { SocketService } from '@app/services/socket.service';
 import { GameInfo } from '@common/interface/game.interface';
-
-const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
     selector: 'app-join-page',
@@ -59,7 +58,7 @@ export class JoinPageComponent implements OnInit {
     }
 
     protected joinGame(gameId: string): void {
-        this.navigationService.goToPlayerCreation(gameId);
+        this.navigationService.goToPlayerPage({ gameId });
     }
 
     protected getImageUrl(game: GameInfo): string {
