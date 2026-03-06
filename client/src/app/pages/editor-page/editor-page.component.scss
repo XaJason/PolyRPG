@@ -1,6 +1,3 @@
-@use 'colors';
-@use 'sass:color';
-@use 'mixins';
 @use 'constants';
 
 :host {
@@ -17,83 +14,6 @@
     gap: constants.$space-sm;
     flex-grow: 1;
     min-height: 0;
-}
-
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-    min-height: 0;
-}
-
-#level-info-sidebar {
-    width: constants.$sidebar-min-width;
-}
-
-.grid {
-    @media (max-height: 530px) {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: constants.$space-sm;
-        justify-items: stretch;
-
-        & > *:last-child:nth-child(odd) {
-            grid-column: 1 / span 2;
-        }
-    }
-}
-
-.sidebar-content {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-    flex-grow: 1;
-    min-height: 0;
-    justify-content: space-between;
-}
-
-.inline-button-group {
-    display: flex;
-    gap: constants.$space-sm;
-}
-
-.control-group {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-xs;
-    padding: constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    @include mixins.border(colors.$tile-background-color);
-    background-color: colors.$tile-background-color;
-}
-
-#info-container {
-    min-height: 100px;
-}
-
-#info-content {
-    color: colors.$text-color;
-    font-size: constants.$font-size-sm;
-    font-weight: 600;
-}
-
-.keybind-group {
-    display: flex;
-    gap: constants.$space-sm;
-    align-items: center;
-}
-
-.keybind {
-    font-weight: 600;
-    background-color: colors.$keybind-background-color;
-    color: colors.$keybind-text-color;
-    padding: constants.$space-xs constants.$space-sm;
-    width: fit-content;
-    border-radius: constants.$radius-sm;
-    font-size: constants.$font-size-sm;
-    font-weight: 500;
-    min-width: none;
-    @include mixins.border(colors.$keybind-background-color);
 }
 
 #map-area {

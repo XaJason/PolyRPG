@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
+import { EditorLevelInfoSidebarComponent } from '@app/components/editor/editor-level-info-sidebar/editor-level-info-sidebar.component';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
-import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
+import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools-sidebar/editor-tools-sidebar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
@@ -37,7 +37,14 @@ const ERROR_TYPE_MESSAGES = {
 
 @Component({
     selector: 'app-editor-page',
-    imports: [MatIconModule, EditorTileAreaComponent, EditorToolButtonComponent, MatTooltipModule, FormsModule, NavBarComponent],
+    imports: [
+        MatIconModule,
+        EditorTileAreaComponent,
+        MatTooltipModule,
+        NavBarComponent,
+        EditorLevelInfoSidebarComponent,
+        EditorToolsSidebarComponent,
+    ],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',
 })
