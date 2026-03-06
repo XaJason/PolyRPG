@@ -23,7 +23,7 @@ export class NavigationService {
     }
 
     goToPlayerPage(params: { mapId?: string; gameId?: string }): void {
-        this.router.navigate([RoutePath.Player], { queryParams: params });
+        this.router.navigate(['/', RoutePath.Player], { queryParams: params });
     }
 
     goToAdmin(): void {
