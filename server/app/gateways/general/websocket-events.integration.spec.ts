@@ -24,24 +24,24 @@
  * - Socket disconnection and module cleanup
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-import { GeneralGateway } from './general.gateway';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
-import { PlayerService } from '@app/services/player/player.service';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { io, Socket as ClientSocket } from 'socket.io-client';
 import {
-    TakenAvatarsPayload,
     AvatarPayload,
-    ReceiveMessagePayload,
     PlayerDisconnectedPayload,
+    ReceiveMessagePayload,
+    TakenAvatarsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
+import { Socket as ClientSocket, io } from 'socket.io-client';
+import { GeneralGateway } from './general.gateway';
 
 describe('WebSocket Events Integration Tests', () => {
     let app: INestApplication;
@@ -201,13 +201,13 @@ describe('WebSocket Events Integration Tests', () => {
             });
 
             const timeout = setTimeout(() => {
-                socket.removeAllListeners('connect');
+                socket.removeAllListeners(SocketEvents.Connect);
                 socket.removeAllListeners('connect_error');
                 socket.disconnect();
                 reject(new Error('Connection timeout'));
             }, CONNECTION_TIMEOUT);
 
-            socket.once('connect', () => {
+            socket.once(SocketEvents.Connect, () => {
                 clearTimeout(timeout);
                 socket.removeAllListeners('connect_error');
                 resolve(socket);
@@ -215,7 +215,7 @@ describe('WebSocket Events Integration Tests', () => {
 
             socket.once('connect_error', (error) => {
                 clearTimeout(timeout);
-                socket.removeAllListeners('connect');
+                socket.removeAllListeners(SocketEvents.Connect);
                 socket.disconnect();
                 reject(error);
             });
@@ -564,7 +564,7 @@ describe('WebSocket Events Integration Tests', () => {
                         expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeDefined();
 
                         // Listen for actual disconnect event
-                        socket.on('disconnect', () => {
+                        socket.on(SocketEvents.Disconnect, () => {
                             setTimeout(() => {
                                 expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeNull();
                                 done();

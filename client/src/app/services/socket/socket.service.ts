@@ -1,5 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { SOCKET_CONNECT_EVENT, SOCKET_DISCONNECT_EVENT } from '@app/constants/socket.constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
 import { Subject, Subscription } from 'rxjs';
@@ -29,11 +28,11 @@ export class SocketService implements OnDestroy {
     }
 
     private setupConnections(): void {
-        this.socket.on(SOCKET_CONNECT_EVENT, () => {
+        this.socket.on(SocketEvents.Connect, () => {
             this.connectionState$.next(true);
         });
 
-        this.socket.on(SOCKET_DISCONNECT_EVENT, () => {
+        this.socket.on(SocketEvents.Disconnect, () => {
             this.connectionState$.next(false);
         });
     }
