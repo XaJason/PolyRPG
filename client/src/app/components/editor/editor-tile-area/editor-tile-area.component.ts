@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, output, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
@@ -25,6 +26,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
+    private document = inject(DOCUMENT);
     private editorService = inject(EditorService);
 
     readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
@@ -344,7 +346,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
     }
 
     createMapPreviewImage(): string {
-        const scaledCanvas = document.createElement('canvas');
+        const scaledCanvas = this.document.createElement('canvas');
         scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
         scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
 
