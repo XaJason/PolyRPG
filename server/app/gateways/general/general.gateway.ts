@@ -35,7 +35,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         });
     }
 
-    roomName(base: string, id: string): string {
+    static buildRoomName(base: string, id: string): string {
         return `${base}${id}`;
     }
 
@@ -51,14 +51,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
     handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
-        socket.join(this.roomName(SocketRooms.GameLobbyRoom, data.gameId));
+        socket.join(GeneralGateway.buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
     handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
-        socket.join(this.roomName(SocketRooms.GameRoom, data.gameId));
+        socket.join(GeneralGateway.buildRoomName(SocketRooms.GameRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
             gameId: data.gameId,
@@ -69,7 +69,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
     handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
-        socket.join(this.roomName(SocketRooms.ChatRoom, data.gameId));
+        socket.join(GeneralGateway.buildRoomName(SocketRooms.ChatRoom, data.gameId));
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)

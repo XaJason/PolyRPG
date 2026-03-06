@@ -5,7 +5,7 @@
  * EDGE CASES:
  * - emitClosedGameRoom: Socket may not exist in server.sockets.sockets
  * - All emit methods: Verify correct room targeting and event payloads with various IDs
- * - roomName integration: Ensure proper room name construction with GeneralGateway.roomName()
+ * - buildRoomName integration: Ensure proper room name construction with GeneralGateway.buildRoomName()
  * - Multiple avatar indexes
  */
 
@@ -21,7 +21,6 @@ describe('SocketEmitService', () => {
     let service: SocketEmitService;
     let mockServer: jest.Mocked<Server>;
     let mockSocket: jest.Mocked<Socket>;
-    let generalGateway: jest.Mocked<GeneralGateway>;
 
     beforeEach(async () => {
         mockSocket = {
@@ -39,7 +38,6 @@ describe('SocketEmitService', () => {
 
         const mockGeneralGateway = {
             getServer: jest.fn().mockReturnValue(mockServer),
-            roomName: jest.fn((roomType: string, id: string) => `${roomType}-${id}`),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -53,7 +51,6 @@ describe('SocketEmitService', () => {
         }).compile();
 
         service = module.get<SocketEmitService>(SocketEmitService);
-        generalGateway = module.get(GeneralGateway) as jest.Mocked<GeneralGateway>;
 
         jest.clearAllMocks();
     });
@@ -90,8 +87,7 @@ describe('SocketEmitService', () => {
 
             service.emitUpdateGame(payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.GameLobbyRoom, GameTestHelper.mockGame.id);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}-${GameTestHelper.mockGame.id}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${GameTestHelper.mockGame.id}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.GameStateChanged, payload);
         });
     });
@@ -105,8 +101,7 @@ describe('SocketEmitService', () => {
 
             service.emitPlayerJoined(gameId, payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.GameRoom, gameId);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}-${gameId}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}${gameId}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.PlayerJoined, payload);
         });
     });
@@ -131,8 +126,7 @@ describe('SocketEmitService', () => {
 
             service.emitAvatarTaken(gameId, payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.GameLobbyRoom, gameId);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}-${gameId}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${gameId}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.AvatarTaken, payload);
         });
     });
@@ -144,8 +138,7 @@ describe('SocketEmitService', () => {
 
             service.emitAvatarReleased(gameId, payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.GameLobbyRoom, gameId);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}-${gameId}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${gameId}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.AvatarReleased, payload);
         });
     });
@@ -157,8 +150,7 @@ describe('SocketEmitService', () => {
 
             service.emitPlayerDisconnected(gameId, payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.GameRoom, gameId);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}-${gameId}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}${gameId}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.PlayerDisconnected, payload);
         });
     });
@@ -197,8 +189,7 @@ describe('SocketEmitService', () => {
 
             service.emitReceivedMessage(gameId, payload);
 
-            expect(generalGateway.roomName).toHaveBeenCalledWith(SocketRooms.ChatRoom, gameId);
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.ChatRoom}-${gameId}`);
+            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.ChatRoom}${gameId}`);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.MessageReceived, payload);
         });
     });

@@ -45,14 +45,14 @@ describe('GeneralGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    describe('roomName', () => {
+    describe('buildRoomName', () => {
         it.each([
             ['GameLobbyRoom', 'game-1', 'GameLobbyRoomgame-1'],
             ['GameRoom', 'game-2', 'GameRoomgame-2'],
             ['ChatRoom', 'game-3', 'ChatRoomgame-3'],
             ['', 'id', 'id'],
         ])('should construct room name from base %s and id %s', (base, id, expected) => {
-            const result = gateway.roomName(base, id);
+            const result = GeneralGateway.buildRoomName(base, id);
             expect(result).toBe(expected);
         });
     });
