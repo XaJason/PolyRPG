@@ -123,7 +123,7 @@ describe('GameMapService', () => {
         it('should reject when database query fails', async () => {
             mockLean.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.getAllGameMaps()).rejects.toContain('Failed to get game maps');
+            await expect(service.getAllGameMaps()).rejects.toContain('Echec de la recuperation des cartes de jeu');
         });
     });
 
@@ -159,7 +159,7 @@ describe('GameMapService', () => {
             const validId = getRandomId();
             mockLean.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.getGameMap(validId)).rejects.toContain('Failed to get game map');
+            await expect(service.getGameMap(validId)).rejects.toContain('Echec de la recuperation de la carte de jeu');
         });
     });
 
@@ -187,7 +187,7 @@ describe('GameMapService', () => {
         it('should reject when database query fails', async () => {
             mockLean.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.getGameMapByName('test')).rejects.toContain('Failed to get game map by name');
+            await expect(service.getGameMapByName('test')).rejects.toContain('Echec de la recuperation de la carte de jeu par nom');
         });
     });
 
@@ -345,7 +345,7 @@ describe('GameMapService', () => {
             mockLean.mockResolvedValue(null);
             mockGameMapModel.create.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain('Failed to insert game map');
+            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain("Echec de l'insertion de la carte de jeu");
         });
 
         it('should reject when name is too long', async () => {
@@ -401,7 +401,7 @@ describe('GameMapService', () => {
         it('should reject when database delete fails', async () => {
             mockGameMapModel.deleteOne.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.deleteGameMap(validId)).rejects.toContain('Failed to delete game map');
+            await expect(service.deleteGameMap(validId)).rejects.toContain('Echec de la suppression de la carte de jeu');
         });
     });
 
@@ -437,7 +437,9 @@ describe('GameMapService', () => {
         it('should reject when database update fails', async () => {
             mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.setGameMapVisibility(validId, true)).rejects.toContain('Failed to change game map visibility');
+            await expect(service.setGameMapVisibility(validId, true)).rejects.toContain(
+                'Echec de la modification de la visibilite de la carte de jeu',
+            );
         });
     });
 
@@ -601,7 +603,7 @@ describe('GameMapService', () => {
             mockValidationService.validateGameMap.mockReturnValue(null);
             mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Failed to modify game map');
+            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Echec de la modification de la carte de jeu');
         });
 
         it('should reject when name is too long', async () => {
@@ -674,7 +676,7 @@ describe('GameMapService', () => {
         it('should reject when database update fails', async () => {
             mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Failed to set preview image/);
+            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Echec de la definition de l'image de previsualisation/);
         });
     });
 
@@ -728,7 +730,9 @@ describe('GameMapService', () => {
         it('should reject when database query fails', async () => {
             mockLean.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain('Failed to get preview image');
+            await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain(
+                "Echec de la recuperation de l'image de previsualisation",
+            );
         });
     });
 
@@ -785,7 +789,7 @@ describe('GameMapService', () => {
             const filters: GameMapFilters = {};
             mockLean.mockRejectedValue(new Error('DB Error'));
 
-            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Failed to get game maps by filter');
+            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Echec de la recuperation des cartes de jeu par filtre');
         });
     });
 

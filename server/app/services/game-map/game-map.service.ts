@@ -43,7 +43,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
             return DtoHelper.toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return Promise.reject(`Failed to get game maps: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de la recuperation des cartes de jeu : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -54,7 +54,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             return DtoHelper.toDto(GameMapDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Failed to get game map: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de la recuperation de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -64,7 +64,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
             return DtoHelper.toDto(GameMapDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Failed to get game map by name: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de la recuperation de la carte de jeu par nom : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -110,7 +110,7 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
         } catch (error) {
-            return Promise.reject(`Failed to insert game map: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de l'insertion de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -125,7 +125,7 @@ export class GameMapService {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to delete game map: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de la suppression de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -138,7 +138,9 @@ export class GameMapService {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to change game map visibility: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(
+                `Echec de la modification de la visibilite de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`,
+            );
         }
     }
 
@@ -174,7 +176,7 @@ export class GameMapService {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to modify game map: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(`Echec de la modification de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
@@ -188,7 +190,9 @@ export class GameMapService {
                 return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
             }
         } catch (error) {
-            return Promise.reject(`Failed to set preview image: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(
+                `Echec de la definition de l'image de previsualisation : ${error instanceof Error ? error.message : String(error)}`,
+            );
         }
     }
 
@@ -207,7 +211,9 @@ export class GameMapService {
 
             return DtoHelper.toDto(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Failed to get preview image: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(
+                `Echec de la recuperation de l'image de previsualisation : ${error instanceof Error ? error.message : String(error)}`,
+            );
         }
     }
 
@@ -227,7 +233,9 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return DtoHelper.toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return Promise.reject(`Failed to get game maps by filter: ${error instanceof Error ? error.message : String(error)}`);
+            return Promise.reject(
+                `Echec de la recuperation des cartes de jeu par filtre : ${error instanceof Error ? error.message : String(error)}`,
+            );
         }
     }
 }

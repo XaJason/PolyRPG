@@ -155,7 +155,7 @@ export class PlayerService {
 
         const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PlayerService.playerKickedMessage });
         if (!emitted) {
-            this.logger.warn(`Failed to emit ClosedGameRoom to socket ${kickedSocketId}: socket not found`);
+            this.logger.warn(`Echec de l'emission de ClosedGameRoom vers le socket ${kickedSocketId} : socket introuvable`);
         }
         this.removePlayerSocket(kickedSocketId);
 
