@@ -228,6 +228,9 @@ export class PlayerCreationPageComponent implements OnInit {
             this.playerService.setPlayer(me);
             this.lobbyService.setLobby(game);
             this.navigationService.goToLobby(gameId);
+        } else {
+            this.popupMessageService.showPopup('Impossible de retrouver le joueur.');
+            this.navigationService.goHome();
         }
     }
 
