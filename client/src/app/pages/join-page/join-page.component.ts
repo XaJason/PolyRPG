@@ -6,10 +6,9 @@ import { NewGameCardComponent } from '@app/components/new-game-card/new-game-car
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { GameMapService } from '@app/services/game-map.service';
-import { GameService } from '@app/services/game.service';
+import { GamesService } from '@app/services/games.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
 import { GameInfo } from '@common/interface/game.interface';
 
 @Component({
@@ -19,10 +18,9 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './join-page.component.scss',
 })
 export class JoinPageComponent implements OnInit {
-    private gameSessionService = inject(GameService);
-    private gameService = inject(GameMapService);
+    private gamesService = inject(GamesService);
+    private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private socketService = inject(SocketService);
     private destroyRef = inject(DestroyRef);
     private popupMessageService = inject(PopupMessageService);
 
@@ -32,13 +30,13 @@ export class JoinPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gamesService.onAvailableGamesUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
 
     private loadGames(): void {
-        this.gameSessionService.getAllGames().subscribe({
+        this.gamesService.getAllGames().subscribe({
             next: (data) => {
                 if (!data) {
                     this.games = [];
@@ -71,7 +69,7 @@ export class JoinPageComponent implements OnInit {
 
     private fetchGameImages(games: GameInfo[]): void {
         for (const game of games) {
-            this.gameService.getGameMapPreview(game.gameMap.id).subscribe({
+            this.gameMapService.getGameMapPreview(game.gameMap.id).subscribe({
                 next: (imageData) => {
                     if (imageData.previewImage) {
                         this.availableGames.set(game.id, imageData.previewImage);

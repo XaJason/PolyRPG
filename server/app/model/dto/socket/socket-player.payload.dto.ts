@@ -1,0 +1,27 @@
+import { IsInt, IsNotEmpty, IsUUID, Min } from 'class-validator';
+import { AvatarUpdatePayload, PlayerKickPayload } from '@common/interface/socket-emit-payloads.interface';
+import { Expose } from 'class-transformer';
+
+export class AvatarUpdatePayloadDto implements AvatarUpdatePayload {
+    @Expose()
+    @IsInt()
+    @Min(0)
+    avatarIndex: number;
+
+    @Expose()
+    @IsUUID()
+    @IsNotEmpty()
+    gameId: string;
+}
+
+export class PlayerKickPayloadDto implements PlayerKickPayload {
+    @Expose()
+    @IsUUID()
+    @IsNotEmpty()
+    gameId: string;
+
+    @Expose()
+    @IsUUID()
+    @IsNotEmpty()
+    kickedPlayerId: string;
+}

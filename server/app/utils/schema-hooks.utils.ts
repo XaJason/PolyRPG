@@ -1,16 +1,16 @@
-import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { Schema } from 'mongoose';
 
-export const setupSchemaHooks = (schema: Schema, generalGateway: GeneralGateway): Schema => {
+export const setupSchemaHooks = (schema: Schema, socketEmit: SocketEmitService): Schema => {
     schema.post('save', () => {
-        generalGateway.emitGameUpdate();
+        socketEmit.emitGameMapUpdate();
     });
 
     const queryMethods = ['updateOne', 'findOneAndUpdate', 'deleteOne'] as const;
 
     queryMethods.forEach((method) => {
         schema.post(method, () => {
-            generalGateway.emitGameUpdate();
+            socketEmit.emitGameMapUpdate();
         });
     });
 

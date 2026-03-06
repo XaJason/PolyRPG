@@ -31,11 +31,12 @@ const DEFAULT_ATTACK = 4;
 const DEFAULT_DEFENSE = 4;
 const MAX_RANDOM_NAME_NUMBER = 999;
 
-const ERROR_MESSAGES = {
+const ERROR_MESSAGES: Record<string, string> = {
     [ErrorType.NotFound]: "La partie spécifiée n'existe pas ou a été supprimée.",
     [ErrorType.Conflict]: 'Impossible de rejoindre : la partie est complète ou a déjà débuté.',
     [ErrorType.Validation]: 'Les informations fournies sont invalides (nom, avatar ou statistiques).',
     [ErrorType.Internal]: 'Une erreur interne du serveur est survenue. Veuillez réessayer plus tard.',
+    [ErrorType.Forbidden]: "L'accès à cette partie est interdit.",
 };
 
 @Component({

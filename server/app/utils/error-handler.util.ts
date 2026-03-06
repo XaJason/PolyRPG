@@ -25,6 +25,8 @@ export function getErrorResponseCode(errorType: ErrorType): number {
             return HttpStatus.BAD_REQUEST;
         case ErrorType.Conflict:
             return HttpStatus.CONFLICT;
+        case ErrorType.Forbidden:
+            return HttpStatus.FORBIDDEN;
         default:
             return HttpStatus.INTERNAL_SERVER_ERROR;
     }

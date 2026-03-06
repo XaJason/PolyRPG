@@ -8,7 +8,6 @@ import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { GameMapService } from '@app/services/game-map.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
@@ -18,9 +17,8 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     styleUrl: './new-game-page.component.scss',
 })
 export class NewGamePageComponent implements OnInit {
-    private gameService = inject(GameMapService);
+    private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private socketService = inject(SocketService);
     private destroyRef = inject(DestroyRef);
     private popupMessageService = inject(PopupMessageService);
 
@@ -30,20 +28,20 @@ export class NewGamePageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameMapService.gameMapUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
 
     private loadGames(): void {
-        this.gameService.getAllGameMaps().subscribe({
+        this.gameMapService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
                     this.games = [];
                     return;
                 }
                 this.games = data.filter((game) => game.isVisible);
-                this.gameService.fetchImages(this.games, this.availableGames);
+                this.gameMapService.fetchImages(this.games, this.availableGames);
             },
             error: () => {
                 this.games = [];

@@ -1,64 +1,105 @@
-import { Injectable, signal } from '@angular/core';
-import { ChatEvents } from '@common/enum/chat-events.enum';
-import { GameEvents } from '@common/enum/game-events.enum';
-import { ChatMessage } from '@common/interface/chat-message.interface';
+import { Injectable, OnDestroy } from '@angular/core';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 const SOCKET_CONNECT_EVENT = 'connect';
+const SOCKET_DISCONNECT_EVENT = 'disconnect';
 
 @Injectable({
     providedIn: 'root',
 })
-export class SocketService {
-    private mainSocket: Socket;
-    private chatSocket: Socket;
-    private reloadSubject = new Subject<void>();
+export class SocketService implements OnDestroy {
+    private socket: Socket;
+    private connectionState$ = new Subject<boolean>();
+    private registeredEvents = new Set<string>();
 
-    readonly onReloadRequested$ = this.reloadSubject.asObservable();
-    readonly messages = signal<ChatMessage[]>([]);
-    readonly socketId = signal<string | undefined>(undefined);
+    readonly isConnected$ = this.connectionState$.asObservable();
 
     constructor() {
-        this.mainSocket = io(environment.socketUrl, { transports: ['websocket'] });
-        this.chatSocket = io(`${environment.socketUrl}/chat`, { transports: ['websocket'] });
+        this.socket = io(environment.socketUrl, {
+            transports: ['websocket'],
+            upgrade: false,
+            reconnection: true,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+            reconnectionAttempts: 5,
+        });
 
-        this.setupListeners();
+        this.setupConnections();
     }
 
-    private setupListeners() {
-        this.mainSocket.on(GameEvents.RequestReload, () => {
-            this.reloadSubject.next();
+    private setupConnections(): void {
+        this.socket.on(SOCKET_CONNECT_EVENT, () => {
+            this.connectionState$.next(true);
         });
 
-        this.mainSocket.on(SOCKET_CONNECT_EVENT, () => {
-            this.mainSocket.emit(GameEvents.JoinAdminRoom);
-        });
-
-        this.chatSocket.on(SOCKET_CONNECT_EVENT, () => {
-            this.socketId.set(this.chatSocket.id);
-        });
-
-        this.chatSocket.on(ChatEvents.RoomMessage, (data: ChatMessage) => {
-            this.messages.update((prev) => [...prev, data]);
+        this.socket.on(SOCKET_DISCONNECT_EVENT, () => {
+            this.connectionState$.next(false);
         });
     }
 
-    joinRoom(roomId: string) {
-        this.messages.set([]);
-        this.chatSocket.emit(ChatEvents.JoinRoom, roomId);
+    // AI-Declaration: The methods on, once, emit, join, joinOnConnect, subscribe, where made using AI
+    on<T = unknown>(eventName: string, callback: (data: T) => void): void {
+        this.socket.on(eventName, callback);
     }
 
-    leaveRoom(roomId: string) {
-        this.chatSocket.emit(ChatEvents.LeaveRoom, roomId);
-        this.messages.set([]);
+    once<T = unknown>(eventName: string, callback: (data: T) => void): void {
+        this.socket.once(eventName, callback);
     }
 
-    sendChatMessage(roomId: string, text: string) {
-        this.chatSocket.emit(ChatEvents.RoomMessage, {
-            roomId,
-            message: text,
+    emit<T = unknown>(eventName: string, data?: T): void {
+        this.socket.emit(eventName, data);
+    }
+
+    join<T = unknown>(eventName: string, data?: T): void {
+        if (!this.socket.connected) {
+            return;
+        }
+
+        this.emit(eventName, data);
+    }
+
+    joinOnConnect<T = unknown>(eventName: string, data?: T): Subscription {
+        if (this.socket.connected) {
+            this.emit(eventName, data);
+        }
+
+        return this.isConnected$.subscribe((connected) => {
+            if (connected) {
+                this.emit(eventName, data);
+            }
         });
+    }
+
+    subscribe<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
+        this.on<T>(eventName, (data: T) => {
+            subject.next(data);
+        });
+        this.registeredEvents.add(eventName);
+    }
+
+    unSubscribe(eventName: SocketEvents): void {
+        this.socket.off(eventName);
+    }
+
+    isConnected(): boolean {
+        return this.socket.connected;
+    }
+
+    getSocketId(): string {
+        return this.socket.id || '';
+    }
+
+    ngOnDestroy(): void {
+        for (const eventName of this.registeredEvents) {
+            this.socket.off(eventName);
+        }
+        this.registeredEvents.clear();
+
+        this.connectionState$.complete();
+
+        this.socket.disconnect();
     }
 }
