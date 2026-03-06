@@ -16,9 +16,11 @@
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
     },
     "dependencies": {
+        "@nestjs/cache-manager": "^3.1.0",
         "@nestjs/common": "11.1.6",
         "@nestjs/config": "4.0.2",
         "@nestjs/core": "11.1.6",
+        "@nestjs/event-emitter": "^3.0.1",
         "@nestjs/mongoose": "11.0.3",
         "@nestjs/platform-express": "11.1.6",
         "@nestjs/platform-socket.io": "^11.1.6",
@@ -51,6 +53,7 @@
         "prettier": "^3.6.2",
         "sinon": "^21.0.0",
         "socket.io": "^4.8.3",
+        "socket.io-client": "^4.8.3",
         "source-map-support": "^0.5.21",
         "supertest": "^7.1.4",
         "ts-jest": "29.4.1",
@@ -79,8 +82,11 @@
             "app/controllers/game-map/game-map.controller.ts",
             "app/gateways/general/general.gateway.ts",
             "app/interceptors/error.interceptor.ts",
+            "app/services/avatar-selection/avatar-selection.service.ts",
+            "app/services/chat-message/chat-message.service.ts",
             "app/services/game-map/game-map-validation.service.ts",
             "app/services/game-map/game-map.service.ts",
+            "app/services/socket-emit/socket-emit.service.ts",
             "app/utils/error-handler.util.ts",
             "!app/app.module.ts",
             "!app/index.ts"

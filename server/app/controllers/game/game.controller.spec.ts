@@ -7,11 +7,12 @@
  * - Valid and invalid inputs
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { createStubInstance, SinonStubbedInstance } from 'sinon';
+import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { GameTestHelper } from '@common/game.test-helper';
-import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { CacheModule } from '@nestjs/cache-manager';
+import { Test, TestingModule } from '@nestjs/testing';
+import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameController } from './game.controller';
 
 describe('GameController', () => {
@@ -21,6 +22,7 @@ describe('GameController', () => {
     beforeEach(async () => {
         gameStoreService = createStubInstance(GameStoreService);
         const module: TestingModule = await Test.createTestingModule({
+            imports: [CacheModule.register()],
             controllers: [GameController],
             providers: [
                 {
@@ -39,10 +41,13 @@ describe('GameController', () => {
 
     describe('createGame', () => {
         it('should create a new game', async () => {
-            const id = 'id';
-            gameStoreService.createGame.resolves(id);
+            const mockResponse = {
+                gameId: 'id',
+                player: { ...GameTestHelper.mockPlayer, isHost: true },
+            };
+            gameStoreService.createGame.resolves(mockResponse);
             const result = await controller.createGame({ playerInfo: GameTestHelper.mockPlayerInfo, gameMapId: 'game-map-id' });
-            expect(result).toBe(id);
+            expect(result).toBe(mockResponse);
             expect(gameStoreService.createGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-map-id')).toBe(true);
         });
     });
@@ -74,11 +79,29 @@ describe('GameController', () => {
         });
     });
 
+    describe('getGamePreviewImage', () => {
+        it('should return game preview image by id', async () => {
+            const previewImage = 'preview-image';
+            gameStoreService.getGamePreviewImage.resolves(previewImage);
+            const result = await controller.getGamePreviewImage('game-id');
+            expect(result).toBe(previewImage);
+            expect(gameStoreService.getGamePreviewImage.calledOnceWithExactly('game-id')).toBe(true);
+        });
+    });
+
     describe('deleteGame', () => {
         it('should delete game by id', async () => {
             gameStoreService.deleteGame.resolves();
             await controller.deleteGame('game-id');
             expect(gameStoreService.deleteGame.calledOnceWithExactly('game-id')).toBe(true);
+        });
+    });
+
+    describe('addPlayerToGame', () => {
+        it('should add player to game', async () => {
+            gameStoreService.addPlayerToGame.resolves();
+            await controller.addPlayerToGame('game-id', GameTestHelper.mockPlayerInfo);
+            expect(gameStoreService.addPlayerToGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-id')).toBe(true);
         });
     });
 });

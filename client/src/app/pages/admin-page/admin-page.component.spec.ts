@@ -32,6 +32,7 @@ describe('AdminPageComponent', () => {
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
     let reloadSubject: Subject<void>;
+    let gameMapUpdatedSubject: Subject<void>;
 
     const mockGames: GameMapInfo[] = [
         {
@@ -56,8 +57,11 @@ describe('AdminPageComponent', () => {
 
     beforeEach(() => {
         reloadSubject = new Subject<void>();
+        gameMapUpdatedSubject = new Subject<void>();
 
-        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility']);
+        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility'], {
+            gameMapUpdated$: gameMapUpdatedSubject,
+        });
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
         popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
 
@@ -105,7 +109,7 @@ describe('AdminPageComponent', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalledTimes(2);
             expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
@@ -118,7 +122,7 @@ describe('AdminPageComponent', () => {
             );
 
             component.ngOnInit();
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
@@ -205,7 +209,7 @@ describe('AdminPageComponent', () => {
             component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
 
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of([mockGames[1]]));
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('');
@@ -219,7 +223,7 @@ describe('AdminPageComponent', () => {
             popupMessageServiceSpy.showPopup.calls.reset();
 
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('1');

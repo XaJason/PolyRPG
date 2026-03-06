@@ -7,6 +7,7 @@
     "deploy": "ng build",
     "format": "prettier --config ../.prettierrc.yaml --ignore-path ../.prettierignore --write \"src/**/*\"",
     "test": "ng test",
+    "test:headless": "ng test --browsers=ChromeHeadless",
     "coverage": "ng test --code-coverage --source-map=true",
     "lint": "eslint --cache --concurrency auto --config eslint.config.mjs \"src/**/*.ts\"",
     "lint:fix": "eslint --cache --concurrency auto --config eslint.config.mjs \"src/**/*.ts\" --fix"

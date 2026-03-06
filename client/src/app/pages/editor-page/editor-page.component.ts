@@ -32,6 +32,7 @@ const ERROR_TYPE_MESSAGES = {
     [ErrorType.Conflict]: 'Erreur de conflit',
     [ErrorType.Internal]: 'Erreur serveur',
     [ErrorType.Validation]: 'Erreurs de validation',
+    [ErrorType.Forbidden]: 'Accès interdit',
 };
 
 @Component({

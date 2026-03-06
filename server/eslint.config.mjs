@@ -10,4 +10,10 @@ export default [
             // Ajoutez ici d'autres règles spécifiques au serveur au besoin
         },
     },
+    {
+        files: ['**/*.integration.spec.ts'],
+        rules: {
+            'max-lines': 'off', // Integration tests can be longer since they aren't evaluated as part of the project
+        },
+    },
 ];

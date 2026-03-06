@@ -1,1 +1,14 @@
 <app-nav-bar title="SALON D'ATTENTE" />
+<div class="lobby-page">
+    <div class="avatars-column">
+        <div class="lobby-avatars-list">
+            @for (player of [1,2,3,4,5,6]; track player) {
+            <div class="card column">
+                <app-player-avatar></app-player-avatar>
+            </div>
+            }
+        </div>
+    </div>
+
+    <app-chat [roomId]="roomId"></app-chat>
+</div>
