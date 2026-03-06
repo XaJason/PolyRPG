@@ -153,7 +153,7 @@ export class GameMapService {
         }
 
         // AI Usage Declaration : Used to create the fullGameMap object with the updated fields.
-        const updateEntries = Object.entries(gameMap).filter(([, value]) => value !== undefined);
+        const updateEntries = Object.entries(gameMap).filter(([, value]) => typeof value !== 'undefined');
         const fullGameMap = Object.assign({}, existingGameMap, Object.fromEntries(updateEntries));
 
         const validationErrors = this.gameMapValidationService.validateGameMap(fullGameMap as CreateGameMapDto);
@@ -219,7 +219,7 @@ export class GameMapService {
         if (filters.gameType) {
             filterQuery.gameType = filters.gameType;
         }
-        if (filters.isVisible !== undefined) {
+        if (typeof filters.isVisible === 'boolean') {
             filterQuery.isVisible = filters.isVisible;
         }
 

@@ -204,7 +204,7 @@ export class GameStoreService {
 
         const existingGame = await this.getFullGame(game.id);
 
-        const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
+        const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
         this.games.set(game.id, updatedGame);
 

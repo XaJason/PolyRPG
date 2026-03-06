@@ -10,10 +10,8 @@ export class NoContentInterceptor implements NestInterceptor {
         return next.handle().pipe(
             map((data) => {
                 const response = context.switchToHttp().getResponse<Response>();
-                const nullishSentinel = Symbol('nullish');
-                const isNullish = (data ?? nullishSentinel) === nullishSentinel;
-
-                const isEmpty = isNullish || (Array.isArray(data) && data.length === 0);
+                const isEmptyArray = Array.isArray(data) && data.length === 0;
+                const isEmpty = data === null || typeof data === 'undefined' || isEmptyArray;
 
                 if (!isEmpty) return data;
 
