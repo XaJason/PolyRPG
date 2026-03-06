@@ -137,7 +137,14 @@ export class GameMapValidationService {
 
     isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
         const { x, y } = coordinate;
-        return Number.isInteger(x) && Number.isInteger(y) && y >= 0 && y < gameMap.length && x >= 0 && x < gameMap[y].length;
+        const isIntegerCoordinate = Number.isInteger(x) && Number.isInteger(y);
+        if (!isIntegerCoordinate) return false;
+
+        const isRowInBounds = y >= 0 && y < gameMap.length;
+        if (!isRowInBounds) return false;
+
+        const isColumnInBounds = x >= 0 && x < gameMap[y].length;
+        return isColumnInBounds;
     }
 
     isPassableTile(tile: MapTerrainType): boolean {

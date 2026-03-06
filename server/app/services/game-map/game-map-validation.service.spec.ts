@@ -140,7 +140,10 @@ const NON_INTEGER_COORDINATES: Coordinate[] = [
 
 const injectMapObject = (map: Tile[][], coordinates: Coordinate[], mapObjectType: MapObjectType): Tile[][] => {
     for (const coordinate of coordinates) {
-        if (coordinate.y < 0 || coordinate.y >= map.length || coordinate.x < 0 || coordinate.x >= map[0].length) continue;
+        const isRowOutOfBounds = coordinate.y < 0 || coordinate.y >= map.length;
+        const isColumnOutOfBounds = coordinate.x < 0 || coordinate.x >= map[0].length;
+        const isOutOfBounds = isRowOutOfBounds || isColumnOutOfBounds;
+        if (isOutOfBounds) continue;
         if (map[coordinate.y][coordinate.x].object) continue;
         map[coordinate.y][coordinate.x].object = {
             type: mapObjectType,
