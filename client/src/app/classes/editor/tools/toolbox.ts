@@ -95,10 +95,7 @@ export class ToolBox {
     }
 
     private isValidObjectPlacement(map: GameMap, point: Coordinate): boolean {
-        if (this.isOverlappingBlockingTerrain(map, point)) return false;
-        if (this.isOverlappingObject(map, point)) return false;
-
-        return true;
+        return !this.isOverlappingBlockingTerrain(map, point) && !this.isOverlappingObject(map, point);
     }
 
     // Objects can only be placed on valid terrain (grass, ice, water) - not on blocking terrain (walls, doors)
@@ -123,8 +120,7 @@ export class ToolBox {
     }
 
     removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
-        if (isShiftDown) return this.removeObject(map, point);
-        else return this.removeTerrain(map, point);
+        return isShiftDown ? this.removeObject(map, point) : this.removeTerrain(map, point);
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {

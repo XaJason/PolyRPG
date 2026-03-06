@@ -121,11 +121,9 @@ export class PlayerCreationPageComponent implements OnInit {
             this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
             return;
         }
-        if (PLAYER_NAME_VALID_PATTERN.test(username)) {
-            this.usernameError = '';
-        } else {
-            this.usernameError = "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
-        }
+        this.usernameError = PLAYER_NAME_VALID_PATTERN.test(username)
+            ? ''
+            : "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
     }
 
     protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
