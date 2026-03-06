@@ -12,6 +12,12 @@ import { Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
 
 const MINIMAL_LAND_TILE_RATIO = 0.5;
+const CARDINAL_DIRECTIONS: Direction[] = [
+    { row: -1, col: 0 },
+    { row: 1, col: 0 },
+    { row: 0, col: -1 },
+    { row: 0, col: 1 },
+];
 
 @Injectable()
 export class GameMapValidationService {
@@ -148,6 +154,20 @@ export class GameMapValidationService {
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
     isGameMapConnected(gameMap: Tile[][]): boolean {
+        const [firstPassableTile, totalPassableTileCount] = this.getPassableTilesInfo(gameMap);
+
+        if (!firstPassableTile) {
+            return true;
+        }
+
+        const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
+        const reachablePassableTileCount = this.getReachablePassableTileCount(gameMap, firstPassableTile, visited);
+
+        return reachablePassableTileCount === totalPassableTileCount;
+    }
+
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
+    private getPassableTilesInfo(gameMap: Tile[][]): [Coordinate | null, number] {
         let firstPassableTile: Coordinate | null = null;
         let totalPassableTileCount = 0;
 
@@ -162,27 +182,21 @@ export class GameMapValidationService {
             }
         }
 
-        if (!firstPassableTile) {
-            return true;
-        }
+        return [firstPassableTile, totalPassableTileCount];
+    }
 
-        const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
-        const stack: Coordinate[] = [firstPassableTile];
-        visited[firstPassableTile.y][firstPassableTile.x] = true;
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
+    private getReachablePassableTileCount(gameMap: Tile[][], startingCoordinate: Coordinate, visited: boolean[][]): number {
+        const stack: Coordinate[] = [startingCoordinate];
+        visited[startingCoordinate.y][startingCoordinate.x] = true;
 
         let reachablePassableTileCount = 0;
-        const directions: Direction[] = [
-            { row: -1, col: 0 },
-            { row: 1, col: 0 },
-            { row: 0, col: -1 },
-            { row: 0, col: 1 },
-        ];
 
         while (stack.length > 0) {
             const current = stack.pop() as Coordinate;
             reachablePassableTileCount++;
 
-            for (const direction of directions) {
+            for (const direction of CARDINAL_DIRECTIONS) {
                 const newRow = current.y + direction.row;
                 const newCol = current.x + direction.col;
 
@@ -195,6 +209,6 @@ export class GameMapValidationService {
             }
         }
 
-        return reachablePassableTileCount === totalPassableTileCount;
+        return reachablePassableTileCount;
     }
 }
