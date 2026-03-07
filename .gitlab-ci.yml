@@ -4,20 +4,6 @@ image: registry.gitlab.com/nikolayradoev/docker-images/chrome-mongo-node:20261
 default:
     interruptible: true
 
-cache:
-    - key:
-          files:
-              - client/package-lock.json
-      paths:
-          - client/node_modules/
-      policy: pull
-    - key:
-          files:
-              - server/package-lock.json
-      paths:
-          - server/node_modules/
-      policy: pull
-
 stages:
     - install
     - verify
@@ -49,6 +35,11 @@ install:client:
     script:
         - cd client
         - npm ci --cache .npm --prefer-offline
+    artifacts:
+        expire_in: 2h
+        paths:
+            - client/node_modules/
+            - client/.npm/
     cache:
         key:
             files:
@@ -68,6 +59,11 @@ install:server:
     script:
         - cd server
         - npm ci --cache .npm --prefer-offline
+    artifacts:
+        expire_in: 2h
+        paths:
+            - server/node_modules/
+            - server/.npm/
     cache:
         key:
             files:
@@ -79,7 +75,9 @@ install:server:
 
 build:client:
     stage: verify
-    needs: ['install:client']
+    needs:
+        - job: install:client
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -91,7 +89,9 @@ build:client:
 
 build:server:
     stage: verify
-    needs: ['install:server']
+    needs:
+        - job: install:server
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -103,7 +103,9 @@ build:server:
 
 lint:client:
     stage: verify
-    needs: ['install:client']
+    needs:
+        - job: install:client
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -115,7 +117,9 @@ lint:client:
 
 lint:server:
     stage: verify
-    needs: ['install:server']
+    needs:
+        - job: install:server
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -127,7 +131,9 @@ lint:server:
 
 test:client:
     stage: verify
-    needs: ['install:client']
+    needs:
+        - job: install:client
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -141,15 +147,13 @@ test:client:
     artifacts:
         expire_in: never
         paths:
-            - client/coverage/
-        reports:
-            coverage_report:
-                coverage_format: cobertura
-                path: client/coverage/cobertura-coverage.xml
+            - client/coverage/client/
 
 test:server:
     stage: verify
-    needs: ['install:server']
+    needs:
+        - job: install:server
+          artifacts: true
     rules:
         - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
           changes:
@@ -162,10 +166,6 @@ test:server:
         expire_in: never
         paths:
             - server/coverage/
-        reports:
-            coverage_report:
-                coverage_format: cobertura
-                path: server/coverage/cobertura-coverage.xml
 
 pages:
     stage: deploy
