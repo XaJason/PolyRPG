@@ -22,7 +22,7 @@ import { Observable, Subject, Subscription } from 'rxjs';
 export class GameService implements OnDestroy {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
-    private readonly gameId = inject(GAME_ID);
+    private readonly gameId = inject(GAME_ID, { optional: true });
     private readonly apiUrl = `${environment.serverUrl}/game`;
     private readonly subscriptions = new Subscription();
 
@@ -32,7 +32,9 @@ export class GameService implements OnDestroy {
     readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
     constructor() {
-        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
+        if (this.gameId) {
+            this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
+        }
         this.setupSubscriptions();
     }
 
