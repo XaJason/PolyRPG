@@ -3,6 +3,7 @@ import { PlayerInfo } from "./player.interface";
 import { Coordinate } from "./coordinate.interface";
 import { TurnState } from "@common/enum/turn-state.enum";
 import { Direction } from "@common/enum/direction.enum";
+import { TileInfo } from "./tile-info.interface";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -64,6 +65,14 @@ export interface ReceiveMessagePayload {
 export interface GetPossibleMovesPayload {
     gameId: string;
     playerId: string;
+}
+
+export interface PossibleMovesPayload {
+    moves: Coordinate[];
+}
+
+export interface TileInfoPayload {
+    info: TileInfo;
 }
 
 export interface GetTileInfoPayload {

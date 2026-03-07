@@ -1,28 +1,27 @@
 import { getStartingPositions } from '@app/utils/location-helper.util';
 import { MOVEMENTS, RANDOM_PLAYER_SORTING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { PlayerActionPayloadDto, GetTileInfoPayloadDto, GetPossibleMovesPayloadDto } from '@app/model/dto/socket/socket-game.payload.dto';
+import { TileInfo } from '@common/interface/tile-info.interface';
 
 interface PathQueueNode {
     cost: number;
     position: Coordinate;
 }
 
-interface TileInfo {
-    terrainType: MapTerrainType;
-    player: Player | null;
-}
-
 @Injectable()
 export class GameLogicService {
-    constructor(private readonly gameStoreService: GameStoreService) {}
+    constructor(
+        private readonly gameStoreService: GameStoreService,
+        private readonly socketEmitService: SocketEmitService,
+    ) {}
 
     async initializeGame(gameId: string): Promise<void> {
         const game = await this.gameStoreService.getGame(gameId);
@@ -49,52 +48,53 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.PlayerMove, { async: true })
-    async playerMove(data: PlayerActionPayloadDto): Promise<boolean> {
+    async playerMove(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = game.players.find((p) => p.id === data.playerId);
-        if (!player || !player.state.remainingMoves) return false;
+        if (!player || !player.state.remainingMoves) return;
 
         const movement = MOVEMENTS[data.direction];
         const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
         if (this.computeReachableTiles(game, player).includes(newPos)) {
             player.state.position = newPos;
             player.state.remainingMoves--;
-            return true;
         }
-        return false;
     }
 
     @OnEvent(DomainEvents.GetTileInfo, { async: true })
-    async getTileInfo(data: GetTileInfoPayloadDto): Promise<TileInfo> {
+    async getTileInfo(data: GetTileInfoPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const tile = game.gameMap.tiles[data.tileCoordinate.x][data.tileCoordinate.y];
         const occupyingPlayer = game.players.find(
-            (player) => player.state.position?.x === data.tileCoordinate.x && player.state.position?.y === data.tileCoordinate.y,
+            (player) => player.state.position.x === data.tileCoordinate.x && player.state.position.y === data.tileCoordinate.y,
         );
-        return {
-            terrainType: tile.terrainType,
-            player: occupyingPlayer || null,
-        };
+        this.socketEmitService.emitTileInfo(data.socketId, {
+            info: {
+                terrainType: tile.terrainType,
+                player: occupyingPlayer || null,
+            } as TileInfo,
+        });
     }
 
     @OnEvent(DomainEvents.PlayerAttack, { async: true })
-    async playerAttack(data: PlayerActionPayloadDto): Promise<boolean> {
+    async playerAttack(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const attacker = game.players.find((p) => p.id === data.playerId);
-        if (!attacker) return false;
+        if (!attacker) return;
         const targetPlayer = this.getTarget(attacker, MOVEMENTS[data.direction], game);
-        if (!targetPlayer) return false;
+        if (!targetPlayer) return;
         attacker.state.numberOfBattlesWon++;
         targetPlayer.state.position = targetPlayer.state.startingPoint;
-        return true;
     }
 
     @OnEvent(DomainEvents.GetMoves, { async: true })
-    async getPossibleMoves(data: GetPossibleMovesPayloadDto): Promise<Coordinate[]> {
+    async getPossibleMoves(data: GetPossibleMovesPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = game.players.find((p) => p.id === data.playerId);
-        if (!player) return [];
-        return this.computeReachableTiles(game, player);
+        if (!player) return;
+        this.socketEmitService.emitPossibleMoves(data.socketId, {
+            moves: this.computeReachableTiles(game, player),
+        });
     }
 
     private getTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {

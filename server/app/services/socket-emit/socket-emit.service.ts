@@ -10,6 +10,8 @@ import {
     PlayerJoinedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
+    PossibleMovesPayload,
+    TileInfoPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable()
@@ -62,5 +64,13 @@ export class SocketEmitService {
 
     emitReceivedMessage(gameId: string, data: ReceiveMessagePayload): void {
         this.generalGateway.getServer().to(GeneralGateway.buildRoomName(SocketRooms.ChatRoom, gameId)).emit(SocketEvents.MessageReceived, data);
+    }
+
+    emitPossibleMoves(socketId: string, data: PossibleMovesPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.MovesReceived, data);
+    }
+
+    emitTileInfo(socketId: string, data: TileInfoPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.TileInfoReceived, data);
     }
 }
