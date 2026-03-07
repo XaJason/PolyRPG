@@ -17,6 +17,13 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import {
+    errorDescriptionInvalid,
+    errorMapNotConnected,
+    getGameMapSizeError,
+    getRatioError,
+    getStartPointsCountError,
+} from '@app/services/game-map/game-map-validation-messages.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -183,31 +190,31 @@ describe('GameMapValidationService', () => {
         it('should return error when description is invalid', () => {
             validGameMap.description = '';
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.errorDescriptionInvalid);
+            expect(errors.messages).toContain(errorDescriptionInvalid);
         });
 
         it('should return error when map size is invalid', () => {
             validGameMap.tiles = buildTileMatrixFromTerrainTypeArray([[0, 0, 0, 0, 0]]);
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[validGameMap.mapSize].size));
+            expect(errors.messages).toContain(getGameMapSizeError(MAP_SIZES_INFOS[validGameMap.mapSize].size));
         });
 
         it('should return error when surface ratio is invalid', () => {
             validGameMap.tiles = WALL_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
+            expect(errors.messages).toContain(getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         });
 
         it('should return error when map is not connected', () => {
             validGameMap.tiles = DISCONNECTED_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.errorMapNotConnected);
+            expect(errors.messages).toContain(errorMapNotConnected);
         });
 
         it('should return error when start points count is wrong', () => {
             validGameMap.mapSize = MapSize.Size15X15;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[MapSize.Size15X15].maxStartPoints));
+            expect(errors.messages).toContain(getStartPointsCountError(MAP_SIZES_INFOS[MapSize.Size15X15].maxStartPoints));
         });
 
         it('should return multiple errors when multiple validations fail', () => {

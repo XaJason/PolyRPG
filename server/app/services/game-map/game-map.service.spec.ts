@@ -30,6 +30,12 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
+import {
+    BAD_MAP_ID_FORMAT_MESSAGE,
+    DUPLICATE_GAME_MAP_NAME_MESSAGE,
+    GAME_MAP_NOT_FOUND_MESSAGE,
+    getInvalidMapSizeMessage,
+} from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import {
     DEFAULT_TILE_TYPE,
@@ -132,7 +138,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMap('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
         });
 
@@ -212,7 +218,7 @@ describe('GameMapService', () => {
 
             await expect(service.getTemplateGameMap(invalidSize, GameType.Classic)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.invalidMapSizeMessage(invalidSize),
+                message: getInvalidMapSizeMessage(invalidSize),
             } as ErrorSchema);
         });
     });
@@ -314,7 +320,7 @@ describe('GameMapService', () => {
 
             await expect(service.addGameMap(newMap)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: GameMapService.duplicateGameMapNameMessage,
+                message: DUPLICATE_GAME_MAP_NAME_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.create).not.toHaveBeenCalled();
@@ -382,7 +388,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.deleteGameMap('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.deleteOne).not.toHaveBeenCalled();
@@ -393,7 +399,7 @@ describe('GameMapService', () => {
 
             await expect(service.deleteGameMap(validId)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.deleteOne).toHaveBeenCalledWith({ _id: validId });
@@ -418,7 +424,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.setGameMapVisibility('invalid-id', true)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
@@ -429,7 +435,7 @@ describe('GameMapService', () => {
 
             await expect(service.setGameMapVisibility(validId, true)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: validId }, { isVisible: true });
@@ -481,7 +487,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
@@ -541,7 +547,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: GameMapService.duplicateGameMapNameMessage,
+                message: DUPLICATE_GAME_MAP_NAME_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenNthCalledWith(2, {
                 name: { $regex: `^${updateDto.name}$`, $options: 'i' },
@@ -594,7 +600,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: updateDto.id }, expect.any(Object));
         });
@@ -649,7 +655,7 @@ describe('GameMapService', () => {
 
             await expect(service.setGameMapPreviewImage(previewDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: previewDto.id }, { previewImage: previewDto.previewImage });
         });
@@ -700,7 +706,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMapPreviewImage('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).not.toHaveBeenCalled();
         });
@@ -710,7 +716,7 @@ describe('GameMapService', () => {
 
             await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ _id: GameMapTestHelper.mockGameMap.id });
         });

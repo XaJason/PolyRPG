@@ -2,6 +2,14 @@ import { CARDINAL_DIRECTIONS, MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constant
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import {
+    errorDescriptionInvalid,
+    errorInvalidStartPointPlacement,
+    errorMapNotConnected,
+    getGameMapSizeError,
+    getRatioError,
+    getStartPointsCountError,
+} from '@app/services/game-map/game-map-validation-messages.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -13,49 +21,32 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
-    /**Error messages in French because they're used directly in the frontend */
-    static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
-    static readonly errorMapNotConnected = 'Toutes les tuiles de terrain devraient être connectées entre elles.';
-    static readonly errorInvalidStartPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
-
-    static getRatioError(ratio: number): string {
-        return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
-    }
-
-    static getStartPointsCountError(count: number): string {
-        return 'Les ' + count + ' points de départ devraient être placés.';
-    }
-
-    static getGameMapSizeError(expectedSize: number): string {
-        return 'La taille de la carte devrait être de ' + expectedSize + 'x' + expectedSize + '.';
-    }
-
     validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
         const messages: string[] = [];
         const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
-            messages.push(GameMapValidationService.errorDescriptionInvalid);
+            messages.push(errorDescriptionInvalid);
         }
 
         if (!this.isGameMapSizeValid(gameMap.mapSize, gameMap.tiles)) {
-            messages.push(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[gameMap.mapSize].size));
+            messages.push(getGameMapSizeError(MAP_SIZES_INFOS[gameMap.mapSize].size));
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            messages.push(GameMapValidationService.getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
+            messages.push(getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
-            messages.push(GameMapValidationService.errorMapNotConnected);
+            messages.push(errorMapNotConnected);
         }
 
         if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
-            messages.push(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
+            messages.push(getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
         if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
-            messages.push(GameMapValidationService.errorInvalidStartPointPlacement);
+            messages.push(errorInvalidStartPointPlacement);
         }
         return messages.length > 0
             ? ({

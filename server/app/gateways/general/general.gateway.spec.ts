@@ -12,6 +12,7 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { SocketRooms } from '@app/enum/rooms.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { buildRoomName } from '@app/utils/socket-room.utils';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Server, Socket } from 'socket.io';
 
@@ -47,14 +48,14 @@ describe('GeneralGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    describe('buildRoomName', () => {
+    describe('buildRoomName utility', () => {
         it.each([
             ['GameLobbyRoom', 'game-1', 'GameLobbyRoomgame-1'],
             ['GameRoom', 'game-2', 'GameRoomgame-2'],
             ['ChatRoom', 'game-3', 'ChatRoomgame-3'],
             ['', 'id', 'id'],
         ])('should construct room name from base %s and id %s', (base, id, expected) => {
-            const result = GeneralGateway.buildRoomName(base, id);
+            const result = buildRoomName(base, id);
             expect(result).toBe(expected);
         });
     });

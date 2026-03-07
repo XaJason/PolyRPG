@@ -5,7 +5,7 @@
  * EDGE CASES:
  * - emitClosedGameRoom: Socket may not exist in server.sockets.sockets
  * - All emit methods: Verify correct room targeting and event payloads with various IDs
- * - buildRoomName integration: Ensure proper room name construction with GeneralGateway.buildRoomName()
+ * - buildRoomName integration: Ensure proper room name construction with buildRoomName()
  * - Multiple avatar indexes
  */
 

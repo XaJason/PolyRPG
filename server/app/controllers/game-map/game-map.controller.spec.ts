@@ -16,6 +16,7 @@ import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibilit
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -93,7 +94,7 @@ describe('GameMapController', () => {
 
         await expect(controller.getGameMap('non-existent-id')).rejects.toEqual({
             type: ErrorType.NotFound,
-            message: GameMapService.gameMapNotFoundMessage,
+            message: GAME_MAP_NOT_FOUND_MESSAGE,
         });
     });
 

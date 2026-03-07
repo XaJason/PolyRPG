@@ -14,6 +14,7 @@
 import { GameTestHelper } from '@app/game.test-helper';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { AVATAR_ALREADY_SELECTED_MESSAGE, AVATAR_NOT_SELECTED_MESSAGE } from '@app/services/avatar-selection/avatar-selection.errors.utils';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -147,7 +148,7 @@ describe('AvatarSelectionService', () => {
 
             await expect(service.selectAvatar(DEFAULT_GAME_ID, avatarIndex)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: AvatarSelectionService.avatarAlreadySelectedMessage.replace('{avatarIndex}', String(avatarIndex)),
+                message: AVATAR_ALREADY_SELECTED_MESSAGE.replace('{avatarIndex}', String(avatarIndex)),
             } as ErrorSchema);
 
             expect(socketEmitService.emitAvatarTaken).not.toHaveBeenCalled();
@@ -213,7 +214,7 @@ describe('AvatarSelectionService', () => {
 
             await expect(service.releaseAvatar(DEFAULT_GAME_ID, avatarIndex)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: AvatarSelectionService.avatarNotSelectedMessage.replace('{avatarIndex}', String(avatarIndex)),
+                message: AVATAR_NOT_SELECTED_MESSAGE.replace('{avatarIndex}', String(avatarIndex)),
             } as ErrorSchema);
 
             expect(socketEmitService.emitAvatarReleased).not.toHaveBeenCalled();

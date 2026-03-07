@@ -12,6 +12,7 @@
 import { GameTestHelper } from '@app/game.test-helper';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { PLAYER_NOT_FOUND_FROM_SOCKET_MESSAGE, PLAYER_NOT_FOUND_IN_GAME_MESSAGE } from '@app/services/chat-message/chat-message.errors.utils';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -110,7 +111,7 @@ describe('ChatMessageService', () => {
 
             await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
                 type: ErrorType.Internal,
-                message: ChatMessageService.playerNotFoundFromSocketMessage,
+                message: PLAYER_NOT_FOUND_FROM_SOCKET_MESSAGE,
             } as ErrorSchema);
 
             expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
@@ -125,7 +126,7 @@ describe('ChatMessageService', () => {
 
             await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
                 type: ErrorType.Internal,
-                message: ChatMessageService.playerNotFoundInGameMessage,
+                message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
             } as ErrorSchema);
 
             expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
