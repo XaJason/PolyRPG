@@ -1,92 +1,65 @@
-// import { Injectable, DestroyRef, inject } from '@angular/core';
-// import { BehaviorSubject, Subject, interval, timer, Subscription } from 'rxjs';
-// import { map, take } from 'rxjs/operators';
+import { Injectable } from '@nestjs/common';
+import { BehaviorSubject, interval, Subscription } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { PRE_TURN_DELAY, TURN_DURATION, SECOND_INTERVAL } from '@common/constants';
+import { TurnState } from '@common/enum/turn-state.enum';
 
-// type TurnPhase = 'waiting' | 'starting' | 'playing';
+@Injectable()
+export class TimeService {
+    private timerSub: Subscription;
 
-// @Injectable({
-//     providedIn: 'root',
-// })
-// export class TurnTimerService {
-//     private destroyRef = inject(DestroyRef);
+    private phaseSubject = new BehaviorSubject<TurnState>(TurnState.Idle);
+    phase$ = this.phaseSubject.asObservable();
 
-//     private readonly PRE_TURN_DELAY = 3;
-//     private readonly TURN_DURATION = 30;
+    private countdownSubject = new BehaviorSubject<number>(0);
+    countdown$ = this.countdownSubject.asObservable();
 
-//     private timerSub?: Subscription;
+    startTurn(): void {
+        this.stopTimer();
+        this.phaseSubject.next(TurnState.Starting);
 
-//     private phaseSubject = new BehaviorSubject<TurnPhase>('waiting');
-//     phase$ = this.phaseSubject.asObservable();
+        let remaining = PRE_TURN_DELAY;
+        const preTurnTimer = interval(SECOND_INTERVAL).pipe(take(PRE_TURN_DELAY));
 
-//     private countdownSubject = new BehaviorSubject<number>(0);
-//     countdown$ = this.countdownSubject.asObservable();
+        this.timerSub = preTurnTimer.subscribe({
+            next: () => {
+                remaining--;
+                this.countdownSubject.next(remaining);
+            },
+            complete: () => {
+                this.startCountdown();
+            },
+        });
+    }
 
-//     private preTurnSubject = new Subject<number>();
-//     preTurn$ = this.preTurnSubject.asObservable();
+    private startCountdown(): void {
+        this.phaseSubject.next(TurnState.Active);
+        this.countdownSubject.next(TURN_DURATION);
+        this.timerSub = interval(SECOND_INTERVAL)
+            .pipe(
+                take(TURN_DURATION),
+                map((i) => TURN_DURATION - i - 1),
+            )
+            .subscribe({
+                next: (time) => {
+                    this.countdownSubject.next(time);
+                },
+                complete: () => {
+                    this.endTurn();
+                },
+            });
+    }
 
-//     private turnEndedSubject = new Subject<void>();
-//     turnEnded$ = this.turnEndedSubject.asObservable();
+    endTurn(): void {
+        this.stopTimer();
+        this.phaseSubject.next(TurnState.Starting);
+        this.countdownSubject.next(0);
+    }
 
-//     constructor() {}
-
-//     startTurn(): void {
-//         this.stopTimer();
-
-//         this.phaseSubject.next('starting');
-
-//         let remaining = this.PRE_TURN_DELAY;
-
-//         this.preTurnSubject.next(remaining);
-
-//         const preTurnTimer = interval(1000).pipe(take(this.PRE_TURN_DELAY));
-
-//         this.timerSub = preTurnTimer.subscribe({
-//             next: () => {
-//                 remaining--;
-//                 if (remaining > 0) {
-//                     this.preTurnSubject.next(remaining);
-//                 }
-//             },
-//             complete: () => {
-//                 this.startCountdown();
-//             },
-//         });
-//     }
-
-//     private startCountdown(): void {
-//         this.phaseSubject.next('playing');
-
-//         this.countdownSubject.next(this.TURN_DURATION);
-
-//         this.timerSub = interval(1000)
-//             .pipe(
-//                 take(this.TURN_DURATION),
-//                 map((i) => this.TURN_DURATION - i - 1),
-//             )
-//             .subscribe({
-//                 next: (time) => {
-//                     this.countdownSubject.next(time);
-//                 },
-//                 complete: () => {
-//                     this.endTurn();
-//                 },
-//             });
-//     }
-
-//     endTurn(): void {
-//         this.stopTimer();
-
-//         this.phaseSubject.next('waiting');
-
-//         this.countdownSubject.next(0);
-
-//         this.turnEndedSubject.next();
-//     }
-
-//     private stopTimer(): void {
-//         if (this.timerSub) {
-//             this.timerSub.unsubscribe();
-//             this.timerSub = undefined;
-//         }
-//     }
-// }
+    private stopTimer(): void {
+        if (this.timerSub) {
+            this.timerSub.unsubscribe();
+            this.timerSub = undefined;
+        }
+    }
+}

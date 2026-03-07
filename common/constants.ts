@@ -12,6 +12,10 @@ export const DESCRIPTION_MAX_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 export const RANDOM_PLAYER_SORTING_FACTOR = 0.5;
 
+export const PRE_TURN_DELAY = 3;
+export const TURN_DURATION = 30;
+export const SECOND_INTERVAL = 1000;
+
 export const PLAYER_ACTIONS_PER_TURN = 1;
 
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
