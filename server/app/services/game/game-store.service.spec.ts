@@ -18,6 +18,7 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
@@ -27,7 +28,6 @@ import { Game } from '@common/interface/game.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
-import { GameStoreService } from './game-store.service';
 
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';

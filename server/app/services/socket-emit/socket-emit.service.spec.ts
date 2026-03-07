@@ -12,15 +12,27 @@
 import { SocketRooms } from '@app/enum/rooms.enum';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { SocketEmitService } from './socket-emit.service';
 
 describe('SocketEmitService', () => {
     let service: SocketEmitService;
     let mockServer: jest.Mocked<Server>;
     let mockSocket: jest.Mocked<Socket>;
+    const DEFAULT_GAME_ID = 'game-1';
+    const DEFAULT_SOCKET_ID = 'socket-1';
+
+    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown): void => {
+        expect(mockServer.to).toHaveBeenCalledWith(room);
+        if (typeof payload === 'undefined') {
+            expect(mockServer.emit).toHaveBeenCalledWith(event);
+            return;
+        }
+
+        expect(mockServer.emit).toHaveBeenCalledWith(event, payload);
+    };
 
     beforeEach(async () => {
         mockSocket = {
@@ -64,8 +76,7 @@ describe('SocketEmitService', () => {
             it('should emit GameMapUpdated event to GameMapRoom', () => {
                 service.emitGameMapUpdate();
 
-                expect(mockServer.to).toHaveBeenCalledWith(SocketRooms.GameMapRoom);
-                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.GameMapUpdated);
+                expectRoomEmission(SocketRooms.GameMapRoom, SocketEvents.GameMapUpdated);
             });
         });
 
@@ -73,8 +84,7 @@ describe('SocketEmitService', () => {
             it('should emit AvailableGamesUpdated event to AvailableGamesRoom', () => {
                 service.emitAvailableGamesUpdate();
 
-                expect(mockServer.to).toHaveBeenCalledWith(SocketRooms.AvailableGamesRoom);
-                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.AvailableGamesUpdated);
+                expectRoomEmission(SocketRooms.AvailableGamesRoom, SocketEvents.AvailableGamesUpdated);
             });
         });
     });
@@ -87,71 +97,60 @@ describe('SocketEmitService', () => {
 
             service.emitUpdateGame(payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${GameTestHelper.mockGame.id}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.GameStateChanged, payload);
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${GameTestHelper.mockGame.id}`, SocketEvents.GameStateChanged, payload);
         });
     });
 
     describe('emitPlayerJoined', () => {
         it('should emit PlayerJoined to game room', () => {
-            const gameId = 'game-1';
             const payload = {
                 player: GameTestHelper.mockPlayerInfo,
             };
 
-            service.emitPlayerJoined(gameId, payload);
+            service.emitPlayerJoined(DEFAULT_GAME_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}${gameId}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.PlayerJoined, payload);
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerJoined, payload);
         });
     });
 
     describe('emitTakenAvatars', () => {
         it('should emit TakenAvatars to socket', () => {
-            const socketId = 'socket-1';
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Ignored since we just want to test with multiple avatar indexes
             const payload = { takenAvatars: [0, 2, 4] };
 
-            service.emitTakenAvatars(socketId, payload);
+            service.emitTakenAvatars(DEFAULT_SOCKET_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(socketId);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.TakenAvatars, payload);
+            expectRoomEmission(DEFAULT_SOCKET_ID, SocketEvents.TakenAvatars, payload);
         });
     });
 
     describe('emitAvatarTaken', () => {
         it('should emit AvatarTaken event to game lobby', () => {
-            const gameId = 'game-1';
             const payload = { avatarIndex: 0 };
 
-            service.emitAvatarTaken(gameId, payload);
+            service.emitAvatarTaken(DEFAULT_GAME_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${gameId}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.AvatarTaken, payload);
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.AvatarTaken, payload);
         });
     });
 
     describe('emitAvatarReleased', () => {
         it('should emit AvatarReleased event to game lobby', () => {
-            const gameId = 'game-1';
             const payload = { avatarIndex: 0 };
 
-            service.emitAvatarReleased(gameId, payload);
+            service.emitAvatarReleased(DEFAULT_GAME_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${gameId}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.AvatarReleased, payload);
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.AvatarReleased, payload);
         });
     });
 
     describe('emitPlayerDisconnected', () => {
         it('should emit PlayerDisconnected event to game room', () => {
-            const gameId = 'game-1';
             const payload = { playerId: 'player-1' };
 
-            service.emitPlayerDisconnected(gameId, payload);
+            service.emitPlayerDisconnected(DEFAULT_GAME_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.GameRoom}${gameId}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.PlayerDisconnected, payload);
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected, payload);
         });
     });
 
@@ -184,13 +183,11 @@ describe('SocketEmitService', () => {
 
     describe('emitReceivedMessage', () => {
         it('should emit MessageReceived to chat room', () => {
-            const gameId = 'game-1';
             const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
 
-            service.emitReceivedMessage(gameId, payload);
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload);
 
-            expect(mockServer.to).toHaveBeenCalledWith(`${SocketRooms.ChatRoom}${gameId}`);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.MessageReceived, payload);
+            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload);
         });
     });
 });

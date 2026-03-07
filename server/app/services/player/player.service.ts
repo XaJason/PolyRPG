@@ -27,6 +27,18 @@ export class PlayerService {
     static readonly socketNotFoundForKickedPlayerMessage = 'Impossible de trouver le socket du joueur à expulser';
     static readonly playerKickedMessage = "Vous avez été expulsé du jeu par l'hôte";
 
+    private static createError(type: ErrorType, message: string): ErrorSchema {
+        return { type, message };
+    }
+
+    private static rejectError(type: ErrorType, message: string): Promise<never> {
+        return Promise.reject(PlayerService.createError(type, message));
+    }
+
+    private static createValidationError(messages: string[]): ErrorSchema {
+        return { type: ErrorType.Validation, messages };
+    }
+
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
     private playerIdToSocketId: Map<string, string> = new Map();
 
@@ -70,7 +82,7 @@ export class PlayerService {
         let hasAvatarCollision = false;
 
         for (const p of list) {
-            if (p.id === player.id) return { type: ErrorType.Internal, message: PlayerService.playerIdDuplicateMessage } as ErrorSchema;
+            if (p.id === player.id) return PlayerService.createError(ErrorType.Internal, PlayerService.playerIdDuplicateMessage);
 
             if (!hasNameCollision && p.name === player.name) {
                 messages.push(PlayerService.playerNameTakenMessage);
@@ -85,12 +97,7 @@ export class PlayerService {
             if (hasNameCollision && hasAvatarCollision) break;
         }
 
-        return messages.length > 0
-            ? ({
-                  type: ErrorType.Validation,
-                  messages,
-              } as ErrorSchema)
-            : null;
+        return messages.length > 0 ? PlayerService.createValidationError(messages) : null;
     }
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
@@ -132,25 +139,25 @@ export class PlayerService {
         const requester = requesterId ? players.find((player) => player.id === requesterId.playerId) : null;
 
         if (!requester) {
-            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.unauthorizedRequestMessage } as ErrorSchema);
+            return PlayerService.rejectError(ErrorType.Forbidden, PlayerService.unauthorizedRequestMessage);
         }
 
         if (!requester.isHost) {
-            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.onlyHostCanKickMessage } as ErrorSchema);
+            return PlayerService.rejectError(ErrorType.Forbidden, PlayerService.onlyHostCanKickMessage);
         }
 
         const kickedPlayer = players.find((player) => player.id === kickedPlayerId);
         if (!kickedPlayer) {
-            return Promise.reject({ type: ErrorType.NotFound, message: PlayerService.kickedPlayerNotFoundMessage } as ErrorSchema);
+            return PlayerService.rejectError(ErrorType.NotFound, PlayerService.kickedPlayerNotFoundMessage);
         }
 
         if (requester.id === kickedPlayerId) {
-            return Promise.reject({ type: ErrorType.Forbidden, message: PlayerService.hostCannotKickSelfMessage } as ErrorSchema);
+            return PlayerService.rejectError(ErrorType.Forbidden, PlayerService.hostCannotKickSelfMessage);
         }
 
         const kickedSocketId = this.getSocketIdFromPlayerId(requesterId.gameId, kickedPlayerId);
         if (!kickedSocketId) {
-            return Promise.reject({ type: ErrorType.Internal, message: PlayerService.socketNotFoundForKickedPlayerMessage } as ErrorSchema);
+            return PlayerService.rejectError(ErrorType.Internal, PlayerService.socketNotFoundForKickedPlayerMessage);
         }
 
         const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PlayerService.playerKickedMessage });

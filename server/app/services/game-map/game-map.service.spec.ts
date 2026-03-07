@@ -19,9 +19,9 @@
  */
 
 /* eslint-disable max-lines -- The game map service has a lot of tests to do */
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import { GameMapService } from './game-map.service';
 
 import { GameMap } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
@@ -55,6 +55,7 @@ const getBase64String = (length: number): string => Buffer.from(getString(length
 const MOCK_CREATE_GAME_MAP_DTO = GameMapTestHelper.mockCreateGameMap as unknown as CreateGameMapDto;
 const VALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES / 2);
 const INVALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES + 1);
+const DB_ERROR = new Error('DB Error');
 
 describe('GameMapService', () => {
     let service: GameMapService;
@@ -121,7 +122,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getAllGameMaps()).rejects.toContain('Echec de la recuperation des cartes de jeu');
         });
@@ -157,7 +158,7 @@ describe('GameMapService', () => {
 
         it('should reject when database query fails', async () => {
             const validId = getRandomId();
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getGameMap(validId)).rejects.toContain('Echec de la recuperation de la carte de jeu');
         });
@@ -185,7 +186,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getGameMapByName('test')).rejects.toContain('Echec de la recuperation de la carte de jeu par nom');
         });
@@ -343,7 +344,7 @@ describe('GameMapService', () => {
         it('should reject when database create fails', async () => {
             mockValidationService.validateGameMap.mockReturnValue(null);
             mockLean.mockResolvedValue(null);
-            mockGameMapModel.create.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.create.mockRejectedValue(DB_ERROR);
 
             await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain("Echec de l'insertion de la carte de jeu");
         });
@@ -399,7 +400,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database delete fails', async () => {
-            mockGameMapModel.deleteOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.deleteOne.mockRejectedValue(DB_ERROR);
 
             await expect(service.deleteGameMap(validId)).rejects.toContain('Echec de la suppression de la carte de jeu');
         });
@@ -435,7 +436,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database update fails', async () => {
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
             await expect(service.setGameMapVisibility(validId, true)).rejects.toContain(
                 'Echec de la modification de la visibilite de la carte de jeu',
@@ -601,7 +602,7 @@ describe('GameMapService', () => {
         it('should reject when database update fails', async () => {
             mockLean.mockResolvedValue(GameMapTestHelper.mockGameMap);
             mockValidationService.validateGameMap.mockReturnValue(null);
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toContain('Echec de la modification de la carte de jeu');
         });
@@ -674,7 +675,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database update fails', async () => {
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
             await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Echec de la definition de l'image de previsualisation/);
         });
@@ -728,7 +729,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain(
                 "Echec de la recuperation de l'image de previsualisation",
@@ -787,7 +788,7 @@ describe('GameMapService', () => {
 
         it('should reject when database query fails', async () => {
             const filters: GameMapFilters = {};
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Echec de la recuperation des cartes de jeu par filtre');
         });

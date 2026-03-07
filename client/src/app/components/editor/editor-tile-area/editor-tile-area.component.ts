@@ -2,8 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, output, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
+import { MouseButton } from '@app/enums/mouse-button.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
-import { MouseButtonMask, MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
+import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { loadImage } from '@app/utils/image.util';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
@@ -292,8 +293,8 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private getMouseButtons(event: MouseEvent): MouseButtonState {
         /* eslint-disable no-bitwise -- bitwise operations facilitate the detection of pressed mouse buttons*/
         return {
-            isLeftClickDown: (event.buttons & MouseButtonMask.Left) !== 0,
-            isRightClickDown: (event.buttons & MouseButtonMask.Right) !== 0 || event.ctrlKey,
+            isLeftClickDown: (event.buttons & MouseButton.Left) !== 0,
+            isRightClickDown: (event.buttons & MouseButton.Right) !== 0 || event.ctrlKey,
             isShiftDown: event.shiftKey,
         };
         /* eslint-enable no-bitwise */

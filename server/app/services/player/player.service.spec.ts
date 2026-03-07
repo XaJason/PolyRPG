@@ -12,7 +12,6 @@
  * - Authorization checks: Only hosts can kick players, cannot kick self
  */
 import { GameTestHelper } from '@app/game.test-helper';
-import { PlayerService } from '@app/services/player/player.service';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -22,6 +21,7 @@ import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
@@ -31,6 +31,13 @@ describe('PlayerService', () => {
     let plainToInstance: jest.SpyInstance<typeof classTransformer.plainToInstance>;
     let validate: jest.SpyInstance<typeof classValidator.validate>;
     let socketEmitService: jest.Mocked<SocketEmitService>;
+
+    const createJoinedPayload = (overrides: Partial<PlayerJoinedGameRoomPayload> = {}): PlayerJoinedGameRoomPayload => ({
+        socketId: 'socket-123',
+        gameId: 'game-456',
+        playerId: 'player-789',
+        ...overrides,
+    });
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -165,7 +172,7 @@ describe('PlayerService', () => {
 
     describe('handlePlayerJoinedGameRoom', () => {
         it('should store player socket information when joining game room', () => {
-            const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+            const payload = createJoinedPayload();
 
             service.handlePlayerJoinedGameRoom(payload);
 
@@ -175,7 +182,7 @@ describe('PlayerService', () => {
     });
 
     describe('removePlayerSocket', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
         });
@@ -197,7 +204,7 @@ describe('PlayerService', () => {
         it('should allow re-adding socket after removal', () => {
             service.removePlayerSocket(payload.socketId);
 
-            const newPayload = { socketId: 'socket-123', gameId: 'game-789', playerId: 'player-new' };
+            const newPayload = createJoinedPayload({ gameId: 'game-789', playerId: 'player-new' });
             service.handlePlayerJoinedGameRoom(newPayload);
 
             expect(service.getPlayerAndGameFromSocketId(newPayload.socketId)).toEqual({
@@ -214,7 +221,7 @@ describe('PlayerService', () => {
     });
 
     describe('getPlayerAndGameFromSocketId', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
 
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -233,7 +240,7 @@ describe('PlayerService', () => {
         });
 
         it('should return different players for different sockets', () => {
-            const payload2 = { socketId: 'socket-2', gameId: 'game-2', playerId: 'player-2' };
+            const payload2 = createJoinedPayload({ socketId: 'socket-2', gameId: 'game-2', playerId: 'player-2' });
 
             service.handlePlayerJoinedGameRoom(payload2);
 
@@ -249,7 +256,7 @@ describe('PlayerService', () => {
     });
 
     describe('getSocketIdFromPlayerId', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
 
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -274,7 +281,7 @@ describe('PlayerService', () => {
         });
 
         it('should return correct socket for multiple players in same game', () => {
-            const payload2 = { socketId: 'socket-2', gameId: 'game-456', playerId: 'player-2' };
+            const payload2 = createJoinedPayload({ socketId: 'socket-2', playerId: 'player-2' });
 
             service.handlePlayerJoinedGameRoom(payload2);
 

@@ -7,13 +7,13 @@
  * - Masking of internal error messages
  */
 
+import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from '@app/interceptors/error.interceptor';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import * as errorHandler from '@app/utils/error-handler.util';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { throwError } from 'rxjs';
-import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from './error.interceptor';
 
 describe('ErrorInterceptor', () => {
     let interceptor: ErrorInterceptor;

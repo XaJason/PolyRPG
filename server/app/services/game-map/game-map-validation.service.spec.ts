@@ -17,13 +17,13 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Tile } from '@common/interface/tile.interface';
-import { GameMapValidationService } from './game-map-validation.service';
 
 const buildTileMatrixFromTerrainTypeArray = (terrainTypeArray: MapTerrainType[][]): Tile[][] => {
     return terrainTypeArray.map((row) =>

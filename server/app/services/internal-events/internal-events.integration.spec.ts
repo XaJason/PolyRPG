@@ -68,7 +68,10 @@ describe('Internal Events Flow Integration Tests', () => {
     const AVATAR_SET_SIZE = 3;
     const EVENT_COUNT = 3;
     const LOOP_COUNT = 10;
+    const DEFAULT_SOCKET_ID = 'ojIckSD2jqNzOqIrAGz2';
     const ENABLED_LOG_LEVELS: ('log' | 'error' | 'warn' | 'debug' | 'verbose' | 'fatal')[] = ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'];
+
+    const waitForEventProcessing = (delay: number = SHORT_WAIT): Promise<void> => new Promise((resolve) => setTimeout(resolve, delay));
 
     // Mock WebSocket Server
     let mockServer: jest.Mocked<Server>;
@@ -222,12 +225,12 @@ describe('Internal Events Flow Integration Tests', () => {
             let asyncCompleted = false;
 
             eventEmitter.on(testEvent, async () => {
-                await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+                await waitForEventProcessing();
                 asyncCompleted = true;
             });
 
             await eventEmitter.emitAsync(testEvent);
-            await new Promise((resolve) => setTimeout(resolve, MEDIUM_WAIT));
+            await waitForEventProcessing(MEDIUM_WAIT);
 
             expect(asyncCompleted).toBe(true);
         });
@@ -238,13 +241,13 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
 
             // Wait for async event processing
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalledWith(payload.socketId, {
                 takenAvatars: Array.from(mockGame.selectedAvatars),
@@ -259,11 +262,11 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: customGame.id,
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalledWith(payload.socketId, {
                 takenAvatars: [0, 1, 2, AVATAR_INDEX_5],
@@ -276,7 +279,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
                 playerId: randomUUID(),
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
@@ -291,7 +294,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
                 playerId: randomUUID(),
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
@@ -315,7 +318,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(mockGame.selectedAvatars.has(2)).toBe(true);
         });
@@ -329,7 +332,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalledWith(mockGame.id, { avatarIndex: 3 });
         });
@@ -343,7 +346,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             try {
                 await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
-                await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+                await waitForEventProcessing();
                 fail('Should have thrown error for duplicate avatar');
             } catch (error) {
                 expect(error).toBeDefined();
@@ -360,7 +363,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(mockGame.selectedAvatars.has(2)).toBe(false);
         });
@@ -374,7 +377,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalledWith(mockGame.id, { avatarIndex: 1 });
         });
@@ -388,7 +391,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             try {
                 await eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload);
-                await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+                await waitForEventProcessing();
                 fail('Should have thrown error for non-selected avatar');
             } catch (error) {
                 expect(error).toBeDefined();
@@ -421,7 +424,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalledWith(
                 mockGame.id,
@@ -442,7 +445,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             const callArgs = spy.mock.calls[0][1];
             expect(callArgs.senderName).toBe('Player One');
@@ -452,12 +455,12 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'This should fail',
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             try {
                 await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
-                await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+                await waitForEventProcessing();
                 fail('Should have thrown error for unknown socket');
             } catch (error) {
                 expect(error).toBeDefined();
@@ -475,7 +478,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             const afterTime = new Date().getTime();
             const callArgs = spy.mock.calls[0][1];
@@ -488,7 +491,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
     describe('PlayerSocketDisconnected Event Flow', () => {
         it('should clean up player socket on disconnect', () => {
-            const socketId = 'ojIckSD2jqNzOqIrAGz2';
+            const socketId = DEFAULT_SOCKET_ID;
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
                 playerId: 'player-2',
@@ -508,7 +511,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
         it('should emit PlayerDisconnected to game room', () => {
             const spy = jest.spyOn(socketEmitService, 'emitPlayerDisconnected');
-            const socketId = 'ojIckSD2jqNzOqIrAGz2';
+            const socketId = DEFAULT_SOCKET_ID;
             const playerId = randomUUID();
 
             // Setup player in game
@@ -526,7 +529,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
         it('should handle disconnect of non-existent socket gracefully', () => {
             const disconnectPayload: PlayerSocketDisconnectedPayload = {
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             expect(() => {
@@ -541,11 +544,11 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(avatarSpy).toHaveBeenCalledWith(payload);
         });
@@ -564,7 +567,7 @@ describe('Internal Events Flow Integration Tests', () => {
             });
 
             await eventEmitter.emitAsync('cascade.test');
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(results).toContain('handler1');
             expect(results).toContain('handler2');
@@ -616,7 +619,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const selectAvatarSpy = jest.spyOn(avatarSelectionService, 'selectAvatar');
 
             await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             // Verify the handler was called
             expect(selectAvatarSpy).toHaveBeenCalledWith(payload.gameId, payload.avatarIndex);
@@ -646,7 +649,7 @@ describe('Internal Events Flow Integration Tests', () => {
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, validPayload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(spy).toHaveBeenCalled();
         });
@@ -655,7 +658,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const minimalPayload: PlayerJoinedGameRoomPayload = {
                 gameId: randomUUID(),
                 playerId: randomUUID(),
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             expect(() => {
@@ -702,11 +705,11 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             await eventEmitter.emitAsync(DomainEvents.PlayerJoinedLobbyRoom, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(getAvatarsSpy).toHaveBeenCalledWith(mockGame.id);
         });
@@ -716,7 +719,7 @@ describe('Internal Events Flow Integration Tests', () => {
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
                 gameId: mockGame.id,
                 playerId: randomUUID(),
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             });
 
             const handleMessageSpy = jest.spyOn(chatMessageService, 'handleMessageSent');
@@ -724,11 +727,11 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: MessageSentPayload = {
                 gameId: mockGame.id,
                 message: 'Integration test message',
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
-            await new Promise((resolve) => setTimeout(resolve, SHORT_WAIT));
+            await waitForEventProcessing();
 
             expect(handleMessageSpy).toHaveBeenCalledWith(payload);
         });
@@ -739,7 +742,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const payload: PlayerJoinedGameRoomPayload = {
                 gameId: mockGame.id,
                 playerId: randomUUID(),
-                socketId: 'ojIckSD2jqNzOqIrAGz2',
+                socketId: DEFAULT_SOCKET_ID,
             };
 
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);

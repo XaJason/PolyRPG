@@ -7,13 +7,13 @@
  * - Valid and invalid inputs
  */
 
+import { GameController } from '@app/controllers/game/game.controller';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import { GameController } from './game.controller';
 
 describe('GameController', () => {
     let controller: GameController;

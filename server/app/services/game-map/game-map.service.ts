@@ -28,9 +28,17 @@ export class GameMapService {
     static readonly duplicateGameMapNameMessage = 'Une carte de jeu avec le même nom existe déjà.';
     static readonly invalidMapSizeMessage = (mapSize: string) => `La taille de la carte de jeu "${mapSize}" est invalide.`;
 
+    private static createError(type: ErrorType, message: string): ErrorSchema {
+        return { type, message };
+    }
+
+    private static rejectError(type: ErrorType, message: string): Promise<never> {
+        return Promise.reject(GameMapService.createError(type, message));
+    }
+
     private static validateMongoId(id: string): Promise<void> {
         if (isMongoId(id)) return Promise.resolve();
-        return Promise.reject({ type: ErrorType.Validation, message: GameMapService.badMapIdFormatMessage } as ErrorSchema);
+        return GameMapService.rejectError(ErrorType.Validation, GameMapService.badMapIdFormatMessage);
     }
 
     constructor(
@@ -71,8 +79,7 @@ export class GameMapService {
     async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
         const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
-        if (!mapSizeConstant)
-            return Promise.reject({ type: ErrorType.Validation, message: GameMapService.invalidMapSizeMessage(mapSize) } as ErrorSchema);
+        if (!mapSizeConstant) return GameMapService.rejectError(ErrorType.Validation, GameMapService.invalidMapSizeMessage(mapSize));
 
         const template: GameMapTemplateDto = {
             mapSize,
@@ -98,7 +105,7 @@ export class GameMapService {
         try {
             const existingMap = await this.getGameMapByName(createGameMap.name);
             if (existingMap) {
-                return Promise.reject({ type: ErrorType.Conflict, message: GameMapService.duplicateGameMapNameMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.Conflict, GameMapService.duplicateGameMapNameMessage);
             }
 
             const gameMap: Omit<FullGameMap, 'id' | 'previewImage'> = {
@@ -122,7 +129,7 @@ export class GameMapService {
                 _id: id,
             });
             if (res.deletedCount === 0) {
-                return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
             }
         } catch (error) {
             return Promise.reject(`Echec de la suppression de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
@@ -135,7 +142,7 @@ export class GameMapService {
         try {
             const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
             if (res.matchedCount === 0) {
-                return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
             }
         } catch (error) {
             return Promise.reject(
@@ -151,7 +158,7 @@ export class GameMapService {
         // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
         const existingGameMap = await this.getGameMap(gameMap.id);
         if (!existingGameMap) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+            return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
         }
 
         // AI Usage Declaration : Used to create the fullGameMap object with the updated fields.
@@ -165,7 +172,7 @@ export class GameMapService {
 
         const existingNameGameMap = await this.getGameMapByName(gameMap.name);
         if (existingNameGameMap && existingNameGameMap.id !== gameMap.id) {
-            return Promise.reject({ type: ErrorType.Conflict, message: GameMapService.duplicateGameMapNameMessage } as ErrorSchema);
+            return GameMapService.rejectError(ErrorType.Conflict, GameMapService.duplicateGameMapNameMessage);
         }
 
         const filterQuery: FilterQuery<GameMapDocument> = { _id: gameMap.id };
@@ -177,7 +184,7 @@ export class GameMapService {
         try {
             const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
-                return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
             }
         } catch (error) {
             return Promise.reject(`Echec de la modification de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
@@ -191,7 +198,7 @@ export class GameMapService {
         try {
             const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
             if (res.matchedCount === 0) {
-                return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
             }
         } catch (error) {
             return Promise.reject(
@@ -206,7 +213,7 @@ export class GameMapService {
         try {
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             if (!gameMap) {
-                return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+                return GameMapService.rejectError(ErrorType.NotFound, GameMapService.gameMapNotFoundMessage);
             }
 
             if (!gameMap.previewImage) {

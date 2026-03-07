@@ -40,6 +40,9 @@ import { map, switchMap } from 'rxjs/operators';
     styleUrl: './player-creation-page.component.scss',
 })
 export class PlayerCreationPageComponent implements OnInit {
+    private readonly gameStyleOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
+    private readonly bonusAttributeOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+
     private readonly route = inject(ActivatedRoute);
     private readonly queryParams = this.route.snapshot.queryParamMap;
     private navigationService = inject(NavigationService);
@@ -85,10 +88,8 @@ export class PlayerCreationPageComponent implements OnInit {
     };
 
     ngOnInit(): void {
-        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
-        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
-        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
-        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
+        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
+        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';
     }
 
@@ -148,12 +149,13 @@ export class PlayerCreationPageComponent implements OnInit {
         this.currentStats.avatarIndex = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         this.currentStats.name = this.generateRandomName();
 
-        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
-        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
-
-        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
-        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
+        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
+        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.usernameError = '';
+    }
+
+    private pickRandom<T>(values: T[]): T {
+        return values[Math.floor(Math.random() * values.length)];
     }
 
     private generateRandomName(): string {
