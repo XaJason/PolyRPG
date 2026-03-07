@@ -1,11 +1,14 @@
 import { getStartingPositions } from '@app/utils/location-helper.util';
 import { MOVEMENTS, RANDOM_PLAYER_SORTING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
-import { Direction } from '@common/enum/direction.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { PlayerActionPayloadDto, GetTileInfoPayloadDto, GetPossibleMovesPayloadDto } from '@app/model/dto/socket/socket-game.payload.dto';
 
 interface PathQueueNode {
     cost: number;
@@ -19,7 +22,15 @@ interface TileInfo {
 
 @Injectable()
 export class GameLogicService {
-    initializeTurnOrder(game: Game): void {
+    constructor(private readonly gameStoreService: GameStoreService) {}
+
+    async initializeGame(gameId: string): Promise<void> {
+        const game = await this.gameStoreService.getGame(gameId);
+        this.initializeTurnOrder(game);
+        this.assignStartingPositions(game);
+    }
+
+    private initializeTurnOrder(game: Game): void {
         const sortedTurnOrder = [...game.players].sort((a, b) => {
             const speedDiff = b.stats.speed - a.stats.speed;
             return speedDiff !== 0 ? speedDiff : Math.random() - RANDOM_PLAYER_SORTING_FACTOR;
@@ -28,7 +39,7 @@ export class GameLogicService {
         game.currentPlayerIndex = 0;
     }
 
-    assignStartingPositions(game: Game): void {
+    private assignStartingPositions(game: Game): void {
         const availablePositions = getStartingPositions(game.gameMap);
         const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOM_PLAYER_SORTING_FACTOR);
 
@@ -37,38 +48,56 @@ export class GameLogicService {
         }
     }
 
-    playerMove(player: Player, direction: Direction, game: Game): boolean {
-        if (player.state.remainingMoves) {
-            const movement = MOVEMENTS[direction];
-            const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
-            if (this.computeReachableTiles(player, game).includes(newPos)) {
-                player.state.position = newPos;
-                return true;
-            }
-            return false;
-        } else {
-            return false;
+    @OnEvent(DomainEvents.PlayerMove, { async: true })
+    async playerMove(data: PlayerActionPayloadDto): Promise<boolean> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const player = game.players.find((p) => p.id === data.playerId);
+        if (!player || !player.state.remainingMoves) return false;
+
+        const movement = MOVEMENTS[data.direction];
+        const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
+        if (this.computeReachableTiles(game, player).includes(newPos)) {
+            player.state.position = newPos;
+            player.state.remainingMoves--;
+            return true;
         }
+        return false;
     }
 
-    getTileInfo(coordinate: Coordinate, game: Game): TileInfo {
-        const tile = game.gameMap.tiles[coordinate.x][coordinate.y];
-        const occupyingPlayer = game.players.find((player) => player.state.position?.x === coordinate.x && player.state.position?.y === coordinate.y);
+    @OnEvent(DomainEvents.GetTileInfo, { async: true })
+    async getTileInfo(data: GetTileInfoPayloadDto): Promise<TileInfo> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const tile = game.gameMap.tiles[data.tileCoordinate.x][data.tileCoordinate.y];
+        const occupyingPlayer = game.players.find(
+            (player) => player.state.position?.x === data.tileCoordinate.x && player.state.position?.y === data.tileCoordinate.y,
+        );
         return {
             terrainType: tile.terrainType,
             player: occupyingPlayer || null,
         };
     }
 
-    playerAttack(attacker: Player, targetLocation: Coordinate, game: Game): boolean {
-        const targetPlayer = this.getTarget(attacker, targetLocation, game);
+    @OnEvent(DomainEvents.PlayerAttack, { async: true })
+    async playerAttack(data: PlayerActionPayloadDto): Promise<boolean> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const attacker = game.players.find((p) => p.id === data.playerId);
+        if (!attacker) return false;
+        const targetPlayer = this.getTarget(attacker, MOVEMENTS[data.direction], game);
         if (!targetPlayer) return false;
         attacker.state.numberOfBattlesWon++;
         targetPlayer.state.position = targetPlayer.state.startingPoint;
         return true;
     }
 
-    getTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {
+    @OnEvent(DomainEvents.GetMoves, { async: true })
+    async getPossibleMoves(data: GetPossibleMovesPayloadDto): Promise<Coordinate[]> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const player = game.players.find((p) => p.id === data.playerId);
+        if (!player) return [];
+        return this.computeReachableTiles(game, player);
+    }
+
+    private getTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {
         const targetPlayer = game.players.find(
             (player) => player.state.position?.x === targetLocation.x && player.state.position?.y === targetLocation.y,
         );
@@ -83,7 +112,7 @@ export class GameLogicService {
 
     // AI use declaration, implement Dijkstra's algorithm with a cost map to find the list
     // of reachable tiles during a player's turn
-    private computeReachableTiles(player: Player, game: Game): Coordinate[] {
+    private computeReachableTiles(game: Game, player: Player): Coordinate[] {
         const start = player.state.position;
         const remainingMoves = player.state.remainingMoves;
         const tiles = game.gameMap.tiles;

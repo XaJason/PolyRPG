@@ -2,6 +2,7 @@ import { Game } from "./game.interface";
 import { PlayerInfo } from "./player.interface";
 import { Coordinate } from "./coordinate.interface";
 import { TurnState } from "@common/enum/turn-state.enum";
+import { Direction } from "@common/enum/direction.enum";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -73,7 +74,7 @@ export interface GetTileInfoPayload {
 export interface PlayerActionPayload {
     gameId: string;
     playerId: string;
-    tileCoordinate: Coordinate;
+    direction: Direction;
 }
 
 export interface TurnInfoPayload {

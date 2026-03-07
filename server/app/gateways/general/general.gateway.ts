@@ -9,6 +9,7 @@ import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloa
 import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
+import { GetPossibleMovesPayloadDto, GetTileInfoPayloadDto, PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game.payload.dto';
 
 @WebSocketGateway({
     cors: {
@@ -88,6 +89,42 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             gameId: data.gameId,
             kickedPlayerId: data.kickedPlayerId,
             requesterSocketId: socket.id,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.GetMoves)
+    handleGetMoves(@ConnectedSocket() socket: Socket, @MessageBody() data: GetPossibleMovesPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.GetMoves, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            requesterSocketId: socket.id,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.GetTileInfo)
+    handleGetTileInfo(@ConnectedSocket() socket: Socket, @MessageBody() data: GetTileInfoPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.GetTileInfo, {
+            gameId: data.gameId,
+            tileCoordinate: data.tileCoordinate,
+            requesterSocketId: socket.id,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerMove)
+    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerMove, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerAttack)
+    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerAttack, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
         });
     }
 
