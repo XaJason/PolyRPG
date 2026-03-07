@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { NavigationService } from '@app/services/navigation.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
 
 @Component({
     selector: 'app-home-button',

@@ -2,11 +2,12 @@ import { MapTerrainType } from './enum/map-terrain-type.enum';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
-export const MAX_NAME_LENGTH = 25;
-export const MIN_USERNAME_LENGTH = 3;
-export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
-export const MAX_VALUE = 8;
-export const DESCRIPTION_MAX_LENGTH = 200;
+export const MAX_GAME_MAP_NAME_LENGTH = 25;
+export const MAX_PLAYER_NAME_LENGTH = 25;
+export const MIN_PLAYER_NAME_LENGTH = 3;
+export const PLAYER_NAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
+export const MAX_PLAYER_STAT_VALUE = 8;
+export const MAX_GAME_MAP_DESCRIPTION_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 
 export const PLAYER_ACTIONS_PER_TURN = 1;

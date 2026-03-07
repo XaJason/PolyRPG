@@ -14,26 +14,27 @@
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GAME_IS_FULL_MESSAGE, GAME_IS_STARTED_MESSAGE, GAME_NOT_FOUND_MESSAGE } from '@app/services/game/game-store.errors.constants';
+import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
-import { GameTestHelper } from '@common/game.test-helper';
 import { Game } from '@common/interface/game.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
-import { GameStoreService } from './game-store.service';
 
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
-import { FullGame } from '@app/model/schema/full-game.schema';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import * as classTransformer from 'class-transformer';
@@ -126,7 +127,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service['getFullGame']('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -282,7 +283,7 @@ describe('GameStoreService', () => {
         it('should not emit when deleting non-existent game', async () => {
             await expect(service.deleteGame('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
 
             expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
@@ -291,7 +292,7 @@ describe('GameStoreService', () => {
         it('should reject when trying to delete a non-existent game', async () => {
             await expect(service.deleteGame('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
     });
@@ -330,7 +331,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGame('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -357,7 +358,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGameInfo('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -387,7 +388,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGamePreviewImage('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -471,7 +472,7 @@ describe('GameStoreService', () => {
 
             await expect(service.updateGame(nonExistentGameDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
 
             expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
@@ -483,7 +484,7 @@ describe('GameStoreService', () => {
 
             await expect(service.updateGame(nonExistentGameDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -607,7 +608,7 @@ describe('GameStoreService', () => {
         it('should not emit signals when game does not exist', async () => {
             await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, 'non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
 
             expect(socketEmitService.emitPlayerJoined).not.toHaveBeenCalled();
@@ -622,14 +623,14 @@ describe('GameStoreService', () => {
                 editGame: (g: FullGame) => {
                     g.isStarted = true;
                 },
-                expectedMessage: GameStoreService.gameIsStartedMessage,
+                expectedMessage: GAME_IS_STARTED_MESSAGE,
             },
             {
                 setup: 'game is full',
                 editGame: (g: FullGame) => {
                     g.maxPlayers = 2;
                 },
-                expectedMessage: GameStoreService.gameIsFullMessage,
+                expectedMessage: GAME_IS_FULL_MESSAGE,
             },
         ])('should throw if the $setup', async ({ editGame, expectedMessage }) => {
             editGame(game);

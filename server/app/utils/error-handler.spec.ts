@@ -7,8 +7,8 @@
  * - Passing unknown error types to getErrorResponseCode
  */
 
+import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { getErrorObject, getErrorResponseCode } from './error-handler.util';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 
 describe('ErrorHandler', () => {

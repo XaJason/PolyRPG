@@ -1,0 +1,70 @@
+import { Injectable, OnDestroy, inject } from '@angular/core';
+import { SocketService } from '@app/services/socket/socket.service';
+import { GAME_ID } from '@app/tokens';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { AvatarPayload } from '@common/interface/socket-emit-payloads.interface';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
+
+@Injectable({
+    providedIn: 'root',
+})
+export class AvatarSelectionService implements OnDestroy {
+    private readonly socketService = inject(SocketService);
+    private readonly gameId = inject(GAME_ID);
+    private readonly subscriptions = new Subscription();
+
+    private readonly takenAvatarsSubject = new BehaviorSubject<number[]>([]);
+    private readonly avatarTakenSubject = new Subject<AvatarPayload>();
+    private readonly avatarReleasedSubject = new Subject<AvatarPayload>();
+
+    readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
+
+    constructor() {
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
+        this.socketService.subscribe(SocketEvents.AvatarTaken, this.avatarTakenSubject);
+        this.subscriptions.add(
+            this.avatarTakenSubject.subscribe((data: AvatarPayload) => {
+                const current = this.takenAvatarsSubject.getValue();
+                if (!current.includes(data.avatarIndex)) {
+                    this.takenAvatarsSubject.next([...current, data.avatarIndex]);
+                }
+            }),
+        );
+        this.socketService.subscribe(SocketEvents.AvatarReleased, this.avatarReleasedSubject);
+        this.subscriptions.add(
+            this.avatarReleasedSubject.subscribe((data: AvatarPayload) => {
+                const current = this.takenAvatarsSubject.getValue();
+                if (current.includes(data.avatarIndex)) {
+                    this.takenAvatarsSubject.next(current.filter((index) => index !== data.avatarIndex));
+                }
+            }),
+        );
+        this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsSubject);
+    }
+
+    getTakenAvatars(): number[] {
+        return this.takenAvatarsSubject.getValue();
+    }
+
+    takeAvatar(avatarIndex: number): void {
+        this.socketService.emit(SocketEvents.AvatarTaken, { gameId: this.gameId, avatarIndex });
+    }
+
+    releaseAvatar(avatarIndex: number): void {
+        this.socketService.emit(SocketEvents.AvatarReleased, { gameId: this.gameId, avatarIndex });
+    }
+
+    isAvatarTaken(avatarIndex: number): boolean {
+        return this.takenAvatarsSubject.getValue().includes(avatarIndex);
+    }
+
+    ngOnDestroy(): void {
+        this.subscriptions.unsubscribe();
+        this.takenAvatarsSubject.complete();
+        this.avatarTakenSubject.complete();
+        this.avatarReleasedSubject.complete();
+        this.socketService.unSubscribe(SocketEvents.TakenAvatars);
+        this.socketService.unSubscribe(SocketEvents.AvatarTaken);
+        this.socketService.unSubscribe(SocketEvents.AvatarReleased);
+    }
+}

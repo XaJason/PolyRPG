@@ -30,6 +30,7 @@
         "copywriting",
         "common",
         "client",
-        "join-game"
+        "join-game",
+        "model"
     ],
 }

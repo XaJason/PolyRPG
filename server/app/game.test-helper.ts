@@ -1,0 +1,64 @@
+import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Game, GameInfo } from '@common/interface/game.interface';
+import { Player, PlayerInfo, PlayerState, PlayerStats } from '@common/interface/player.interface';
+
+export namespace GameTestHelper {
+    export const mockPlayerStats: PlayerStats = {
+        health: 5,
+        speed: 5,
+        attack: 5,
+        defense: 10,
+        style: GameStyle.Offensive,
+    };
+
+    export const mockPlayerInfo: PlayerInfo = {
+        id: '966e33c6-0a90-4234-a639-401189bf4b8b',
+        name: 'Player1',
+        avatarIndex: 0,
+        stats: mockPlayerStats,
+    };
+
+    export const mockPlayerState: PlayerState = {
+        remainingHealth: mockPlayerStats.health,
+        remainingMoves: mockPlayerStats.speed,
+        remainingActions: PLAYER_ACTIONS_PER_TURN,
+        numberOfBattlesWon: 0,
+    };
+
+    export const mockHostPlayer: Player = {
+        ...mockPlayerInfo,
+        isHost: true,
+        state: mockPlayerState,
+    };
+
+    export const mockPlayer: Player = {
+        ...mockPlayerInfo,
+        id: 'f5cabb59-e202-4414-be25-e991fc57face',
+        name: 'Player2',
+        isHost: false,
+        state: mockPlayerState,
+    };
+
+    export const mockGameInfo: GameInfo = {
+        id: '68260ab9-e245-43f6-9552-2c4b89ce2e19',
+        isStarted: false,
+        players: [mockHostPlayer, mockPlayer],
+        maxPlayers: 4,
+        minPlayers: 2,
+        gameMap: GameMapTestHelper.mockGameMap,
+    };
+
+    export const mockGame: Game = {
+        ...mockGameInfo,
+        debugMode: false,
+        currentPlayerIndex: 0,
+        turnOrder: [mockHostPlayer.id, mockPlayer.id],
+    };
+
+    export const mockGameWithId = (gameId: string): Game => ({
+        ...mockGame,
+        id: gameId,
+    });
+}

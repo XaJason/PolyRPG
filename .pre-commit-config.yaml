@@ -14,7 +14,7 @@ repos:
 
   - repo: local
     hooks:
-      - id: server format
+      - id: server-format
         name: server-format
         entry: npm --prefix server run format
         language: node
@@ -22,7 +22,7 @@ repos:
         files: ^server/
         types_or: [javascript, jsx, ts, tsx]
 
-      - id: client format
+      - id: client-format
         name: client-format
         entry: npm --prefix client run format
         language: node
@@ -30,21 +30,23 @@ repos:
         files: ^client/
         types_or: [javascript, jsx, ts, tsx]
 
-      - id: server eslint
-        name: server-eslint
+      - id: server-eslint
+        name: "server-eslint (run: npm --prefix server run lint)"
         entry: npm --prefix server run lint
         language: node
         pass_filenames: false
         files: ^server/
         types_or: [javascript, jsx, ts, tsx]
+        verbose: true
 
-      - id: client eslint
+      - id: client-eslint
         name: client-eslint
         entry: npm --prefix client run lint
         language: node
         pass_filenames: false
         files: ^client/
         types_or: [javascript, jsx, ts, tsx]
+        verbose: true
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.36.0

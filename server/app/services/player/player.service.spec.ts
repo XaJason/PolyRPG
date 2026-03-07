@@ -11,26 +11,43 @@
  * - Signal emission on socket remove and for kicked players
  * - Authorization checks: Only hosts can kick players, cannot kick self
  */
-import { Test, TestingModule } from '@nestjs/testing';
-import { PlayerService } from '@app/services/player/player.service';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { isUUID } from 'class-validator';
-import { GameTestHelper } from '@common/game.test-helper';
+import { GameTestHelper } from '@app/game.test-helper';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { Test, TestingModule } from '@nestjs/testing';
+import { isUUID } from 'class-validator';
 
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { PlayerDto } from '@app/model/dto/player/player.dto';
+import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    HOST_CANNOT_KICK_SELF_MESSAGE,
+    KICKED_PLAYER_NOT_FOUND_MESSAGE,
+    ONLY_HOST_CAN_KICK_MESSAGE,
+    PLAYER_AVATAR_TAKEN_MESSAGE,
+    PLAYER_ID_DUPLICATE_MESSAGE,
+    PLAYER_KICKED_MESSAGE,
+    PLAYER_NAME_TAKEN_MESSAGE,
+    UNAUTHORIZED_REQUEST_MESSAGE,
+} from '@app/services/player/player-errors.constants';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
-import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
-import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 describe('PlayerService', () => {
     let service: PlayerService;
     let plainToInstance: jest.SpyInstance<typeof classTransformer.plainToInstance>;
     let validate: jest.SpyInstance<typeof classValidator.validate>;
     let socketEmitService: jest.Mocked<SocketEmitService>;
+
+    const createJoinedPayload = (overrides: Partial<PlayerJoinedGameRoomPayload> = {}): PlayerJoinedGameRoomPayload => ({
+        socketId: 'socket-123',
+        gameId: 'game-456',
+        playerId: 'player-789',
+        ...overrides,
+    });
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -128,7 +145,7 @@ describe('PlayerService', () => {
             const result = await service.canInsertPlayer(player2, [player1]);
             expect(result).toMatchObject({
                 type: ErrorType.Validation,
-                messages: expect.arrayContaining([expect.stringContaining(PlayerService.playerNameTakenMessage)]),
+                messages: expect.arrayContaining([expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE)]),
             });
         });
 
@@ -137,7 +154,7 @@ describe('PlayerService', () => {
             const result = await service.canInsertPlayer(player2, [player1]);
             expect(result).toMatchObject({
                 type: ErrorType.Validation,
-                messages: expect.arrayContaining([expect.stringContaining(PlayerService.playerAvatarTakenMessage)]),
+                messages: expect.arrayContaining([expect.stringContaining(PLAYER_AVATAR_TAKEN_MESSAGE)]),
             });
         });
 
@@ -145,7 +162,7 @@ describe('PlayerService', () => {
             const result = await service.canInsertPlayer(player1, [player1]);
             expect(result).toMatchObject({
                 type: ErrorType.Internal,
-                message: expect.stringContaining(PlayerService.playerIdDuplicateMessage),
+                message: expect.stringContaining(PLAYER_ID_DUPLICATE_MESSAGE),
             });
         });
 
@@ -156,8 +173,8 @@ describe('PlayerService', () => {
             expect(result).toMatchObject({
                 type: ErrorType.Validation,
                 messages: expect.arrayContaining([
-                    expect.stringContaining(PlayerService.playerNameTakenMessage),
-                    expect.stringContaining(PlayerService.playerAvatarTakenMessage),
+                    expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE),
+                    expect.stringContaining(PLAYER_AVATAR_TAKEN_MESSAGE),
                 ]),
             });
         });
@@ -165,7 +182,7 @@ describe('PlayerService', () => {
 
     describe('handlePlayerJoinedGameRoom', () => {
         it('should store player socket information when joining game room', () => {
-            const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+            const payload = createJoinedPayload();
 
             service.handlePlayerJoinedGameRoom(payload);
 
@@ -175,7 +192,7 @@ describe('PlayerService', () => {
     });
 
     describe('removePlayerSocket', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
         });
@@ -197,7 +214,7 @@ describe('PlayerService', () => {
         it('should allow re-adding socket after removal', () => {
             service.removePlayerSocket(payload.socketId);
 
-            const newPayload = { socketId: 'socket-123', gameId: 'game-789', playerId: 'player-new' };
+            const newPayload = createJoinedPayload({ gameId: 'game-789', playerId: 'player-new' });
             service.handlePlayerJoinedGameRoom(newPayload);
 
             expect(service.getPlayerAndGameFromSocketId(newPayload.socketId)).toEqual({
@@ -214,7 +231,7 @@ describe('PlayerService', () => {
     });
 
     describe('getPlayerAndGameFromSocketId', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
 
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -233,7 +250,7 @@ describe('PlayerService', () => {
         });
 
         it('should return different players for different sockets', () => {
-            const payload2 = { socketId: 'socket-2', gameId: 'game-2', playerId: 'player-2' };
+            const payload2 = createJoinedPayload({ socketId: 'socket-2', gameId: 'game-2', playerId: 'player-2' });
 
             service.handlePlayerJoinedGameRoom(payload2);
 
@@ -249,7 +266,7 @@ describe('PlayerService', () => {
     });
 
     describe('getSocketIdFromPlayerId', () => {
-        const payload = { socketId: 'socket-123', gameId: 'game-456', playerId: 'player-789' };
+        const payload = createJoinedPayload();
 
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -274,7 +291,7 @@ describe('PlayerService', () => {
         });
 
         it('should return correct socket for multiple players in same game', () => {
-            const payload2 = { socketId: 'socket-2', gameId: 'game-456', playerId: 'player-2' };
+            const payload2 = createJoinedPayload({ socketId: 'socket-2', playerId: 'player-2' });
 
             service.handlePlayerJoinedGameRoom(payload2);
 
@@ -303,7 +320,7 @@ describe('PlayerService', () => {
         it('should not allow non-host to kick players', async () => {
             await expect(service.kickPlayer([host, player], playerJoined.socketId, player.id)).rejects.toEqual({
                 type: ErrorType.Forbidden,
-                message: PlayerService.onlyHostCanKickMessage,
+                message: ONLY_HOST_CAN_KICK_MESSAGE,
             });
 
             expect(socketEmitService.emitClosedGameRoom).not.toHaveBeenCalled();
@@ -312,7 +329,7 @@ describe('PlayerService', () => {
         it('should not allow host to kick self', async () => {
             await expect(service.kickPlayer([host, player], hostJoined.socketId, host.id)).rejects.toEqual({
                 type: ErrorType.Forbidden,
-                message: PlayerService.hostCannotKickSelfMessage,
+                message: HOST_CANNOT_KICK_SELF_MESSAGE,
             });
 
             expect(socketEmitService.emitClosedGameRoom).not.toHaveBeenCalled();
@@ -321,7 +338,7 @@ describe('PlayerService', () => {
         it('should reject if kicked player not found', async () => {
             await expect(service.kickPlayer([host, player], hostJoined.socketId, 'non-existent-player')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: PlayerService.kickedPlayerNotFoundMessage,
+                message: KICKED_PLAYER_NOT_FOUND_MESSAGE,
             });
 
             expect(socketEmitService.emitClosedGameRoom).not.toHaveBeenCalled();
@@ -330,7 +347,7 @@ describe('PlayerService', () => {
         it('should reject if requester not found', async () => {
             await expect(service.kickPlayer([host, player], 'unknown-socket', player.id)).rejects.toEqual({
                 type: ErrorType.Forbidden,
-                message: PlayerService.unauthorizedRequestMessage,
+                message: UNAUTHORIZED_REQUEST_MESSAGE,
             });
 
             expect(socketEmitService.emitClosedGameRoom).not.toHaveBeenCalled();
@@ -341,7 +358,7 @@ describe('PlayerService', () => {
 
             expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(playerJoined.socketId, {
-                reason: PlayerService.playerKickedMessage,
+                reason: PLAYER_KICKED_MESSAGE,
             });
         });
 
@@ -363,7 +380,7 @@ describe('PlayerService', () => {
             jest.clearAllMocks();
             await expect(service.kickPlayer([host, player], playerJoined.socketId, player.id)).rejects.toEqual({
                 type: ErrorType.Forbidden,
-                message: PlayerService.onlyHostCanKickMessage,
+                message: ONLY_HOST_CAN_KICK_MESSAGE,
             });
 
             expect(socketEmitService.emitClosedGameRoom).not.toHaveBeenCalled();
