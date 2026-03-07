@@ -8,15 +8,15 @@ cache:
     - key:
           files:
               - client/package-lock.json
-          paths:
-            - client/node_modules/
-          policy: pull
+      paths:
+          - client/node_modules/
+      policy: pull
     - key:
           files:
               - server/package-lock.json
-          paths:
-            - server/node_modules/
-          policy: pull
+      paths:
+          - server/node_modules/
+      policy: pull
 
 stages:
     - install
