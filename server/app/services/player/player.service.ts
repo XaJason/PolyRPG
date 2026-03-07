@@ -16,10 +16,8 @@ import {
     PLAYER_NAME_TAKEN_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
     UNAUTHORIZED_REQUEST_MESSAGE,
-    createPlayerError,
-    createPlayerValidationError,
-    rejectPlayerError,
-} from '@app/services/player/player-errors.utils';
+} from '@app/services/player/player-errors.constants';
+import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/services/player/player-errors.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, validateDto } from '@app/utils/dto-utils';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';

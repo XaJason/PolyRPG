@@ -9,7 +9,7 @@
 
 import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from '@app/interceptors/error.interceptor';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import * as errorHandler from '@app/utils/error-handler.util';
+import * as errorHandler from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { Test } from '@nestjs/testing';

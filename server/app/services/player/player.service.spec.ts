@@ -30,7 +30,7 @@ import {
     PLAYER_KICKED_MESSAGE,
     PLAYER_NAME_TAKEN_MESSAGE,
     UNAUTHORIZED_REQUEST_MESSAGE,
-} from '@app/services/player/player-errors.utils';
+} from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import * as classTransformer from 'class-transformer';

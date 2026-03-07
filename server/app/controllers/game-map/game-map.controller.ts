@@ -7,7 +7,7 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.utils';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';

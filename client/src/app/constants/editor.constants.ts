@@ -1,6 +1,5 @@
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 export const EDITOR_TOOL_BUTTON_ICON_SIZE = 48;
@@ -50,12 +49,3 @@ export const EDITOR_TERRAIN_TILES: TerrainTile[] = [
         type: MapTerrainType.Water,
     },
 ];
-
-export const EDITOR_START_POINT_TILE_FACTORY = (maxStartPoints: number): ObjectTile => ({
-    textureUrl: 'assets/tiles/start.png',
-    name: 'Point de départ',
-    description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
-    maxInstances: maxStartPoints,
-    tileSize: 1,
-    type: MapObjectType.StartPoint,
-});

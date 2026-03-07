@@ -6,14 +6,14 @@ import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.utils';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
-} from '@app/services/game/game-store.errors.utils';
+} from '@app/services/game/game-store.errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';

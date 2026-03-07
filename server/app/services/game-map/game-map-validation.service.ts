@@ -3,13 +3,11 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
 import {
-    errorDescriptionInvalid,
-    errorInvalidStartPointPlacement,
-    errorMapNotConnected,
-    getGameMapSizeError,
-    getRatioError,
-    getStartPointsCountError,
-} from '@app/services/game-map/game-map-validation-messages.utils';
+    ERROR_DESCRIPTION_INVALID,
+    ERROR_INVALID_START_POINT_PLACEMENT,
+    ERROR_MAP_NOT_CONNECTED,
+} from '@app/services/game-map/game-map-validation-messages.constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -26,7 +24,7 @@ export class GameMapValidationService {
         const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
-            messages.push(errorDescriptionInvalid);
+            messages.push(ERROR_DESCRIPTION_INVALID);
         }
 
         if (!this.isGameMapSizeValid(gameMap.mapSize, gameMap.tiles)) {
@@ -38,7 +36,7 @@ export class GameMapValidationService {
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
-            messages.push(errorMapNotConnected);
+            messages.push(ERROR_MAP_NOT_CONNECTED);
         }
 
         if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
@@ -46,7 +44,7 @@ export class GameMapValidationService {
         }
 
         if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
-            messages.push(errorInvalidStartPointPlacement);
+            messages.push(ERROR_INVALID_START_POINT_PLACEMENT);
         }
         return messages.length > 0
             ? ({

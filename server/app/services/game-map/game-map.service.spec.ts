@@ -34,8 +34,8 @@ import {
     BAD_MAP_ID_FORMAT_MESSAGE,
     DUPLICATE_GAME_MAP_NAME_MESSAGE,
     GAME_MAP_NOT_FOUND_MESSAGE,
-    getInvalidMapSizeMessage,
-} from '@app/services/game-map/game-map-errors.utils';
+} from '@app/services/game-map/game-map-errors.constants';
+import { getInvalidMapSizeMessage } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import {
     DEFAULT_TILE_TYPE,

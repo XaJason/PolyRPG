@@ -17,13 +17,8 @@ import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
-import {
-    errorDescriptionInvalid,
-    errorMapNotConnected,
-    getGameMapSizeError,
-    getRatioError,
-    getStartPointsCountError,
-} from '@app/services/game-map/game-map-validation-messages.utils';
+import { ERROR_DESCRIPTION_INVALID, ERROR_MAP_NOT_CONNECTED } from '@app/services/game-map/game-map-validation-messages.constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -190,7 +185,7 @@ describe('GameMapValidationService', () => {
         it('should return error when description is invalid', () => {
             validGameMap.description = '';
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(errorDescriptionInvalid);
+            expect(errors.messages).toContain(ERROR_DESCRIPTION_INVALID);
         });
 
         it('should return error when map size is invalid', () => {
@@ -208,7 +203,7 @@ describe('GameMapValidationService', () => {
         it('should return error when map is not connected', () => {
             validGameMap.tiles = DISCONNECTED_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(errorMapNotConnected);
+            expect(errors.messages).toContain(ERROR_MAP_NOT_CONNECTED);
         });
 
         it('should return error when start points count is wrong', () => {

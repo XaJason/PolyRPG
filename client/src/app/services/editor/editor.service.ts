@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { ToolBox } from '@app/classes/editor/tools/toolbox';
-import { EDITOR_START_POINT_TILE_FACTORY, EDITOR_STORED_MAP_KEY, EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
+import { EDITOR_STORED_MAP_KEY, EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { Message } from '@app/interfaces/message.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { createEditorStartPointTile } from '@app/utils/editor-tile.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -82,7 +83,7 @@ export class EditorService {
     private initializeAvailableTiles(): void {
         this.objectTiles = [];
 
-        this.objectTiles.push(EDITOR_START_POINT_TILE_FACTORY(this.mapConfig.maxStartPoints));
+        this.objectTiles.push(createEditorStartPointTile(this.mapConfig.maxStartPoints));
     }
 
     handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {
