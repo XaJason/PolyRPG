@@ -8,7 +8,7 @@ import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/soc
 import { Subject, Subscription } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root',
+    providedIn: null,
 })
 export class ChatService implements OnDestroy {
     private readonly socketService = inject(SocketService);
