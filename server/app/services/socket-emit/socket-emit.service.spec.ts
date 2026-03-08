@@ -115,7 +115,6 @@ describe('SocketEmitService', () => {
 
     describe('emitTakenAvatars', () => {
         it('should emit TakenAvatars to socket', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Ignored since we just want to test with multiple avatar indexes
             const payload = { takenAvatars: [0, 2, 4] };
 
             service.emitTakenAvatars(DEFAULT_SOCKET_ID, payload);

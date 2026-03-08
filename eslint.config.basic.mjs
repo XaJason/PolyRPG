@@ -32,7 +32,7 @@ export default (tsParser, tsPlugin) => [
             'comma-dangle': ['error', 'always-multiline'],
             'max-len': ['error', { code: 150, ignoreComments: true, ignoreTrailingComments: true }],
             'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }],
-            'max-params': ['error', 5],
+            'max-params': ['error', 4],
             'max-classes-per-file': ['error', 3],
             'no-bitwise': 'error',
             'no-caller': 'error',
@@ -135,6 +135,7 @@ export default (tsParser, tsPlugin) => [
         files: ['**/*.spec.ts'],
         rules: {
             '@typescript-eslint/dot-notation': 'off',
+            '@typescript-eslint/no-magic-numbers': 'off',
             'max-lines-per-function': 'off'
         },
     },
