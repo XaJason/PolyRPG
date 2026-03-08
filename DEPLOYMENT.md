@@ -1,10 +1,10 @@
-# Déploiement
+# Déploiement (révisé par une intelligence artificielle suite à l'amélioration du processus de déploiement)
 
 Le déploiement se fait à travers une étape (_stage_) manuelle de la _CI_ qui est déclenchée lorsqu'un **tag** contenant le mot clé **deploy** est rajouté sur git. Chaque tag est unique, mais vous pouvez utiliser des versions pour vos déploiements. Par exemple : **deploy_v1.0**, **deploy_v1.1**, etc.
 
 Une fois que le tag est détecté par GitLab, un pipeline sera créé et vous verrez des options (_jobs_) pour le déploiement du client et du serveur. Ces _jobs_ doivent être cependant lancés manuellement. Pour le faire, naviguez sur le menu de pipelines disponible dans `Build > Pipelines`. Le pipeline aura le statut `Blocked`. Cliquez sur le statut et lancez la _job_ que vous souhaitez. Vous pouvez déployer seulement une des deux parties du projet ou les deux en même temps.
 
-**Attention : le pipeline de déploiement ne fait que déployer le site web et/ou serveur. Il n'effectue pas toutes les validations de l'intégration continue. Vous devez vous assurer que votre projet est fonctionnel et de qualité acceptable avant de le déployer.**
+**Attention : un tag de déploiement lance maintenant aussi les étapes d'installation et de vérification (build/lint/tests) avant de permettre le déploiement manuel. Si une vérification échoue, les jobs `pages` et `deploy:server` ne seront pas exécutables.**
 
 Vous n'êtes pas obligés de garder tous les tags de déploiement. On vous conseille d'en garder 2-3 seulement.
 
@@ -33,7 +33,7 @@ Ce déploiement est fait à travers le système d'Intégration Continue dans Git
 -   Ajoutez une nouvelle variable avec `Add variable` dont le nom est `BASE_HREF` et la valeur suit le format `/log2995/202AB/equipe-XYZ/LOG2995-XYZ/`. Dans ce format, `A` représente le dernier chiffre de l'année actuelle, `B` indique le numéro de la session (`1` pour hiver, `3` pour automne), et `XYZ` est votre numéro d'équipe à trois chiffres. Par exemple, pour l'équipe 001 de l'automne 2026, la valeur serait `/log2995/20263/equipe-001/LOG2995-001/`.
 -   Assurez-vous que la variable n'est pas protégée ou masquée (décochez les 2 flags en bas) et cliquez sur `Add variable`. La variable sera maintenant disponible lors de la phase de déploiement.
 -   Ajoutez un **tag** contenant le mot clé **deploy** (ex : `deploy_v0.1`) sur la branche que vous voulez déployer pour déclencher un pipeline de déploiement. Vous pouvez ajouter le tag directement dans Gitlab (dernier commit d'une branche seulement) à travers `Code > Tags` ou par la commande `git tag deploy_v0.1` suivie de `git push origin deploy_v0.1` dans un terminal. Voir la documentation de [tags de git](https://git-scm.com/book/en/v2/Git-Basics-Tagging).
--   Naviguez sur le menu de `Pipelines` disponible dans `Build > Pipelines`. Si le tag a été ajouté correctement, vous devriez voir un pipeline manuel bloqué avec un seul _stage_ et les _jobs_ de déploiement du client (`pages`) et du serveur (`deploy:server`). Lancez la _job_ `pages` pour déployer le site web. Pour le moment, vous pouvez ignorer la _job_ `deploy:server`.
+-   Naviguez sur le menu de `Pipelines` disponible dans `Build > Pipelines`. Si le tag a été ajouté correctement, vous verrez d'abord les stages `install` et `verify` s'exécuter automatiquement. Une fois ces étapes réussies, le stage `deploy` deviendra `Blocked` avec les jobs manuels `pages` et `deploy:server`. Lancez la _job_ `pages` pour déployer le site web. Pour le moment, vous pouvez ignorer la _job_ `deploy:server`.
 -   Naviguez sur le menu `Jobs` pour vérifier l'état de la _job_ `pages`. Lorsque le travail se termine (+/- 2 minutes), le site sera déployé et la configuration de votre _Page_ sera disponible dans le menu `Pages`.
 -   Naviguez sur le menu de `Pages` disponible dans `Deploy > Pages` et retirez les options de domaine unique et l'utilisation de HTTPS forcée. Sauvegardez ces changements. **Attention** : Gitlab Pages utilise un mécanisme de cache assez agressif : il se peut que vous deviez attendre quelques minutes avant de voir les changements et pouvoir accéder à votre site web. Vous pouvez essayer d'_invalider_ la cache en rendant le site visible à tous (ne sera pas toujours respecté par le serveur statique). Voir la section [suivante](#comment-faire-pour-quon-puisse-accéder-à-mon-site-sans-être-connecté-à-gitlab) pour plus d'informations.
 
@@ -233,7 +233,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.nvm/nvm.sh
 nvm install --lts
 nvm alias default node
-npm install forever -g
+npm install pm2 -g
 ```
 
 2. Récupérez les fichiers de votre projet
@@ -258,7 +258,7 @@ npm start
 
 Bravo, vous devriez être en mesure d'accéder à votre serveur depuis l'adresse : `<dns-public-de-votre-machine>:3000`. N'oubliez pas de mettre à jour le [fichier d'environnement de production](client/src/environments/environment.prod.ts) et de bien garder `http://` au début de la valeur de la variable. Gardez en tête que l'adresse va changer si l'instance est redémarrée ou relancée.
 
-**Important:** un tel lancement de votre serveur est temporaire. Un arrêt du processus ou un arrêt de la connexion SSH à la machine entraînera l'arrêt du serveur. Pour un déploiement permanent, vous allez utiliser un service de gestion de processus `forever`. Consultez la [fin du fichier `.gitlab-ci.yml`](.gitlab-ci.yml) pour voir les commandes utilisées pour le lancement du serveur ainsi que la manière d'arrêter un processus `forever`.
+**Important:** un tel lancement de votre serveur est temporaire. Un arrêt du processus ou un arrêt de la connexion SSH à la machine entraînera l'arrêt du serveur. Pour un déploiement permanent, utilisez un gestionnaire de processus comme `pm2` (celui utilisé par le pipeline). Consultez la [fin du fichier `.gitlab-ci.yml`](.gitlab-ci.yml) pour voir les commandes de lancement et de redémarrage sans interruption.
 
 ## Vérification du déploiement du serveur
 
@@ -270,7 +270,9 @@ Finalement, vous pouvez modifier le fichier d'environnement de production (`envi
 
 # Déploiement automatique du serveur
 
-Pour faire marcher le pipeline, 4 [variables](https://docs.gitlab.com/ee/ci/variables/) devront être définies : `EC2_HOST`, `EC2_PEM_FILE_CONTENT`, `EC2_USER`, et `SERVER_PORT`. Toutes ces variables pourront être définies à partir de GitLab sur la page `Settings > CI/CD > Variables`. Attention : ne pas masquer `EC2_PEM_FILE_CONTENT`.
+Pour faire marcher le pipeline de déploiement serveur, 5 [variables](https://docs.gitlab.com/ee/ci/variables/) doivent être définies : `EC2_HOST`, `EC2_PEM_FILE_CONTENT`, `EC2_HOST_KEY`, `EC2_ENV`, et `SERVER_PORT`. Ces variables sont définies dans GitLab sur `Settings > CI/CD > Variables`. Attention : ne pas masquer `EC2_PEM_FILE_CONTENT`.
+
+`EC2_USER` est utilisé par le pipeline et vaut `ec2-user` par défaut dans le fichier [.gitlab-ci.yml](.gitlab-ci.yml). Vous pouvez le surcharger via une variable CI si votre instance utilise un autre utilisateur.
 
 #### EC2_HOST
 
@@ -307,6 +309,26 @@ Cette variable représente l'utilisateur auquel se connecter sur le serveur dist
 
 Cette variable représente le port sur lequel votre serveur opère. Donnez-y la valeur `3000`.
 
+#### EC2_HOST_KEY
+
+Cette variable doit contenir l'empreinte de la clé hôte SSH de votre instance (ligne `known_hosts`) afin d'éviter les attaques de type _man-in-the-middle_. Exemple de format :
+
+```txt
+ec2-xx-xxx-xxx-xxx.ca-central-1.compute.amazonaws.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...
+```
+
+Vous pouvez récupérer cette ligne depuis une machine de confiance avec :
+
+```sh
+ssh-keyscan -H <dns-public-de-votre-machine>
+```
+
+Copiez ensuite la ligne complète dans la variable CI `EC2_HOST_KEY`.
+
+#### EC2_ENV
+
+Cette variable contient le contenu complet du fichier `.env` de production du serveur. Le pipeline écrit cette valeur dans `server/.env` sur EC2 avant le redémarrage du service. Conservez cette variable masquée et protégée selon votre politique d'accès.
+
 \
 Au cours du déploiement automatique, l'agent [Amazon CloudWatch Agent](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html) est installé sur votre instance EC2. Cet agent se charge de collecter les journaux (_logs_) de votre serveur et de les envoyer aux service AWS CloudWatch. Directement dans le service [CloudWatch](https://ca-central-1.console.aws.amazon.com/cloudwatch/home?region=ca-central-1#logsV2:log-groups) vous avez accès aux logs de votre serveur sous les onglets `Journaux > Groupes de journaux > /var/log/messages > <ID de l'instance>`.
 
@@ -323,7 +345,7 @@ Au cours du déploiement automatique, l'agent [Amazon CloudWatch Agent](https://
 - Vérifier que les port d'entrée et sortie sont bien configurés dans le groupe de sécurité.
 - Vérifier que l'instance AWS est accessible en SSH minimalement.
 - Vérifier que le serveur est bien lancé et que le port est bien ouvert.
-- Arrêter tout processus Node sur le port 3000 (`forever stopall && sudo fuser -k '3000/tcp' && sudo killall node`) et relancer le serveur dynamique (`PORT=3000 forever start -a -l /var/log/messages out/server/app/index.js`)
+- Vérifier l'état de l'application (`pm2 show server`) puis relancer proprement le serveur (`PORT=3000 pm2 reload server --update-env || PORT=3000 pm2 start out/server/app/index.js --name server -i max --output /var/log/messages --error /var/log/messages`)
 - En dernier recours, redémarrer l'instance AWS, mettre à jour sa nouvelle adresse aux endroits appropriés (`environment.prod.ts`) et redéployer.
 
 ## Dans tous les cas :
