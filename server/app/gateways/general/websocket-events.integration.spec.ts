@@ -68,7 +68,9 @@ describe('WebSocket Events Integration Tests', () => {
     const TEST_TIMEOUT = 30000;
     const EXPECTED_CLIENTS = 3;
     const CLEANUP_WAIT = 50;
-    type CloseableServer = { close?: (callback: (err?: Error) => void) => void };
+    interface CloseableServer {
+        close?: (callback: (err?: Error) => void) => void;
+    }
     const ENABLED_LOG_LEVELS: ('log' | 'error' | 'warn' | 'debug' | 'verbose' | 'fatal')[] = ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'];
 
     const expectDomainErrorType = (error: unknown, expectedType: ErrorType): void => {
