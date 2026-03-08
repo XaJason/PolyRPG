@@ -31,6 +31,7 @@
         "common",
         "client",
         "join-game",
-        "model"
+        "model",
+        "player-service"
     ],
 }

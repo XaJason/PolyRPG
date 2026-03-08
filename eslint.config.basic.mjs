@@ -28,7 +28,7 @@ export default (tsParser, tsPlugin) => [
             'no-duplicate-imports': 'error',
             'no-multiple-empty-lines': 'error',
             'brace-style': ['error', '1tbs'],
-            'complexity': ['error', 15],
+            'complexity': ['error', 10],
             'comma-dangle': ['error', 'always-multiline'],
             'max-len': ['error', { code: 150, ignoreComments: true, ignoreTrailingComments: true }],
             'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }],

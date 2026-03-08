@@ -68,12 +68,20 @@ export class PlayerService {
 
         if (list.length === 0) return null;
 
+        const messages = this.collectInsertionValidationMessages(player, list);
+        return messages.length > 0 ? createPlayerValidationError(messages) : null;
+    }
+
+    private collectInsertionValidationMessages(player: PlayerDto, list: PlayerDto[]): string[] {
         const messages: string[] = [];
+
         let hasNameCollision = false;
         let hasAvatarCollision = false;
 
         for (const p of list) {
-            if (p.id === player.id) return createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
+            if (p.id === player.id) {
+                throw createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
+            }
 
             if (!hasNameCollision && p.name === player.name) {
                 messages.push(PLAYER_NAME_TAKEN_MESSAGE);
@@ -88,7 +96,7 @@ export class PlayerService {
             if (hasNameCollision && hasAvatarCollision) break;
         }
 
-        return messages.length > 0 ? createPlayerValidationError(messages) : null;
+        return messages;
     }
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
