@@ -126,7 +126,9 @@ export default (tsParser, tsPlugin) => [
                     "format": ["PascalCase"],
                     "selector": "enumMember"
                 }
-            ]
+            ],
+            "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
+
         },
     },
     {
