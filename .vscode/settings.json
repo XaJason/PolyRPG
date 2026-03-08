@@ -32,6 +32,7 @@
         "client",
         "join-game",
         "model",
-        "player-service"
+        "player-service",
+        "linter"
     ],
 }
