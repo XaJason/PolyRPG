@@ -15,7 +15,7 @@
         "source.fixAll.eslint": "explicit"
     },
     "html.format.indentInnerHtml": true,
-    "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
+    "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
     "conventionalCommits.scopes": [
         "pre-commit",
         "backend",
