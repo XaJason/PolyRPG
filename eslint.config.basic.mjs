@@ -127,6 +127,9 @@ export default (tsParser, tsPlugin) => [
     },
     {
         files: ['**/*.spec.ts'],
-        rules: { '@typescript-eslint/dot-notation': 'off' },
+        rules: {
+            '@typescript-eslint/dot-notation': 'off',
+            '@typescript-eslint/no-magic-numbers': 'off',
+        },
     },
 ];
