@@ -4,11 +4,11 @@ import { GameDto } from './game.dto';
 
 export class UpdateGameDto extends PartialType(OmitType(GameDto, ['gameMap', 'maxPlayers', 'minPlayers'] as const)) {
     @Exclude()
-    gameMap?: unknown;
+    public gameMap?: unknown;
 
     @Exclude()
-    maxPlayers?: unknown;
+    public maxPlayers?: unknown;
 
     @Exclude()
-    minPlayers?: unknown;
+    public minPlayers?: unknown;
 }

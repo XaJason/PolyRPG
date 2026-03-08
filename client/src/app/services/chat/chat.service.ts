@@ -16,9 +16,9 @@ export class ChatService implements OnDestroy {
     private readonly subscriptions = new Subscription();
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
 
-    readonly messages = signal<ChatMessage[]>([]);
+    public readonly messages = signal<ChatMessage[]>([]);
 
-    constructor() {
+    public constructor() {
         this.socketService.subscribe(SocketEvents.MessageReceived, this.messageReceived$);
         this.subscriptions.add(
             this.messageReceived$.subscribe((message: ReceiveMessagePayload) => {
@@ -34,7 +34,7 @@ export class ChatService implements OnDestroy {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinChatRoom, { gameId: this.gameId }));
     }
 
-    sendMessage(payload: SendMessagePayload): void {
+    public sendMessage(payload: SendMessagePayload): void {
         this.socketService.emit(SocketEvents.SendMessage, payload);
         const myMessage: ChatMessage = {
             user: SELF_MESSAGE_LABEL,
@@ -45,7 +45,7 @@ export class ChatService implements OnDestroy {
         this.messages.update((msgs) => [...msgs, myMessage]);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.socketService.unSubscribe(SocketEvents.MessageReceived);
     }

@@ -8,7 +8,7 @@ export class GameDto extends GameInfoDto implements Game {
     @ApiProperty()
     @IsBoolean({ message: 'Le mode de débogage doit être un booléen.' })
     @Expose()
-    debugMode: boolean;
+    public debugMode: boolean;
 
     @ApiProperty()
     @IsInt({ message: "L'index du joueur actif doit être un entier." })
@@ -27,7 +27,7 @@ export class GameDto extends GameInfoDto implements Game {
         },
     })
     @Expose()
-    currentPlayerIndex: number;
+    public currentPlayerIndex: number;
 
     @ApiProperty()
     @IsArray({ message: "L'ordre des joueurs doit être un tableau." })
@@ -43,5 +43,5 @@ export class GameDto extends GameInfoDto implements Game {
     })
     @IsUUID(undefined, { each: true, message: "Chaque identifiant de joueur dans l'ordre des joueurs doit être un UUID valide." })
     @Expose()
-    turnOrder: string[];
+    public turnOrder: string[];
 }

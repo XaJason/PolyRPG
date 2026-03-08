@@ -11,8 +11,8 @@ import { DEFAULT_TEAM_NUMBER } from '@app/constants/app.constants';
     imports: [MatIconModule, RouterLink, NgOptimizedImage],
 })
 export class MainPageComponent {
-    readonly teamNumber = DEFAULT_TEAM_NUMBER;
-    readonly teamMembers: string[] = [
+    public readonly teamNumber = DEFAULT_TEAM_NUMBER;
+    public readonly teamMembers: string[] = [
         'Jean Gabriel Bergeron',
         'Nils Lahaye',
         'Adrien Lesage',

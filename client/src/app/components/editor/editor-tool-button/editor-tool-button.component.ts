@@ -12,13 +12,13 @@ import { Tile } from '@app/interfaces/core/tiles.interface';
     styleUrl: './editor-tool-button.component.scss',
 })
 export class EditorToolButtonComponent {
-    readonly tile = input.required<Tile>();
-    readonly isActive = input<boolean>(false);
-    readonly tooltip = input.required<string>;
-    readonly remainingCount = input<number | undefined>(undefined);
+    public readonly tile = input.required<Tile>();
+    public readonly isActive = input<boolean>(false);
+    public readonly tooltip = input.required<string>;
+    public readonly remainingCount = input<number | undefined>(undefined);
     protected iconSize = EDITOR_TOOL_BUTTON_ICON_SIZE;
 
-    readonly toolClicked = output<void>();
+    public readonly toolClicked = output<void>();
 
     protected onClick() {
         this.toolClicked.emit();
