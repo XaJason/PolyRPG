@@ -137,12 +137,16 @@ export class GameMapService {
         gameMap = toDto(UpdateGameMapDto, gameMap);
         await validateDto(gameMap);
 
-        // AI Usage Declaration (Claude Opus 4.5 (Thinking)): Merge with existing game map to get the full state for business validation
         const existingGameMap = await this.getGameMap(gameMap.id);
         if (!existingGameMap) {
             return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
         }
 
+        await this.validateModifiedGameMap(gameMap, existingGameMap);
+        await this.persistModifiedGameMap(gameMap);
+    }
+
+    private async validateModifiedGameMap(gameMap: UpdateGameMapDto, existingGameMap: GameMapDto): Promise<void> {
         // AI Usage Declaration : Used to create the fullGameMap object with the updated fields.
         const updateEntries = Object.entries(gameMap).filter(([, value]) => typeof value !== 'undefined');
         const fullGameMap = Object.assign({}, existingGameMap, Object.fromEntries(updateEntries));
@@ -156,13 +160,16 @@ export class GameMapService {
         if (existingNameGameMap && existingNameGameMap.id !== gameMap.id) {
             return rejectGameMapError(ErrorType.Conflict, DUPLICATE_GAME_MAP_NAME_MESSAGE);
         }
+    }
 
+    private async persistModifiedGameMap(gameMap: UpdateGameMapDto): Promise<void> {
         const filterQuery: FilterQuery<GameMapDocument> = { _id: gameMap.id };
         const updateData: UpdateGameMapDto & { lastModified: Date; isVisible: boolean } = {
             ...gameMap,
             lastModified: new Date(),
             isVisible: false,
         };
+
         try {
             const res = await this.gameMapModel.updateOne(filterQuery, updateData);
             if (res.matchedCount === 0) {
