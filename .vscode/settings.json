@@ -1,38 +1,38 @@
+/**AI Usage Declaration*/
 {
-    "editor.defaultFormatter": "vscode.typescript-language-features",
-    "editor.formatOnSave": true,
-    "[typescript]": {
-        "editor.defaultFormatter": "vscode.typescript-language-features"
-    },
-    "[javascript]": {
-        "editor.defaultFormatter": "vscode.typescript-language-features"
-    },
-    "[json]": {
-        "editor.defaultFormatter": "vscode.json-language-features"
-    },
-    "editor.codeActionsOnSave": {
-        "source.organizeImports": "explicit",
-        "source.fixAll.eslint": "explicit"
-    },
-    "html.format.indentInnerHtml": true,
-    "js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
-    "conventionalCommits.scopes": [
-        "pre-commit",
-        "backend",
-        "services",
-        "game-map",
-        "config",
-        "test",
-        "ci",
-        "editor",
-        "angular",
-        "style",
-        "copywriting",
-        "common",
-        "client",
-        "join-game",
-        "model",
-        "player-service",
-        "linter"
-    ],
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit",
+    "source.fixAll.eslint": "explicit"
+  },
+  "html.format.indentInnerHtml": true,
+  "conventionalCommits.scopes": [
+    "pre-commit",
+    "backend",
+    "services",
+    "game-map",
+    "config",
+    "test",
+    "ci",
+    "editor",
+    "angular",
+    "style",
+    "copywriting",
+    "common",
+    "client",
+    "join-game",
+    "model",
+    "player-service",
+    "linter"
+  ]
 }
