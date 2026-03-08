@@ -57,3 +57,22 @@ export class PlayerActionPayloadDto implements PlayerActionPayload {
     @IsEnum(Direction)
     direction: Direction;
 }
+
+// export class StartGamePayloadDto {
+//     @Expose()
+//     @IsUUID()
+//     @IsNotEmpty()
+//     gameId: string;
+// }
+
+// export class EndTurnPayloadDto {
+//     @Expose()
+//     @IsUUID()
+//     @IsNotEmpty()
+//     gameId: string;
+
+//     @Expose()
+//     @IsString()
+//     @IsNotEmpty()
+//     playerId: string;
+// }

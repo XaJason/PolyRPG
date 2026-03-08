@@ -12,6 +12,8 @@ import {
     TakenAvatarsPayload,
     PossibleMovesPayload,
     TileInfoPayload,
+    TurnInfoPayload,
+    CountDownPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable()
@@ -72,5 +74,13 @@ export class SocketEmitService {
 
     emitTileInfo(socketId: string, data: TileInfoPayload): void {
         this.generalGateway.getServer().to(socketId).emit(SocketEvents.TileInfoReceived, data);
+    }
+
+    emitTurnInfo(gameId: string, data: TurnInfoPayload): void {
+        this.generalGateway.getServer().to(GeneralGateway.buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarting, data);
+    }
+
+    emitTurnCountdown(gameId: string, data: CountDownPayload): void {
+        this.generalGateway.getServer().to(GeneralGateway.buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnActive, data);
     }
 }

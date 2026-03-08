@@ -27,15 +27,16 @@ export enum SocketEvents {
     MessageReceived = 'messageReceived',
 
     // Game Events
+    StartGame = 'startGame',
     GetMoves = 'getMoves',
     MovesReceived = 'movesReceived',
     GetTileInfo = 'getTileInfo',
     TileInfoReceived = 'tileInfoReceived',
     PlayerMove = 'playerMove',
     PlayerAttack = 'playerAttack',
-
-    // Turn events
+    EndTurn = 'endTurn',
     TurnStarting = 'turnStarting',
+    TurnActive = 'turnActive',
     TurnEnded = 'turnEnded',
     Idle = 'idle',
 }

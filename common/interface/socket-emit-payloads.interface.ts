@@ -89,5 +89,17 @@ export interface PlayerActionPayload {
 export interface TurnInfoPayload {
     turnState: TurnState;
     currentPlayerId: string;
-    timeRemaining: number;
+}
+
+export interface CountDownPayload {
+    countdown: number;
+}
+
+export interface StartGamePayload {
+    gameId: string;
+}
+
+export interface EndTurnPayload {
+    gameId: string;
+    playerId: string;
 }

@@ -14,6 +14,8 @@ import {
     GetPossibleMovesPayload,
     GetTileInfoPayload,
     PlayerActionPayload,
+    StartGamePayload,
+    EndTurnPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -69,6 +71,14 @@ export class GameService implements OnDestroy {
 
     playerMove(payload: PlayerActionPayload): void {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
+    }
+
+    startGame(payload: StartGamePayload): void {
+        this.socketService.emit(SocketEvents.StartGame, payload);
+    }
+
+    endTurn(payload: EndTurnPayload): void {
+        this.socketService.emit(SocketEvents.EndTurn, payload);
     }
 
     ngOnDestroy(): void {
