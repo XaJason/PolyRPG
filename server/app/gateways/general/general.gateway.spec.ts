@@ -86,7 +86,8 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
-                const data = gameIdPayload;
+                const PLAYER_ID = 'player-123';
+                const data = { ...gameIdPayload, playerId: PLAYER_ID };
 
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
@@ -94,6 +95,7 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
+                    playerId: data.playerId,
                 });
             });
         });

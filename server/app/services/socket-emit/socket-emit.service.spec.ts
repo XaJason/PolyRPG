@@ -24,8 +24,11 @@ describe('SocketEmitService', () => {
     const DEFAULT_GAME_ID = 'game-1';
     const DEFAULT_SOCKET_ID = 'socket-1';
 
-    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown): void => {
+    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown, exceptSocketId?: string): void => {
         expect(mockServer.to).toHaveBeenCalledWith(room);
+        if (exceptSocketId) {
+            expect(mockServer.except).toHaveBeenCalledWith(exceptSocketId);
+        }
         if (typeof payload === 'undefined') {
             expect(mockServer.emit).toHaveBeenCalledWith(event);
             return;
@@ -42,6 +45,7 @@ describe('SocketEmitService', () => {
 
         mockServer = {
             to: jest.fn().mockReturnThis(),
+            except: jest.fn().mockReturnThis(),
             emit: jest.fn(),
             sockets: {
                 sockets: new Map([['valid-socket-id', mockSocket]]),
@@ -183,8 +187,9 @@ describe('SocketEmitService', () => {
     describe('emitReceivedMessage', () => {
         it('should emit MessageReceived to chat room', () => {
             const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
+            const senderSocketId = '123';
 
-            service.emitReceivedMessage(DEFAULT_GAME_ID, payload);
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload, senderSocketId);
 
             expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload);
         });

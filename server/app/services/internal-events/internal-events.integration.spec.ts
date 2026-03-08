@@ -434,6 +434,7 @@ describe('Internal Events Flow Integration Tests', () => {
                         senderName: 'Player One',
                         time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
                     }),
+                    testSocketId,
                 );
             });
         });
