@@ -1,3 +1,4 @@
+/**AI Usage Declaration: Improve linting rules and limits */
 export default (tsParser, tsPlugin) => [
     {
         files: ['**/*.js', '**/*.ts'],
@@ -104,31 +105,62 @@ export default (tsParser, tsPlugin) => [
             "@typescript-eslint/no-empty-object-type": "error",
             "@typescript-eslint/no-unsafe-function-type": "error",
             "@typescript-eslint/no-wrapper-object-types": "error",
-            "@typescript-eslint/naming-convention": [
-                "error",
+            '@typescript-eslint/naming-convention': [
+                'error',
+
                 {
-                    "format": ["camelCase"],
-                    "leadingUnderscore": "allow",
-                    "selector": "default",
-                    "trailingUnderscore": "allow",
-                    "filter": { "regex": "^(_id|__v)$", "match": false }
+                    selector: 'default',
+                    format: ['camelCase'],
+                    leadingUnderscore: 'allow',
+                    trailingUnderscore: 'allow',
+                    filter: { regex: '^(_id|__v)$', match: false },
                 },
+
                 {
-                    "format": ["camelCase", "UPPER_CASE"],
-                    "selector": "variable",
-                    "trailingUnderscore": "allow",
+                    selector: 'import',
+                    format: ['camelCase', 'PascalCase'],
                 },
+
                 {
-                    "format": ["PascalCase"],
-                    "selector": "typeLike"
+                    selector: 'variable',
+                    format: ['camelCase', 'UPPER_CASE'],
+                    leadingUnderscore: 'allow',
+                    trailingUnderscore: 'allow',
                 },
+
                 {
-                    "format": ["PascalCase"],
-                    "selector": "enumMember"
-                }
+                    selector: 'variable',
+                    modifiers: ['destructured'],
+                    format: null,
+                },
+
+                {
+                    selector: 'typeLike',
+                    format: ['PascalCase'],
+                },
+
+                {
+                    selector: 'enumMember',
+                    format: ['PascalCase'],
+                },
+
+                {
+                    selector: 'memberLike',
+                    format: ['camelCase'],
+                    leadingUnderscore: 'allow',
+                },
+
+                {
+                    selector: 'typeParameter',
+                    format: ['PascalCase'],
+                    custom: {
+                        // Allow single generic `T`; otherwise require descriptive names like `TInput`, `TResult`, etc.
+                        regex: '^T$|^T[A-Z][a-zA-Z0-9]*$',
+                        match: true,
+                    },
+                },
             ],
             "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
-
         },
     },
     {
