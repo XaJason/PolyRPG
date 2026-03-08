@@ -82,7 +82,7 @@ describe('AvatarSelectionService', () => {
 
             gameStoreService.getFullGame.mockResolvedValue(game);
 
-            await service.handlePlayerJoinedLobbyRoom({ gameId: DEFAULT_GAME_ID, socketId: DEFAULT_SOCKET_ID });
+            await service.handlePlayerJoinedLobbyRoom({ gameId: DEFAULT_GAME_ID, socketId: DEFAULT_SOCKET_ID, playerId: 'player-1' });
 
             expect(gameStoreService.getFullGame).toHaveBeenCalledWith(DEFAULT_GAME_ID);
             expect(socketEmitService.emitTakenAvatars).toHaveBeenCalledWith(DEFAULT_SOCKET_ID, {

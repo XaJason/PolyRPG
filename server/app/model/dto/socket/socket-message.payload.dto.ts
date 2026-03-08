@@ -1,6 +1,5 @@
 import { SOCKET_ID_LENGTH } from '@app/constants/app.constants';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Expose, Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, IsUUID, Length } from 'class-validator';
@@ -15,12 +14,7 @@ export class SendMessagePayloadDto implements SendMessagePayload {
     @Expose()
     @IsString()
     @IsNotEmpty()
-    @Transform(({ value }) => {
-        return typeof value === 'string' ? value.replace(SocketRooms.ChatRoom, '').trim() : value;
-    })
     @IsUUID()
-    @Expose()
-    @IsNotEmpty()
     gameId: string;
 }
 

@@ -23,7 +23,7 @@ import { Server, Socket } from 'socket.io';
 export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
-    private socketToPlayerMap = new Map<string, string>();
+    private readonly socketToPlayerMap = new Map<string, string>();
 
     constructor(private readonly eventEmitter: EventEmitter2) {}
 
@@ -49,7 +49,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
-    handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto & { playerId: string }): void {
+    handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
         this.socketToPlayerMap.set(socket.id, data.playerId);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
@@ -68,10 +68,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
-    handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto & { playerId?: string }): void {
-        if (data.playerId) {
-            this.socketToPlayerMap.set(socket.id, data.playerId);
-        }
+    handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
         socket.join(buildRoomName(SocketRooms.ChatRoom, data.gameId));
     }
 
@@ -97,11 +94,9 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.SendMessage)
     handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
         const playerId = this.socketToPlayerMap.get(socket.id);
-        const rawGameId = data.gameId.replace(SocketRooms.ChatRoom, '');
 
         const messageData: MessageSentPayload = {
             ...data,
-            gameId: rawGameId,
             socketId: socket.id,
             playerId,
         };

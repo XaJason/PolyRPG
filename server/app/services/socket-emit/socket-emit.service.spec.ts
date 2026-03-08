@@ -185,13 +185,22 @@ describe('SocketEmitService', () => {
     });
 
     describe('emitReceivedMessage', () => {
-        it('should emit MessageReceived to chat room', () => {
+        it('should emit MessageReceived to chat room excluding sender', () => {
             const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
             const senderSocketId = '123';
 
             service.emitReceivedMessage(DEFAULT_GAME_ID, payload, senderSocketId);
 
-            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload);
+            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload, senderSocketId);
+        });
+
+        it('should not emit when senderSocketId is undefined (unregistered player guard)', () => {
+            const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
+
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload);
+
+            expect(mockServer.to).not.toHaveBeenCalled();
+            expect(mockServer.emit).not.toHaveBeenCalled();
         });
     });
 });
