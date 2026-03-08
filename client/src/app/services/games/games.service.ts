@@ -14,19 +14,19 @@ export class GamesService implements OnDestroy {
     private readonly socketService = inject(SocketService);
     private readonly subscriptions = new Subscription();
 
-    readonly onAvailableGamesUpdated$ = new Subject<void>();
+    public readonly onAvailableGamesUpdated$ = new Subject<void>();
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
-    constructor() {
+    public constructor() {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinAvailableGamesRoom));
         this.socketService.subscribe(SocketEvents.AvailableGamesUpdated, this.onAvailableGamesUpdated$);
     }
 
-    getAllGames(): Observable<GameInfo[]> {
+    public getAllGames(): Observable<GameInfo[]> {
         return this.http.get<GameInfo[]>(this.apiUrl);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.socketService.unSubscribe(SocketEvents.AvailableGamesUpdated);
     }

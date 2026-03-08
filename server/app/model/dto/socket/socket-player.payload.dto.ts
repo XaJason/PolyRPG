@@ -6,22 +6,22 @@ export class AvatarUpdatePayloadDto implements AvatarUpdatePayload {
     @Expose()
     @IsInt()
     @Min(0)
-    avatarIndex: number;
+    public avatarIndex: number;
 
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
 }
 
 export class PlayerKickPayloadDto implements PlayerKickPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
 
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    kickedPlayerId: string;
+    public kickedPlayerId: string;
 }

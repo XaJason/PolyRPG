@@ -10,11 +10,11 @@ import { MapSize } from '@common/enum/map-size.enum';
 export class NavigationService {
     private readonly router = inject(Router);
 
-    goHome(): void {
+    public goHome(): void {
         this.router.navigate(['/', RoutePath.Home]);
     }
 
-    goToLobby(gameId: string): void {
+    public goToLobby(gameId: string): void {
         this.router.navigate(['/', RoutePath.Lobby], {
             queryParams: {
                 gameId,
@@ -22,15 +22,15 @@ export class NavigationService {
         });
     }
 
-    goToPlayerPage(params: { mapId?: string; gameId?: string }): void {
+    public goToPlayerPage(params: { mapId?: string; gameId?: string }): void {
         this.router.navigate(['/', RoutePath.Player], { queryParams: params });
     }
 
-    goToAdmin(): void {
+    public goToAdmin(): void {
         this.router.navigate(['/', RoutePath.Admin]);
     }
 
-    goToEdit(id: string): void {
+    public goToEdit(id: string): void {
         this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
                 id,
@@ -38,7 +38,7 @@ export class NavigationService {
         });
     }
 
-    goToCreate(gameType: GameType, mapSize: MapSize): void {
+    public goToCreate(gameType: GameType, mapSize: MapSize): void {
         this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
                 gameType,

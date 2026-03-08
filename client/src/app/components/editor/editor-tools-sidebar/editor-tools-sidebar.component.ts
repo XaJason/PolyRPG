@@ -11,16 +11,16 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
     styleUrl: './editor-tools-sidebar.component.scss',
 })
 export class EditorToolsSidebarComponent {
-    readonly terrainTiles = input.required<TerrainTile[]>();
-    readonly objectTiles = input.required<ObjectTile[]>();
-    readonly defaultMapTerrainType = input.required<MapTerrainType>();
+    public readonly terrainTiles = input.required<TerrainTile[]>();
+    public readonly objectTiles = input.required<ObjectTile[]>();
+    public readonly defaultMapTerrainType = input.required<MapTerrainType>();
 
-    readonly isTerrainToolActive = input.required<(type: MapTerrainType) => Signal<boolean> | undefined>();
-    readonly isObjectToolActive = input.required<(type: MapObjectType) => Signal<boolean> | undefined>();
-    readonly getObjectToolRemainingCount = input.required<(type: MapObjectType) => Signal<number> | undefined>();
+    public readonly isTerrainToolActive = input.required<(type: MapTerrainType) => Signal<boolean> | undefined>();
+    public readonly isObjectToolActive = input.required<(type: MapObjectType) => Signal<boolean> | undefined>();
+    public readonly getObjectToolRemainingCount = input.required<(type: MapObjectType) => Signal<number> | undefined>();
 
-    readonly terrainToolSelected = output<MapTerrainType>();
-    readonly objectToolSelected = output<MapObjectType>();
+    public readonly terrainToolSelected = output<MapTerrainType>();
+    public readonly objectToolSelected = output<MapObjectType>();
 
     protected onTerrainToolSelected(type: MapTerrainType): void {
         this.terrainToolSelected.emit(type);

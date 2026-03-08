@@ -9,28 +9,28 @@ export class PlayerStatsDto implements PlayerStats {
     @IsInt({ message: 'La vie maximale doit être un entier.' })
     @IsPositive({ message: 'La vie maximale doit être un entier positif.' })
     @Expose()
-    health: number;
+    public health: number;
 
     @ApiProperty()
     @IsInt({ message: 'La vitesse doit être un entier.' })
     @IsPositive({ message: 'La vitesse doit être un entier positif.' })
     @Expose()
-    speed: number;
+    public speed: number;
 
     @ApiProperty()
     @IsInt({ message: "L'attaque doit être un entier." })
     @IsPositive({ message: "L'attaque doit être un entier positif." })
     @Expose()
-    attack: number;
+    public attack: number;
 
     @ApiProperty()
     @IsInt({ message: 'La défense doit être un entier.' })
     @IsPositive({ message: 'La défense doit être un entier positif.' })
     @Expose()
-    defense: number;
+    public defense: number;
 
     @ApiProperty()
     @IsEnum(GameStyle, { message: "Le style de jeu doit être une valeur valide de l'énumération GameStyle." })
     @Expose()
-    style: GameStyle;
+    public style: GameStyle;
 }

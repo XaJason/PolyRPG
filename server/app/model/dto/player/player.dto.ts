@@ -9,10 +9,10 @@ export class PlayerDto extends PlayerInfoDto implements Player {
     @ApiProperty()
     @Type(() => PlayerStateDto)
     @Expose()
-    state: PlayerStateDto;
+    public state: PlayerStateDto;
 
     @ApiProperty()
     @IsBoolean({ message: 'Le champ isHost doit être un booléen.' })
     @Expose()
-    isHost: boolean;
+    public isHost: boolean;
 }

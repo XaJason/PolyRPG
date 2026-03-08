@@ -29,7 +29,7 @@ import {
 @ApiTags('Game Map')
 @Controller('game-map')
 export class GameMapController {
-    constructor(private readonly gameMapService: GameMapService) {}
+    public constructor(private readonly gameMapService: GameMapService) {}
 
     @ApiOkResponse({
         description: 'Get all game maps or filter by criteria',
@@ -48,7 +48,7 @@ export class GameMapController {
     @UseInterceptors(NoContentInterceptor)
     @HttpCode(HttpStatus.OK)
     @Get('/')
-    async getAllGameMaps(
+    public async getAllGameMaps(
         @Query('gameType') gameType: string,
         @Query('mapSize') mapSize: string,
         @Query('isVisible') isVisible: boolean | undefined,
@@ -75,7 +75,7 @@ export class GameMapController {
     @ApiQuery({ name: 'gameType', required: true, type: String })
     @HttpCode(HttpStatus.OK)
     @Get('/template')
-    async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType): Promise<GameMapTemplateDto> {
+    public async getTemplateGameMap(@Query('mapSize') mapSize: MapSize, @Query('gameType') gameType: GameType): Promise<GameMapTemplateDto> {
         return this.gameMapService.getTemplateGameMap(mapSize, gameType);
     }
 
@@ -91,7 +91,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.OK)
     @Get('/:id')
-    async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
+    public async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
         const gameMap = await this.gameMapService.getGameMap(id);
 
         if (gameMap === null) return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_NOT_FOUND_MESSAGE } as ErrorSchema);
@@ -114,7 +114,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    async createGameMap(@Body() createGameMapDto: CreateGameMapDto): Promise<CreateGameMapResponseDto> {
+    public async createGameMap(@Body() createGameMapDto: CreateGameMapDto): Promise<CreateGameMapResponseDto> {
         const newGameMapId: string = await this.gameMapService.addGameMap(createGameMapDto);
         return { id: newGameMapId };
     }
@@ -136,7 +136,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.OK)
     @Patch('/:id/visibility')
-    async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto): Promise<void> {
+    public async setGameMapVisibility(@Param('id') id: string, @Body() body: GameMapVisibilityDto): Promise<void> {
         await this.gameMapService.setGameMapVisibility(id, body.isVisible);
     }
 
@@ -151,7 +151,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
-    async deleteGameMap(@Param('id') id: string): Promise<void> {
+    public async deleteGameMap(@Param('id') id: string): Promise<void> {
         await this.gameMapService.deleteGameMap(id);
     }
 
@@ -169,7 +169,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.OK)
     @Put('/:id')
-    async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto): Promise<void> {
+    public async modifyGameMap(@Param('id') id: string, @Body() updateGameMapDto: UpdateGameMapDto): Promise<void> {
         updateGameMapDto.id = id;
         updateGameMapDto.isVisible = false;
         await this.gameMapService.modifyGameMap(updateGameMapDto);
@@ -189,7 +189,7 @@ export class GameMapController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Put('/:id/preview')
-    async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto): Promise<void> {
+    public async setGameMapPreviewImage(@Param('id') id: string, @Body() body: GameMapPreviewCallDto): Promise<void> {
         await this.gameMapService.setGameMapPreviewImage({ id, previewImage: body.previewImage });
     }
 
@@ -209,7 +209,7 @@ export class GameMapController {
     @UseInterceptors(NoContentInterceptor)
     @HttpCode(HttpStatus.OK)
     @Get('/:id/preview')
-    async getGameMapPreviewImage(@Param('id') id: string): Promise<GameMapPreviewResponseDto> {
+    public async getGameMapPreviewImage(@Param('id') id: string): Promise<GameMapPreviewResponseDto> {
         return this.gameMapService.getGameMapPreviewImage(id);
     }
 }

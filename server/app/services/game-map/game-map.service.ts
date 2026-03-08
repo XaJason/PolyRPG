@@ -23,12 +23,12 @@ import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 
 @Injectable()
 export class GameMapService {
-    constructor(
+    public constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
     ) {}
 
-    async getAllGameMaps(): Promise<GameMapInfoDto[]> {
+    public async getAllGameMaps(): Promise<GameMapInfoDto[]> {
         try {
             const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
             return toDtos(GameMapInfoDto, gameMaps);
@@ -37,7 +37,7 @@ export class GameMapService {
         }
     }
 
-    async getGameMap(id: string): Promise<GameMapDto | null> {
+    public async getGameMap(id: string): Promise<GameMapDto | null> {
         await validateMongoIdOrReject(id);
 
         try {
@@ -48,7 +48,7 @@ export class GameMapService {
         }
     }
 
-    async getGameMapByName(name: string): Promise<GameMapDto | null> {
+    public async getGameMapByName(name: string): Promise<GameMapDto | null> {
         try {
             const escapedName = escapeRegExp(name.trim());
             const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
@@ -58,7 +58,7 @@ export class GameMapService {
         }
     }
 
-    async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
+    public async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
         const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
         if (!mapSizeConstant) return rejectGameMapError(ErrorType.Validation, getInvalidMapSizeMessage(mapSize));
@@ -74,7 +74,7 @@ export class GameMapService {
         return template;
     }
 
-    async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
+    public async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
         createGameMap = toDto(CreateGameMapDto, createGameMap);
 
         await validateDto(createGameMap);
@@ -103,7 +103,7 @@ export class GameMapService {
         }
     }
 
-    async deleteGameMap(id: string): Promise<void> {
+    public async deleteGameMap(id: string): Promise<void> {
         await validateMongoIdOrReject(id);
 
         try {
@@ -118,7 +118,7 @@ export class GameMapService {
         }
     }
 
-    async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
+    public async setGameMapVisibility(id: string, isVisible: boolean): Promise<void> {
         await validateMongoIdOrReject(id);
 
         try {
@@ -133,7 +133,7 @@ export class GameMapService {
         }
     }
 
-    async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
+    public async modifyGameMap(gameMap: UpdateGameMapDto): Promise<void> {
         gameMap = toDto(UpdateGameMapDto, gameMap);
         await validateDto(gameMap);
 
@@ -173,7 +173,7 @@ export class GameMapService {
         }
     }
 
-    async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
+    public async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
         gameMapPreview = toDto(GameMapPreviewResponseDto, gameMapPreview);
         await validateDto(gameMapPreview);
 
@@ -189,7 +189,7 @@ export class GameMapService {
         }
     }
 
-    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto | null> {
+    public async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto | null> {
         await validateMongoIdOrReject(id);
 
         try {
@@ -210,7 +210,7 @@ export class GameMapService {
         }
     }
 
-    async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
+    public async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
         const filterQuery: FilterQuery<GameMapDocument> = {};
         if (filters.mapSize) {
             filterQuery.mapSize = filters.mapSize;

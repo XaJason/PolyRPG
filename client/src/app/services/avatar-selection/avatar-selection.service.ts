@@ -17,9 +17,9 @@ export class AvatarSelectionService implements OnDestroy {
     private readonly avatarTakenSubject = new Subject<AvatarPayload>();
     private readonly avatarReleasedSubject = new Subject<AvatarPayload>();
 
-    readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
+    public readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
 
-    constructor() {
+    public constructor() {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         this.socketService.subscribe(SocketEvents.AvatarTaken, this.avatarTakenSubject);
         this.subscriptions.add(
@@ -42,23 +42,23 @@ export class AvatarSelectionService implements OnDestroy {
         this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsSubject);
     }
 
-    getTakenAvatars(): number[] {
+    public getTakenAvatars(): number[] {
         return this.takenAvatarsSubject.getValue();
     }
 
-    takeAvatar(avatarIndex: number): void {
+    public takeAvatar(avatarIndex: number): void {
         this.socketService.emit(SocketEvents.AvatarTaken, { gameId: this.gameId, avatarIndex });
     }
 
-    releaseAvatar(avatarIndex: number): void {
+    public releaseAvatar(avatarIndex: number): void {
         this.socketService.emit(SocketEvents.AvatarReleased, { gameId: this.gameId, avatarIndex });
     }
 
-    isAvatarTaken(avatarIndex: number): boolean {
+    public isAvatarTaken(avatarIndex: number): boolean {
         return this.takenAvatarsSubject.getValue().includes(avatarIndex);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.takenAvatarsSubject.complete();
         this.avatarTakenSubject.complete();

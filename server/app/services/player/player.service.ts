@@ -33,13 +33,13 @@ export class PlayerService {
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
     private playerIdToSocketId: Map<string, string> = new Map();
 
-    constructor(private readonly socketEmitService: SocketEmitService) {}
+    public constructor(private readonly socketEmitService: SocketEmitService) {}
 
     private generatePlayerId(): string {
         return randomUUID();
     }
 
-    async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
+    public async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
         newPlayerInfo = toDto(NewPlayerInfoDto, newPlayerInfo);
         await validateDto(newPlayerInfo);
 
@@ -53,7 +53,7 @@ export class PlayerService {
         };
     }
 
-    getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
+    public getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
         return {
             remainingHealth: playerStats.health,
             remainingMoves: playerStats.speed,
@@ -62,7 +62,7 @@ export class PlayerService {
         };
     }
 
-    async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
+    public async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
         player = toDto(PlayerDto, player);
         await validateDto(player);
 
@@ -92,17 +92,17 @@ export class PlayerService {
     }
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
-    handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
+    public handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
         this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
     @OnEvent(DomainEvents.PlayerSocketDisconnected)
-    handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
+    public handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
         this.removePlayerSocket(payload.socketId);
     }
 
-    removePlayerSocket(socketId: string): void {
+    public removePlayerSocket(socketId: string): void {
         const playerInfo = this.playerSocketIds.get(socketId);
         if (!playerInfo) return;
 
@@ -111,11 +111,11 @@ export class PlayerService {
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
     }
 
-    getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
+    public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
         return this.playerSocketIds.get(socketId) || null;
     }
 
-    getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
+    public getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
         const socketId = this.playerIdToSocketId.get(playerId);
         if (!socketId) return null;
 
@@ -125,7 +125,7 @@ export class PlayerService {
         return socketId;
     }
 
-    async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
+    public async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
         const requesterId = this.getPlayerAndGameFromSocketId(requesterSocketId);
         const requester = requesterId ? players.find((player) => player.id === requesterId.playerId) : null;
 

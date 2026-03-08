@@ -11,7 +11,7 @@ import { ChatService } from '@app/services/chat/chat.service';
 })
 export class ChatComponent {
     private chatService = inject(ChatService);
-    roomId = input.required<string>();
+    public roomId = input.required<string>();
     protected newMessage = model('');
     protected readonly messages = this.chatService.messages;
 

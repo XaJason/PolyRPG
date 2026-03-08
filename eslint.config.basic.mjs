@@ -83,7 +83,7 @@ export default (tsParser, tsPlugin) => [
                 },
             ],
             '@typescript-eslint/array-type': ['error', { default: 'array' }],
-            '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'no-public' }],
+            '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
             '@typescript-eslint/no-explicit-any': ['error', { fixToUnknown: true }],
             '@typescript-eslint/no-inferrable-types': [
                 'error',

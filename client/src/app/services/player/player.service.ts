@@ -7,17 +7,17 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class PlayerService {
     private readonly playerSubject = new BehaviorSubject<Player | null>(null);
-    readonly player$: Observable<Player | null> = this.playerSubject.asObservable();
+    public readonly player$: Observable<Player | null> = this.playerSubject.asObservable();
 
-    setPlayer(player: Player): void {
+    public setPlayer(player: Player): void {
         this.playerSubject.next(player);
     }
 
-    getPlayer(): Player | null {
+    public getPlayer(): Player | null {
         return this.playerSubject.getValue();
     }
 
-    reset(): void {
+    public reset(): void {
         this.playerSubject.next(null);
     }
 }
