@@ -24,5 +24,5 @@ import { GAME_ID } from '@app/tokens';
 export class LobbyPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly queryParams = this.route.snapshot.queryParamMap;
-    protected roomId: string = `${this.queryParams.get('gameId') ?? DEFAULT_LOBBY_ID}-chat`;
+    protected roomId: string = this.queryParams.get('gameId') ?? DEFAULT_LOBBY_ID;
 }

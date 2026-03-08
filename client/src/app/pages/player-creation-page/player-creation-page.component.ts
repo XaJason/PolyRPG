@@ -26,9 +26,11 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 import { map, switchMap } from 'rxjs/operators';
@@ -50,6 +52,7 @@ export class PlayerCreationPageComponent implements OnInit {
     private playerService = inject(PlayerService);
     private lobbyService = inject(LobbyService);
     private popupMessageService = inject(PopupMessageService);
+    private socketService = inject(SocketService);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
@@ -226,6 +229,10 @@ export class PlayerCreationPageComponent implements OnInit {
         if (me) {
             this.playerService.setPlayer(me);
             this.lobbyService.setLobby(game);
+            this.socketService.join(SocketEvents.JoinGameLobbyRoom, {
+                gameId,
+                playerId: me.id,
+            });
             this.navigationService.goToLobby(gameId);
         } else {
             this.popupMessageService.showPopup('Impossible de retrouver le joueur.');

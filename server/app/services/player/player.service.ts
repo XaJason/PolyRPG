@@ -97,6 +97,12 @@ export class PlayerService {
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
+    handlePlayerJoinedLobbyRoom(payload: { gameId: string; socketId: string; playerId: string }): void {
+        this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
+        this.playerIdToSocketId.set(payload.playerId, payload.socketId);
+    }
+
     @OnEvent(DomainEvents.PlayerSocketDisconnected)
     handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
         this.removePlayerSocket(payload.socketId);
