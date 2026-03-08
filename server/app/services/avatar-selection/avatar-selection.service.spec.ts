@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers  -- We want to be able to test more than 3 avatars so we need to allow magic numbers in this test */
 /**
  * TEST STRATEGY
  * Validation category: Server service logic + Event-driven architecture
