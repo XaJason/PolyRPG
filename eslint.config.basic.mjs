@@ -55,6 +55,10 @@ export default (tsParser, tsPlugin) => [
             'radix': 'error',
             'use-isnan': 'error',
             'guard-for-in': 'error',
+            'no-negated-condition': 'error',
+            'no-nested-ternary': 'error',
+            'no-unneeded-ternary': 'error',
+            'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
         },
     },
     {
@@ -127,6 +131,9 @@ export default (tsParser, tsPlugin) => [
     },
     {
         files: ['**/*.spec.ts'],
-        rules: { '@typescript-eslint/dot-notation': 'off' },
+        rules: {
+            '@typescript-eslint/dot-notation': 'off',
+            'max-lines-per-function': 'off'
+        },
     },
 ];
