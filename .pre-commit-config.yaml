@@ -1,3 +1,4 @@
+# AI Usage Declaration: Implement pre-commit hooks to enforce code quality and consistency, including linting, formatting, and commit message validation, to maintain a clean and maintainable codebase while reducing the likelihood of introducing errors.
 default_install_hook_types:
   - pre-commit
   - commit-msg
@@ -11,6 +12,10 @@ repos:
       - id: check-yaml
       - id: check-merge-conflict
       - id: mixed-line-ending
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: no-commit-to-branch
+        args: ['--branch', 'master']
 
   - repo: local
     hooks:
@@ -47,6 +52,12 @@ repos:
         files: ^client/
         types_or: [javascript, jsx, ts, tsx]
         verbose: true
+
+      - id: kebab-case-filenames
+        name: Enforce kebab-case filenames
+        language: fail
+        entry: "Filename contains uppercase or underscore. Use kebab-case (e.g. my-file.ts)"
+        files: '(?<!node_modules/)(?<![/\\])[A-Z_][^/\\]*\.(ts|html|scss|css|json|spec\.ts)$'
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.36.0
