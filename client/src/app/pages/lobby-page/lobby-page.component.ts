@@ -6,6 +6,7 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GAME_ID } from '@app/tokens';
+import { SocketRooms } from '@common/enum/rooms.enum';
 
 @Component({
     selector: 'app-lobby-page',
@@ -24,5 +25,5 @@ import { GAME_ID } from '@app/tokens';
 export class LobbyPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly queryParams = this.route.snapshot.queryParamMap;
-    protected roomId: string = this.queryParams.get('gameId') ?? DEFAULT_LOBBY_ID;
+    protected roomId: string = `${SocketRooms.ChatRoom}${this.queryParams.get('gameId') ?? DEFAULT_LOBBY_ID}`;
 }

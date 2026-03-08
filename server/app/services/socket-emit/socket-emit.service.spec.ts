@@ -9,10 +9,10 @@
  * - Multiple avatar indexes
  */
 
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';

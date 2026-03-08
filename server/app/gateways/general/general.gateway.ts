@@ -1,10 +1,10 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -97,9 +97,11 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.SendMessage)
     handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
         const playerId = this.socketToPlayerMap.get(socket.id);
+        const rawGameId = data.gameId.replace(SocketRooms.ChatRoom, '');
 
         const messageData: MessageSentPayload = {
             ...data,
+            gameId: rawGameId,
             socketId: socket.id,
             playerId,
         };

@@ -1,6 +1,6 @@
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { buildRoomName } from '@app/utils/socket-room.utils';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
