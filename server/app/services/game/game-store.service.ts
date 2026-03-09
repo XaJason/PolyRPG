@@ -3,13 +3,20 @@ import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.schema';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import {
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+} from '@app/services/game/game-store.errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { DtoHelper } from '@app/utils/dto-helper.util';
+import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
@@ -20,11 +27,6 @@ import { randomUUID } from 'crypto';
 
 @Injectable()
 export class GameStoreService {
-    static readonly gameNotFoundMessage = "Le jeu spécifié n'existe pas";
-    static readonly gameMapPreviewNotFoundMessage = "La carte de jeu spécifiée n'existe pas ou n'a pas d'image de prévisualisation";
-    static readonly gameIsFullMessage = 'Le jeu est complet et ne peut pas accueillir de nouveaux joueurs';
-    static readonly gameIsStartedMessage = 'Le jeu a déjà commencé et ne peut pas accueillir de nouveaux joueurs';
-
     private games: Map<string, FullGame> = new Map();
 
     constructor(
@@ -41,7 +43,7 @@ export class GameStoreService {
     async getFullGame(gameId: string): Promise<FullGame> {
         const game = this.games.get(gameId);
         if (!game) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         return game;
@@ -76,11 +78,11 @@ export class GameStoreService {
         ]);
 
         if (!gameMap) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         if (!previewImage) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameMapPreviewNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         const player = await this.playerService.createPlayer(host, true);
@@ -114,18 +116,18 @@ export class GameStoreService {
             return Promise.resolve();
         }
 
-        return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+        return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
     }
 
     async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
         if (game.isStarted) {
-            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsStartedMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
         }
 
         if (game.players.length >= game.maxPlayers) {
-            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsFullMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_FULL_MESSAGE } as ErrorSchema);
         }
 
         const player = await this.playerService.createPlayer(playerInfo, false);
@@ -150,19 +152,19 @@ export class GameStoreService {
 
     async getAllGames(): Promise<GameInfoDto[]> {
         const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
-        return DtoHelper.toDtos(GameInfoDto, availableGames);
+        return toDtos(GameInfoDto, availableGames);
     }
 
     async getGame(gameId: string): Promise<GameDto> {
         const game = await this.getFullGame(gameId);
 
-        return DtoHelper.toDto(GameDto, game);
+        return toDto(GameDto, game);
     }
 
     async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = await this.getGame(gameId);
 
-        return DtoHelper.toDto(GameInfoDto, game);
+        return toDto(GameInfoDto, game);
     }
 
     async getGamePreviewImage(gameId: string): Promise<string> {
@@ -186,7 +188,7 @@ export class GameStoreService {
 
         game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
 
-        if (avatarIndex !== undefined) {
+        if (typeof avatarIndex === 'number') {
             game.selectedAvatars.delete(avatarIndex);
         }
 
@@ -199,12 +201,12 @@ export class GameStoreService {
     }
 
     async updateGame(game: UpdateGameDto): Promise<void> {
-        game = DtoHelper.toDto(UpdateGameDto, game);
-        await DtoHelper.validateDto(game);
+        game = toDto(UpdateGameDto, game);
+        await validateDto(game);
 
         const existingGame = await this.getFullGame(game.id);
 
-        const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
+        const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
         this.games.set(game.id, updatedGame);
 

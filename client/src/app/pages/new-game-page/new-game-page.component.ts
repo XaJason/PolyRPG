@@ -5,9 +5,9 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
-import { GameMapService } from '@app/services/game-map.service';
-import { NavigationService } from '@app/services/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({

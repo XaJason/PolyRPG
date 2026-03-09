@@ -1,3 +1,4 @@
+import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { Tile } from '@common/interface/tile.interface';
@@ -5,7 +6,6 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
-import { FullGameMap } from '@app/model/schema/full-game-map.schema';
 
 export type GameMapDocument = GameMap & Document;
 
@@ -42,7 +42,7 @@ export class GameMap implements FullGameMap {
     tiles: Tile[][];
 
     @ApiProperty()
-    @Prop({ required: true })
+    @Prop({ required: false, default: '' })
     previewImage: string;
 
     @ApiProperty()

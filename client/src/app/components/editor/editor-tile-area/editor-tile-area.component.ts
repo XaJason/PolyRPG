@@ -1,10 +1,12 @@
+import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, output, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
+import { MouseButton } from '@app/enums/mouse-button.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
-import { MouseButtonMask, MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
-import { EditorService } from '@app/services/editor.service';
-import { loadImage } from '@app/utils/image.util';
+import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
+import { EditorService } from '@app/services/editor/editor.service';
+import { loadImage } from '@app/utils/image.utils';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -25,6 +27,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
+    private document = inject(DOCUMENT);
     private editorService = inject(EditorService);
 
     readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
@@ -44,6 +47,10 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private terrainTextures: Map<MapTerrainType, HTMLImageElement> = new Map();
     private objectTextures: Map<MapObjectType, HTMLImageElement> = new Map();
     private texturesLoaded = false;
+
+    private hasAlternateTerrainTexture(tile: TerrainTile): tile is TerrainTile & { alternateType: MapTerrainType; alternateTextureUrl: string } {
+        return 'alternateType' in tile && 'alternateTextureUrl' in tile;
+    }
 
     ngAfterViewInit(): void {
         this.context = this.canvas().nativeElement.getContext('2d');
@@ -99,9 +106,8 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
         loadPromises.push(
             ...this.getTerrainTiles()
-                .filter((tile: TerrainTile) => tile.alternateType !== undefined && tile.alternateTextureUrl !== undefined)
-                .map(async (tile: TerrainTile) => {
-                    if (!tile.alternateTextureUrl || !tile.alternateType) return;
+                .filter((tile: TerrainTile) => this.hasAlternateTerrainTexture(tile))
+                .map(async (tile) => {
                     const image = await loadImage(tile.alternateTextureUrl);
                     this.terrainTextures.set(tile.alternateType, image);
                 }),
@@ -161,7 +167,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
                 const tileType: MapTerrainType = tile.terrainType;
                 const texture = this.terrainTextures.get(tileType);
 
-                if (this.context === null || texture === undefined) return;
+                if (this.context === null || !texture) return;
 
                 this.context.drawImage(
                     texture,
@@ -182,7 +188,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
                 const texture = this.objectTextures.get(type);
                 const tileSize = this.getObjectTiles().find((objTile) => objTile.type === type)?.tileSize || 1;
 
-                if (texture === undefined) return;
+                if (!texture) return;
                 if (this.context === null) return;
 
                 this.context.drawImage(
@@ -287,8 +293,8 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private getMouseButtons(event: MouseEvent): MouseButtonState {
         /* eslint-disable no-bitwise -- bitwise operations facilitate the detection of pressed mouse buttons*/
         return {
-            isLeftClickDown: (event.buttons & MouseButtonMask.Left) !== 0,
-            isRightClickDown: (event.buttons & MouseButtonMask.Right) !== 0 || event.ctrlKey,
+            isLeftClickDown: (event.buttons & MouseButton.Left) !== 0,
+            isRightClickDown: (event.buttons & MouseButton.Right) !== 0 || event.ctrlKey,
             isShiftDown: event.shiftKey,
         };
         /* eslint-enable no-bitwise */
@@ -344,7 +350,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
     }
 
     createMapPreviewImage(): string {
-        const scaledCanvas = document.createElement('canvas');
+        const scaledCanvas = this.document.createElement('canvas');
         scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
         scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
 

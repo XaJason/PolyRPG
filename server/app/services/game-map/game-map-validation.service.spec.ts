@@ -12,18 +12,20 @@
  * - Duplicate start points: no start point should be duplicated
  */
 
+import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
+import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import { ERROR_DESCRIPTION_INVALID, ERROR_MAP_NOT_CONNECTED } from '@app/services/game-map/game-map-validation-messages.constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
+import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Tile } from '@common/interface/tile.interface';
-import { ExtendedMapObject, GameMapValidationService } from './game-map-validation.service';
-
-const MINIMAL_LAND_TILE_RATIO = 0.5;
 
 const buildTileMatrixFromTerrainTypeArray = (terrainTypeArray: MapTerrainType[][]): Tile[][] => {
     return terrainTypeArray.map((row) =>
@@ -140,7 +142,10 @@ const NON_INTEGER_COORDINATES: Coordinate[] = [
 
 const injectMapObject = (map: Tile[][], coordinates: Coordinate[], mapObjectType: MapObjectType): Tile[][] => {
     for (const coordinate of coordinates) {
-        if (coordinate.y < 0 || coordinate.y >= map.length || coordinate.x < 0 || coordinate.x >= map[0].length) continue;
+        const isRowOutOfBounds = coordinate.y < 0 || coordinate.y >= map.length;
+        const isColumnOutOfBounds = coordinate.x < 0 || coordinate.x >= map[0].length;
+        const isOutOfBounds = isRowOutOfBounds || isColumnOutOfBounds;
+        if (isOutOfBounds) continue;
         if (map[coordinate.y][coordinate.x].object) continue;
         map[coordinate.y][coordinate.x].object = {
             type: mapObjectType,
@@ -180,31 +185,31 @@ describe('GameMapValidationService', () => {
         it('should return error when description is invalid', () => {
             validGameMap.description = '';
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.errorDescriptionInvalid);
+            expect(errors.messages).toContain(ERROR_DESCRIPTION_INVALID);
         });
 
         it('should return error when map size is invalid', () => {
             validGameMap.tiles = buildTileMatrixFromTerrainTypeArray([[0, 0, 0, 0, 0]]);
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[validGameMap.mapSize].size));
+            expect(errors.messages).toContain(getGameMapSizeError(MAP_SIZES_INFOS[validGameMap.mapSize].size));
         });
 
         it('should return error when surface ratio is invalid', () => {
             validGameMap.tiles = WALL_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
+            expect(errors.messages).toContain(getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         });
 
         it('should return error when map is not connected', () => {
             validGameMap.tiles = DISCONNECTED_MAP;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.errorMapNotConnected);
+            expect(errors.messages).toContain(ERROR_MAP_NOT_CONNECTED);
         });
 
         it('should return error when start points count is wrong', () => {
             validGameMap.mapSize = MapSize.Size15X15;
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[MapSize.Size15X15].maxStartPoints));
+            expect(errors.messages).toContain(getStartPointsCountError(MAP_SIZES_INFOS[MapSize.Size15X15].maxStartPoints));
         });
 
         it('should return multiple errors when multiple validations fail', () => {

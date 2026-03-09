@@ -1,0 +1,37 @@
+@use 'constants';
+
+:host {
+    display: flex;
+    min-height: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    min-height: 0;
+    height: 100%;
+    flex: 1 1 auto;
+}
+
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    flex-grow: 1;
+    min-height: 0;
+    justify-content: space-between;
+}
+
+.grid {
+    @media (max-height: 530px) {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: constants.$space-sm;
+        justify-items: stretch;
+
+        & > *:last-child:nth-child(odd) {
+            grid-column: 1 / span 2;
+        }
+    }
+}

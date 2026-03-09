@@ -9,15 +9,16 @@
  * - Message transformation: Timestamp generation and payload structure
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { ChatMessageService } from './chat-message.service';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerService } from '@app/services/player/player.service';
+import { GameTestHelper } from '@app/game.test-helper';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { PLAYER_NOT_FOUND_FROM_SOCKET_MESSAGE, PLAYER_NOT_FOUND_IN_GAME_MESSAGE } from '@app/services/chat-message/chat-message.errors.constants';
+import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { FullGame } from '@app/model/schema/full-game.schema';
-import { GameTestHelper } from '@common/game.test-helper';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 
 describe('ChatMessageService', () => {
@@ -110,7 +111,7 @@ describe('ChatMessageService', () => {
 
             await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
                 type: ErrorType.Internal,
-                message: ChatMessageService.playerNotFoundFromSocketMessage,
+                message: PLAYER_NOT_FOUND_FROM_SOCKET_MESSAGE,
             } as ErrorSchema);
 
             expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
@@ -125,7 +126,7 @@ describe('ChatMessageService', () => {
 
             await expect(service.handleMessageSent({ socketId, gameId, message })).rejects.toEqual({
                 type: ErrorType.Internal,
-                message: ChatMessageService.playerNotFoundInGameMessage,
+                message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
             } as ErrorSchema);
 
             expect(socketEmitService.emitReceivedMessage).not.toHaveBeenCalled();
@@ -183,7 +184,9 @@ describe('ChatMessageService', () => {
 
             await service.handleMessageSent({ socketId, gameId, message });
 
-            const emitCall = socketEmitService.emitReceivedMessage.mock.calls[0][1];
+            const emitMock = socketEmitService.emitReceivedMessage.mock;
+            const firstCall = emitMock.calls[0];
+            const emitCall = firstCall[1];
             expect(emitCall.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/); // iso regex time format YYYY-MM-DDTHH:mm:ss.sssZ
         });
     });

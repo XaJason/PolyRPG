@@ -1,4 +1,8 @@
 export enum SocketEvents {
+    // Core socket lifecycle
+    Connect = 'connect',
+    Disconnect = 'disconnect',
+
     // Game Map Room
     JoinGameMapRoom = 'joinGameMapRoom',
     GameMapUpdated = 'gameMapUpdated',

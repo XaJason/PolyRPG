@@ -9,17 +9,20 @@
  * - Error handling in onModuleDestroy
  */
 
-import { GeneralGateway } from './general.gateway';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { Server, Socket } from 'socket.io';
+import { SocketRooms } from '@app/enum/rooms.enum';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { buildRoomName } from '@app/utils/socket-room.utils';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Server, Socket } from 'socket.io';
 
 describe('GeneralGateway', () => {
     let gateway: GeneralGateway;
     let mockServer: jest.Mocked<Server>;
     let mockSocket: jest.Mocked<Socket>;
     let mockEventEmitter: jest.Mocked<EventEmitter2>;
+    const GAME_ID = 'game-123';
+    const gameIdPayload = { gameId: GAME_ID };
 
     beforeEach(() => {
         mockSocket = {
@@ -45,14 +48,14 @@ describe('GeneralGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    describe('buildRoomName', () => {
+    describe('buildRoomName utility', () => {
         it.each([
             ['GameLobbyRoom', 'game-1', 'GameLobbyRoomgame-1'],
             ['GameRoom', 'game-2', 'GameRoomgame-2'],
             ['ChatRoom', 'game-3', 'ChatRoomgame-3'],
             ['', 'id', 'id'],
         ])('should construct room name from base %s and id %s', (base, id, expected) => {
-            const result = GeneralGateway.buildRoomName(base, id);
+            const result = buildRoomName(base, id);
             expect(result).toBe(expected);
         });
     });
@@ -83,7 +86,7 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
-                const data = { gameId: 'game-123' };
+                const data = gameIdPayload;
 
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
@@ -97,7 +100,7 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinGameRoom', () => {
             it('should join socket to GameRoom and emit event', () => {
-                const data = { gameId: 'game-123', playerId: 'player-1' };
+                const data = { ...gameIdPayload, playerId: 'player-1' };
 
                 gateway.handleJoinGameRoom(mockSocket, data);
 
@@ -112,7 +115,7 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinChatRoom', () => {
             it('should join socket to ChatRoom with correct game ID', () => {
-                const data = { gameId: 'game-123' };
+                const data = gameIdPayload;
 
                 gateway.handleJoinChatRoom(mockSocket, data);
 
@@ -150,7 +153,7 @@ describe('GeneralGateway', () => {
 
         describe('handlePlayerKick', () => {
             it('should emit PlayerKick event with requester socket ID', () => {
-                const data = { gameId: 'game-123', kickedPlayerId: 'player-1' };
+                const data = { ...gameIdPayload, kickedPlayerId: 'player-1' };
 
                 gateway.handlePlayerKick(mockSocket, data);
 
@@ -164,7 +167,7 @@ describe('GeneralGateway', () => {
 
         describe('handleSendMessage', () => {
             it('should emit MessageSent event with socket ID included', () => {
-                const data = { message: 'Hello!', gameId: 'game-123' };
+                const data = { message: 'Hello!', ...gameIdPayload };
 
                 gateway.handleSendMessage(mockSocket, data);
 

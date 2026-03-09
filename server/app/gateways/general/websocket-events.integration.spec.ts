@@ -24,24 +24,26 @@
  * - Socket disconnection and module cleanup
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-import { GeneralGateway } from './general.gateway';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
-import { PlayerService } from '@app/services/player/player.service';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { io, Socket as ClientSocket } from 'socket.io-client';
 import {
-    TakenAvatarsPayload,
     AvatarPayload,
-    ReceiveMessagePayload,
     PlayerDisconnectedPayload,
+    ReceiveMessagePayload,
+    TakenAvatarsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
+import { Socket as ClientSocket, io } from 'socket.io-client';
 
 describe('WebSocket Events Integration Tests', () => {
     let app: INestApplication;
@@ -68,6 +70,11 @@ describe('WebSocket Events Integration Tests', () => {
     const CLEANUP_WAIT = 50;
     type CloseableServer = { close?: (callback: (err?: Error) => void) => void };
     const ENABLED_LOG_LEVELS: ('log' | 'error' | 'warn' | 'debug' | 'verbose' | 'fatal')[] = ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'];
+
+    const expectDomainErrorType = (error: unknown, expectedType: ErrorType): void => {
+        const domainError = error as ErrorSchema;
+        expect(domainError.type).toBe(expectedType);
+    };
 
     // Mock data
     const mockGame = {
@@ -201,13 +208,13 @@ describe('WebSocket Events Integration Tests', () => {
             });
 
             const timeout = setTimeout(() => {
-                socket.removeAllListeners('connect');
+                socket.removeAllListeners(SocketEvents.Connect);
                 socket.removeAllListeners('connect_error');
                 socket.disconnect();
                 reject(new Error('Connection timeout'));
             }, CONNECTION_TIMEOUT);
 
-            socket.once('connect', () => {
+            socket.once(SocketEvents.Connect, () => {
                 clearTimeout(timeout);
                 socket.removeAllListeners('connect_error');
                 resolve(socket);
@@ -215,7 +222,7 @@ describe('WebSocket Events Integration Tests', () => {
 
             socket.once('connect_error', (error) => {
                 clearTimeout(timeout);
-                socket.removeAllListeners('connect');
+                socket.removeAllListeners(SocketEvents.Connect);
                 socket.disconnect();
                 reject(error);
             });
@@ -424,7 +431,7 @@ describe('WebSocket Events Integration Tests', () => {
                             done(new Error('Should have thrown error for duplicate avatar'));
                         } catch (error) {
                             expect(error).toBeDefined();
-                            expect(error.type).toBe('conflict');
+                            expectDomainErrorType(error, ErrorType.Conflict);
                             done();
                         }
                     }, MEDIUM_WAIT);
@@ -516,7 +523,7 @@ describe('WebSocket Events Integration Tests', () => {
                 fail('Should have thrown error');
             } catch (error) {
                 expect(error).toBeDefined();
-                expect(error.type).toBe('internal');
+                expectDomainErrorType(error, ErrorType.Internal);
             }
         });
     });
@@ -564,7 +571,7 @@ describe('WebSocket Events Integration Tests', () => {
                         expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeDefined();
 
                         // Listen for actual disconnect event
-                        socket.on('disconnect', () => {
+                        socket.on(SocketEvents.Disconnect, () => {
                             setTimeout(() => {
                                 expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeNull();
                                 done();

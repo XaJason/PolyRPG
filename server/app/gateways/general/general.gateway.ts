@@ -1,17 +1,18 @@
-import { SocketEvents } from '@common/enum/socket-events.enum';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody, OnGatewayDisconnect } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { GetMovesPayloadDto, GetTileInfoPayloadDto } from '@app/model/dto/socket/socket-game-info-request.payload.dto';
 import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
+import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { buildRoomName } from '@app/utils/socket-room.utils';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
     cors: {
@@ -38,10 +39,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         });
     }
 
-    static buildRoomName(base: string, id: string): string {
-        return `${base}${id}`;
-    }
-
     @SubscribeMessage(SocketEvents.JoinGameMapRoom)
     handleJoinAdminRoom(@ConnectedSocket() socket: Socket): void {
         socket.join(SocketRooms.GameMapRoom);
@@ -54,14 +51,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
     handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
-        socket.join(GeneralGateway.buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
+        socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
     handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
-        socket.join(GeneralGateway.buildRoomName(SocketRooms.GameRoom, data.gameId));
+        socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
             gameId: data.gameId,
@@ -72,7 +69,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
     handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
-        socket.join(GeneralGateway.buildRoomName(SocketRooms.ChatRoom, data.gameId));
+        socket.join(buildRoomName(SocketRooms.ChatRoom, data.gameId));
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)

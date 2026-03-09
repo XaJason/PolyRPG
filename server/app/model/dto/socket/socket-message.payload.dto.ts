@@ -1,8 +1,8 @@
-import { IsNotEmpty, IsString, IsUUID, Length } from 'class-validator';
+import { SOCKET_ID_LENGTH } from '@app/constants/app.constants';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Expose, Transform } from 'class-transformer';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { SOCKET_ID_LENGTH } from '@common/constants';
+import { IsNotEmpty, IsString, IsUUID, Length } from 'class-validator';
 
 export class SendMessagePayloadDto implements SendMessagePayload {
     @Expose()

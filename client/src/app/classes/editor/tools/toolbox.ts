@@ -4,6 +4,7 @@ import { ObjectTool } from '@app/classes/editor/tools/object-tool';
 import { TerrainTool } from '@app/classes/editor/tools/terrain-tools/terrain-tool';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { ToolBoxConfig } from '@app/interfaces/editor/tool-box-config.interface';
 import { DEFAULT_TILE_TYPE } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -11,7 +12,6 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
 import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
-import { ToolBoxConfig } from '@app/interfaces/editor/tool-box-config.interface';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
@@ -95,19 +95,18 @@ export class ToolBox {
     }
 
     private isValidObjectPlacement(map: GameMap, point: Coordinate): boolean {
-        if (this.isOverlappingBlockingTerrain(map, point)) return false;
-        if (this.isOverlappingObject(map, point)) return false;
-
-        return true;
+        return !this.isOverlappingBlockingTerrain(map, point) && !this.isOverlappingObject(map, point);
     }
 
     // Objects can only be placed on valid terrain (grass, ice, water) - not on blocking terrain (walls, doors)
     private isOverlappingBlockingTerrain(map: GameMap, point: Coordinate): boolean {
         const activeObjectTool: ObjectTool = this.activeTool as ObjectTool;
+        const tiles = map.tiles;
 
         for (let i = point.x; i < point.x + activeObjectTool.getTileSize(); i++) {
             for (let j = point.y; j < point.y + activeObjectTool.getTileSize(); j++) {
-                if (this.isBlockingTerrain(map.tiles[j][i].terrainType)) return true;
+                const tile = tiles[j][i];
+                if (this.isBlockingTerrain(tile.terrainType)) return true;
             }
         }
 
@@ -116,30 +115,32 @@ export class ToolBox {
 
     // Objects cannot be placed on top of another of itself
     private isOverlappingObject(map: GameMap, point: Coordinate): boolean {
-        return !!map.tiles[point.y][point.x].object;
+        const tile = map.tiles[point.y][point.x];
+        return !!tile.object;
     }
 
     removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
-        if (isShiftDown) return this.removeObject(map, point);
-        else return this.removeTerrain(map, point);
+        return isShiftDown ? this.removeObject(map, point) : this.removeTerrain(map, point);
     }
 
     private removeTerrain(map: GameMap, point: Coordinate): ToolResult {
-        if (map.tiles[point.y][point.x].terrainType === this.defaultTerrain) return ToolResult.Unchanged;
+        const tile = map.tiles[point.y][point.x];
+        if (tile.terrainType === this.defaultTerrain) return ToolResult.Unchanged;
 
-        map.tiles[point.y][point.x].terrainType = this.defaultTerrain;
+        tile.terrainType = this.defaultTerrain;
 
         return ToolResult.Ok;
     }
 
     private removeObject(map: GameMap, point: Coordinate): ToolResult {
-        const object = map.tiles[point.y][point.x].object;
+        const tileAtPoint = map.tiles[point.y][point.x];
+        const object = tileAtPoint.object;
         if (!object) return ToolResult.Unchanged;
 
         // 1x1 object
         const originPoint = object.origin;
         if (!originPoint) {
-            map.tiles[point.y][point.x].object = undefined;
+            tileAtPoint.object = undefined;
             return ToolResult.Ok;
         }
 

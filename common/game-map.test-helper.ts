@@ -1,8 +1,8 @@
-import { GameType } from './enum/game-type.enum';
-import { MapSize } from './enum/map-size.enum';
-import { MapTerrainType } from './enum/map-terrain-type.enum';
-import { GameMap } from './interface/game-map.interface';
-import { Tile } from './interface/tile.interface';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { GameMap, GameMapCreationCall } from '@common/interface/game-map.interface';
+import { Tile } from '@common/interface/tile.interface';
 
 export namespace GameMapTestHelper {
     export const expectedTerrainTilesCount = 4;
@@ -12,7 +12,7 @@ export namespace GameMapTestHelper {
         [mockTile, mockTile],
     ];
 
-    export const mockCreateGameMap = {
+    export const mockCreateGameMap: GameMapCreationCall = {
         name: 'Test Map',
         description: 'A test map description',
         mapSize: MapSize.Size10X10,

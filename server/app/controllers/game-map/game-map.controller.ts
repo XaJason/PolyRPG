@@ -1,3 +1,4 @@
+import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
 import { CreateGameMapDto, CreateGameMapResponseDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
@@ -5,7 +6,10 @@ import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibilit
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewCallDto, GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapFilters } from '@common/interface/game-map.interface';
@@ -21,9 +25,6 @@ import {
     ApiQuery,
     ApiTags,
 } from '@nestjs/swagger';
-import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { ErrorSchema } from '@app/model/schema/error.schema';
 
 @ApiTags('Game Map')
 @Controller('game-map')
@@ -50,12 +51,12 @@ export class GameMapController {
     async getAllGameMaps(
         @Query('gameType') gameType: string,
         @Query('mapSize') mapSize: string,
-        @Query('isVisible') isVisible: boolean,
+        @Query('isVisible') isVisible: boolean | undefined,
     ): Promise<GameMapInfoDto[]> {
         const filters: GameMapFilters = {};
         if (gameType) filters.gameType = gameType;
         if (mapSize) filters.mapSize = mapSize;
-        if (isVisible !== undefined) filters.isVisible = isVisible;
+        if (typeof isVisible === 'boolean') filters.isVisible = isVisible;
 
         return Object.keys(filters).length ? await this.gameMapService.getGameMapsByFilter(filters) : await this.gameMapService.getAllGameMaps();
     }
@@ -93,7 +94,7 @@ export class GameMapController {
     async getGameMap(@Param('id') id: string): Promise<GameMapDto> {
         const gameMap = await this.gameMapService.getGameMap(id);
 
-        if (gameMap === null) return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+        if (gameMap === null) return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_NOT_FOUND_MESSAGE } as ErrorSchema);
 
         return gameMap;
     }
