@@ -18,6 +18,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { DebugState } from '@common/enum/debug-state.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
@@ -190,6 +191,11 @@ export class GameStoreService {
 
         if (typeof avatarIndex === 'number') {
             game.selectedAvatars.delete(avatarIndex);
+        }
+
+        if (game.debugMode && disconnectedPlayer.isHost) {
+            game.debugMode = false;
+            this.socketEmitService.emitDebugInfo(playerInfo.gameId, { hostPlayerId: playerInfo.playerId, debugState: DebugState.Inactive });
         }
 
         this.updateTurnOrder(game);
