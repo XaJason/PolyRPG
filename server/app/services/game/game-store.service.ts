@@ -29,7 +29,7 @@ import { randomUUID } from 'crypto';
 export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
 
-    constructor(
+    public constructor(
         private readonly gameMapService: GameMapService,
         private readonly playerService: PlayerService,
         private readonly eventEmitter: EventEmitter2,
@@ -40,7 +40,7 @@ export class GameStoreService {
         return randomUUID();
     }
 
-    async getFullGame(gameId: string): Promise<FullGame> {
+    public async getFullGame(gameId: string): Promise<FullGame> {
         const game = this.games.get(gameId);
         if (!game) {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
@@ -49,7 +49,7 @@ export class GameStoreService {
         return game;
     }
 
-    updateGameState(gameId: string, game: FullGame): void {
+    public updateGameState(gameId: string, game: FullGame): void {
         this.games.set(gameId, game);
         this.socketEmitService.emitUpdateGame({ game });
         this.socketEmitService.emitAvailableGamesUpdate();
@@ -70,7 +70,7 @@ export class GameStoreService {
         game.turnOrder = turnOrder;
     }
 
-    async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
+    public async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
         const gameId = this.generateGameId();
         const [gameMap, previewImage] = await Promise.all([
             this.gameMapService.getGameMap(gameMapId),
@@ -108,7 +108,7 @@ export class GameStoreService {
         return { gameId, player };
     }
 
-    async deleteGame(gameId: string): Promise<void> {
+    public async deleteGame(gameId: string): Promise<void> {
         const res = this.games.delete(gameId);
 
         if (res) {
@@ -119,7 +119,7 @@ export class GameStoreService {
         return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
     }
 
-    async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
+    public async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
         if (game.isStarted) {
@@ -150,31 +150,31 @@ export class GameStoreService {
         return player;
     }
 
-    async getAllGames(): Promise<GameInfoDto[]> {
+    public async getAllGames(): Promise<GameInfoDto[]> {
         const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
         return toDtos(GameInfoDto, availableGames);
     }
 
-    async getGame(gameId: string): Promise<GameDto> {
+    public async getGame(gameId: string): Promise<GameDto> {
         const game = await this.getFullGame(gameId);
 
         return toDto(GameDto, game);
     }
 
-    async getGameInfo(gameId: string): Promise<GameInfoDto> {
+    public async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = await this.getGame(gameId);
 
         return toDto(GameInfoDto, game);
     }
 
-    async getGamePreviewImage(gameId: string): Promise<string> {
+    public async getGamePreviewImage(gameId: string): Promise<string> {
         const game = await this.getFullGame(gameId);
 
         return game.previewImage;
     }
 
     @OnEvent(DomainEvents.PlayerSocketDisconnected, { async: true })
-    async handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): Promise<void> {
+    public async handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): Promise<void> {
         const playerInfo = this.playerService.getPlayerAndGameFromSocketId(payload.socketId);
         if (!playerInfo) {
             this.playerService.removePlayerSocket(payload.socketId);
@@ -200,7 +200,7 @@ export class GameStoreService {
         this.playerService.removePlayerSocket(payload.socketId);
     }
 
-    async updateGame(game: UpdateGameDto): Promise<void> {
+    public async updateGame(game: UpdateGameDto): Promise<void> {
         game = toDto(UpdateGameDto, game);
         await validateDto(game);
 
@@ -215,7 +215,7 @@ export class GameStoreService {
     }
 
     @OnEvent(DomainEvents.PlayerKick, { async: true })
-    async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
+    public async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
         const game = await this.getFullGame(payload.gameId);
 
         const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);

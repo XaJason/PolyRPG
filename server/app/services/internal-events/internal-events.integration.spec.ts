@@ -117,6 +117,7 @@ describe('Internal Events Flow Integration Tests', () => {
         // Create mock server with socket management
         mockServer = {
             to: jest.fn().mockReturnThis(),
+            except: jest.fn().mockReturnThis(),
             emit: jest.fn().mockReturnThis(),
             sockets: {
                 sockets: mockSocketMap,
@@ -249,6 +250,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
+                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -268,6 +270,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: customGame.id,
+                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -434,6 +437,7 @@ describe('Internal Events Flow Integration Tests', () => {
                         senderName: 'Player One',
                         time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
                     }),
+                    testSocketId,
                 );
             });
         });
@@ -548,6 +552,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
+                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -711,6 +716,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
+                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 

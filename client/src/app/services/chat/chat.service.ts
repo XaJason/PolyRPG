@@ -4,7 +4,7 @@ import { ChatMessage } from '@app/interfaces/chat-message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { ReceiveMessagePayload, SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+import { ReceiveMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject, Subscription } from 'rxjs';
 
 @Injectable({
@@ -16,16 +16,16 @@ export class ChatService implements OnDestroy {
     private readonly subscriptions = new Subscription();
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
 
-    readonly messages = signal<ChatMessage[]>([]);
+    public readonly messages = signal<ChatMessage[]>([]);
 
-    constructor() {
+    public constructor() {
         this.socketService.subscribe(SocketEvents.MessageReceived, this.messageReceived$);
         this.subscriptions.add(
             this.messageReceived$.subscribe((message: ReceiveMessagePayload) => {
                 const chatMessage: ChatMessage = {
                     user: message.senderName,
                     text: message.message,
-                    time: message.time,
+                    time: this.formatTimestamp(message.time),
                     isMe: false,
                 };
                 this.messages.update((msgs) => [...msgs, chatMessage]);
@@ -34,18 +34,23 @@ export class ChatService implements OnDestroy {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinChatRoom, { gameId: this.gameId }));
     }
 
-    sendMessage(payload: SendMessagePayload): void {
-        this.socketService.emit(SocketEvents.SendMessage, payload);
+    public sendMessage(message: string): void {
+        this.socketService.emit(SocketEvents.SendMessage, { gameId: this.gameId, message });
         const myMessage: ChatMessage = {
             user: SELF_MESSAGE_LABEL,
-            text: payload.message,
-            time: new Date().toISOString(),
+            text: message,
+            time: this.formatTimestamp(new Date().toISOString()),
             isMe: true,
         };
         this.messages.update((msgs) => [...msgs, myMessage]);
     }
 
-    ngOnDestroy(): void {
+    private formatTimestamp(isoString: string): string {
+        const date = new Date(isoString);
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    public ngOnDestroy(): void {
         this.subscriptions.unsubscribe();
         this.socketService.unSubscribe(SocketEvents.MessageReceived);
     }

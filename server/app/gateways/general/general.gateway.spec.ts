@@ -10,9 +10,9 @@
  */
 
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { buildRoomName } from '@app/utils/socket-room.utils';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Server, Socket } from 'socket.io';
 
@@ -86,7 +86,8 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
-                const data = gameIdPayload;
+                const PLAYER_ID = 'player-123';
+                const data = { ...gameIdPayload, playerId: PLAYER_ID };
 
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
@@ -94,6 +95,7 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
+                    playerId: data.playerId,
                 });
             });
         });

@@ -2,12 +2,12 @@ import { registerDecorator, ValidationOptions, ValidatorConstraint, ValidatorCon
 
 @ValidatorConstraint({ name: 'IsBase64Image', async: false })
 export class Base64ImageValidator implements ValidatorConstraintInterface {
-    validate(text: string) {
+    public validate(text: string) {
         const regex = /^data:image\/(png|jpeg|jpg);base64,[A-Za-z0-9+/=]+$/;
         return regex.test(text);
     }
 
-    defaultMessage() {
+    public defaultMessage() {
         return `La valeur n'est pas une chaine d'image encodee en base64 valide.`;
     }
 }

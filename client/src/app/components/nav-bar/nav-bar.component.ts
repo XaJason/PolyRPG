@@ -10,10 +10,10 @@ import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
     imports: [HomeButtonComponent, MatIconModule],
 })
 export class NavBarComponent {
-    readonly title = input<string>('');
-    readonly buttons = input<NavBarButton[]>([]);
-    readonly homeButtonOverride = input<NavBarButton>();
-    readonly scrollable = input<boolean>(false);
+    public readonly title = input<string>('');
+    public readonly buttons = input<NavBarButton[]>([]);
+    public readonly homeButtonOverride = input<NavBarButton>();
+    public readonly scrollable = input<boolean>(false);
 
     protected onButtonClick(button: NavBarButton): void {
         button.action();

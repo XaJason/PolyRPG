@@ -1,5 +1,16 @@
+# AI Usage Declaration
+# Generated output — Prettier does not read .gitignore automatically
+dist/
+out/
+build/
+coverage/
+.angular/
+
+# Lock files — never reformat these
+package-lock.json
+
+# Binary and media files
 *.ico
-.gitkeep
 *.svg
 *.otf
 *.ttf
@@ -11,7 +22,6 @@
 *.woff
 *.woff2
 *.eot
-.DS_Store
 
-# Client assets (prettier runs from client/ with ignore-path from repo root)
+# Client assets (prettier runs from client/ with --ignore-path from repo root)
 client/src/assets/**

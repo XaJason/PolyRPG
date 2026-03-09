@@ -16,7 +16,7 @@ export class CreateGameMapDto implements GameMapCreationCall {
         message: `Le nom de la carte de jeu doit contenir entre 1 et ${MAX_GAME_MAP_NAME_LENGTH} caractères.`,
     })
     @Expose()
-    name: string;
+    public name: string;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'La description de la carte de jeu ne doit pas être vide.' })
@@ -26,19 +26,19 @@ export class CreateGameMapDto implements GameMapCreationCall {
         message: `La description de la carte de jeu doit contenir entre 1 et ${MAX_GAME_MAP_DESCRIPTION_LENGTH} caractères.`,
     })
     @Expose()
-    description: string;
+    public description: string;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'La taille de la carte ne doit pas être vide.' })
     @IsEnum(MapSize, { message: `La taille de la carte doit être une valeur de ${Object.values(MapSize).join(', ')}.` })
     @Expose()
-    mapSize: MapSize;
+    public mapSize: MapSize;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'Le type de jeu ne doit pas être vide.' })
     @IsEnum(GameType, { message: `Le type de jeu doit être une valeur de ${Object.values(GameType).join(', ')}.` })
     @Expose()
-    gameType: GameType;
+    public gameType: GameType;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'Les tuiles ne doivent pas être vides.' })
@@ -46,10 +46,10 @@ export class CreateGameMapDto implements GameMapCreationCall {
     @ValidateNested({ each: true })
     @Type(() => TileDto)
     @Expose()
-    tiles: TileDto[][];
+    public tiles: TileDto[][];
 }
 
 export class CreateGameMapResponseDto implements GameMapCreationResponse {
     @ApiProperty()
-    id: string;
+    public id: string;
 }

@@ -6,24 +6,29 @@ export class JoinGameLobbyPayloadDto implements JoinGameLobbyPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
+
+    @Expose()
+    @IsUUID()
+    @IsNotEmpty()
+    public playerId: string;
 }
 
 export class JoinGamePayloadDto implements JoinGamePayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
 
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    playerId: string;
+    public playerId: string;
 }
 
 export class JoinChatRoomPayloadDto implements JoinChatRoomPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
 }

@@ -21,16 +21,16 @@ import { fromEvent } from 'rxjs';
     styleUrl: './editor-tile-area.component.scss',
 })
 export class EditorTileAreaComponent implements AfterViewInit {
-    readonly hoverInfoDestination = input<WritableSignal<string> | undefined>();
-    tilePlacementResult = output<ToolResult>();
-    texturesLoadError = output<void>();
+    public readonly hoverInfoDestination = input<WritableSignal<string> | undefined>();
+    public tilePlacementResult = output<ToolResult>();
+    public texturesLoadError = output<void>();
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
     private document = inject(DOCUMENT);
     private editorService = inject(EditorService);
 
-    readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
+    public readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
     private context: CanvasRenderingContext2D | null = null;
 
     private gridSize: number = 0;
@@ -52,7 +52,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         return 'alternateType' in tile && 'alternateTextureUrl' in tile;
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         this.context = this.canvas().nativeElement.getContext('2d');
 
         this.gridSize = this.editorService.getMapConfig().size;
@@ -202,7 +202,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         });
     }
 
-    onMouseEnter(event: MouseEvent): void {
+    public onMouseEnter(event: MouseEvent): void {
         if (event.buttons === 0 || !this.dragStartedInCanvas) return;
 
         const point = this.getMapCoordinate(event);
@@ -212,7 +212,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         this.previousHoveredOverTile = null;
     }
 
-    onMouseLeave(event: MouseEvent): void {
+    public onMouseLeave(event: MouseEvent): void {
         this.hoverInfoDestination()?.set('');
         this.previousHoveredOverTile = null;
         if (event.buttons === 0 || !this.previousTile || !this.dragStartedInCanvas) {
@@ -349,7 +349,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         return this.editorService.isAnyToolActive();
     }
 
-    createMapPreviewImage(): string {
+    public createMapPreviewImage(): string {
         const scaledCanvas = this.document.createElement('canvas');
         scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
         scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;

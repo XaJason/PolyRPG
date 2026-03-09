@@ -1,6 +1,12 @@
+/**AI Usage Declaration*/
 {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true,
+    "prettier.configPath": ".prettierrc.yaml",
+    "prettier.singleQuote": true,
+    "prettier.semi": true,
+    "prettier.tabWidth": 4,
+    "js/ts.preferences.quoteStyle": "single",
     "[typescript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
@@ -8,14 +14,13 @@
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
     "[json]": {
-        "editor.defaultFormatter": "vscode.json-language-features"
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
     "editor.codeActionsOnSave": {
         "source.organizeImports": "explicit",
         "source.fixAll.eslint": "explicit"
     },
     "html.format.indentInnerHtml": true,
-    "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
     "conventionalCommits.scopes": [
         "pre-commit",
         "backend",
@@ -31,6 +36,8 @@
         "common",
         "client",
         "join-game",
-        "model"
-    ],
+        "model",
+        "player-service",
+        "linter"
+    ]
 }

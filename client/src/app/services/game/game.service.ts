@@ -34,12 +34,12 @@ export class GameService implements OnDestroy {
     private readonly apiUrl = `${environment.serverUrl}/game`;
     private readonly subscriptions = new Subscription();
 
-    readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
-    readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
-    readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
-    readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
+    public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
+    public readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
+    public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
+    public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
-    constructor() {
+    public constructor() {
         if (this.gameId) {
             this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         }
@@ -53,7 +53,7 @@ export class GameService implements OnDestroy {
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
     }
 
-    kickPlayer(payload: PlayerKickPayload): void {
+    public kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
     }
 
@@ -97,11 +97,11 @@ export class GameService implements OnDestroy {
         this.socketService.unSubscribe(SocketEvents.GameStateChanged);
     }
 
-    getGameById(gameId: string): Observable<GameInfo> {
+    public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
     }
 
-    createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
+    public createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
         const body: CreateGameRequest = {
             playerInfo,
             gameMapId,
@@ -109,11 +109,11 @@ export class GameService implements OnDestroy {
         return this.http.post<CreateGameResponse>(this.apiUrl, body);
     }
 
-    deleteGame(gameId: string): Observable<void> {
+    public deleteGame(gameId: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}`);
     }
 
-    addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
+    public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         return this.http.post<Player>(`${this.apiUrl}/${gameId}/player`, playerInfo);
     }
 }

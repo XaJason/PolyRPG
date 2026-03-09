@@ -44,7 +44,7 @@ export class AdminPageComponent implements OnInit {
 
     protected showCreateModal = false;
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.loadGames();
 
         this.gameMapService.gameMapUpdated$

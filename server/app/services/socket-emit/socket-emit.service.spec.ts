@@ -9,10 +9,10 @@
  * - Multiple avatar indexes
  */
 
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
@@ -24,8 +24,11 @@ describe('SocketEmitService', () => {
     const DEFAULT_GAME_ID = 'game-1';
     const DEFAULT_SOCKET_ID = 'socket-1';
 
-    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown): void => {
+    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown, exceptSocketId?: string): void => {
         expect(mockServer.to).toHaveBeenCalledWith(room);
+        if (exceptSocketId) {
+            expect(mockServer.except).toHaveBeenCalledWith(exceptSocketId);
+        }
         if (typeof payload === 'undefined') {
             expect(mockServer.emit).toHaveBeenCalledWith(event);
             return;
@@ -42,6 +45,7 @@ describe('SocketEmitService', () => {
 
         mockServer = {
             to: jest.fn().mockReturnThis(),
+            except: jest.fn().mockReturnThis(),
             emit: jest.fn(),
             sockets: {
                 sockets: new Map([['valid-socket-id', mockSocket]]),
@@ -181,12 +185,22 @@ describe('SocketEmitService', () => {
     });
 
     describe('emitReceivedMessage', () => {
-        it('should emit MessageReceived to chat room', () => {
+        it('should emit MessageReceived to chat room excluding sender', () => {
+            const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
+            const senderSocketId = '123';
+
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload, senderSocketId);
+
+            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload, senderSocketId);
+        });
+
+        it('should not emit when senderSocketId is undefined (unregistered player guard)', () => {
             const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
 
             service.emitReceivedMessage(DEFAULT_GAME_ID, payload);
 
-            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload);
+            expect(mockServer.to).not.toHaveBeenCalled();
+            expect(mockServer.emit).not.toHaveBeenCalled();
         });
     });
 });

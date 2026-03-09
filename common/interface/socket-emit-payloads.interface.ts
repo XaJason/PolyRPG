@@ -8,6 +8,7 @@ import { DebugState } from "@common/enum/debug-state.enum";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
+    playerId: string;
 }
 
 export interface JoinGamePayload {
