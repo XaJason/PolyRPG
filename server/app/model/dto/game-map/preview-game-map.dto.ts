@@ -14,7 +14,7 @@ export class GameMapPreviewCallDto implements GameMapPreviewCall {
         message: `L'image de prévisualisation ne doit pas dépasser ${MAX_PREVIEW_IMAGE_SIZE_BYTES} octets.`,
     })
     @Expose()
-    previewImage: string;
+    public previewImage: string;
 }
 
 export class GameMapPreviewResponseDto extends GameMapPreviewCallDto implements GameMapPreviewResponse {
@@ -22,5 +22,5 @@ export class GameMapPreviewResponseDto extends GameMapPreviewCallDto implements 
     @IsNotEmpty({ message: "L'identifiant de la carte de jeu ne doit pas être vide." })
     @IsMongoId({ message: "L'identifiant de la carte de jeu doit être un identifiant valide." })
     @Expose()
-    id: string;
+    public id: string;
 }

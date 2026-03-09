@@ -11,7 +11,7 @@ export class CreateGameDto implements CreateGameRequest {
     })
     @IsNotEmpty({ message: "L'hote de la partie doit être spécifié" })
     @Type(() => PlayerInfoDto)
-    playerInfo: PlayerInfoDto;
+    public playerInfo: PlayerInfoDto;
 
     @ApiProperty({
         description: 'ID of the game map to be used for the new game',
@@ -19,5 +19,5 @@ export class CreateGameDto implements CreateGameRequest {
     })
     @IsNotEmpty({ message: "L'ID de la carte de jeu doit être spécifié" })
     @IsMongoId({ message: "L'ID de la carte de jeu doit être un ID valide" })
-    gameMapId: string;
+    public gameMapId: string;
 }

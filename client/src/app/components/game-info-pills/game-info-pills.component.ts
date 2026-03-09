@@ -12,8 +12,8 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './game-info-pills.component.scss',
 })
 export class GameInfoPillsComponent {
-    readonly game = input.required<GameMapInfo>();
-    readonly gameInfo = input<GameInfo | null>(null);
+    public readonly game = input.required<GameMapInfo>();
+    public readonly gameInfo = input<GameInfo | null>(null);
 
     protected gameType = GameType;
 

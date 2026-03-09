@@ -90,7 +90,7 @@ export class PlayerCreationPageComponent implements OnInit {
         defense: 'Défense: Résistance aux attaques.',
     };
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';

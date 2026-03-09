@@ -9,21 +9,21 @@ export class UpdateGameMapDto extends PartialType(OmitType(GameMapDto, ['mapSize
     @IsNotEmpty({ message: "L'identifiant de la carte de jeu ne doit pas être vide." })
     @IsMongoId({ message: "L'identifiant de la carte de jeu doit être un identifiant valide." })
     @Expose()
-    id: string;
+    public id: string;
 
     @IsEmpty({ message: 'mapSize ne peut pas être modifié' })
     @Exclude()
-    mapSize?: unknown;
+    public mapSize?: unknown;
 
     @IsEmpty({ message: 'gameType ne peut pas être modifié' })
     @Exclude()
-    gameType?: unknown;
+    public gameType?: unknown;
 
     @IsEmpty({ message: 'isVisible ne peut pas être modifié' })
     @Exclude()
-    isVisible?: unknown;
+    public isVisible?: unknown;
 
     @IsEmpty({ message: 'lastModified ne peut pas être modifié' })
     @Exclude()
-    lastModified?: unknown;
+    public lastModified?: unknown;
 }

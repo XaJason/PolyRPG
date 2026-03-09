@@ -1,3 +1,4 @@
+/**AI Usage Declaration: Improve linting rules and limits */
 export default (tsParser, tsPlugin) => [
     {
         files: ['**/*.js', '**/*.ts'],
@@ -28,11 +29,11 @@ export default (tsParser, tsPlugin) => [
             'no-duplicate-imports': 'error',
             'no-multiple-empty-lines': 'error',
             'brace-style': ['error', '1tbs'],
-            'complexity': ['error', 15],
+            'complexity': ['error', 10],
             'comma-dangle': ['error', 'always-multiline'],
             'max-len': ['error', { code: 150, ignoreComments: true, ignoreTrailingComments: true }],
             'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }],
-            'max-params': ['error', 5],
+            'max-params': ['error', 4],
             'max-classes-per-file': ['error', 3],
             'no-bitwise': 'error',
             'no-caller': 'error',
@@ -55,6 +56,10 @@ export default (tsParser, tsPlugin) => [
             'radix': 'error',
             'use-isnan': 'error',
             'guard-for-in': 'error',
+            'no-negated-condition': 'error',
+            'no-nested-ternary': 'error',
+            'no-unneeded-ternary': 'error',
+            'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
         },
     },
     {
@@ -83,7 +88,7 @@ export default (tsParser, tsPlugin) => [
                 },
             ],
             '@typescript-eslint/array-type': ['error', { default: 'array' }],
-            '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'no-public' }],
+            '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
             '@typescript-eslint/no-explicit-any': ['error', { fixToUnknown: true }],
             '@typescript-eslint/no-inferrable-types': [
                 'error',
@@ -100,29 +105,62 @@ export default (tsParser, tsPlugin) => [
             "@typescript-eslint/no-empty-object-type": "error",
             "@typescript-eslint/no-unsafe-function-type": "error",
             "@typescript-eslint/no-wrapper-object-types": "error",
-            "@typescript-eslint/naming-convention": [
-                "error",
+            '@typescript-eslint/naming-convention': [
+                'error',
+
                 {
-                    "format": ["camelCase"],
-                    "leadingUnderscore": "allow",
-                    "selector": "default",
-                    "trailingUnderscore": "allow",
-                    "filter": { "regex": "^(_id|__v)$", "match": false }
+                    selector: 'default',
+                    format: ['camelCase'],
+                    leadingUnderscore: 'allow',
+                    trailingUnderscore: 'allow',
+                    filter: { regex: '^(_id|__v)$', match: false },
                 },
+
                 {
-                    "format": ["camelCase", "UPPER_CASE"],
-                    "selector": "variable",
-                    "trailingUnderscore": "allow",
+                    selector: 'import',
+                    format: ['camelCase', 'PascalCase'],
                 },
+
                 {
-                    "format": ["PascalCase"],
-                    "selector": "typeLike"
+                    selector: 'variable',
+                    format: ['camelCase', 'UPPER_CASE'],
+                    leadingUnderscore: 'allow',
+                    trailingUnderscore: 'allow',
                 },
+
                 {
-                    "format": ["PascalCase"],
-                    "selector": "enumMember"
-                }
-            ]
+                    selector: 'variable',
+                    modifiers: ['destructured'],
+                    format: null,
+                },
+
+                {
+                    selector: 'typeLike',
+                    format: ['PascalCase'],
+                },
+
+                {
+                    selector: 'enumMember',
+                    format: ['PascalCase'],
+                },
+
+                {
+                    selector: 'memberLike',
+                    format: ['camelCase'],
+                    leadingUnderscore: 'allow',
+                },
+
+                {
+                    selector: 'typeParameter',
+                    format: ['PascalCase'],
+                    custom: {
+                        // Allow single generic `T`; otherwise require descriptive names like `TInput`, `TResult`, etc.
+                        regex: '^T$|^T[A-Z][a-zA-Z0-9]*$',
+                        match: true,
+                    },
+                },
+            ],
+            "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
         },
     },
     {
@@ -130,6 +168,7 @@ export default (tsParser, tsPlugin) => [
         rules: {
             '@typescript-eslint/dot-notation': 'off',
             '@typescript-eslint/no-magic-numbers': 'off',
+            'max-lines-per-function': 'off'
         },
     },
 ];

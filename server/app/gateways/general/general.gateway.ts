@@ -25,9 +25,9 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     private readonly socketToPlayerMap = new Map<string, string>();
 
-    constructor(private readonly eventEmitter: EventEmitter2) {}
+    public constructor(private readonly eventEmitter: EventEmitter2) {}
 
-    async onModuleDestroy(): Promise<void> {
+    public async onModuleDestroy(): Promise<void> {
         if (!this.server) return;
 
         return new Promise((resolve, reject) => {
@@ -39,17 +39,17 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameMapRoom)
-    handleJoinAdminRoom(@ConnectedSocket() socket: Socket): void {
+    public handleJoinAdminRoom(@ConnectedSocket() socket: Socket): void {
         socket.join(SocketRooms.GameMapRoom);
     }
 
     @SubscribeMessage(SocketEvents.JoinAvailableGamesRoom)
-    handleJoinAvailableGamesRoom(@ConnectedSocket() socket: Socket): void {
+    public handleJoinAvailableGamesRoom(@ConnectedSocket() socket: Socket): void {
         socket.join(SocketRooms.AvailableGamesRoom);
     }
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
-    handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
+    public handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
         this.socketToPlayerMap.set(socket.id, data.playerId);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
@@ -57,7 +57,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
-    handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
+    public handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
         socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
@@ -68,22 +68,22 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
-    handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
+    public handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
         socket.join(buildRoomName(SocketRooms.ChatRoom, data.gameId));
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)
-    handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
+    public handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         this.eventEmitter.emit(DomainEvents.AvatarTaken, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
     @SubscribeMessage(SocketEvents.AvatarReleased)
-    handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
+    public handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
     @SubscribeMessage(SocketEvents.PlayerKick)
-    handlePlayerKick(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerKickPayloadDto): void {
+    public handlePlayerKick(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerKickPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.PlayerKick, {
             gameId: data.gameId,
             kickedPlayerId: data.kickedPlayerId,
@@ -92,7 +92,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)
-    handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
+    public handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
         const playerId = this.socketToPlayerMap.get(socket.id);
 
         const messageData: MessageSentPayload = {
@@ -103,11 +103,11 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         this.eventEmitter.emit(DomainEvents.MessageSent, messageData);
     }
 
-    getServer(): Server {
+    public getServer(): Server {
         return this.server;
     }
 
-    handleDisconnect(@ConnectedSocket() socket: Socket): void {
+    public handleDisconnect(@ConnectedSocket() socket: Socket): void {
         const playerId = this.socketToPlayerMap.get(socket.id);
         this.socketToPlayerMap.delete(socket.id);
         this.eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, {

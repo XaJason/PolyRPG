@@ -37,13 +37,13 @@ export class PlayerService {
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
     private playerIdToSocketId: Map<string, string> = new Map();
 
-    constructor(private readonly socketEmitService: SocketEmitService) {}
+    public constructor(private readonly socketEmitService: SocketEmitService) {}
 
     private generatePlayerId(): string {
         return randomUUID();
     }
 
-    async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
+    public async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
         newPlayerInfo = toDto(NewPlayerInfoDto, newPlayerInfo);
         await validateDto(newPlayerInfo);
 
@@ -57,7 +57,7 @@ export class PlayerService {
         };
     }
 
-    getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
+    public getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
         return {
             remainingHealth: playerStats.health,
             remainingMoves: playerStats.speed,
@@ -66,18 +66,31 @@ export class PlayerService {
         };
     }
 
-    async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
+    public async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
         player = toDto(PlayerDto, player);
         await validateDto(player);
 
         if (list.length === 0) return null;
 
+        const validationResult = this.collectInsertionValidationMessages(player, list);
+        if (!Array.isArray(validationResult)) {
+            return validationResult;
+        }
+
+        const messages = validationResult;
+        return messages.length > 0 ? createPlayerValidationError(messages) : null;
+    }
+
+    private collectInsertionValidationMessages(player: PlayerDto, list: PlayerDto[]): ErrorSchema | string[] {
         const messages: string[] = [];
+
         let hasNameCollision = false;
         let hasAvatarCollision = false;
 
         for (const p of list) {
-            if (p.id === player.id) return createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
+            if (p.id === player.id) {
+                return createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
+            }
 
             if (!hasNameCollision && p.name === player.name) {
                 messages.push(PLAYER_NAME_TAKEN_MESSAGE);
@@ -92,16 +105,16 @@ export class PlayerService {
             if (hasNameCollision && hasAvatarCollision) break;
         }
 
-        return messages.length > 0 ? createPlayerValidationError(messages) : null;
+        return messages;
     }
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
-    handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
+    public handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
         this.registerPlayerSocket(payload);
     }
 
     @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
-    handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
+    public handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
         this.registerPlayerSocket(payload);
     }
 
@@ -111,11 +124,11 @@ export class PlayerService {
     }
 
     @OnEvent(DomainEvents.PlayerSocketDisconnected)
-    handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
+    public handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
         this.removePlayerSocket(payload.socketId);
     }
 
-    removePlayerSocket(socketId: string): void {
+    public removePlayerSocket(socketId: string): void {
         const playerInfo = this.playerSocketIds.get(socketId);
         if (!playerInfo) return;
 
@@ -124,11 +137,11 @@ export class PlayerService {
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
     }
 
-    getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
+    public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
         return this.playerSocketIds.get(socketId) || null;
     }
 
-    getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
+    public getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
         const socketId = this.playerIdToSocketId.get(playerId);
         if (!socketId) return null;
 
@@ -138,7 +151,7 @@ export class PlayerService {
         return socketId;
     }
 
-    async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
+    public async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
         const requesterId = this.getPlayerAndGameFromSocketId(requesterSocketId);
         const requester = requesterId ? players.find((player) => player.id === requesterId.playerId) : null;
 

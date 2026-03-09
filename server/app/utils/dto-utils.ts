@@ -7,11 +7,11 @@ export function escapeRegExp(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function toDto<T, V>(dtoClass: new () => T, value: V): T {
+export function toDto<TDto, TInput>(dtoClass: new () => TDto, value: TInput): TDto {
     return plainToInstance(dtoClass, value, { excludeExtraneousValues: true });
 }
 
-export function toDtos<T, V>(dtoClass: new () => T, values: V[]): T[] {
+export function toDtos<TDto, TInput>(dtoClass: new () => TDto, values: TInput[]): TDto[] {
     return plainToInstance(dtoClass, values, { excludeExtraneousValues: true });
 }
 

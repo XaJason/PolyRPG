@@ -11,15 +11,15 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './new-game-card.component.scss',
 })
 export class NewGameCardComponent {
-    readonly game = input.required<GameMapInfo>();
-    readonly gameInfo = input<GameInfo | null>(null);
-    readonly imageUrl = input<string>('');
-    readonly isHovered = input(false);
-    readonly clickable = input(true);
+    public readonly game = input.required<GameMapInfo>();
+    public readonly gameInfo = input<GameInfo | null>(null);
+    public readonly imageUrl = input<string>('');
+    public readonly isHovered = input(false);
+    public readonly clickable = input(true);
 
-    readonly hover = output<string>();
-    readonly leave = output<void>();
-    readonly select = output<string>();
+    public readonly hover = output<string>();
+    public readonly leave = output<void>();
+    public readonly select = output<string>();
 
     protected readonly isJoinGame = computed(() => this.gameInfo() !== null);
     protected readonly overlayIcon = computed(() => (this.isJoinGame() ? 'play_arrow' : 'add_circle'));

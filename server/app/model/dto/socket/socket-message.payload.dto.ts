@@ -8,14 +8,14 @@ export class SendMessagePayloadDto implements SendMessagePayload {
     @Expose()
     @IsString()
     @IsNotEmpty()
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    message: string;
+    @Transform(({ value }) => value.trim())
+    public message: string;
 
     @Expose()
     @IsString()
     @IsNotEmpty()
     @IsUUID()
-    gameId: string;
+    public gameId: string;
 }
 
 export class MessageSentPayloadDto extends SendMessagePayloadDto implements MessageSentPayload {
@@ -23,5 +23,5 @@ export class MessageSentPayloadDto extends SendMessagePayloadDto implements Mess
     @IsString()
     @Length(SOCKET_ID_LENGTH, SOCKET_ID_LENGTH)
     @IsNotEmpty()
-    socketId: string;
+    public socketId: string;
 }

@@ -24,54 +24,54 @@ export class GameMapService {
 
     private readonly apiUrl = `${environment.serverUrl}/game-map`;
 
-    readonly gameMapUpdated$ = new Subject<void>();
+    public readonly gameMapUpdated$ = new Subject<void>();
 
-    constructor() {
+    public constructor() {
         this.socketService.joinOnConnect(SocketEvents.JoinGameMapRoom);
         this.socketService.subscribe(SocketEvents.GameMapUpdated, this.gameMapUpdated$);
     }
 
-    getAllGameMaps(): Observable<GameMapInfo[]> {
+    public getAllGameMaps(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
     }
 
-    getGameMapPreview(id: string): Observable<GameMapPreviewResponse> {
+    public getGameMapPreview(id: string): Observable<GameMapPreviewResponse> {
         return this.http.get<GameMapPreviewResponse>(`${this.apiUrl}/${id}/preview`);
     }
 
-    updateGameMapPreview(id: string, previewImage: string): Observable<Message> {
+    public updateGameMapPreview(id: string, previewImage: string): Observable<Message> {
         return this.http.put<Message>(`${this.apiUrl}/${id}/preview`, { previewImage });
     }
 
-    getTemplateGameMap(gameType: string, mapSize: string): Observable<GameMap> {
+    public getTemplateGameMap(gameType: string, mapSize: string): Observable<GameMap> {
         return this.http.get<GameMap>(`${this.apiUrl}/template`, {
             params: { gameType, mapSize },
         });
     }
 
-    getGameMap(id: string): Observable<GameMap> {
+    public getGameMap(id: string): Observable<GameMap> {
         return this.http.get<GameMap>(`${this.apiUrl}/${id}`);
     }
 
-    createGameMap(creationCall: GameMapCreationCall): Observable<GameMapCreationResponse> {
+    public createGameMap(creationCall: GameMapCreationCall): Observable<GameMapCreationResponse> {
         return this.http.post<GameMapCreationResponse>(this.apiUrl, creationCall);
     }
 
-    updateGameMap(id: string, updateCall: GameMapUpdateCall): Observable<Message> {
+    public updateGameMap(id: string, updateCall: GameMapUpdateCall): Observable<Message> {
         return this.http.put<Message>(`${this.apiUrl}/${id}`, updateCall);
     }
 
-    deleteGameMap(id: string): Observable<void> {
+    public deleteGameMap(id: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 
-    updateVisibility(id: string, isVisible: boolean): Observable<void> {
+    public updateVisibility(id: string, isVisible: boolean): Observable<void> {
         return this.http.patch<void>(`${this.apiUrl}/${id}/visibility`, {
             isVisible,
         });
     }
 
-    fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
+    public fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
         const selectedIds = new Set(selectedGames.map((game) => game.id));
 
         Array.from(gamePreviews.keys())

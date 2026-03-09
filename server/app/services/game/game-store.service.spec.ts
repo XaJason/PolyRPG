@@ -170,7 +170,6 @@ describe('GameStoreService', () => {
             }
 
             // We expect to have at least 4 unique turn orders knowing that there are 3! permutations (6)
-
             expect(turnOrders.size).toBeGreaterThanOrEqual(4);
         });
 

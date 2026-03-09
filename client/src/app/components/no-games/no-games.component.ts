@@ -6,5 +6,5 @@ import { Component, input } from '@angular/core';
     styleUrl: './no-games.component.scss',
 })
 export class NoGamesComponent {
-    readonly message = input<string>('Aucune partie disponible pour le moment');
+    public readonly message = input<string>('Aucune partie disponible pour le moment');
 }
