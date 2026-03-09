@@ -1,10 +1,10 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { SocketRooms } from '@app/enum/rooms.enum';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
+import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -22,6 +22,8 @@ import { Server, Socket } from 'socket.io';
 @Injectable()
 export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
+
+    private readonly socketToPlayerMap = new Map<string, string>();
 
     constructor(private readonly eventEmitter: EventEmitter2) {}
 
@@ -48,9 +50,10 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
     handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
+        this.socketToPlayerMap.set(socket.id, data.playerId);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
-        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
+        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id, playerId: data.playerId });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
@@ -90,9 +93,12 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.SendMessage)
     handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
+        const playerId = this.socketToPlayerMap.get(socket.id);
+
         const messageData: MessageSentPayload = {
             ...data,
             socketId: socket.id,
+            playerId,
         };
         this.eventEmitter.emit(DomainEvents.MessageSent, messageData);
     }
@@ -102,8 +108,11 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     handleDisconnect(@ConnectedSocket() socket: Socket): void {
+        const playerId = this.socketToPlayerMap.get(socket.id);
+        this.socketToPlayerMap.delete(socket.id);
         this.eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, {
             socketId: socket.id,
+            playerId,
         });
     }
 }

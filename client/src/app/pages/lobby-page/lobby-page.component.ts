@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
@@ -21,8 +21,4 @@ import { GAME_ID } from '@app/tokens';
         ChatService,
     ],
 })
-export class LobbyPageComponent {
-    private readonly route = inject(ActivatedRoute);
-    private readonly queryParams = this.route.snapshot.queryParamMap;
-    protected roomId: string = `${this.queryParams.get('gameId') ?? DEFAULT_LOBBY_ID}-chat`;
-}
+export class LobbyPageComponent {}

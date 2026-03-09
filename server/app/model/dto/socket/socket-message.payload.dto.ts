@@ -8,12 +8,13 @@ export class SendMessagePayloadDto implements SendMessagePayload {
     @Expose()
     @IsString()
     @IsNotEmpty()
-    @Transform(({ value }) => value.trim())
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     message: string;
 
     @Expose()
-    @IsUUID()
+    @IsString()
     @IsNotEmpty()
+    @IsUUID()
     gameId: string;
 }
 

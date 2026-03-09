@@ -96,11 +96,15 @@ describe('ChatMessageService', () => {
 
             expect(playerService.getPlayerAndGameFromSocketId).toHaveBeenCalledWith(socketId);
             expect(gameStoreService.getFullGame).toHaveBeenCalledWith(gameId);
-            expect(socketEmitService.emitReceivedMessage).toHaveBeenCalledWith(gameId, {
-                message,
-                senderName: mockGame.players[0].name,
-                time: expect.any(String),
-            });
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenCalledWith(
+                gameId,
+                {
+                    message,
+                    senderName: mockGame.players[0].name,
+                    time: expect.any(String),
+                },
+                socketId,
+            );
         });
 
         it('should reject when player not found from socket ID', async () => {
@@ -155,24 +159,36 @@ describe('ChatMessageService', () => {
             playerService.getPlayerAndGameFromSocketId.mockReturnValueOnce({ playerId: player0Id, gameId });
             gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
 
-            await service.handleMessageSent({ socketId: 'ojIckSD2jqNzOqIrAGz2', gameId, message: 'First message' });
+            const socketId1 = 'ojIckSD2jqNzOqIrAGz2';
+            await service.handleMessageSent({ socketId: socketId1, gameId, message: 'First message' });
 
             playerService.getPlayerAndGameFromSocketId.mockReturnValueOnce({ playerId: player1Id, gameId });
             gameStoreService.getFullGame.mockResolvedValue({ ...mockGame, id: gameId });
 
-            await service.handleMessageSent({ socketId: 'ojIckSD2jqszOqIrAGz2', gameId, message: 'Second message' });
+            const socketId2 = 'ojIckSD2jqszOqIrAGz2';
+            await service.handleMessageSent({ socketId: socketId2, gameId, message: 'Second message' });
 
             expect(socketEmitService.emitReceivedMessage).toHaveBeenCalledTimes(2);
-            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(1, gameId, {
-                message: 'First message',
-                senderName: mockGame.players[0].name,
-                time: expect.any(String),
-            });
-            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(2, gameId, {
-                message: 'Second message',
-                senderName: mockGame.players[1].name,
-                time: expect.any(String),
-            });
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(
+                1,
+                gameId,
+                {
+                    message: 'First message',
+                    senderName: mockGame.players[0].name,
+                    time: expect.any(String),
+                },
+                socketId1,
+            );
+            expect(socketEmitService.emitReceivedMessage).toHaveBeenNthCalledWith(
+                2,
+                gameId,
+                {
+                    message: 'Second message',
+                    senderName: mockGame.players[1].name,
+                    time: expect.any(String),
+                },
+                socketId2,
+            );
         });
 
         it('should generate timestamp in ISO format', async () => {
