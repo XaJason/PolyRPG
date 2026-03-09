@@ -26,17 +26,25 @@ export enum SocketEvents {
     SendMessage = 'sendMessage',
     MessageReceived = 'messageReceived',
 
-    // Game Events
+    // Game Client Events
     StartGame = 'startGame',
-    GetMoves = 'getMoves',
-    MovesReceived = 'movesReceived',
-    GetTileInfo = 'getTileInfo',
-    TileInfoReceived = 'tileInfoReceived',
     PlayerMove = 'playerMove',
     PlayerAttack = 'playerAttack',
     EndTurn = 'endTurn',
-    TurnStarting = 'turnStarting',
-    TurnActive = 'turnActive',
-    TurnEnded = 'turnEnded',
-    Idle = 'idle',
+    GiveUp = 'giveUp',
+    GetMoves = 'getMoves',
+    GetTileInfo = 'getTileInfo',
+    ToggleDebug = 'toggleDebug',
+
+    // Game Server Events
+    GameStarted = 'gameStarted',
+    PlayerMoved = 'playerMoved',
+    PlayerAttacked = 'playerAttacked',
+    TurnInfo = 'turnInfo',
+    PlayerLeft = 'playerLeft',
+    MovesInfo = 'movesInfo',
+    TileInfo = 'tileInfo',
+    CountdownInfo = 'CountdownInfo',
+    DebugInfo = 'debugInfo',
+    GameOver = 'gameOver',
 }

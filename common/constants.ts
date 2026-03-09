@@ -16,6 +16,9 @@ export const PRE_TURN_DELAY = 3;
 export const TURN_DURATION = 30;
 export const SECOND_INTERVAL = 1000;
 
+export const SOCKET_ID_LENGTH = 20;
+export const BATTLES_VICTORY_THRESHOLD = 3;
+
 export const PLAYER_ACTIONS_PER_TURN = 1;
 
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;

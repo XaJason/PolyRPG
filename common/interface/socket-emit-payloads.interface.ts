@@ -4,6 +4,7 @@ import { Coordinate } from "./coordinate.interface";
 import { TurnState } from "@common/enum/turn-state.enum";
 import { Direction } from "@common/enum/direction.enum";
 import { TileInfo } from "./tile-info.interface";
+import { DebugState } from "@common/enum/debug-state.enum";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -62,17 +63,33 @@ export interface ReceiveMessagePayload {
     time: string;
 }
 
-export interface GetPossibleMovesPayload {
+// Client events interfaces
+
+export interface StartGamePayload {
     gameId: string;
     playerId: string;
 }
 
-export interface PossibleMovesPayload {
-    moves: Coordinate[];
+export interface PlayerMovePayload {
+    gameId: string;
+    playerId: string;
+    direction: Direction;
 }
 
-export interface TileInfoPayload {
-    info: TileInfo;
+export interface PlayerAttackPayload {
+    gameId: string;
+    playerId: string;
+    direction: Direction;
+}
+
+export interface EndTurnPayload {
+    gameId: string;
+    playerId: string;
+}
+
+export interface GiveUpPayload {
+    gameId: string;
+    playerId: string;
 }
 
 export interface GetTileInfoPayload {
@@ -80,26 +97,53 @@ export interface GetTileInfoPayload {
     tileCoordinate: Coordinate;
 }
 
-export interface PlayerActionPayload {
+export interface GetMovesPayload {
     gameId: string;
     playerId: string;
-    direction: Direction;
+}
+
+export interface ToggleDebugPayload {
+    gameId: string;
+    playerId: string;
+}
+
+// Server events interfaces
+
+export interface PlayerMovedPayload {
+    playerMovedId: string;
+}
+
+export interface PlayerAttackedPayload {
+    playerAtackerId: string;
+    playerAttackedId: string;
 }
 
 export interface TurnInfoPayload {
+    playerInTurnId: string;
     turnState: TurnState;
-    currentPlayerId: string;
 }
 
-export interface CountDownPayload {
+export interface PlayerLeftPayload {
+    leavingPlayerId: string;
+}
+
+export interface MovesInfoPayload {
+    moves: Coordinate[];
+}
+
+export interface TileInfoPayload {
+    tileInfo: TileInfo;
+}
+
+export interface CountdownInfoPayload {
     countdown: number;
 }
 
-export interface StartGamePayload {
-    gameId: string;
+export interface DebugInfoPayload {
+    hostPlayerId: string;
+    debugState: DebugState;
 }
 
-export interface EndTurnPayload {
-    gameId: string;
-    playerId: string;
+export interface GameOverPayload {
+    winnerPlayerId: string;
 }

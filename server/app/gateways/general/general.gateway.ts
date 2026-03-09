@@ -9,13 +9,9 @@ import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloa
 import { JoinChatRoomPayloadDto, JoinGameLobbyPayloadDto, JoinGamePayloadDto } from '@app/model/dto/socket/socket-room.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
-import {
-    GetPossibleMovesPayloadDto,
-    GetTileInfoPayloadDto,
-    PlayerActionPayloadDto,
-    StartGamePayloadDto,
-    EndTurnPayloadDto,
-} from '@app/model/dto/socket/socket-game.payload.dto';
+import { GetMovesPayloadDto, GetTileInfoPayloadDto } from '@app/model/dto/socket/socket-game-info-request.payload.dto';
+import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 
 @WebSocketGateway({
     cors: {
@@ -99,14 +95,49 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.StartGame)
-    handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: StartGamePayloadDto): void {
+    handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.StartGame, {
             gameId: data.gameId,
+            playerId: data.playerId,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerMove)
+    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerMove, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerAttack)
+    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerAttackPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerAttack, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.EndTurn)
+    handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.EndTurn, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.GiveUp)
+    handleGiveUp(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.GiveUp, {
+            gameId: data.gameId,
+            playerId: data.playerId,
         });
     }
 
     @SubscribeMessage(SocketEvents.GetMoves)
-    handleGetMoves(@ConnectedSocket() socket: Socket, @MessageBody() data: GetPossibleMovesPayloadDto): void {
+    handleGetMoves(@ConnectedSocket() socket: Socket, @MessageBody() data: GetMovesPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.GetMoves, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -123,27 +154,9 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         });
     }
 
-    @SubscribeMessage(SocketEvents.PlayerMove)
-    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
-        this.eventEmitter.emit(DomainEvents.PlayerMove, {
-            gameId: data.gameId,
-            playerId: data.playerId,
-            direction: data.direction,
-        });
-    }
-
-    @SubscribeMessage(SocketEvents.PlayerAttack)
-    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
-        this.eventEmitter.emit(DomainEvents.PlayerAttack, {
-            gameId: data.gameId,
-            playerId: data.playerId,
-            direction: data.direction,
-        });
-    }
-
-    @SubscribeMessage(SocketEvents.EndTurn)
-    handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: EndTurnPayloadDto): void {
-        this.eventEmitter.emit(DomainEvents.EndTurn, {
+    @SubscribeMessage(SocketEvents.ToggleDebug)
+    handleToggleDebug(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.ToggleDebug, {
             gameId: data.gameId,
             playerId: data.playerId,
         });

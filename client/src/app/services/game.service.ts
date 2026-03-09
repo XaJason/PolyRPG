@@ -11,11 +11,14 @@ import {
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
-    GetPossibleMovesPayload,
-    GetTileInfoPayload,
-    PlayerActionPayload,
     StartGamePayload,
+    PlayerMovePayload,
+    PlayerAttackPayload,
     EndTurnPayload,
+    GiveUpPayload,
+    GetMovesPayload,
+    GetTileInfoPayload,
+    ToggleDebugPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -36,8 +39,6 @@ export class GameService implements OnDestroy {
     readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
-    readonly onMovesReceived$ = new Subject<GetPossibleMovesPayload>();
-    readonly onTileInfoReceived$ = new Subject<GetTileInfoPayload>();
     constructor() {
         this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         this.setupSubscriptions();
@@ -48,16 +49,33 @@ export class GameService implements OnDestroy {
         this.socketService.subscribe(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
-
-        this.socketService.subscribe(SocketEvents.MovesReceived, this.onMovesReceived$);
-        this.socketService.subscribe(SocketEvents.TileInfoReceived, this.onTileInfoReceived$);
     }
 
     kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
     }
 
-    getMoves(payload: GetPossibleMovesPayload): void {
+    startGame(payload: StartGamePayload): void {
+        this.socketService.emit(SocketEvents.StartGame, payload);
+    }
+
+    playerMove(payload: PlayerMovePayload): void {
+        this.socketService.emit(SocketEvents.PlayerMove, payload);
+    }
+
+    playerAttack(payload: PlayerAttackPayload): void {
+        this.socketService.emit(SocketEvents.PlayerAttack, payload);
+    }
+
+    endTurn(payload: EndTurnPayload): void {
+        this.socketService.emit(SocketEvents.EndTurn, payload);
+    }
+
+    giveUp(payload: GiveUpPayload): void {
+        this.socketService.emit(SocketEvents.GiveUp, payload);
+    }
+
+    getMoves(payload: GetMovesPayload): void {
         this.socketService.emit(SocketEvents.GetMoves, payload);
     }
 
@@ -65,20 +83,8 @@ export class GameService implements OnDestroy {
         this.socketService.emit(SocketEvents.GetTileInfo, payload);
     }
 
-    playerAttack(payload: PlayerActionPayload): void {
-        this.socketService.emit(SocketEvents.PlayerAttack, payload);
-    }
-
-    playerMove(payload: PlayerActionPayload): void {
-        this.socketService.emit(SocketEvents.PlayerMove, payload);
-    }
-
-    startGame(payload: StartGamePayload): void {
-        this.socketService.emit(SocketEvents.StartGame, payload);
-    }
-
-    endTurn(payload: EndTurnPayload): void {
-        this.socketService.emit(SocketEvents.EndTurn, payload);
+    toggleDebug(payload: ToggleDebugPayload): void {
+        this.socketService.emit(SocketEvents.ToggleDebug, payload);
     }
 
     ngOnDestroy(): void {

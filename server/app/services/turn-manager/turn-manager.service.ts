@@ -6,11 +6,12 @@ import { Injectable } from '@nestjs/common';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 
 @Injectable()
-export class TimeService {
-    private timerSub: Subscription;
+export class TurnManagerService {
+    private timerSubscription: Subscription;
     private phaseSubject = new BehaviorSubject<TurnState>(TurnState.Idle);
-    phase$ = this.phaseSubject.asObservable();
     private countdownSubject = new BehaviorSubject<number>(0);
+
+    phase$ = this.phaseSubject.asObservable();
     countdown$ = this.countdownSubject.asObservable();
 
     constructor(
@@ -21,37 +22,18 @@ export class TimeService {
     startTurn(): void {
         this.stopTimer();
         this.phaseSubject.next(TurnState.Starting);
-        this.socketEmitService.emitTurnCountdown(this.gameId, { countdown: PRE_TURN_DELAY });
+        this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: PRE_TURN_DELAY });
 
         let remaining = PRE_TURN_DELAY;
-        this.timerSub = interval(SECOND_INTERVAL)
+        this.timerSubscription = interval(SECOND_INTERVAL)
             .pipe(take(PRE_TURN_DELAY))
             .subscribe({
                 next: () => {
                     remaining--;
                     this.countdownSubject.next(remaining);
-                    this.socketEmitService.emitTurnCountdown(this.gameId, { countdown: remaining });
+                    this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: remaining });
                 },
                 complete: () => this.startCountdown(),
-            });
-    }
-
-    private startCountdown(): void {
-        this.phaseSubject.next(TurnState.Active);
-        this.countdownSubject.next(TURN_DURATION);
-        this.socketEmitService.emitTurnStarted(this.gameId, { countdown: TURN_DURATION });
-
-        this.timerSub = interval(SECOND_INTERVAL)
-            .pipe(
-                take(TURN_DURATION),
-                map((i) => TURN_DURATION - i - 1),
-            )
-            .subscribe({
-                next: (time) => {
-                    this.countdownSubject.next(time);
-                    this.socketEmitService.emitTurnCountdown(this.gameId, { countdown: time });
-                },
-                complete: () => this.endTurn(),
             });
     }
 
@@ -59,19 +41,36 @@ export class TimeService {
         this.stopTimer();
         this.phaseSubject.next(TurnState.Ended);
         this.countdownSubject.next(0);
-        this.socketEmitService.emitTurnEnded(this.gameId);
-    }
-
-    private stopTimer(): void {
-        if (this.timerSub) {
-            this.timerSub.unsubscribe();
-            this.timerSub = undefined;
-        }
     }
 
     destroy(): void {
         this.stopTimer();
         this.phaseSubject.complete();
         this.countdownSubject.complete();
+    }
+
+    private stopTimer(): void {
+        if (this.timerSubscription) {
+            this.timerSubscription.unsubscribe();
+            this.timerSubscription = undefined;
+        }
+    }
+
+    private startCountdown(): void {
+        this.phaseSubject.next(TurnState.Active);
+        this.countdownSubject.next(TURN_DURATION);
+
+        this.timerSubscription = interval(SECOND_INTERVAL)
+            .pipe(
+                take(TURN_DURATION),
+                map((i) => TURN_DURATION - i - 1),
+            )
+            .subscribe({
+                next: (time) => {
+                    this.countdownSubject.next(time);
+                    this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: time });
+                },
+                complete: () => this.endTurn(),
+            });
     }
 }
