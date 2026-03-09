@@ -4,7 +4,11 @@ import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { PlayerJoinedGameRoomPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    PlayerJoinedGameRoomPayload,
+    PlayerJoinedLobbyRoomPayload,
+    PlayerSocketDisconnectedPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
@@ -106,6 +110,15 @@ export class PlayerService {
 
     @OnEvent(DomainEvents.PlayerJoinedGameRoom)
     public handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
+        this.registerPlayerSocket(payload);
+    }
+
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
+    public handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
+        this.registerPlayerSocket(payload);
+    }
+
+    private registerPlayerSocket(payload: { gameId: string; playerId: string; socketId: string }): void {
         this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }

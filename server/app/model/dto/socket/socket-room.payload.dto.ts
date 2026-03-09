@@ -7,6 +7,11 @@ export class JoinGameLobbyPayloadDto implements JoinGameLobbyPayload {
     @IsUUID()
     @IsNotEmpty()
     public gameId: string;
+
+    @Expose()
+    @IsUUID()
+    @IsNotEmpty()
+    public playerId: string;
 }
 
 export class JoinGamePayloadDto implements JoinGamePayload {

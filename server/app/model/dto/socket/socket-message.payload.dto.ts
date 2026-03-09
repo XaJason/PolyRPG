@@ -12,8 +12,9 @@ export class SendMessagePayloadDto implements SendMessagePayload {
     public message: string;
 
     @Expose()
-    @IsUUID()
+    @IsString()
     @IsNotEmpty()
+    @IsUUID()
     public gameId: string;
 }
 

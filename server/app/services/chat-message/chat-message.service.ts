@@ -42,10 +42,14 @@ export class ChatMessageService {
             } as ErrorSchema);
         }
 
-        this.socketEmitService.emitReceivedMessage(data.gameId, {
-            message: data.message,
-            senderName: playerInfo.name,
-            time: new Date().toISOString(),
-        });
+        this.socketEmitService.emitReceivedMessage(
+            data.gameId,
+            {
+                message: data.message,
+                senderName: playerInfo.name,
+                time: new Date().toISOString(),
+            },
+            data.socketId,
+        );
     }
 }

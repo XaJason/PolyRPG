@@ -295,7 +295,7 @@ describe('WebSocket Events Integration Tests', () => {
                         done();
                     });
 
-                    socket.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
+                    socket.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
                 });
             },
             TEST_TIMEOUT,
@@ -325,25 +325,30 @@ describe('WebSocket Events Integration Tests', () => {
         );
 
         it(
-            'should join ChatRoom successfully',
+            'should join ChatRoom successfully and receive broadcasts',
             (done) => {
-                connectClient()
-                    .then((socket) => {
-                        clientSocket1 = socket;
-                        const gameId = mockGame.id;
-                        const playerId = mockGame.players[0].id;
+                const gameId = mockGame.id;
+                const playerId1 = mockGame.players[0].id;
+                const playerId2 = mockGame.players[1].id;
 
-                        // Must join game room first to register player
-                        socket.emit(SocketEvents.JoinGameRoom, { gameId, playerId });
-                        socket.emit(SocketEvents.JoinChatRoom, { gameId });
+                Promise.all([connectClient(), connectClient()])
+                    .then(([socket1, socket2]) => {
+                        clientSocket1 = socket1;
+                        clientSocket2 = socket2;
 
-                        // Join is synchronous, verify by emitting a test message
-                        socket.on(SocketEvents.MessageReceived, () => {
+                        socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: playerId1 });
+                        socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: playerId2 });
+
+                        socket1.emit(SocketEvents.JoinChatRoom, { gameId });
+                        socket2.emit(SocketEvents.JoinChatRoom, { gameId });
+
+                        socket2.on(SocketEvents.MessageReceived, (data: ReceiveMessagePayload) => {
+                            expect(data.message).toBe('Room join test');
                             done();
                         });
 
                         setTimeout(() => {
-                            socket.emit(SocketEvents.SendMessage, { gameId, message: 'Room join test' });
+                            socket1.emit(SocketEvents.SendMessage, { gameId, message: 'Room join test' });
                         }, CHAT_WAIT);
                     })
                     .catch((error) => {
@@ -366,8 +371,8 @@ describe('WebSocket Events Integration Tests', () => {
                     clientSocket2 = socket2;
 
                     // Both clients join the lobby
-                    socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
-                    socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
+                    socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
+                    socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[1].id });
 
                     // Client 2 listens for avatar taken broadcast
                     socket2.on(SocketEvents.AvatarTaken, (data: AvatarPayload) => {
@@ -396,8 +401,8 @@ describe('WebSocket Events Integration Tests', () => {
                     clientSocket1 = socket1;
                     clientSocket2 = socket2;
 
-                    socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
-                    socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
+                    socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
+                    socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[1].id });
 
                     socket2.on(SocketEvents.AvatarReleased, (data: AvatarPayload) => {
                         expect(data.avatarIndex).toBe(avatarIndex);
@@ -423,7 +428,7 @@ describe('WebSocket Events Integration Tests', () => {
                 connectClient().then((socket) => {
                     clientSocket1 = socket;
 
-                    socket.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
+                    socket.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
 
                     setTimeout(async () => {
                         mockGame.selectedAvatars = new Set([0]); // Avatar already taken
@@ -480,28 +485,33 @@ describe('WebSocket Events Integration Tests', () => {
         );
 
         it(
-            'should include sender name and timestamp in chat message',
+            'should include sender name and timestamp in chat message received by other clients',
             (done) => {
                 const gameId = mockGame.id;
-                const playerId = mockGame.players[0].id;
+                const playerId1 = mockGame.players[0].id;
+                const playerId2 = mockGame.players[1].id;
                 const message = 'Test message';
 
-                connectClient()
-                    .then((socket) => {
-                        clientSocket1 = socket;
+                Promise.all([connectClient(), connectClient()])
+                    .then(([socket1, socket2]) => {
+                        clientSocket1 = socket1;
+                        clientSocket2 = socket2;
 
-                        socket.emit(SocketEvents.JoinGameRoom, { gameId, playerId });
-                        socket.emit(SocketEvents.JoinChatRoom, { gameId });
+                        socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: playerId1 });
+                        socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: playerId2 });
 
-                        socket.on(SocketEvents.MessageReceived, (data: ReceiveMessagePayload) => {
+                        socket1.emit(SocketEvents.JoinChatRoom, { gameId });
+                        socket2.emit(SocketEvents.JoinChatRoom, { gameId });
+
+                        socket2.on(SocketEvents.MessageReceived, (data: ReceiveMessagePayload) => {
                             expect(data.message).toBe(message);
                             expect(data.senderName).toBe('Player 1');
-                            expect(data.time).toMatch(/^\d{4}-\d{2}-\d{2}T/); // ISO format
+                            expect(data.time).toMatch(/^\d{4}-\d{2}-\d{2}T/);
                             done();
                         });
 
                         setTimeout(() => {
-                            socket.emit(SocketEvents.SendMessage, { gameId, message });
+                            socket1.emit(SocketEvents.SendMessage, { gameId, message });
                         }, CHAT_WAIT);
                     })
                     .catch((error) => {
@@ -601,9 +611,9 @@ describe('WebSocket Events Integration Tests', () => {
                     clientSocket2 = socket2;
                     clientSocket3 = socket3;
 
-                    [socket1, socket2, socket3].forEach((socket) => {
-                        socket.emit(SocketEvents.JoinGameLobbyRoom, { gameId });
-                    });
+                    socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
+                    socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[1].id });
+                    socket3.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: randomUUID() });
 
                     const checkComplete = () => {
                         receivedCount++;
@@ -626,11 +636,13 @@ describe('WebSocket Events Integration Tests', () => {
         );
 
         it(
-            'should broadcast chat messages to all clients in chat room',
+            'should broadcast chat messages to all clients in chat room excluding the sender',
             (done) => {
                 const gameId = mockGame.id;
                 const message = 'Broadcast test';
+                const players = mockGame.players;
                 let receivedCount = 0;
+                const EXPECTED_BROADCAST_RECEIVERS = 2;
 
                 Promise.all([connectClient(), connectClient(), connectClient()])
                     .then(([socket1, socket2, socket3]) => {
@@ -638,19 +650,25 @@ describe('WebSocket Events Integration Tests', () => {
                         clientSocket2 = socket2;
                         clientSocket3 = socket3;
 
-                        socket1.emit(SocketEvents.JoinGameRoom, { gameId, playerId: mockGame.players[0].id });
+                        socket1.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: players[0].id });
+                        socket2.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: players[1].id });
+                        socket3.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: randomUUID() });
+
                         [socket1, socket2, socket3].forEach((socket) => {
                             socket.emit(SocketEvents.JoinChatRoom, { gameId });
                         });
 
                         const checkComplete = () => {
                             receivedCount++;
-                            if (receivedCount === EXPECTED_CLIENTS) {
+                            if (receivedCount === EXPECTED_BROADCAST_RECEIVERS) {
                                 done();
                             }
                         };
 
-                        socket1.on(SocketEvents.MessageReceived, checkComplete);
+                        socket1.on(SocketEvents.MessageReceived, () => {
+                            done(new Error('Sender received their own broadcasted message'));
+                        });
+
                         socket2.on(SocketEvents.MessageReceived, checkComplete);
                         socket3.on(SocketEvents.MessageReceived, checkComplete);
 
