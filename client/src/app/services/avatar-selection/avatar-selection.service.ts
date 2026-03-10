@@ -20,12 +20,12 @@ export class AvatarSelectionService implements OnDestroy {
 
     public readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
 
-    public connect(gameId: string, playerId: string): void {
+    public connect(gameId: string): void {
         this.disconnect();
         this.subscriptions = new Subscription();
         this.gameId = gameId;
 
-        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId, playerId }));
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId }));
 
         this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsPayloadSubject);
         this.subscriptions.add(

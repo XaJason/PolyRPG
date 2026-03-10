@@ -96,7 +96,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         defense: 'Défense: Résistance aux attaques.',
     };
     private hasCreatedOrJoined = false;
-    private readonly lobbyPlayerId = crypto.randomUUID();
     private readonly subscriptions = new Subscription();
 
     public ngOnInit(): void {
@@ -106,7 +105,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
         if (!this.isJoiner || !this.gameId) return;
 
-        this.avatarSelectionService.connect(this.gameId, this.lobbyPlayerId);
+        this.avatarSelectionService.connect(this.gameId);
         this.subscriptions.add(
             this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
                 this.takenAvatars.clear();
