@@ -82,7 +82,7 @@ describe('LobbyLeaveService', () => {
 
         service.leave();
 
-        expect(lobbyServiceSpy.kickAllPlayersAndDeleteGame).toHaveBeenCalledOnceWith(hostId);
+        expect(lobbyServiceSpy.kickAllPlayersAndDeleteGame).toHaveBeenCalledTimes(1);
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
         expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
         expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
