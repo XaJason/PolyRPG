@@ -28,7 +28,6 @@ import {
     PLAYER_AVATAR_TAKEN_MESSAGE,
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
-    PLAYER_NAME_TAKEN_MESSAGE,
     UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
@@ -140,13 +139,10 @@ describe('PlayerService', () => {
             expect(result).toBeNull();
         });
 
-        it('should return validation error if player name is taken', async () => {
+        it('should return null if the player name is the same (names are resolved by GameStoreService)', async () => {
             player2.name = player1.name;
             const result = await service.canInsertPlayer(player2, [player1]);
-            expect(result).toMatchObject({
-                type: ErrorType.Validation,
-                messages: expect.arrayContaining([expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE)]),
-            });
+            expect(result).toBeNull();
         });
 
         it('should return validation error if avatar index is taken', async () => {
@@ -163,19 +159,6 @@ describe('PlayerService', () => {
             expect(result).toMatchObject({
                 type: ErrorType.Internal,
                 message: expect.stringContaining(PLAYER_ID_DUPLICATE_MESSAGE),
-            });
-        });
-
-        it('should return multiple validation errors if both name and avatar index are taken', async () => {
-            player2.name = player1.name;
-            player2.avatarIndex = player1.avatarIndex;
-            const result = await service.canInsertPlayer(player2, [player1]);
-            expect(result).toMatchObject({
-                type: ErrorType.Validation,
-                messages: expect.arrayContaining([
-                    expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE),
-                    expect.stringContaining(PLAYER_AVATAR_TAKEN_MESSAGE),
-                ]),
             });
         });
     });
