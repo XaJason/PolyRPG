@@ -35,6 +35,7 @@ import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { Subscription } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
 @Component({
@@ -96,6 +97,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     };
     private hasCreatedOrJoined = false;
     private readonly lobbyPlayerId = crypto.randomUUID();
+    private readonly subscriptions = new Subscription();
 
     public ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
@@ -104,14 +106,24 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
         if (this.isJoiner && this.gameId) {
             this.avatarSelectionService.connect(this.gameId, this.lobbyPlayerId);
-            this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
-                this.takenAvatars.clear();
-                avatars.forEach((avatar) => this.takenAvatars.add(avatar));
-            });
+            this.subscriptions.add(
+                this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
+                    this.takenAvatars.clear();
+                    avatars.forEach((avatar) => this.takenAvatars.add(avatar));
+                }),
+            );
+
+            this.subscriptions.add(
+                this.gameService.onClosedGame$.subscribe(() => {
+                    this.popupMessageService.showPopup('La partie a été verrouillée');
+                    this.navigationService.goHome();
+                }),
+            );
         }
     }
 
     public ngOnDestroy(): void {
+        this.subscriptions.unsubscribe();
         this.releaseSelectedAvatarIfNeeded();
         this.avatarSelectionService.disconnect();
     }
