@@ -137,6 +137,14 @@ export class PlayerService {
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
     }
 
+    public unregisterPlayerSocket(gameId: string, playerId: string): void {
+        const socketId = this.getSocketIdFromPlayerId(gameId, playerId);
+        if (!socketId) return;
+
+        this.playerSocketIds.delete(socketId);
+        this.playerIdToSocketId.delete(playerId);
+    }
+
     public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
         return this.playerSocketIds.get(socketId) || null;
     }
