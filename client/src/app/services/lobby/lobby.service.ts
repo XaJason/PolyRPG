@@ -1,15 +1,13 @@
-import { Injectable, inject } from '@angular/core';
-import { GameService } from '@app/services/game/game.service';
+import { Injectable } from '@angular/core';
 import { GameInfo } from '@common/interface/game.interface';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class LobbyService {
-    private readonly gameService = inject(GameService);
     private readonly lobbySubject = new BehaviorSubject<GameInfo | null>(null);
-    public readonly lobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
+    public readonly lobby$ = this.lobbySubject.asObservable();
 
     /**
      * Sets the current lobby state, typically when the user initially joins or
@@ -44,13 +42,6 @@ export class LobbyService {
 
     public getHostId(): string | null {
         return this.lobby?.players.find((player) => player.isHost)?.id ?? null;
-    }
-
-    public kickAllPlayersAndDeleteGame(): Observable<void> {
-        const lobby = this.lobby;
-        if (!lobby) return EMPTY;
-
-        return this.gameService.deleteGame(lobby.id);
     }
 
     public get lobby(): GameInfo | null {

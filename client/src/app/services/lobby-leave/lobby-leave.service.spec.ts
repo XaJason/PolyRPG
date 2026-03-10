@@ -13,9 +13,9 @@ import { of, throwError } from 'rxjs';
 describe('LobbyLeaveService', () => {
     let service: LobbyLeaveService;
 
-    let gameServiceSpy: jasmine.SpyObj<Pick<GameService, 'removePlayerFromGame'>>;
+    let gameServiceSpy: jasmine.SpyObj<Pick<GameService, 'removePlayerFromGame' | 'deleteGame'>>;
     let playerServiceSpy: jasmine.SpyObj<Pick<PlayerService, 'getPlayer' | 'reset'>>;
-    let lobbyServiceSpy: jasmine.SpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'kickAllPlayersAndDeleteGame' | 'reset'>>;
+    let lobbyServiceSpy: jasmine.SpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'reset'>>;
     let navigationServiceSpy: jasmine.SpyObj<Pick<NavigationService, 'goToJoinGame'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
 
@@ -24,12 +24,16 @@ describe('LobbyLeaveService', () => {
     const hostId = 'host-1';
 
     beforeEach(() => {
-        gameServiceSpy = jasmine.createSpyObj<Pick<GameService, 'removePlayerFromGame'>>('GameService', ['removePlayerFromGame']);
+        gameServiceSpy = jasmine.createSpyObj<Pick<GameService, 'removePlayerFromGame' | 'deleteGame'>>('GameService', [
+            'removePlayerFromGame',
+            'deleteGame',
+        ]);
         playerServiceSpy = jasmine.createSpyObj<Pick<PlayerService, 'getPlayer' | 'reset'>>('PlayerService', ['getPlayer', 'reset']);
-        lobbyServiceSpy = jasmine.createSpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'kickAllPlayersAndDeleteGame' | 'reset'>>(
-            'LobbyService',
-            ['getLobbyId', 'getHostId', 'kickAllPlayersAndDeleteGame', 'reset'],
-        );
+        lobbyServiceSpy = jasmine.createSpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'reset'>>('LobbyService', [
+            'getLobbyId',
+            'getHostId',
+            'reset',
+        ]);
         navigationServiceSpy = jasmine.createSpyObj<Pick<NavigationService, 'goToJoinGame'>>('NavigationService', ['goToJoinGame']);
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
 
@@ -37,7 +41,7 @@ describe('LobbyLeaveService', () => {
         lobbyServiceSpy.getLobbyId.and.returnValue(gameId);
         lobbyServiceSpy.getHostId.and.returnValue(hostId);
         gameServiceSpy.removePlayerFromGame.and.returnValue(of(void 0));
-        lobbyServiceSpy.kickAllPlayersAndDeleteGame.and.returnValue(of(void 0));
+        gameServiceSpy.deleteGame.and.returnValue(of(void 0));
 
         TestBed.configureTestingModule({
             providers: [
@@ -61,7 +65,7 @@ describe('LobbyLeaveService', () => {
         expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
         expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
-        expect(lobbyServiceSpy.kickAllPlayersAndDeleteGame).not.toHaveBeenCalled();
+        expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
     });
 
     it('should remove non-host player and finalize leave', () => {
@@ -82,7 +86,7 @@ describe('LobbyLeaveService', () => {
 
         service.leave();
 
-        expect(lobbyServiceSpy.kickAllPlayersAndDeleteGame).toHaveBeenCalledTimes(1);
+        expect(gameServiceSpy.deleteGame).toHaveBeenCalledOnceWith(gameId);
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
         expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
         expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
@@ -102,7 +106,7 @@ describe('LobbyLeaveService', () => {
     it('should still finalize leave when delete game request fails', () => {
         const hostPlayer = { id: hostId } as Player;
         playerServiceSpy.getPlayer.and.returnValue(hostPlayer);
-        lobbyServiceSpy.kickAllPlayersAndDeleteGame.and.returnValue(throwError(() => new Error('delete failed')));
+        gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error('delete failed')));
 
         service.leave();
 
@@ -117,7 +121,7 @@ describe('LobbyLeaveService', () => {
         service.leave();
 
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
-        expect(lobbyServiceSpy.kickAllPlayersAndDeleteGame).not.toHaveBeenCalled();
+        expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
         expect(playerServiceSpy.reset).not.toHaveBeenCalled();
         expect(lobbyServiceSpy.reset).not.toHaveBeenCalled();
         expect(navigationServiceSpy.goToJoinGame).not.toHaveBeenCalled();

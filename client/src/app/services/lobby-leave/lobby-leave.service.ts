@@ -37,7 +37,7 @@ export class LobbyLeaveService {
 
         this.hasHandledLeave = true;
         if (player.id === hostId) {
-            this.lobbyService.kickAllPlayersAndDeleteGame().subscribe({
+            this.gameService.deleteGame(gameId).subscribe({
                 next: () => this.finalizeLeave(),
                 error: () => this.finalizeLeave(),
             });
