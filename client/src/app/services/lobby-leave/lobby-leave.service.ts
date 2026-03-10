@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
-import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { environment } from '@env/environment';
 
 @Injectable()
@@ -11,8 +11,8 @@ export class LobbyLeaveService {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
-    private readonly navigationService = inject(NavigationService);
     private readonly popupMessageService = inject(PopupMessageService);
+    private readonly sessionCleanupService = inject(SessionCleanupService);
     private hasHandledLeave = false;
 
     public leave(reason?: string): void {
@@ -73,8 +73,6 @@ export class LobbyLeaveService {
     }
 
     private finalizeLeave(): void {
-        this.playerService.reset();
-        this.lobbyService.reset();
-        this.navigationService.goToJoinGame();
+        this.sessionCleanupService.cleanupAndRedirect();
     }
 }
