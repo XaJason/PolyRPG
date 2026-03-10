@@ -28,6 +28,17 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     public constructor(private readonly eventEmitter: EventEmitter2) {}
 
+    private matchesAvatarSelection(
+        currentSelection: { gameId: string; avatarIndex: number } | undefined,
+        candidateSelection: AvatarUpdatePayloadDto,
+    ): boolean {
+        if (!currentSelection) return false;
+
+        const sameGame = currentSelection.gameId === candidateSelection.gameId;
+        const sameAvatar = currentSelection.avatarIndex === candidateSelection.avatarIndex;
+        return sameGame && sameAvatar;
+    }
+
     public async onModuleDestroy(): Promise<void> {
         if (!this.server) return;
 
@@ -77,7 +88,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.AvatarTaken)
     public handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         const previousSelection = this.socketToAvatarMap.get(socket.id);
-        if (previousSelection && (previousSelection.gameId !== data.gameId || previousSelection.avatarIndex !== data.avatarIndex)) {
+        if (previousSelection && !this.matchesAvatarSelection(previousSelection, data)) {
             this.eventEmitter.emit(DomainEvents.AvatarReleased, {
                 gameId: previousSelection.gameId,
                 avatarIndex: previousSelection.avatarIndex,
@@ -91,7 +102,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.AvatarReleased)
     public handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         const selectedAvatar = this.socketToAvatarMap.get(socket.id);
-        if (selectedAvatar?.gameId === data.gameId && selectedAvatar.avatarIndex === data.avatarIndex) {
+        if (this.matchesAvatarSelection(selectedAvatar, data)) {
             this.socketToAvatarMap.delete(socket.id);
         }
 
