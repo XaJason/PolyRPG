@@ -116,9 +116,6 @@ export class GameLogicService {
         const game = await this.gameStoreService.getGame(data.gameId);
 
         // AI use declaration
-        const playerIndex = game.players.findIndex((p) => p.id === data.playerId);
-        if (playerIndex === -1) return;
-        game.players.splice(playerIndex, 1);
 
         if (game.turnOrder[game.currentPlayerIndex] === data.playerId) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.players.length;
@@ -126,12 +123,15 @@ export class GameLogicService {
 
         this.turnManagers.get(data.gameId).endTurn();
         game.turnOrder = game.turnOrder.filter((id) => id !== data.playerId);
+        await this.gameStoreService.updateGame(game);
+
+        const remainingPlayersCount = await this.gameStoreService.removePlayerFromGame(data.playerId, data.gameId);
 
         // End of AI use
 
-        if (game.players.length === 1) {
+        if (remainingPlayersCount === 1) {
             this.turnManagers.get(data.gameId).endTurn();
-            this.socketEmitService.emitGameOver(data.gameId, { winnerPlayerId: game.players[0].id });
+            this.socketEmitService.emitGameOver(data.gameId, { winnerPlayerId: game.turnOrder[0] });
             return;
         }
 

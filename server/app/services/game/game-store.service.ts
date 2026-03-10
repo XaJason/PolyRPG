@@ -18,6 +18,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { DebugState } from '@common/enum/debug-state.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
@@ -150,6 +151,37 @@ export class GameStoreService {
         return player;
     }
 
+    public async removePlayerFromGame(playerId: string, gameId: string): Promise<number> {
+        const game = await this.getFullGame(gameId);
+
+        const disconnectedPlayer = game.players.find((player) => player.id === playerId);
+        const avatarIndex = disconnectedPlayer?.avatarIndex;
+
+        game.players = game.players.filter((player) => player.id !== playerId);
+
+        if (typeof avatarIndex === 'number') {
+            game.selectedAvatars.delete(avatarIndex);
+        }
+
+        if (game.debugMode && disconnectedPlayer.isHost) {
+            game.debugMode = false;
+            this.socketEmitService.emitDebugInfo(gameId, { hostPlayerId: playerId, debugState: DebugState.Inactive });
+        }
+
+        const playerTurnIndex = game.turnOrder.findIndex((id) => id === playerId);
+        if (playerTurnIndex !== -1) {
+            game.turnOrder.splice(playerTurnIndex, 1);
+        }
+        this.games.set(gameId, game);
+
+        this.socketEmitService.emitPlayerDisconnected(gameId, { playerId });
+
+        const playerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
+        this.playerService.removePlayerSocket(playerSocketId);
+
+        return game.players.length;
+    }
+
     public async getAllGames(): Promise<GameInfoDto[]> {
         const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
         return toDtos(GameInfoDto, availableGames);
@@ -181,23 +213,7 @@ export class GameStoreService {
             return;
         }
 
-        const game = await this.getFullGame(playerInfo.gameId);
-
-        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
-        const avatarIndex = disconnectedPlayer?.avatarIndex;
-
-        game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
-
-        if (typeof avatarIndex === 'number') {
-            game.selectedAvatars.delete(avatarIndex);
-        }
-
-        this.updateTurnOrder(game);
-        this.games.set(playerInfo.gameId, game);
-
-        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
-
-        this.playerService.removePlayerSocket(payload.socketId);
+        await this.removePlayerFromGame(playerInfo.playerId, playerInfo.gameId);
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {
