@@ -9,9 +9,9 @@ import { Player } from '@common/interface/player.interface';
     imports: [MatIconModule],
 })
 export class PlayerAvatarComponent {
-    protected readonly player = input.required<Player>();
-    protected readonly isMe = input<boolean>(false);
-    protected readonly isHost = input<boolean>(false);
+    public readonly player = input.required<Player>();
+    public readonly isMe = input<boolean>(false);
+    public readonly isHost = input<boolean>(false);
 
     protected get avatarUrl(): string {
         const avatarIndex = this.player().avatarIndex;
