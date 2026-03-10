@@ -58,6 +58,12 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
         if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
             this.navigationService.goToJoinGame();
         }
+
+        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            this.hasHandledLeave = true;
+            this.popupMessageService.showPopup(payload.reason);
+            this.finalizeLeave();
+        });
     }
 
     public ngOnDestroy(): void {

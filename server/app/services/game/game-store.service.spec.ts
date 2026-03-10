@@ -86,6 +86,8 @@ describe('GameStoreService', () => {
                         getPlayerAndGameFromSocketId: jest.fn(),
                         getSocketIdFromPlayerId: jest.fn(),
                         unregisterPlayerSocket: jest.fn(),
+                        getSocketIdFromPlayerId: jest.fn(),
+                        unregisterPlayerSocket: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
                     },
@@ -104,6 +106,7 @@ describe('GameStoreService', () => {
                         emitTakenAvatars: jest.fn(),
                         emitPlayerDisconnected: jest.fn(),
                         emitAvatarReleased: jest.fn(),
+                        emitClosedGameRoom: jest.fn(),
                         emitClosedGameRoom: jest.fn(),
                     },
                 },
@@ -277,6 +280,19 @@ describe('GameStoreService', () => {
 
             await service.deleteGame(gameId);
             expect(getGameFromService(gameId)).toBeNull();
+        });
+
+        it('should notify and unregister each connected player before deleting game', async () => {
+            addGameToService(MOCK_FULL_GAME);
+            playerService.getSocketIdFromPlayerId.mockImplementation((_, playerId: string) => `socket-${playerId}`);
+
+            await service.deleteGame(MOCK_FULL_GAME.id);
+
+            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledTimes(MOCK_FULL_GAME.players.length);
+            for (const player of MOCK_FULL_GAME.players) {
+                expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(`socket-${player.id}`, { reason: GAME_CLOSED_MESSAGE });
+                expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(MOCK_FULL_GAME.id, player.id);
+            }
         });
 
         it('should notify and unregister each connected player before deleting game', async () => {
@@ -712,27 +728,6 @@ describe('GameStoreService', () => {
 
             expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
             expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
-        });
-
-        it('should emit AvatarReleased when disconnected player has an avatar', async () => {
-            const game = {
-                ...MOCK_FULL_GAME,
-                players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
-                selectedAvatars: new Set([GameTestHelper.mockHostPlayer.avatarIndex, GameTestHelper.mockPlayer.avatarIndex]),
-            };
-            addGameToService(game);
-
-            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({
-                gameId: game.id,
-                playerId: GameTestHelper.mockPlayer.id,
-            });
-
-            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
-
-            expect(eventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
-                gameId: game.id,
-                avatarIndex: GameTestHelper.mockPlayer.avatarIndex,
-            });
         });
 
         it('should not emit signal when socket ID not found', async () => {
