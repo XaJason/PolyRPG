@@ -13,6 +13,7 @@ import {
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
+    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/services/game/game-store.errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -148,6 +149,26 @@ export class GameStoreService {
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
 
         return player;
+    }
+
+    public async removePlayerFromGame(gameId: string, playerId: string): Promise<void> {
+        const game = await this.getFullGame(gameId);
+
+        const leavingPlayer = game.players.find((player) => player.id === playerId);
+        if (!leavingPlayer) {
+            return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
+        }
+
+        game.players = game.players.filter((player) => player.id !== playerId);
+        game.selectedAvatars.delete(leavingPlayer.avatarIndex);
+
+        this.updateTurnOrder(game);
+        this.games.set(gameId, game);
+
+        this.playerService.unregisterPlayerSocket(gameId, playerId);
+        this.socketEmitService.emitPlayerDisconnected(gameId, { playerId });
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 
     public async getAllGames(): Promise<GameInfoDto[]> {
