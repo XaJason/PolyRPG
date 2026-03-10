@@ -1,11 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { GameService } from '@app/services/game/game.service';
 import { GameInfo } from '@common/interface/game.interface';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class LobbyService {
+    private readonly gameService = inject(GameService);
     private readonly lobbySubject = new BehaviorSubject<GameInfo | null>(null);
     public readonly lobby$: Observable<GameInfo | null> = this.lobbySubject.asObservable();
 
@@ -38,6 +40,21 @@ export class LobbyService {
 
     public getLobbyId(): string | null {
         return this.lobby?.id ?? null;
+    }
+
+    public getHostId(): string | null {
+        return this.lobby?.players.find((player) => player.isHost)?.id ?? null;
+    }
+
+    public kickAllPlayersAndDeleteGame(hostId: string): Observable<void> {
+        const lobby = this.lobby;
+        if (!lobby) return EMPTY;
+
+        lobby.players
+            .filter((player) => player.id !== hostId)
+            .forEach((player) => this.gameService.kickPlayer({ gameId: lobby.id, kickedPlayerId: player.id }));
+
+        return this.gameService.deleteGame(lobby.id);
     }
 
     public get lobby(): GameInfo | null {
