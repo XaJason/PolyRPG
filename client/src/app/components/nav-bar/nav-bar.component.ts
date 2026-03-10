@@ -16,6 +16,9 @@ export class NavBarComponent {
     public readonly scrollable = input<boolean>(false);
 
     protected onButtonClick(button: NavBarButton): void {
+        if (button.disabled?.()) {
+            return;
+        }
         button.action();
     }
 }

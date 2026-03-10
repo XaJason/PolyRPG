@@ -197,6 +197,18 @@
         @include mixins.border(colors.$button-selected-background-color);
         transform: translateY(-#{constants.$space-sm});
     }
+
+    &.unavailable {
+        cursor: not-allowed;
+        opacity: 0.45;
+        filter: grayscale(1);
+        transform: none;
+    }
+
+    &.unavailable:hover:not(.selected) {
+        transform: none;
+        background-color: transparent;
+    }
 }
 
 .avatar-thumbnail {

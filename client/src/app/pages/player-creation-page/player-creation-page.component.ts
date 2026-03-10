@@ -1,6 +1,7 @@
+/** AI Usage Declaration: Real-time avatar selection */
 import { NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -21,6 +22,7 @@ import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
+import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
@@ -41,7 +43,7 @@ import { map, switchMap } from 'rxjs/operators';
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
-export class PlayerCreationPageComponent implements OnInit {
+export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private readonly gameStyleOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
     private readonly bonusAttributeOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
 
@@ -49,6 +51,7 @@ export class PlayerCreationPageComponent implements OnInit {
     private readonly queryParams = this.route.snapshot.queryParamMap;
     private navigationService = inject(NavigationService);
     private gameService = inject(GameService);
+    private avatarSelectionService = inject(AvatarSelectionService);
     private playerService = inject(PlayerService);
     private lobbyService = inject(LobbyService);
     private popupMessageService = inject(PopupMessageService);
@@ -64,11 +67,13 @@ export class PlayerCreationPageComponent implements OnInit {
     protected readonly mapId: string | null = this.queryParams.get('mapId');
 
     protected readonly isJoiner: boolean = this.gameId !== null;
+    protected readonly takenAvatars = new Set<number>();
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
             icon: 'shuffle',
             label: 'Personnage aléatoire',
+            disabled: () => this.hasNoAvailableAvatars(),
             action: () => this.generateRandomPlayer(),
         },
     ];
@@ -89,15 +94,43 @@ export class PlayerCreationPageComponent implements OnInit {
         attack: "Attaque: Force d'attaque en combat.",
         defense: 'Défense: Résistance aux attaques.',
     };
+    private hasCreatedOrJoined = false;
+    private readonly lobbyPlayerId = crypto.randomUUID();
 
     public ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';
+
+        if (this.isJoiner && this.gameId) {
+            this.avatarSelectionService.connect(this.gameId, this.lobbyPlayerId);
+            this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
+                this.takenAvatars.clear();
+                avatars.forEach((avatar) => this.takenAvatars.add(avatar));
+            });
+        }
+    }
+
+    public ngOnDestroy(): void {
+        this.releaseSelectedAvatarIfNeeded();
+        this.avatarSelectionService.disconnect();
     }
 
     protected selectAvatar(avatarId: number): void {
+        if (this.isAvatarUnavailable(avatarId) || this.currentStats.avatarIndex === avatarId) return;
+
+        if (this.isJoiner) {
+            if (this.currentStats.avatarIndex >= MIN_AVATAR_ID) {
+                this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
+            }
+            this.avatarSelectionService.takeAvatar(avatarId);
+        }
+
         this.currentStats.avatarIndex = avatarId;
+    }
+
+    protected isAvatarUnavailable(avatarId: number): boolean {
+        return this.takenAvatars.has(avatarId) && this.currentStats.avatarIndex !== avatarId;
     }
 
     protected selectBonus(attribute: BonusAttribute): void {
@@ -149,12 +182,18 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     private generateRandomPlayer(): void {
-        this.currentStats.avatarIndex = this.avatars[Math.floor(Math.random() * this.avatars.length)];
+        const availableAvatars = this.avatars.filter((avatarId) => !this.isAvatarUnavailable(avatarId));
+        if (availableAvatars.length === 0) return;
+        this.selectAvatar(this.pickRandom(availableAvatars));
         this.currentStats.name = this.generateRandomName();
 
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.usernameError = '';
+    }
+
+    private hasNoAvailableAvatars(): boolean {
+        return this.avatars.every((avatarId) => this.isAvatarUnavailable(avatarId));
     }
 
     private pickRandom<T>(values: T[]): T {
@@ -227,6 +266,7 @@ export class PlayerCreationPageComponent implements OnInit {
         const me = game.players.find((p) => p.id === myId);
 
         if (me) {
+            this.hasCreatedOrJoined = true;
             this.playerService.setPlayer(me);
             this.lobbyService.setLobby(game);
             this.socketService.join(SocketEvents.JoinGameLobbyRoom, {
@@ -244,5 +284,10 @@ export class PlayerCreationPageComponent implements OnInit {
         const errorType = error.error?.type as ErrorType;
         const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
         this.popupMessageService.showPopup(message);
+    }
+
+    private releaseSelectedAvatarIfNeeded(): void {
+        if (!this.isJoiner || this.hasCreatedOrJoined || this.currentStats.avatarIndex < MIN_AVATAR_ID) return;
+        this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
     }
 }
