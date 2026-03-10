@@ -230,6 +230,8 @@ export class GameStoreService {
         this.playerService.removePlayerSocket(payload.socketId);
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {

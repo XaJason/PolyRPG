@@ -54,6 +54,12 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
         });
     }
 
+    public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
+            this.navigationService.goToJoinGame();
+        }
+    }
+
     public ngOnDestroy(): void {
         this.leaveGame();
     }

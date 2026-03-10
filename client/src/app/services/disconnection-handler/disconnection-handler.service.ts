@@ -63,6 +63,7 @@ export class DisconnectionHandlerService implements OnDestroy {
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
+    private readonly router = inject(Router);
 
     private readonly subscription = new Subscription();
     private hasHandledCurrentDisconnect = false;
@@ -75,11 +76,15 @@ export class DisconnectionHandlerService implements OnDestroy {
                     return;
                 }
 
-                if (!connected && this.playerService.getPlayer()) {
+                if (!connected && (this.playerService.getPlayer() || this.isOnLobbyRoute())) {
                     this.handleDisconnection();
                 }
             }),
         );
+    }
+
+    private isOnLobbyRoute(): boolean {
+        return this.router.url.includes(`/${RoutePath.Lobby}`);
     }
 
     private handleDisconnection(): void {
