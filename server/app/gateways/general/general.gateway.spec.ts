@@ -98,6 +98,18 @@ describe('GeneralGateway', () => {
                     playerId: data.playerId,
                 });
             });
+
+            it('should clear socket avatar selection cache on lobby join', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
+
+                gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: 'game-1', playerId: 'player-1' });
+                gateway.handleDisconnect(mockSocket);
+
+                expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                    gameId: 'game-1',
+                    avatarIndex: 2,
+                });
+            });
         });
 
         describe('handleJoinGameRoom', () => {
@@ -136,6 +148,16 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
                     gameId: data.gameId,
                     avatarIndex: data.avatarIndex,
+                });
+            });
+
+            it('should release previous avatar when same socket picks a new one', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                    gameId: 'game-1',
+                    avatarIndex: 1,
                 });
             });
         });
@@ -188,6 +210,17 @@ describe('GeneralGateway', () => {
 
             expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerSocketDisconnected, {
                 socketId: mockSocket.id,
+            });
+        });
+
+        it('should emit AvatarReleased when socket disconnects with selected avatar', () => {
+            gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 4 });
+
+            gateway.handleDisconnect(mockSocket);
+
+            expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                gameId: 'game-1',
+                avatarIndex: 4,
             });
         });
     });

@@ -420,6 +420,38 @@ describe('WebSocket Events Integration Tests', () => {
         );
 
         it(
+            'should release selected avatar on disconnect during character selection with temporary player id',
+            (done) => {
+                const gameId = mockGame.id;
+                const avatarIndex = 6;
+                const temporaryPlayerId = randomUUID();
+
+                Promise.all([connectClient(), connectClient()]).then(([selectorSocket, observerSocket]) => {
+                    clientSocket1 = selectorSocket;
+                    clientSocket2 = observerSocket;
+
+                    observerSocket.on(SocketEvents.AvatarReleased, (data: AvatarPayload) => {
+                        expect(data.avatarIndex).toBe(avatarIndex);
+                        done();
+                    });
+
+                    selectorSocket.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: temporaryPlayerId });
+                    observerSocket.emit(SocketEvents.JoinGameLobbyRoom, { gameId, playerId: mockGame.players[0].id });
+
+                    setTimeout(() => {
+                        mockGame.selectedAvatars = new Set([0, 1]);
+                        selectorSocket.emit(SocketEvents.AvatarTaken, { gameId, avatarIndex });
+
+                        setTimeout(() => {
+                            selectorSocket.disconnect();
+                        }, SHORT_WAIT);
+                    }, MEDIUM_WAIT);
+                });
+            },
+            TEST_TIMEOUT,
+        );
+
+        it(
             'should prevent duplicate avatar selection',
             (done) => {
                 const gameId = mockGame.id;

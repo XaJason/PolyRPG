@@ -24,6 +24,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
     private readonly socketToPlayerMap = new Map<string, string>();
+    private readonly socketToAvatarMap = new Map<string, { gameId: string; avatarIndex: number }>();
 
     public constructor(private readonly eventEmitter: EventEmitter2) {}
 
@@ -51,6 +52,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
     public handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
         this.socketToPlayerMap.set(socket.id, data.playerId);
+        this.socketToAvatarMap.delete(socket.id);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id, playerId: data.playerId });
@@ -74,11 +76,25 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.AvatarTaken)
     public handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
+        const previousSelection = this.socketToAvatarMap.get(socket.id);
+        if (previousSelection && (previousSelection.gameId !== data.gameId || previousSelection.avatarIndex !== data.avatarIndex)) {
+            this.eventEmitter.emit(DomainEvents.AvatarReleased, {
+                gameId: previousSelection.gameId,
+                avatarIndex: previousSelection.avatarIndex,
+            });
+        }
+
+        this.socketToAvatarMap.set(socket.id, { gameId: data.gameId, avatarIndex: data.avatarIndex });
         this.eventEmitter.emit(DomainEvents.AvatarTaken, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
     @SubscribeMessage(SocketEvents.AvatarReleased)
     public handleAvatarReleased(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
+        const selectedAvatar = this.socketToAvatarMap.get(socket.id);
+        if (selectedAvatar?.gameId === data.gameId && selectedAvatar.avatarIndex === data.avatarIndex) {
+            this.socketToAvatarMap.delete(socket.id);
+        }
+
         this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: data.gameId, avatarIndex: data.avatarIndex });
     }
 
@@ -108,6 +124,15 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {
+        const selectedAvatar = this.socketToAvatarMap.get(socket.id);
+        if (selectedAvatar) {
+            this.eventEmitter.emit(DomainEvents.AvatarReleased, {
+                gameId: selectedAvatar.gameId,
+                avatarIndex: selectedAvatar.avatarIndex,
+            });
+            this.socketToAvatarMap.delete(socket.id);
+        }
+
         const playerId = this.socketToPlayerMap.get(socket.id);
         this.socketToPlayerMap.delete(socket.id);
         this.eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, {
