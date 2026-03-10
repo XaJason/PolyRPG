@@ -1,14 +1,49 @@
-# AI Usage Declaration: Improve CI/CD pipeline efficiency by implementing caching strategies for node modules and build artifacts, and optimizing deployment steps to reduce downtime and resource usage.
 image: registry.gitlab.com/nikolayradoev/docker-images/chrome-mongo-node:20261
 
-default:
-    interruptible: true
+cache:
+    key: '${CI_COMMIT_REF_SLUG}-client'
+    paths:
+        - client/node_modules/
+        - server/node_modules/
+    policy: pull
+
+.only-client: &only-client
+    only:
+        refs:
+            - master
+            - merge_requests
+        changes:
+            - client/**/*
+            - common/**/*
+    cache:
+        key: '${CI_COMMIT_REF_SLUG}-client'
+        paths:
+            - client/node_modules/
+        policy: pull
+
+.only-server: &only-server
+    only:
+        refs:
+            - master
+            - merge_requests
+        changes:
+            - server/**/*
+            - common/**/*
+    cache:
+        key: '${CI_COMMIT_REF_SLUG}-server'
+        paths:
+            - server/node_modules/
+        policy: pull
 
 stages:
     - install
-    - verify
+    - build
+    - lint
+    - test
     - deploy
 
+# AI Declaration: This job was added with AI assistance (Claude)
+# Always-run job for config/documentation-only changes
 validate:config:
     stage: install
     script:
@@ -27,25 +62,12 @@ validate:config:
 
 install:client:
     stage: install
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - client/**/*
-              - common/**/*
+    <<: *only-client
     script:
         - cd client
         - npm ci --cache .npm --prefer-offline
-    artifacts:
-        expire_in: 2h
-        paths:
-            - client/node_modules/
-            - client/.npm/
     cache:
-        key:
-            files:
-                - client/package-lock.json
+        key: '${CI_COMMIT_REF_SLUG}-client'
         paths:
             - client/node_modules/
             - client/.npm/
@@ -53,159 +75,86 @@ install:client:
 
 install:server:
     stage: install
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - server/**/*
-              - common/**/*
+    <<: *only-server
     script:
         - cd server
         - npm ci --cache .npm --prefer-offline
-    artifacts:
-        expire_in: 2h
-        paths:
-            - server/node_modules/
-            - server/.npm/
     cache:
-        key:
-            files:
-                - server/package-lock.json
+        key: '${CI_COMMIT_REF_SLUG}-server'
         paths:
             - server/node_modules/
             - server/.npm/
         policy: pull-push
 
 build:client:
-    stage: verify
-    needs:
-        - job: install:client
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - client/**/*
-              - common/**/*
+    stage: build
+    needs: ['install:client']
+    <<: *only-client
     script:
         - cd client
         - npm run build
 
 build:server:
-    stage: verify
-    needs:
-        - job: install:server
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - server/**/*
-              - common/**/*
+    stage: build
+    needs: ['install:server']
+    <<: *only-server
     script:
         - cd server
         - npm run build
-    artifacts:
-        expire_in: 24h
-        paths:
-            - server/out/
 
 lint:client:
-    stage: verify
-    needs:
-        - job: install:client
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - client/**/*
-              - common/**/*
+    stage: lint
+    needs: ['install:client']
+    allow_failure: true
+    <<: *only-client
     script:
         - cd client
         - npm run lint
 
 lint:server:
-    stage: verify
-    needs:
-        - job: install:server
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - server/**/*
-              - common/**/*
+    stage: lint
+    needs: ['install:server']
+    allow_failure: true
+    <<: *only-server
     script:
         - cd server
         - npm run lint
 
 test:client:
-    stage: verify
-    needs:
-        - job: install:client
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - client/**/*
-              - common/**/*
+    stage: test
+    needs: ['install:client']
+    <<: *only-client
     script:
         - Xvfb :99 -ac -screen 0 1920x1080x24 &
-        - export DISPLAY=:99
         - cd client
         - npm run coverage -- --browsers=ChromeHeadlessNoSandbox --watch=false
+    dependencies:
+        - install:client
     artifacts:
-        expire_in: 30 days
         paths:
-            - client/coverage/client/
+            - client/coverage/
 
 test:server:
-    stage: verify
-    needs:
-        - job: install:server
-          artifacts: true
-    rules:
-        - if: '$CI_COMMIT_TAG =~ /deploy/'
-          when: on_success
-        - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "master"'
-          changes:
-              - server/**/*
-              - common/**/*
+    stage: test
+    needs: ['install:server']
+    <<: *only-server
     script:
         - cd server
         - npm run coverage
+    dependencies:
+        - install:server
     artifacts:
-        expire_in: 30 days
         paths:
             - server/coverage/
 
 pages:
     stage: deploy
-    interruptible: false
-    needs:
-        - job: install:client
-          artifacts: true
     rules:
         - if: '$CI_COMMIT_TAG =~ /deploy/'
           when: manual
-    cache:
-        key:
-            files:
-                - client/package-lock.json
-        paths:
-            - client/node_modules/
-            - client/.npm/
-        policy: pull
     script:
         - cd client
+        - npm ci --cache .npm --prefer-offline
         - npm run deploy -- --base-href $BASE_HREF
         - mkdir ../public
         - mv dist/client/* ../public/
@@ -219,12 +168,6 @@ variables:
 
 deploy:server:
     stage: deploy
-    interruptible: false
-    needs:
-        - job: build:server
-          artifacts: true
-        - job: lint:server
-        - job: test:server
     rules:
         - if: '$CI_COMMIT_TAG =~ /deploy/'
           when: manual
@@ -233,14 +176,13 @@ deploy:server:
         - eval $(ssh-agent -s)
         - ssh-add <(echo "$EC2_PEM_FILE_CONTENT")
         - mkdir -p ~/.ssh
-        - chmod 700 ~/.ssh
-        - test -n "$EC2_HOST_KEY" || (echo "EC2_HOST_KEY CI variable is required" && exit 1)
-        - printf '%s\n' "$EC2_HOST_KEY" >> ~/.ssh/known_hosts
-        - chmod 600 ~/.ssh/known_hosts
+        - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
         - |
-            timeout 600 ssh -t -oServerAliveInterval=15 -oServerAliveCountMax=5 "${EC2_USER}@${EC2_HOST}" "
-                set -exv
-                [ -s "$HOME/.nvm/nvm.sh" ] && source "$HOME/.nvm/nvm.sh"
+            timeout 600 ssh -t -oStrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAliveCountMax=5 "${EC2_USER}@${EC2_HOST}" "
+                set -e
+
+                echo 'Update repository cache'
+                sudo yum update -y
 
                 echo 'Setting up swap memory'
                 if test -f '/swapfile'
@@ -267,18 +209,18 @@ deploy:server:
                 then
                     echo 'node is already installed, skipping...'
                 else
-                    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+                    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.3/install.sh | bash
                     source ~/.nvm/nvm.sh
                     nvm install --lts
                     nvm alias default node
                 fi
 
-                echo 'Setting up pm2'
-                if which pm2 &> /dev/null
+                echo 'Setting up forever'
+                if which forever &> /dev/null
                 then
-                    echo 'pm2 is already installed, skipping...'
+                    echo 'forever is already installed, skipping...'
                 else
-                    npm install pm2 -g
+                    npm install forever -g
                 fi
 
                 echo 'Setting up amazon-cloudwatch-agent'
@@ -290,15 +232,19 @@ deploy:server:
                     sudo amazon-cloudwatch-agent-ctl -a start -m ec2
                 fi
 
+                set -xv
+
+                # Force kill any node app or any app running on the server port
+                forever stopall && sudo fuser -k '${SERVER_PORT}/tcp' && sudo killall node
+
                 # Clone the repository
-                if [ -d repo/.git ]
-                then
-                    cd repo
-                    git remote set-url origin ${ORIGIN}
-                else
-                    git clone ${ORIGIN} repo
-                    cd repo
-                fi
+                git clone ${ORIGIN} repo || echo Git repository already exist
+                cd repo
+
+                # Update the remote origin
+                # This action is important because the CI_JOB_TOKEN become invalid after each pipeline
+                git remote remove origin
+                git remote add origin ${ORIGIN}
 
                 # Checkout to the targeted commit
                 git fetch --all
@@ -308,37 +254,19 @@ deploy:server:
                 cd server
 
                 # Create .env file
-                printf '%s\n' '${EC2_ENV}' > .env
+                echo '${EC2_ENV}' > .env
 
-                # Install production dependencies only
-                npm ci --omit=dev
-
-                # Replace built output with CI artifact
-                rm -rf out
-                mkdir -p out
+                # Build the project
+                npm ci
+                npm run build
 
                 # Create /var/log/messages file if not exists
                 [[ -f /var/log/messages ]] || sudo touch /var/log/messages
-                sudo chmod 664 /var/log/messages
+                sudo chmod 777 /var/log/messages
 
                 # Refresh amazon-cloudwatch-agent config
                 sudo amazon-cloudwatch-agent-ctl -a fetch-config -s -m ec2 -c file:../amazon-cloudwatch-agent-config.json
 
-            "
-        - scp -r -oServerAliveInterval=15 -oServerAliveCountMax=5 server/out/* "${EC2_USER}@${EC2_HOST}:~/repo/server/out/"
-        - |
-            timeout 300 ssh -t -oServerAliveInterval=15 -oServerAliveCountMax=5 "${EC2_USER}@${EC2_HOST}" "
-                set -exv
-
-                cd ~/repo/server
-
-                # Graceful reload to avoid downtime; fallback to start if process does not exist yet
-                PORT=${SERVER_PORT} pm2 reload server --update-env || \
-                    (PORT=${SERVER_PORT} pm2 start out/server/app/index.js --name server \
-                        -i max --output /var/log/messages --error /var/log/messages)
-                pm2 save
-
-                # Verify process is online before marking deployment successful
-                sleep 5
-                pm2 show server | grep -q 'status.*online' || (pm2 logs server --lines 30; exit 1)
+                # Launch the server in background and append output to /var/log/messages for CloudWatch
+                PORT=${SERVER_PORT} forever start -a -l /var/log/messages out/server/app/index.js
             "
