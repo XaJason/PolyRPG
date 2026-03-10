@@ -182,7 +182,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private generateRandomPlayer(): void {
-        const availableAvatars = this.avatars.filter((avatarId) => !this.isAvatarUnavailable(avatarId));
+        const availableAvatars = this.avatars.filter((avatarId) => this.isAvatarAvailable(avatarId));
         if (availableAvatars.length === 0) return;
         this.selectAvatar(this.pickRandom(availableAvatars));
         this.currentStats.name = this.generateRandomName();
@@ -194,6 +194,10 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     private hasNoAvailableAvatars(): boolean {
         return this.avatars.every((avatarId) => this.isAvatarUnavailable(avatarId));
+    }
+
+    private isAvatarAvailable(avatarId: number): boolean {
+        return this.takenAvatars.has(avatarId) === false || this.currentStats.avatarIndex === avatarId;
     }
 
     private pickRandom<T>(values: T[]): T {
