@@ -8,10 +8,10 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
+import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GAME_ID } from '@app/tokens';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
@@ -28,6 +28,7 @@ import { Observable } from 'rxjs';
             deps: [ActivatedRoute],
         },
         ChatService,
+        LobbyLeaveService,
     ],
 })
 export class LobbyPageComponent implements OnInit, OnDestroy {
@@ -35,9 +36,8 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly lobbyLeaveService = inject(LobbyLeaveService);
     private readonly destroyRef = inject(DestroyRef);
-    private hasHandledLeave = false;
 
     protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
@@ -48,9 +48,7 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
         }
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            this.hasHandledLeave = true;
-            this.popupMessageService.showPopup(payload.reason);
-            this.finalizeLeave();
+            this.lobbyLeaveService.leave(payload.reason);
         });
     }
 
@@ -67,40 +65,6 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
-        this.leaveGame();
-    }
-
-    private leaveGame(): void {
-        if (this.hasHandledLeave) {
-            return;
-        }
-
-        const player = this.playerService.getPlayer();
-        const gameId = this.lobbyService.getLobbyId();
-        const hostId = this.lobbyService.getHostId();
-
-        if (!player || !gameId || !hostId) {
-            return;
-        }
-
-        this.hasHandledLeave = true;
-        if (player.id === hostId) {
-            this.lobbyService.kickAllPlayersAndDeleteGame(hostId).subscribe({
-                next: () => this.finalizeLeave(),
-                error: () => this.finalizeLeave(),
-            });
-            return;
-        }
-
-        this.gameService.removePlayerFromGame(gameId, player.id).subscribe({
-            next: () => this.finalizeLeave(),
-            error: () => this.finalizeLeave(),
-        });
-    }
-
-    private finalizeLeave(): void {
-        this.playerService.reset();
-        this.lobbyService.reset();
-        this.navigationService.goToJoinGame();
+        this.lobbyLeaveService.leave();
     }
 }
