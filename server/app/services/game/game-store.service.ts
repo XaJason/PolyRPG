@@ -9,6 +9,7 @@ import { FullGame } from '@app/model/schema/full-game.interface';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
+    GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
@@ -110,14 +111,24 @@ export class GameStoreService {
     }
 
     public async deleteGame(gameId: string): Promise<void> {
-        const res = this.games.delete(gameId);
-
-        if (res) {
-            this.socketEmitService.emitAvailableGamesUpdate();
-            return Promise.resolve();
+        const game = this.games.get(gameId);
+        if (!game) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
-        return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
+        for (const player of game.players) {
+            const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
+            if (!socketId) {
+                continue;
+            }
+
+            this.socketEmitService.emitClosedGameRoom(socketId, { reason: GAME_CLOSED_MESSAGE });
+            this.playerService.unregisterPlayerSocket(gameId, player.id);
+        }
+
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+        return Promise.resolve();
     }
 
     public async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {

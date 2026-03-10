@@ -18,7 +18,12 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { GAME_IS_FULL_MESSAGE, GAME_IS_STARTED_MESSAGE, GAME_NOT_FOUND_MESSAGE } from '@app/services/game/game-store.errors.constants';
+import {
+    GAME_CLOSED_MESSAGE,
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+} from '@app/services/game/game-store.errors.constants';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -79,6 +84,8 @@ describe('GameStoreService', () => {
                         createPlayer: jest.fn(),
                         canInsertPlayer: jest.fn(),
                         getPlayerAndGameFromSocketId: jest.fn(),
+                        getSocketIdFromPlayerId: jest.fn(),
+                        unregisterPlayerSocket: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
                     },
@@ -97,6 +104,7 @@ describe('GameStoreService', () => {
                         emitTakenAvatars: jest.fn(),
                         emitPlayerDisconnected: jest.fn(),
                         emitAvatarReleased: jest.fn(),
+                        emitClosedGameRoom: jest.fn(),
                     },
                 },
             ],
@@ -269,6 +277,19 @@ describe('GameStoreService', () => {
 
             await service.deleteGame(gameId);
             expect(getGameFromService(gameId)).toBeNull();
+        });
+
+        it('should notify and unregister each connected player before deleting game', async () => {
+            addGameToService(MOCK_FULL_GAME);
+            playerService.getSocketIdFromPlayerId.mockImplementation((_, playerId: string) => `socket-${playerId}`);
+
+            await service.deleteGame(MOCK_FULL_GAME.id);
+
+            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledTimes(MOCK_FULL_GAME.players.length);
+            for (const player of MOCK_FULL_GAME.players) {
+                expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(`socket-${player.id}`, { reason: GAME_CLOSED_MESSAGE });
+                expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(MOCK_FULL_GAME.id, player.id);
+            }
         });
 
         it('should emit available games update exactly once after deleting game', async () => {
@@ -683,8 +704,8 @@ describe('GameStoreService', () => {
 
             await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
 
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledTimes(1);
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId });
+            expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
         });
 
         it('should not emit signal when socket ID not found', async () => {
