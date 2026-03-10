@@ -28,7 +28,7 @@ export class DisconnectionHandlerService implements OnDestroy {
                     return;
                 }
 
-                if (!connected && (this.playerService.getPlayer() || this.isOnLobbyRoute())) {
+                if (this.playerService.getPlayer() || this.isOnLobbyRoute()) {
                     this.handleDisconnection();
                 }
             }),
