@@ -21,6 +21,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, validateDto } from '@app/utils/dto-utils';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
@@ -50,6 +51,21 @@ export class PlayerService {
             isHost,
             state,
         };
+    }
+
+    public resolveUniqueName(desiredName: string, existingPlayers: Player[]): string {
+        const takenNames = new Set(existingPlayers.map((p) => p.name));
+
+        if (!takenNames.has(desiredName)) {
+            return desiredName;
+        }
+
+        let suffix = 2;
+        while (takenNames.has(`${desiredName}-${suffix}`)) {
+            ++suffix;
+        }
+
+        return `${desiredName}-${suffix}`;
     }
 
     public getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {

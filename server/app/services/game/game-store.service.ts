@@ -119,21 +119,6 @@ export class GameStoreService {
         return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
     }
 
-    public resolveUniqueName(desiredName: string, existingPlayers: Player[]): string {
-        const takenNames = new Set(existingPlayers.map((p) => p.name));
-
-        if (!takenNames.has(desiredName)) {
-            return desiredName;
-        }
-
-        let suffix = 2;
-        while (takenNames.has(`${desiredName}-${suffix}`)) {
-            ++suffix;
-        }
-
-        return `${desiredName}-${suffix}`;
-    }
-
     public async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
@@ -145,7 +130,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_FULL_MESSAGE } as ErrorSchema);
         }
 
-        const uniqueName = this.resolveUniqueName(playerInfo.name, game.players);
+        const uniqueName = this.playerService.resolveUniqueName(playerInfo.name, game.players);
         const resolvedPlayerInfo = { ...playerInfo, name: uniqueName };
 
         const player = await this.playerService.createPlayer(resolvedPlayerInfo, false);
