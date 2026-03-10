@@ -78,6 +78,7 @@ describe('GameStoreService', () => {
                     useValue: {
                         createPlayer: jest.fn(),
                         canInsertPlayer: jest.fn(),
+                        resolveUniqueName: jest.fn(),
                         getPlayerAndGameFromSocketId: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
@@ -545,27 +546,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    describe('resolveUniqueName', () => {
-        it('should return the desired name if no conflict exists', () => {
-            const players = [{ ...GameTestHelper.mockPlayer, name: 'John Pork' }] as PlayerDto[];
-            expect(service.resolveUniqueName('Islam Makachev', players)).toBe('Islam Makachev');
-        });
-
-        it('should append -2 when the desired name is already taken', () => {
-            const players = [{ ...GameTestHelper.mockPlayer, name: 'Diddy' }] as PlayerDto[];
-            expect(service.resolveUniqueName('Diddy', players)).toBe('Diddy-2');
-        });
-
-        it('should increment suffix when lower suffixes are taken', () => {
-            const players = [
-                { ...GameTestHelper.mockPlayer, name: 'LeBron James', id: 'p1' },
-                { ...GameTestHelper.mockPlayer, name: 'LeBron James-2', id: 'p2' },
-                { ...GameTestHelper.mockPlayer, name: 'LeBron James-3', id: 'p3' },
-            ] as PlayerDto[];
-            expect(service.resolveUniqueName('LeBron James', players)).toBe('LeBron James-4');
-        });
-    });
-
     describe('addPlayerToGame', () => {
         let initialLength: number;
         let game: FullGame;
@@ -579,6 +559,7 @@ describe('GameStoreService', () => {
             createdPlayer = { ...GameTestHelper.mockPlayer, id: 'new-player-id', name: GameTestHelper.mockPlayerInfo.name } as PlayerDto;
             playerService.createPlayer.mockResolvedValue(createdPlayer);
             playerService.canInsertPlayer.mockResolvedValue(null);
+            playerService.resolveUniqueName.mockImplementation((name: string) => name);
             jest.clearAllMocks();
         });
 
@@ -591,22 +572,13 @@ describe('GameStoreService', () => {
             expect(updatedGame.players[updatedGame.players.length - 1].id).toBe(createdPlayer.id);
         });
 
-        it('should resolve a unique name before creating the player', async () => {
-            const duplicateName = game.players[0].name;
-            const playerInfo = { ...GameTestHelper.mockPlayerInfo, name: duplicateName };
+        it('should call resolveUniqueName before creating the player', async () => {
+            playerService.resolveUniqueName.mockReturnValue('ResolvedName');
 
-            await service.addPlayerToGame(playerInfo, game.id);
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
 
-            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: `${duplicateName}-2` }), false);
-        });
-
-        it('should pass the original name when no conflict exists', async () => {
-            const uniqueName = 'Counting or not counting gang-related violence';
-            const playerInfo = { ...GameTestHelper.mockPlayerInfo, name: uniqueName };
-
-            await service.addPlayerToGame(playerInfo, game.id);
-
-            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: uniqueName }), false);
+            expect(playerService.resolveUniqueName).toHaveBeenCalledWith(GameTestHelper.mockPlayerInfo.name, game.players);
+            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: 'ResolvedName' }), false);
         });
 
         it('should emit all four signals exactly once when adding player', async () => {

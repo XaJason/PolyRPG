@@ -163,6 +163,27 @@ describe('PlayerService', () => {
         });
     });
 
+    describe('resolveUniqueName', () => {
+        it('should return the desired name if no conflict exists', () => {
+            const players = [{ ...GameTestHelper.mockPlayer, name: 'John Pork' }] as PlayerDto[];
+            expect(service.resolveUniqueName('Islam Makachev', players)).toBe('Islam Makachev');
+        });
+
+        it('should append -2 when the desired name is already taken', () => {
+            const players = [{ ...GameTestHelper.mockPlayer, name: 'Diddy' }] as PlayerDto[];
+            expect(service.resolveUniqueName('Diddy', players)).toBe('Diddy-2');
+        });
+
+        it('should increment suffix when lower suffixes are taken', () => {
+            const players = [
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James', id: 'p1' },
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James-2', id: 'p2' },
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James-3', id: 'p3' },
+            ] as PlayerDto[];
+            expect(service.resolveUniqueName('LeBron James', players)).toBe('LeBron James-4');
+        });
+    });
+
     describe('handlePlayerJoinedGameRoom', () => {
         it('should store player socket information when joining game room', () => {
             const payload = createJoinedPayload();
