@@ -45,6 +45,7 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
     public ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
             this.navigationService.goToJoinGame();
+            return;
         }
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
