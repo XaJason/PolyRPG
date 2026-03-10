@@ -46,13 +46,9 @@ export class LobbyService {
         return this.lobby?.players.find((player) => player.isHost)?.id ?? null;
     }
 
-    public kickAllPlayersAndDeleteGame(hostId: string): Observable<void> {
+    public kickAllPlayersAndDeleteGame(): Observable<void> {
         const lobby = this.lobby;
         if (!lobby) return EMPTY;
-
-        lobby.players
-            .filter((player) => player.id !== hostId)
-            .forEach((player) => this.gameService.kickPlayer({ gameId: lobby.id, kickedPlayerId: player.id }));
 
         return this.gameService.deleteGame(lobby.id);
     }
