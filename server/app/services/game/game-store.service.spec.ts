@@ -696,7 +696,7 @@ describe('GameStoreService', () => {
             expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
         });
 
-        it('should emit player disconnected signal exactly once with correct payload', async () => {
+        it('should unregister host socket exactly once on host disconnect', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer] };
             addGameToService(game);
             const playerId = GameTestHelper.mockHostPlayer.id;
@@ -704,8 +704,9 @@ describe('GameStoreService', () => {
 
             await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
 
-            expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
-            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledTimes(1);
+            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, playerId);
+            expect(playerService.removePlayerSocket).not.toHaveBeenCalled();
         });
 
         it('should not emit signal when socket ID not found', async () => {
