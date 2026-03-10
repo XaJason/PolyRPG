@@ -1,51 +1,12 @@
 <app-nav-bar title="ÉDITEUR" [homeButtonOverride]="navbarHomeOverride" [buttons]="navbarButtons"></app-nav-bar>
 <div class="page-content">
-    <div class="sidebar" id="level-info-sidebar">
-        <div class="sidebar-content">
-            <div class="scroll-container">
-                <div class="card column">
-                    <div class="title">NIVEAU</div>
-                    <div class="content">
-                        <div>Nom</div>
-                        <input type="text" [(ngModel)]="mapNameInput" [maxlength]="nameInputMaxLength" />
-                        <div>Description</div>
-                        <textarea rows="7" [(ngModel)]="mapDescriptionInput" [maxlength]="descriptionInputMaxLength"></textarea>
-                    </div>
-                </div>
-                <div class="card column" id="info-container">
-                    <div class="title">INFOS</div>
-                    <div class="content">
-                        <span id="info-content">
-                            @if (hoveredTileInfo() !== '') {
-                            {{ hoveredTileInfo() }}
-                            } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="card column">
-                <div class="title">CONTRÔLES</div>
-                <div class="content">
-                    <div class="control-group">
-                        <div class="keybind">Clic gauche</div>
-                        <div>Placer une tuile avec l'outil sélectionné</div>
-                    </div>
-                    <div class="control-group">
-                        <div class="keybind">Clic droit</div>
-                        <div>Effacer une tuile de terrain</div>
-                    </div>
-                    <div class="control-group">
-                        <div class="keybind-group">
-                            <span class="keybind">Shift</span>
-                            <span>+</span>
-                            <span class="keybind">Clic droit</span>
-                        </div>
-                        <div>Effacer une tuile d'objet</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <app-editor-level-info-sidebar
+        [mapNameInput]="mapNameInput"
+        [mapDescriptionInput]="mapDescriptionInput"
+        [hoveredTileInfo]="hoveredTileInfo"
+        [nameInputMaxLength]="nameInputMaxLength"
+        [descriptionInputMaxLength]="descriptionInputMaxLength"
+    ></app-editor-level-info-sidebar>
     <div id="map-area">
         <div class="card">
             <app-editor-tile-area
@@ -55,36 +16,14 @@
             />
         </div>
     </div>
-    <div class="sidebar">
-        <div class="sidebar-content">
-            <div class="scroll-container">
-                <div class="card column">
-                    <div class="title">TUILES</div>
-                    <div class="content grid">
-                        @for (tile of terrainTiles; track tile.type) { @if (tile.type !== defaultMapTerrainType) {
-                        <app-editor-tool-button
-                            [tile]="tile"
-                            [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
-                            [remainingCount]="undefined"
-                            (toolClicked)="setActiveTerrainTool(tile.type)"
-                        />
-                        }}
-                    </div>
-                </div>
-                <div class="card column">
-                    <div class="title">OBJETS</div>
-                    <div class="content grid">
-                        @for (tile of objectTiles; track tile.type) {
-                        <app-editor-tool-button
-                            [tile]="tile"
-                            [isActive]="isObjectToolActive(tile.type)?.() ?? false"
-                            [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
-                            (toolClicked)="setActiveObjectTool(tile.type)"
-                        />
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <app-editor-tools-sidebar
+        [terrainTiles]="terrainTiles"
+        [objectTiles]="objectTiles"
+        [defaultMapTerrainType]="defaultMapTerrainType"
+        [isTerrainToolActive]="isTerrainToolActive.bind(this)"
+        [isObjectToolActive]="isObjectToolActive.bind(this)"
+        [getObjectToolRemainingCount]="getObjectToolRemainingCount.bind(this)"
+        (terrainToolSelected)="setActiveTerrainTool($event)"
+        (objectToolSelected)="setActiveObjectTool($event)"
+    ></app-editor-tools-sidebar>
 </div>

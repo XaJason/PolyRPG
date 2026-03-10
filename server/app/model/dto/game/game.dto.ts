@@ -1,14 +1,14 @@
+import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { Game } from '@common/interface/game.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
 import { IsArray, IsBoolean, IsInt, IsUUID, ValidateBy } from 'class-validator';
-import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 
 export class GameDto extends GameInfoDto implements Game {
     @ApiProperty()
     @IsBoolean({ message: 'Le mode de débogage doit être un booléen.' })
     @Expose()
-    debugMode: boolean;
+    public debugMode: boolean;
 
     @ApiProperty()
     @IsInt({ message: "L'index du joueur actif doit être un entier." })
@@ -17,13 +17,17 @@ export class GameDto extends GameInfoDto implements Game {
         validator: {
             validate: (value: number, args) => {
                 const object = args.object as GameDto;
-                return typeof value === 'number' && Array.isArray(object.players) && value >= 0 && value < object.players.length;
+                const isNumber = typeof value === 'number';
+                const hasPlayersArray = Array.isArray(object.players);
+                const isIndexInBounds = hasPlayersArray && value >= 0 && value < object.players.length;
+
+                return isNumber && isIndexInBounds;
             },
             defaultMessage: () => `L'index du joueur actif doit être un entier positif inférieur au nombre de joueurs dans la partie.`,
         },
     })
     @Expose()
-    currentPlayerIndex: number;
+    public currentPlayerIndex: number;
 
     @ApiProperty()
     @IsArray({ message: "L'ordre des joueurs doit être un tableau." })
@@ -39,5 +43,5 @@ export class GameDto extends GameInfoDto implements Game {
     })
     @IsUUID(undefined, { each: true, message: "Chaque identifiant de joueur dans l'ordre des joueurs doit être un UUID valide." })
     @Expose()
-    turnOrder: string[];
+    public turnOrder: string[];
 }

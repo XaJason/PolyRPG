@@ -1,0 +1,206 @@
+/**
+ * TEST STRATEGY
+ * Stateless logic verification
+ *
+ * EDGE CASES:
+ * - emitClosedGameRoom: Socket may not exist in server.sockets.sockets
+ * - All emit methods: Verify correct room targeting and event payloads with various IDs
+ * - buildRoomName integration: Ensure proper room name construction with buildRoomName()
+ * - Multiple avatar indexes
+ */
+
+import { GameTestHelper } from '@app/game.test-helper';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { SocketRooms } from '@common/enum/rooms.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+
+describe('SocketEmitService', () => {
+    let service: SocketEmitService;
+    let mockServer: jest.Mocked<Server>;
+    let mockSocket: jest.Mocked<Socket>;
+    const DEFAULT_GAME_ID = 'game-1';
+    const DEFAULT_SOCKET_ID = 'socket-1';
+
+    const expectRoomEmission = (room: string, event: SocketEvents, payload?: unknown, exceptSocketId?: string): void => {
+        expect(mockServer.to).toHaveBeenCalledWith(room);
+        if (exceptSocketId) {
+            expect(mockServer.except).toHaveBeenCalledWith(exceptSocketId);
+        }
+        if (typeof payload === 'undefined') {
+            expect(mockServer.emit).toHaveBeenCalledWith(event);
+            return;
+        }
+
+        expect(mockServer.emit).toHaveBeenCalledWith(event, payload);
+    };
+
+    beforeEach(async () => {
+        mockSocket = {
+            emit: jest.fn(),
+            disconnect: jest.fn(),
+        } as unknown as jest.Mocked<Socket>;
+
+        mockServer = {
+            to: jest.fn().mockReturnThis(),
+            except: jest.fn().mockReturnThis(),
+            emit: jest.fn(),
+            sockets: {
+                sockets: new Map([['valid-socket-id', mockSocket]]),
+            },
+        } as unknown as jest.Mocked<Server>;
+
+        const mockGeneralGateway = {
+            getServer: jest.fn().mockReturnValue(mockServer),
+        };
+
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                SocketEmitService,
+                {
+                    provide: GeneralGateway,
+                    useValue: mockGeneralGateway,
+                },
+            ],
+        }).compile();
+
+        service = module.get<SocketEmitService>(SocketEmitService);
+
+        jest.clearAllMocks();
+    });
+
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
+
+    describe('Room broadcast methods', () => {
+        describe('emitGameMapUpdate', () => {
+            it('should emit GameMapUpdated event to GameMapRoom', () => {
+                service.emitGameMapUpdate();
+
+                expectRoomEmission(SocketRooms.GameMapRoom, SocketEvents.GameMapUpdated);
+            });
+        });
+
+        describe('emitAvailableGamesUpdate', () => {
+            it('should emit AvailableGamesUpdated event to AvailableGamesRoom', () => {
+                service.emitAvailableGamesUpdate();
+
+                expectRoomEmission(SocketRooms.AvailableGamesRoom, SocketEvents.AvailableGamesUpdated);
+            });
+        });
+    });
+
+    describe('emitUpdateGame', () => {
+        it('should emit GameStateChanged to lobby for game ID', () => {
+            const payload = {
+                game: GameTestHelper.mockGame,
+            };
+
+            service.emitUpdateGame(payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${GameTestHelper.mockGame.id}`, SocketEvents.GameStateChanged, payload);
+        });
+    });
+
+    describe('emitPlayerJoined', () => {
+        it('should emit PlayerJoined to game room', () => {
+            const payload = {
+                player: GameTestHelper.mockPlayerInfo,
+            };
+
+            service.emitPlayerJoined(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerJoined, payload);
+        });
+    });
+
+    describe('emitTakenAvatars', () => {
+        it('should emit TakenAvatars to socket', () => {
+            const payload = { takenAvatars: [0, 2, 4] };
+
+            service.emitTakenAvatars(DEFAULT_SOCKET_ID, payload);
+
+            expectRoomEmission(DEFAULT_SOCKET_ID, SocketEvents.TakenAvatars, payload);
+        });
+    });
+
+    describe('emitAvatarTaken', () => {
+        it('should emit AvatarTaken event to game lobby', () => {
+            const payload = { avatarIndex: 0 };
+
+            service.emitAvatarTaken(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.AvatarTaken, payload);
+        });
+    });
+
+    describe('emitAvatarReleased', () => {
+        it('should emit AvatarReleased event to game lobby', () => {
+            const payload = { avatarIndex: 0 };
+
+            service.emitAvatarReleased(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.AvatarReleased, payload);
+        });
+    });
+
+    describe('emitPlayerDisconnected', () => {
+        it('should emit PlayerDisconnected event to game room', () => {
+            const payload = { playerId: 'player-1' };
+
+            service.emitPlayerDisconnected(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected, payload);
+        });
+    });
+
+    describe('emitClosedGameRoom', () => {
+        it('should emit ClosedGameRoom and disconnect when socket exists', () => {
+            const socketId = 'valid-socket-id';
+            const payload = { reason: 'Game was cancelled' };
+
+            const result = service.emitClosedGameRoom(socketId, payload);
+
+            expect(result).toBe(true);
+            expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
+            expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
+        });
+
+        it.each([
+            { socketId: 'invalid-socket-id', reason: 'Game was cancelled' },
+            { socketId: 'non-existent-1', reason: 'Host left' },
+            { socketId: 'missing-socket-2', reason: 'Server error' },
+        ])('should return false and not emit when socket missing for %o', ({ socketId, reason }) => {
+            const payload = { reason };
+
+            const result = service.emitClosedGameRoom(socketId, payload);
+
+            expect(result).toBe(false);
+            expect(mockSocket.emit).not.toHaveBeenCalled();
+            expect(mockSocket.disconnect).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('emitReceivedMessage', () => {
+        it('should emit MessageReceived to chat room excluding sender', () => {
+            const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
+            const senderSocketId = '123';
+
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload, senderSocketId);
+
+            expectRoomEmission(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`, SocketEvents.MessageReceived, payload, senderSocketId);
+        });
+
+        it('should not emit when senderSocketId is undefined (unregistered player guard)', () => {
+            const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
+
+            service.emitReceivedMessage(DEFAULT_GAME_ID, payload);
+
+            expect(mockServer.to).not.toHaveBeenCalled();
+            expect(mockServer.emit).not.toHaveBeenCalled();
+        });
+    });
+});

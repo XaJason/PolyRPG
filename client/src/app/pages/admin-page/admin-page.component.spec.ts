@@ -17,10 +17,10 @@ import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
-import { GameMapService } from '@app/services/game-map.service';
-import { NavigationService } from '@app/services/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
@@ -32,6 +32,7 @@ describe('AdminPageComponent', () => {
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
     let reloadSubject: Subject<void>;
+    let gameMapUpdatedSubject: Subject<void>;
 
     const mockGames: GameMapInfo[] = [
         {
@@ -56,8 +57,11 @@ describe('AdminPageComponent', () => {
 
     beforeEach(() => {
         reloadSubject = new Subject<void>();
+        gameMapUpdatedSubject = new Subject<void>();
 
-        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility']);
+        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility'], {
+            gameMapUpdated$: gameMapUpdatedSubject,
+        });
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
         popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
 
@@ -105,7 +109,7 @@ describe('AdminPageComponent', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
 
             component.ngOnInit();
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalledTimes(2);
             expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
@@ -118,7 +122,7 @@ describe('AdminPageComponent', () => {
             );
 
             component.ngOnInit();
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
@@ -205,7 +209,7 @@ describe('AdminPageComponent', () => {
             component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
 
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of([mockGames[1]]));
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('');
@@ -219,7 +223,7 @@ describe('AdminPageComponent', () => {
             popupMessageServiceSpy.showPopup.calls.reset();
 
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
-            reloadSubject.next();
+            gameMapUpdatedSubject.next();
 
             expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('1');

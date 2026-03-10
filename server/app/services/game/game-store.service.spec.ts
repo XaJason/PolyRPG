@@ -13,38 +13,44 @@
  * - Plain object mapping: Tested to ensure DTO conversion strips methods
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameStoreService } from './game-store.service';
-import { GameMapService } from '@app/services/game-map/game-map.service';
-import { PlayerService } from '@app/services/player/player.service';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { isUUID } from 'class-validator';
-import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameTestHelper } from '@common/game.test-helper';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { Game } from '@common/interface/game.interface';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GAME_IS_FULL_MESSAGE, GAME_IS_STARTED_MESSAGE, GAME_NOT_FOUND_MESSAGE } from '@app/services/game/game-store.errors.constants';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Game } from '@common/interface/game.interface';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
+import { isUUID } from 'class-validator';
 
-import * as classTransformer from 'class-transformer';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
-import { MapSize } from '@common/enum/map-size.enum';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameType } from '@common/enum/game-type.enum';
-import { FullGame } from '@app/model/schema/full-game.schema';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { MapSize } from '@common/enum/map-size.enum';
+import * as classTransformer from 'class-transformer';
 
 describe('GameStoreService', () => {
     const gameToFullGame = (game: Game): FullGame => ({
         ...game,
         previewImage: '',
+        selectedAvatars: new Set(),
     });
     const MOCK_FULL_GAME: FullGame = gameToFullGame(GameTestHelper.mockGame);
 
     let service: GameStoreService;
     let gameMapService: jest.Mocked<GameMapService>;
     let playerService: jest.Mocked<PlayerService>;
+    let socketEmitService: jest.Mocked<SocketEmitService>;
     let plainToInstance: jest.SpyInstance<typeof classTransformer.plainToInstance>;
 
     const getGamesFromService: () => FullGame[] = () => {
@@ -69,7 +75,29 @@ describe('GameStoreService', () => {
                 },
                 {
                     provide: PlayerService,
-                    useValue: { createPlayer: jest.fn(), canInsertPlayer: jest.fn() },
+                    useValue: {
+                        createPlayer: jest.fn(),
+                        canInsertPlayer: jest.fn(),
+                        getPlayerAndGameFromSocketId: jest.fn(),
+                        removePlayerSocket: jest.fn(),
+                        kickPlayer: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: { emit: jest.fn() },
+                },
+                {
+                    provide: SocketEmitService,
+                    useValue: {
+                        emitAvailableGamesUpdate: jest.fn(),
+                        emitUpdateGame: jest.fn(),
+                        emitPlayerJoined: jest.fn(),
+                        emitAvatarTaken: jest.fn(),
+                        emitTakenAvatars: jest.fn(),
+                        emitPlayerDisconnected: jest.fn(),
+                        emitAvatarReleased: jest.fn(),
+                    },
                 },
             ],
         }).compile();
@@ -77,6 +105,7 @@ describe('GameStoreService', () => {
         service = module.get<GameStoreService>(GameStoreService);
         gameMapService = module.get(GameMapService) as jest.Mocked<GameMapService>;
         playerService = module.get(PlayerService) as jest.Mocked<PlayerService>;
+        socketEmitService = module.get(SocketEmitService) as jest.Mocked<SocketEmitService>;
 
         plainToInstance = jest.spyOn(classTransformer, 'plainToInstance') as unknown as jest.SpyInstance<typeof classTransformer.plainToInstance>;
 
@@ -98,7 +127,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service['getFullGame']('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -141,7 +170,6 @@ describe('GameStoreService', () => {
             }
 
             // We expect to have at least 4 unique turn orders knowing that there are 3! permutations (6)
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- This is a reasonable threshold to avoid test errors while still ensuring randomness
             expect(turnOrders.size).toBeGreaterThanOrEqual(4);
         });
 
@@ -162,20 +190,29 @@ describe('GameStoreService', () => {
             gameMapService.getGameMap.mockResolvedValue(GameMapTestHelper.mockGameMap as GameMapDto);
             gameMapService.getGameMapPreviewImage.mockResolvedValue({ id: '', previewImage: '' } as GameMapPreviewResponseDto);
             playerService.createPlayer.mockReturnValue(Promise.resolve({ ...GameTestHelper.mockPlayer, isHost: true } as PlayerDto));
+            jest.clearAllMocks();
         });
 
         const createTestGame = async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            return { gameId, game: getGameFromService(gameId) };
+            const { gameId } = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            return { gameId, game: await getGameFromService(gameId) };
         };
 
         it('should create a new game successfully', async () => {
-            const gameId = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const { gameId, player } = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
             expect(gameId).toBeDefined();
+            expect(player).toBeDefined();
+            expect(player.isHost).toBe(true);
             expect(gameMapService.getGameMap).toHaveBeenCalledWith(GameMapTestHelper.mockGameMap.id);
             expect(playerService.createPlayer).toHaveBeenCalledWith(GameTestHelper.mockPlayerInfo, true);
             expect(getGamesFromService().length).toBe(1);
+        });
+
+        it('should emit available games update exactly once after creating game', async () => {
+            await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
         });
 
         it.each([
@@ -208,10 +245,10 @@ describe('GameStoreService', () => {
         });
 
         it('should not create two games with the same ID', async () => {
-            const gameId1 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
-            const gameId2 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const res1 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
+            const res2 = await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(gameId1).not.toBe(gameId2);
+            expect(res1.gameId).not.toBe(res2.gameId);
         });
 
         it('should reject if game map is not found', async () => {
@@ -234,10 +271,27 @@ describe('GameStoreService', () => {
             expect(getGameFromService(gameId)).toBeNull();
         });
 
+        it('should emit available games update exactly once after deleting game', async () => {
+            addGameToService(MOCK_FULL_GAME);
+
+            await service.deleteGame(MOCK_FULL_GAME.id);
+
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+        });
+
+        it('should not emit when deleting non-existent game', async () => {
+            await expect(service.deleteGame('non-existent')).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GAME_NOT_FOUND_MESSAGE,
+            });
+
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+        });
+
         it('should reject when trying to delete a non-existent game', async () => {
             await expect(service.deleteGame('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
     });
@@ -276,7 +330,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGame('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -303,7 +357,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGameInfo('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -333,7 +387,7 @@ describe('GameStoreService', () => {
         it('should reject for non-existent game', async () => {
             await expect(service.getGamePreviewImage('non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -343,6 +397,40 @@ describe('GameStoreService', () => {
 
             const previewImage = await service.getGamePreviewImage(game.id);
             expect(previewImage).toBe(game.previewImage);
+        });
+    });
+
+    describe('updateGameState', () => {
+        it('should update game state and emit correct signals', () => {
+            const game = MOCK_FULL_GAME;
+            addGameToService(game);
+
+            service.updateGameState(game.id, game);
+
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game });
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalled();
+        });
+
+        it('should emit both update signals exactly once', () => {
+            const game = MOCK_FULL_GAME;
+            addGameToService(game);
+
+            service.updateGameState(game.id, game);
+
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+        });
+
+        it('should emit in the correct order', () => {
+            const game = MOCK_FULL_GAME;
+            addGameToService(game);
+
+            service.updateGameState(game.id, game);
+
+            const updateGameCall = socketEmitService.emitUpdateGame.mock.invocationCallOrder[0];
+            const availableGamesCall = socketEmitService.emitAvailableGamesUpdate.mock.invocationCallOrder[0];
+
+            expect(updateGameCall).toBeLessThan(availableGamesCall);
         });
     });
 
@@ -365,12 +453,37 @@ describe('GameStoreService', () => {
             expect(updatedGame.debugMode).toBe(true);
         });
 
+        it('should emit correct signals exactly once when updating game', async () => {
+            const game = MOCK_FULL_GAME;
+            addGameToService(game);
+
+            const updatedGameDto: UpdateGameDto = { id: game.id, isStarted: true };
+
+            await service.updateGame(updatedGameDto);
+
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game: expect.any(Object) });
+        });
+
+        it('should not emit signals when update fails', async () => {
+            const nonExistentGameDto: UpdateGameDto = { id: MOCK_FULL_GAME.id, isStarted: true };
+
+            await expect(service.updateGame(nonExistentGameDto)).rejects.toEqual({
+                type: ErrorType.NotFound,
+                message: GAME_NOT_FOUND_MESSAGE,
+            });
+
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+            expect(socketEmitService.emitUpdateGame).not.toHaveBeenCalled();
+        });
+
         it('should reject if game does not exist', async () => {
             const nonExistentGameDto: UpdateGameDto = { id: MOCK_FULL_GAME.id, isStarted: true };
 
             await expect(service.updateGame(nonExistentGameDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
         });
 
@@ -445,6 +558,7 @@ describe('GameStoreService', () => {
             createdPlayer = { ...GameTestHelper.mockPlayer, id: 'new-player-id', name: GameTestHelper.mockPlayerInfo.name } as PlayerDto;
             playerService.createPlayer.mockResolvedValue(createdPlayer);
             playerService.canInsertPlayer.mockResolvedValue(null);
+            jest.clearAllMocks();
         });
 
         it('should add a player to the game', async () => {
@@ -454,6 +568,30 @@ describe('GameStoreService', () => {
             expect(updatedGame).not.toBeNull();
             expect(updatedGame.players.length).toBe(initialLength + 1);
             expect(updatedGame.players[updatedGame.players.length - 1].id).toBe(createdPlayer.id);
+        });
+
+        it('should emit all four signals exactly once when adding player', async () => {
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+
+            expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(1);
+        });
+
+        it('should emit signals with correct payloads', async () => {
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+
+            expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledWith(game.id, { player: createdPlayer });
+            expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledWith(game.id, { avatarIndex: createdPlayer.avatarIndex });
+        });
+
+        it('should emit all signals with correct game ID', async () => {
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+
+            expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledWith(game.id, expect.any(Object));
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith(expect.any(Object));
+            expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledWith(game.id, expect.any(Object));
         });
 
         it('should update turn order after adding a player', async () => {
@@ -466,11 +604,16 @@ describe('GameStoreService', () => {
             );
         });
 
-        it('should throw if it cannot get the game', async () => {
+        it('should not emit signals when game does not exist', async () => {
             await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, 'non-existent')).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameStoreService.gameNotFoundMessage,
+                message: GAME_NOT_FOUND_MESSAGE,
             });
+
+            expect(socketEmitService.emitPlayerJoined).not.toHaveBeenCalled();
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+            expect(socketEmitService.emitUpdateGame).not.toHaveBeenCalled();
+            expect(socketEmitService.emitAvatarTaken).not.toHaveBeenCalled();
         });
 
         it.each([
@@ -479,14 +622,14 @@ describe('GameStoreService', () => {
                 editGame: (g: FullGame) => {
                     g.isStarted = true;
                 },
-                expectedMessage: GameStoreService.gameIsStartedMessage,
+                expectedMessage: GAME_IS_STARTED_MESSAGE,
             },
             {
                 setup: 'game is full',
                 editGame: (g: FullGame) => {
                     g.maxPlayers = 2;
                 },
-                expectedMessage: GameStoreService.gameIsFullMessage,
+                expectedMessage: GAME_IS_FULL_MESSAGE,
             },
         ])('should throw if the $setup', async ({ editGame, expectedMessage }) => {
             editGame(game);
@@ -495,6 +638,9 @@ describe('GameStoreService', () => {
                 type: ErrorType.Conflict,
                 message: expectedMessage,
             });
+
+            expect(socketEmitService.emitPlayerJoined).not.toHaveBeenCalled();
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
         });
 
         it.each([
@@ -512,6 +658,137 @@ describe('GameStoreService', () => {
             mockSetup();
 
             await expect(service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id)).rejects.toEqual(expectedError);
+
+            expect(socketEmitService.emitPlayerJoined).not.toHaveBeenCalled();
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('handlePlayerSocketDisconnected', () => {
+        it('should remove player from game when socket disconnects', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+        });
+
+        it('should emit player disconnected signal exactly once with correct payload', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer] };
+            addGameToService(game);
+            const playerId = GameTestHelper.mockHostPlayer.id;
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId });
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId });
+        });
+
+        it('should not emit signal when socket ID not found', async () => {
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'unknown-socket-id' });
+
+            expect(socketEmitService.emitPlayerDisconnected).not.toHaveBeenCalled();
+        });
+
+        it('should call removePlayerSocket exactly once', async () => {
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+        });
+    });
+
+    describe('handlePlayerKick', () => {
+        let eventEmitter: jest.Mocked<EventEmitter2>;
+
+        beforeEach(() => {
+            eventEmitter = service['eventEmitter'] as jest.Mocked<EventEmitter2>;
+            (service['eventEmitter'] as jest.Mocked<EventEmitter2>).emit = jest.fn();
+            jest.clearAllMocks();
+        });
+
+        it('should emit signals exactly once when player is kicked', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+
+            playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
+
+            await service.handlePlayerKick({
+                gameId: game.id,
+                requesterSocketId: 'requester-socket',
+                kickedPlayerId: GameTestHelper.mockPlayer.id,
+            });
+
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+        });
+
+        it('should emit AvatarReleased event with correct payload', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+
+            playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
+
+            await service.handlePlayerKick({
+                gameId: game.id,
+                requesterSocketId: 'requester-socket',
+                kickedPlayerId: GameTestHelper.mockPlayer.id,
+            });
+
+            expect(eventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                gameId: game.id,
+                avatarIndex: GameTestHelper.mockPlayer.avatarIndex,
+            });
+        });
+
+        it('should call kickPlayer with correct parameters', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+
+            playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
+
+            await service.handlePlayerKick({
+                gameId: game.id,
+                requesterSocketId: 'requester-socket',
+                kickedPlayerId: GameTestHelper.mockPlayer.id,
+            });
+
+            expect(playerService.kickPlayer).toHaveBeenCalledTimes(1);
+            expect(playerService.kickPlayer).toHaveBeenCalledWith(
+                expect.arrayContaining([
+                    expect.objectContaining({ id: GameTestHelper.mockHostPlayer.id }),
+                    expect.objectContaining({ id: GameTestHelper.mockPlayer.id }),
+                ]),
+                'requester-socket',
+                GameTestHelper.mockPlayer.id,
+            );
+        });
+
+        it('should not emit signals when kick fails', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+
+            playerService.kickPlayer = jest.fn().mockRejectedValue({ error: 'kick failed' });
+
+            await expect(
+                service.handlePlayerKick({
+                    gameId: game.id,
+                    requesterSocketId: 'requester-socket',
+                    kickedPlayerId: GameTestHelper.mockPlayer.id,
+                }),
+            ).rejects.toEqual({ error: 'kick failed' });
+
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+            expect(socketEmitService.emitUpdateGame).not.toHaveBeenCalled();
+            expect(eventEmitter.emit).not.toHaveBeenCalled();
         });
     });
 });

@@ -9,17 +9,17 @@ export class GameMapDto extends CreateGameMapDto implements GameMap {
     @IsNotEmpty({ message: "L'identifiant de la carte de jeu ne doit pas être vide." })
     @IsMongoId({ message: "L'identifiant de la carte de jeu doit être un identifiant valide." })
     @Expose()
-    id: string;
+    public id: string;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'La visibilité de la carte de jeu ne doit pas être vide.' })
     @IsBoolean({ message: 'La visibilité de la carte de jeu doit être un booléen.' })
     @Expose()
-    isVisible: boolean;
+    public isVisible: boolean;
 
     /* Backend managed field */
     @IsOptional()
     @IsEmpty({ message: 'Le champ lastModified ne doit pas être fourni.' })
     @Expose()
-    lastModified?: Date;
+    public lastModified?: Date;
 }

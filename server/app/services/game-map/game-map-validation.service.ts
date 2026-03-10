@@ -1,70 +1,50 @@
+import { CARDINAL_DIRECTIONS, MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import {
+    ERROR_DESCRIPTION_INVALID,
+    ERROR_INVALID_START_POINT_PLACEMENT,
+    ERROR_MAP_NOT_CONNECTED,
+} from '@app/services/game-map/game-map-validation-messages.constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { MapObject, Tile } from '@common/interface/tile.interface';
+import { Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
-
-interface Direction {
-    row: number;
-    col: number;
-}
-
-export interface ExtendedMapObject extends MapObject {
-    coordinate: Coordinate;
-}
-
-const MINIMAL_LAND_TILE_RATIO = 0.5;
 
 @Injectable()
 export class GameMapValidationService {
-    /**Error messages in French because they're used directly in the frontend */
-    static readonly errorDescriptionInvalid = 'La description du jeu doit contenir au moins un caractère non nul.';
-    static readonly errorMapNotConnected = 'Toutes les tuiles de terrain devraient être connectées entre elles.';
-    static readonly errorInvalidStartPointPlacement = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
-
-    static getRatioError(ratio: number): string {
-        return 'Le ratio tuiles de terrain/surface totale de la zone de jeu devrait être supérieur à ' + ratio;
-    }
-
-    static getStartPointsCountError(count: number): string {
-        return 'Les ' + count + ' points de départ devraient être placés.';
-    }
-
-    static getGameMapSizeError(expectedSize: number): string {
-        return 'La taille de la carte devrait être de ' + expectedSize + 'x' + expectedSize + '.';
-    }
-
-    validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
+    public validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
         const messages: string[] = [];
         const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
-            messages.push(GameMapValidationService.errorDescriptionInvalid);
+            messages.push(ERROR_DESCRIPTION_INVALID);
         }
 
         if (!this.isGameMapSizeValid(gameMap.mapSize, gameMap.tiles)) {
-            messages.push(GameMapValidationService.getGameMapSizeError(MAP_SIZES_INFOS[gameMap.mapSize].size));
+            messages.push(getGameMapSizeError(MAP_SIZES_INFOS[gameMap.mapSize].size));
         }
 
         if (!this.isGameMapSurfaceRatioValid(gameMap.tiles)) {
-            messages.push(GameMapValidationService.getRatioError(MINIMAL_LAND_TILE_RATIO));
+            messages.push(getRatioError(MIN_GAME_MAP_LAND_TILE_RATIO));
         }
 
         if (!this.isGameMapConnected(gameMap.tiles)) {
-            messages.push(GameMapValidationService.errorMapNotConnected);
+            messages.push(ERROR_MAP_NOT_CONNECTED);
         }
 
         if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
-            messages.push(GameMapValidationService.getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
+            messages.push(getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
         if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
-            messages.push(GameMapValidationService.errorInvalidStartPointPlacement);
+            messages.push(ERROR_INVALID_START_POINT_PLACEMENT);
         }
         return messages.length > 0
             ? ({
@@ -74,7 +54,7 @@ export class GameMapValidationService {
             : null;
     }
 
-    parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
+    public parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
         const mapObjects: ExtendedMapObject[] = [];
 
         gameMap.forEach((row, y) => {
@@ -91,17 +71,17 @@ export class GameMapValidationService {
         return mapObjects;
     }
 
-    isGameMapDescriptionValid(gameMapDescription: string): boolean {
+    public isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
-    isGameMapSizeValid(mapSize: MapSize, gameMap: Tile[][]): boolean {
+    public isGameMapSizeValid(mapSize: MapSize, gameMap: Tile[][]): boolean {
         const expectedSize = MAP_SIZES_INFOS[mapSize].size;
         return gameMap.length === expectedSize && gameMap.every((row) => row.length === expectedSize);
     }
 
-    isGameMapSurfaceRatioValid(gameMap: Tile[][]): boolean {
+    public isGameMapSurfaceRatioValid(gameMap: Tile[][]): boolean {
         let totalTileCount = 0;
         let landTileCount = 0;
         for (const row of gameMap) {
@@ -112,14 +92,14 @@ export class GameMapValidationService {
                 }
             }
         }
-        return landTileCount / totalTileCount > MINIMAL_LAND_TILE_RATIO;
+        return landTileCount / totalTileCount > MIN_GAME_MAP_LAND_TILE_RATIO;
     }
 
-    isLandTile(tile: MapTerrainType): boolean {
+    public isLandTile(tile: MapTerrainType): boolean {
         return tile === MapTerrainType.Ground || tile === MapTerrainType.Ice || tile === MapTerrainType.Water;
     }
 
-    isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
+    public isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
         const startPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartPointKeys = new Set<string>();
@@ -132,7 +112,7 @@ export class GameMapValidationService {
         return uniqueStartPointKeys.size === startPointsCount;
     }
 
-    areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
+    public areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
         for (const object of mapTileObjects) {
             if (object.type !== MapObjectType.StartPoint) continue;
 
@@ -144,17 +124,38 @@ export class GameMapValidationService {
         return true;
     }
 
-    isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
+    public isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
         const { x, y } = coordinate;
-        return Number.isInteger(x) && Number.isInteger(y) && y >= 0 && y < gameMap.length && x >= 0 && x < gameMap[y].length;
+        const isIntegerCoordinate = Number.isInteger(x) && Number.isInteger(y);
+        if (!isIntegerCoordinate) return false;
+
+        const isRowInBounds = y >= 0 && y < gameMap.length;
+        if (!isRowInBounds) return false;
+
+        const isColumnInBounds = x >= 0 && x < gameMap[y].length;
+        return isColumnInBounds;
     }
 
-    isPassableTile(tile: MapTerrainType): boolean {
+    public isPassableTile(tile: MapTerrainType): boolean {
         return tile !== MapTerrainType.Wall;
     }
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
-    isGameMapConnected(gameMap: Tile[][]): boolean {
+    public isGameMapConnected(gameMap: Tile[][]): boolean {
+        const [firstPassableTile, totalPassableTileCount] = this.getPassableTilesInfo(gameMap);
+
+        if (!firstPassableTile) {
+            return true;
+        }
+
+        const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
+        const reachablePassableTileCount = this.getReachablePassableTileCount(gameMap, firstPassableTile, visited);
+
+        return reachablePassableTileCount === totalPassableTileCount;
+    }
+
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
+    private getPassableTilesInfo(gameMap: Tile[][]): [Coordinate | null, number] {
         let firstPassableTile: Coordinate | null = null;
         let totalPassableTileCount = 0;
 
@@ -169,27 +170,21 @@ export class GameMapValidationService {
             }
         }
 
-        if (!firstPassableTile) {
-            return true;
-        }
+        return [firstPassableTile, totalPassableTileCount];
+    }
 
-        const visited: boolean[][] = gameMap.map((row) => row.map(() => false));
-        const stack: Coordinate[] = [firstPassableTile];
-        visited[firstPassableTile.y][firstPassableTile.x] = true;
+    // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
+    private getReachablePassableTileCount(gameMap: Tile[][], startingCoordinate: Coordinate, visited: boolean[][]): number {
+        const stack: Coordinate[] = [startingCoordinate];
+        visited[startingCoordinate.y][startingCoordinate.x] = true;
 
         let reachablePassableTileCount = 0;
-        const directions: Direction[] = [
-            { row: -1, col: 0 },
-            { row: 1, col: 0 },
-            { row: 0, col: -1 },
-            { row: 0, col: 1 },
-        ];
 
         while (stack.length > 0) {
             const current = stack.pop() as Coordinate;
             reachablePassableTileCount++;
 
-            for (const direction of directions) {
+            for (const direction of CARDINAL_DIRECTIONS) {
                 const newRow = current.y + direction.row;
                 const newCol = current.x + direction.col;
 
@@ -202,6 +197,6 @@ export class GameMapValidationService {
             }
         }
 
-        return reachablePassableTileCount === totalPassableTileCount;
+        return reachablePassableTileCount;
     }
 }

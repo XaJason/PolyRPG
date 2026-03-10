@@ -5,7 +5,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 
 export abstract class TerrainTool extends EditorTool {
-    constructor(protected terrainTile: TerrainTile) {
+    public constructor(protected terrainTile: TerrainTile) {
         super();
     }
 
@@ -13,7 +13,7 @@ export abstract class TerrainTool extends EditorTool {
         map.tiles[point.y][point.x].terrainType = this.terrainTile.type;
     }
 
-    getType(): MapTerrainType {
+    public getType(): MapTerrainType {
         return this.terrainTile.type;
     }
 }

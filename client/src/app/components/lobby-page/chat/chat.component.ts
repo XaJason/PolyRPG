@@ -1,7 +1,7 @@
-import { Component, inject, input, model, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { SocketService } from '@app/services/socket.service';
+import { ChatService } from '@app/services/chat/chat.service';
 
 @Component({
     selector: 'app-chat',
@@ -9,29 +9,15 @@ import { SocketService } from '@app/services/socket.service';
     styleUrls: ['./chat.component.scss'],
     imports: [FormsModule, MatIconModule],
 })
-export class ChatComponent implements OnInit, OnDestroy {
-    private socketService = inject(SocketService);
-    roomId = input.required<string>();
+export class ChatComponent {
+    private chatService = inject(ChatService);
     protected newMessage = model('');
-    protected readonly messages = this.socketService.messages;
-    protected readonly myId = this.socketService.socketId;
-
-    ngOnInit() {
-        if (this.roomId) {
-            this.socketService.joinRoom(this.roomId());
-        }
-    }
-
-    ngOnDestroy() {
-        if (this.roomId) {
-            this.socketService.leaveRoom(this.roomId());
-        }
-    }
+    protected readonly messages = this.chatService.messages;
 
     protected sendMessage() {
         const text = this.newMessage().trim();
-        if (text && this.roomId) {
-            this.socketService.sendChatMessage(this.roomId(), text);
+        if (text) {
+            this.chatService.sendMessage(text);
             this.newMessage.set('');
         }
     }

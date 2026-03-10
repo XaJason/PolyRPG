@@ -7,13 +7,13 @@
  * - Valid and invalid inputs
  */
 
+import { GameController } from '@app/controllers/game/game.controller';
+import { GameTestHelper } from '@app/game.test-helper';
+import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { CacheModule } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import { CacheModule } from '@nestjs/cache-manager';
-import { GameStoreService } from '@app/services/game/game-store.service';
-import { GameTestHelper } from '@common/game.test-helper';
-import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { GameController } from './game.controller';
 
 describe('GameController', () => {
     let controller: GameController;
@@ -41,10 +41,13 @@ describe('GameController', () => {
 
     describe('createGame', () => {
         it('should create a new game', async () => {
-            const id = 'id';
-            gameStoreService.createGame.resolves(id);
+            const mockResponse = {
+                gameId: 'id',
+                player: { ...GameTestHelper.mockPlayer, isHost: true },
+            };
+            gameStoreService.createGame.resolves(mockResponse);
             const result = await controller.createGame({ playerInfo: GameTestHelper.mockPlayerInfo, gameMapId: 'game-map-id' });
-            expect(result).toBe(id);
+            expect(result).toBe(mockResponse);
             expect(gameStoreService.createGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-map-id')).toBe(true);
         });
     });

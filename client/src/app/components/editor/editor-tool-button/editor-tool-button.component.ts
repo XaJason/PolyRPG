@@ -2,9 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { EDITOR_TOOL_BUTTON_ICON_SIZE } from '@app/constants/editor.constants';
 import { Tile } from '@app/interfaces/core/tiles.interface';
-
-const ICON_SIZE = 48;
 
 @Component({
     selector: 'app-editor-tool-button',
@@ -13,13 +12,13 @@ const ICON_SIZE = 48;
     styleUrl: './editor-tool-button.component.scss',
 })
 export class EditorToolButtonComponent {
-    readonly tile = input.required<Tile>();
-    readonly isActive = input<boolean>(false);
-    readonly tooltip = input.required<string>;
-    readonly remainingCount = input<number | undefined>(undefined);
-    protected iconSize = ICON_SIZE;
+    public readonly tile = input.required<Tile>();
+    public readonly isActive = input<boolean>(false);
+    public readonly tooltip = input.required<string>;
+    public readonly remainingCount = input<number | undefined>(undefined);
+    protected iconSize = EDITOR_TOOL_BUTTON_ICON_SIZE;
 
-    readonly toolClicked = output<void>();
+    public readonly toolClicked = output<void>();
 
     protected onClick() {
         this.toolClicked.emit();

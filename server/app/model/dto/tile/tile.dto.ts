@@ -11,14 +11,14 @@ export class MapTileObjectDto implements MapObject {
     @IsNotEmpty({ message: "Le type d'objet de carte ne doit pas être vide." })
     @IsEnum(MapObjectType, { message: `Le type d'objet de carte doit être une valeur valide de ${Object.values(MapObjectType).join(', ')}.` })
     @Expose()
-    type: MapObjectType;
+    public type: MapObjectType;
 
     @ApiProperty({ required: false })
     @IsOptional()
     @ValidateNested()
     @Type(() => CoordinateDto)
     @Expose()
-    origin?: CoordinateDto;
+    public origin?: CoordinateDto;
 }
 
 export class TileDto implements Tile {
@@ -26,14 +26,14 @@ export class TileDto implements Tile {
     @IsNotEmpty({ message: 'Le type de terrain ne doit pas être vide.' })
     @IsEnum(MapTerrainType, { message: `Le type de terrain doit être une valeur valide de ${Object.values(MapTerrainType).join(', ')}.` })
     @Expose()
-    terrainType: MapTerrainType;
+    public terrainType: MapTerrainType;
 
     @ApiProperty({ required: false })
     @IsOptional()
     @ValidateNested()
     @Type(() => MapTileObjectDto)
     @Expose()
-    object?: MapTileObjectDto;
+    public object?: MapTileObjectDto;
 }
 
 export class TileRowDto {
@@ -41,5 +41,5 @@ export class TileRowDto {
     @ValidateNested({ each: true, message: 'Chaque tuile doit être un objet de type TileDto.' })
     @Type(() => TileDto)
     @Expose()
-    tiles: TileDto[];
+    public tiles: TileDto[];
 }

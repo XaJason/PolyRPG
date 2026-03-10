@@ -8,21 +8,22 @@
  * - Service layer exceptions
  */
 
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameMapService } from '@app/services/game-map/game-map.service';
-import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import { GameMapController } from './game-map.controller';
-import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
-import { GameType } from '@common/enum/game-type.enum';
-import { MapSize } from '@common/enum/map-size.enum';
+import { GameMapController } from '@app/controllers/game-map/game-map.controller';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
+import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibility.dto';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
+import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Test, TestingModule } from '@nestjs/testing';
+import { createStubInstance, SinonStubbedInstance } from 'sinon';
 
 const mockCreateGameMap: CreateGameMapDto = GameMapTestHelper.mockCreateGameMap as unknown as CreateGameMapDto;
 const fakeGameMap: GameMapDto = GameMapTestHelper.mockGameMap as unknown as GameMapDto;
@@ -93,7 +94,7 @@ describe('GameMapController', () => {
 
         await expect(controller.getGameMap('non-existent-id')).rejects.toEqual({
             type: ErrorType.NotFound,
-            message: GameMapService.gameMapNotFoundMessage,
+            message: GAME_MAP_NOT_FOUND_MESSAGE,
         });
     });
 

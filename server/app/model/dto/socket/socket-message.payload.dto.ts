@@ -1,0 +1,27 @@
+import { SOCKET_ID_LENGTH } from '@app/constants/app.constants';
+import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+import { Expose, Transform } from 'class-transformer';
+import { IsNotEmpty, IsString, IsUUID, Length } from 'class-validator';
+
+export class SendMessagePayloadDto implements SendMessagePayload {
+    @Expose()
+    @IsString()
+    @IsNotEmpty()
+    @Transform(({ value }) => value.trim())
+    public message: string;
+
+    @Expose()
+    @IsString()
+    @IsNotEmpty()
+    @IsUUID()
+    public gameId: string;
+}
+
+export class MessageSentPayloadDto extends SendMessagePayloadDto implements MessageSentPayload {
+    @Expose()
+    @IsString()
+    @Length(SOCKET_ID_LENGTH, SOCKET_ID_LENGTH)
+    @IsNotEmpty()
+    public socketId: string;
+}

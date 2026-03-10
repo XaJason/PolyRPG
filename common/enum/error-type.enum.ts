@@ -3,4 +3,5 @@ export enum ErrorType {
     Conflict = 'conflict',
     Validation = 'validation',
     Internal = 'internal',
+    Forbidden = 'forbidden',
 }

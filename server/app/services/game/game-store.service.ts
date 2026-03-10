@@ -1,42 +1,58 @@
-import { Injectable } from '@nestjs/common';
-import { GameMapService } from '@app/services/game-map/game-map.service';
-import { randomUUID } from 'crypto';
-import { MAP_SIZES_INFOS } from '@common/constants';
-import { ErrorType } from '@common/enum/error-type.enum';
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
-import { PlayerService } from '@app/services/player/player.service';
-import { ErrorSchema } from '@app/model/schema/error.schema';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
-import { FullGame } from '@app/model/schema/full-game.schema';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { DtoHelper } from '@app/utils/dto-helper.util';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import {
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+} from '@app/services/game/game-store.errors.constants';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
+import { MAP_SIZES_INFOS } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { Player } from '@common/interface/player.interface';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class GameStoreService {
-    static readonly gameNotFoundMessage = "Le jeu spécifié n'existe pas";
-    static readonly gameMapPreviewNotFoundMessage = "La carte de jeu spécifiée n'existe pas ou n'a pas d'image de prévisualisation";
-    static readonly gameIsFullMessage = 'Le jeu est complet et ne peut pas accueillir de nouveaux joueurs';
-    static readonly gameIsStartedMessage = 'Le jeu a déjà commencé et ne peut pas accueillir de nouveaux joueurs';
-
     private games: Map<string, FullGame> = new Map();
 
-    constructor(
+    public constructor(
         private readonly gameMapService: GameMapService,
         private readonly playerService: PlayerService,
+        private readonly eventEmitter: EventEmitter2,
+        private readonly socketEmitService: SocketEmitService,
     ) {}
 
     private generateGameId(): string {
         return randomUUID();
     }
 
-    private async getFullGame(gameId: string): Promise<FullGame> {
+    public async getFullGame(gameId: string): Promise<FullGame> {
         const game = this.games.get(gameId);
         if (!game) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         return game;
+    }
+
+    public updateGameState(gameId: string, game: FullGame): void {
+        this.games.set(gameId, game);
+        this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitAvailableGamesUpdate();
     }
 
     private updateTurnOrder(game: FullGame): void {
@@ -54,7 +70,7 @@ export class GameStoreService {
         game.turnOrder = turnOrder;
     }
 
-    async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<string> {
+    public async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
         const gameId = this.generateGameId();
         const [gameMap, previewImage] = await Promise.all([
             this.gameMapService.getGameMap(gameMapId),
@@ -62,11 +78,11 @@ export class GameStoreService {
         ]);
 
         if (!gameMap) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameMapService.gameMapNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         if (!previewImage) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameMapPreviewNotFoundMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
         const player = await this.playerService.createPlayer(host, true);
@@ -82,29 +98,36 @@ export class GameStoreService {
             currentPlayerIndex: 0,
             turnOrder: [],
             previewImage: previewImage.previewImage,
+            selectedAvatars: new Set([player.avatarIndex]),
         };
 
         this.games.set(gameId, game);
-        return gameId;
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+
+        return { gameId, player };
     }
 
-    async deleteGame(gameId: string): Promise<void> {
+    public async deleteGame(gameId: string): Promise<void> {
         const res = this.games.delete(gameId);
 
-        if (res) return Promise.resolve();
+        if (res) {
+            this.socketEmitService.emitAvailableGamesUpdate();
+            return Promise.resolve();
+        }
 
-        return Promise.reject({ type: ErrorType.NotFound, message: GameStoreService.gameNotFoundMessage } as ErrorSchema);
+        return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
     }
 
-    async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<void> {
+    public async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
         if (game.isStarted) {
-            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsStartedMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
         }
 
         if (game.players.length >= game.maxPlayers) {
-            return Promise.reject({ type: ErrorType.Conflict, message: GameStoreService.gameIsFullMessage } as ErrorSchema);
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_FULL_MESSAGE } as ErrorSchema);
         }
 
         const player = await this.playerService.createPlayer(playerInfo, false);
@@ -115,41 +138,94 @@ export class GameStoreService {
         }
 
         game.players.push(player);
+        game.selectedAvatars.add(player.avatarIndex);
         this.updateTurnOrder(game);
         this.games.set(gameId, game);
+
+        this.socketEmitService.emitPlayerJoined(gameId, { player });
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
+
+        return player;
     }
 
-    async getAllGames(): Promise<GameInfoDto[]> {
+    public async getAllGames(): Promise<GameInfoDto[]> {
         const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
-        return DtoHelper.toDtos(GameInfoDto, availableGames);
+        return toDtos(GameInfoDto, availableGames);
     }
 
-    async getGame(gameId: string): Promise<GameDto> {
+    public async getGame(gameId: string): Promise<GameDto> {
         const game = await this.getFullGame(gameId);
 
-        return DtoHelper.toDto(GameDto, game);
+        return toDto(GameDto, game);
     }
 
-    async getGameInfo(gameId: string): Promise<GameInfoDto> {
+    public async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = await this.getGame(gameId);
 
-        return DtoHelper.toDto(GameInfoDto, game);
+        return toDto(GameInfoDto, game);
     }
 
-    async getGamePreviewImage(gameId: string): Promise<string> {
+    public async getGamePreviewImage(gameId: string): Promise<string> {
         const game = await this.getFullGame(gameId);
 
         return game.previewImage;
     }
 
-    async updateGame(game: UpdateGameDto): Promise<void> {
-        game = DtoHelper.toDto(UpdateGameDto, game);
-        await DtoHelper.validateDto(game);
+    @OnEvent(DomainEvents.PlayerSocketDisconnected, { async: true })
+    public async handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): Promise<void> {
+        const playerInfo = this.playerService.getPlayerAndGameFromSocketId(payload.socketId);
+        if (!playerInfo) {
+            this.playerService.removePlayerSocket(payload.socketId);
+            return;
+        }
+
+        const game = await this.getFullGame(playerInfo.gameId);
+
+        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
+        const avatarIndex = disconnectedPlayer?.avatarIndex;
+
+        game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
+
+        if (typeof avatarIndex === 'number') {
+            game.selectedAvatars.delete(avatarIndex);
+        }
+
+        this.updateTurnOrder(game);
+        this.games.set(playerInfo.gameId, game);
+
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+
+        this.playerService.removePlayerSocket(payload.socketId);
+    }
+
+    public async updateGame(game: UpdateGameDto): Promise<void> {
+        game = toDto(UpdateGameDto, game);
+        await validateDto(game);
 
         const existingGame = await this.getFullGame(game.id);
 
-        const updateEntries = Object.entries(game).filter(([, value]) => value !== undefined);
+        const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
         this.games.set(game.id, updatedGame);
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game: updatedGame });
+    }
+
+    @OnEvent(DomainEvents.PlayerKick, { async: true })
+    public async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
+        const game = await this.getFullGame(payload.gameId);
+
+        const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);
+
+        game.players = game.players.filter((player) => player.id !== payload.kickedPlayerId);
+        this.updateTurnOrder(game);
+        this.games.set(payload.gameId, game);
+        this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: payload.gameId, avatarIndex: kickedPlayer.avatarIndex });
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 }

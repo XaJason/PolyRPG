@@ -1,27 +1,51 @@
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { DtoHelper } from '@app/utils/dto-helper.util';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import {
+    PlayerJoinedGameRoomPayload,
+    PlayerJoinedLobbyRoomPayload,
+    PlayerSocketDisconnectedPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
+import {
+    HOST_CANNOT_KICK_SELF_MESSAGE,
+    KICKED_PLAYER_NOT_FOUND_MESSAGE,
+    ONLY_HOST_CAN_KICK_MESSAGE,
+    PLAYER_AVATAR_TAKEN_MESSAGE,
+    PLAYER_ID_DUPLICATE_MESSAGE,
+    PLAYER_KICKED_MESSAGE,
+    PLAYER_NAME_TAKEN_MESSAGE,
+    SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
+    UNAUTHORIZED_REQUEST_MESSAGE,
+} from '@app/services/player/player-errors.constants';
+import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/services/player/player-errors.utils';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { toDto, validateDto } from '@app/utils/dto-utils';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 
 @Injectable()
 export class PlayerService {
-    static readonly playerNameTakenMessage = 'Le nom de joueur est déjà pris dans ce jeu';
-    static readonly playerAvatarTakenMessage = "L'avatar est déjà pris dans ce jeu";
-    static readonly playerIdDuplicateMessage = 'Un joueur avec le même ID existe déjà dans ce jeu';
+    private readonly logger = new Logger(PlayerService.name);
+
+    private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
+    private playerIdToSocketId: Map<string, string> = new Map();
+
+    public constructor(private readonly socketEmitService: SocketEmitService) {}
 
     private generatePlayerId(): string {
         return randomUUID();
     }
 
-    async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
-        newPlayerInfo = DtoHelper.toDto(NewPlayerInfoDto, newPlayerInfo);
-        await DtoHelper.validateDto(newPlayerInfo);
+    public async createPlayer(newPlayerInfo: NewPlayerInfoDto, isHost: boolean = false): Promise<PlayerDto> {
+        newPlayerInfo = toDto(NewPlayerInfoDto, newPlayerInfo);
+        await validateDto(newPlayerInfo);
 
         const playerId = this.generatePlayerId();
         const state = this.getBlankPlayerState(newPlayerInfo.stats);
@@ -33,7 +57,7 @@ export class PlayerService {
         };
     }
 
-    getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
+    public getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
         return {
             remainingHealth: playerStats.health,
             remainingMoves: playerStats.speed,
@@ -42,37 +66,123 @@ export class PlayerService {
         };
     }
 
-    async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
-        player = DtoHelper.toDto(PlayerDto, player);
-        await DtoHelper.validateDto(player);
+    public async canInsertPlayer(player: PlayerDto, list: PlayerDto[]): Promise<ErrorSchema | null> {
+        player = toDto(PlayerDto, player);
+        await validateDto(player);
 
         if (list.length === 0) return null;
 
+        const validationResult = this.collectInsertionValidationMessages(player, list);
+        if (!Array.isArray(validationResult)) {
+            return validationResult;
+        }
+
+        const messages = validationResult;
+        return messages.length > 0 ? createPlayerValidationError(messages) : null;
+    }
+
+    private collectInsertionValidationMessages(player: PlayerDto, list: PlayerDto[]): ErrorSchema | string[] {
         const messages: string[] = [];
+
         let hasNameCollision = false;
         let hasAvatarCollision = false;
 
         for (const p of list) {
-            if (p.id === player.id) return { type: ErrorType.Internal, message: PlayerService.playerIdDuplicateMessage } as ErrorSchema;
+            if (p.id === player.id) {
+                return createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
+            }
 
             if (!hasNameCollision && p.name === player.name) {
-                messages.push(PlayerService.playerNameTakenMessage);
+                messages.push(PLAYER_NAME_TAKEN_MESSAGE);
                 hasNameCollision = true;
             }
 
             if (!hasAvatarCollision && p.avatarIndex === player.avatarIndex) {
-                messages.push(PlayerService.playerAvatarTakenMessage);
+                messages.push(PLAYER_AVATAR_TAKEN_MESSAGE);
                 hasAvatarCollision = true;
             }
 
             if (hasNameCollision && hasAvatarCollision) break;
         }
 
-        return messages.length > 0
-            ? ({
-                  type: ErrorType.Validation,
-                  messages,
-              } as ErrorSchema)
-            : null;
+        return messages;
+    }
+
+    @OnEvent(DomainEvents.PlayerJoinedGameRoom)
+    public handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
+        this.registerPlayerSocket(payload);
+    }
+
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
+    public handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
+        this.registerPlayerSocket(payload);
+    }
+
+    private registerPlayerSocket(payload: { gameId: string; playerId: string; socketId: string }): void {
+        this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
+        this.playerIdToSocketId.set(payload.playerId, payload.socketId);
+    }
+
+    @OnEvent(DomainEvents.PlayerSocketDisconnected)
+    public handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
+        this.removePlayerSocket(payload.socketId);
+    }
+
+    public removePlayerSocket(socketId: string): void {
+        const playerInfo = this.playerSocketIds.get(socketId);
+        if (!playerInfo) return;
+
+        this.playerSocketIds.delete(socketId);
+        this.playerIdToSocketId.delete(playerInfo.playerId);
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+    }
+
+    public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {
+        return this.playerSocketIds.get(socketId) || null;
+    }
+
+    public getSocketIdFromPlayerId(gameId: string, playerId: string): string | null {
+        const socketId = this.playerIdToSocketId.get(playerId);
+        if (!socketId) return null;
+
+        const info = this.playerSocketIds.get(socketId);
+        if (!info || info.gameId !== gameId) return null;
+
+        return socketId;
+    }
+
+    public async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {
+        const requesterId = this.getPlayerAndGameFromSocketId(requesterSocketId);
+        const requester = requesterId ? players.find((player) => player.id === requesterId.playerId) : null;
+
+        if (!requester) {
+            return rejectPlayerError(ErrorType.Forbidden, UNAUTHORIZED_REQUEST_MESSAGE);
+        }
+
+        if (!requester.isHost) {
+            return rejectPlayerError(ErrorType.Forbidden, ONLY_HOST_CAN_KICK_MESSAGE);
+        }
+
+        const kickedPlayer = players.find((player) => player.id === kickedPlayerId);
+        if (!kickedPlayer) {
+            return rejectPlayerError(ErrorType.NotFound, KICKED_PLAYER_NOT_FOUND_MESSAGE);
+        }
+
+        if (requester.id === kickedPlayerId) {
+            return rejectPlayerError(ErrorType.Forbidden, HOST_CANNOT_KICK_SELF_MESSAGE);
+        }
+
+        const kickedSocketId = this.getSocketIdFromPlayerId(requesterId.gameId, kickedPlayerId);
+        if (!kickedSocketId) {
+            return rejectPlayerError(ErrorType.Internal, SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE);
+        }
+
+        const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PLAYER_KICKED_MESSAGE });
+        if (!emitted) {
+            this.logger.warn(`Echec de l'emission de ClosedGameRoom vers le socket ${kickedSocketId} : socket introuvable`);
+        }
+        this.removePlayerSocket(kickedSocketId);
+
+        return kickedPlayer;
     }
 }

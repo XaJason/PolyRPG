@@ -1,3 +1,4 @@
+import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { Tile } from '@common/interface/tile.interface';
@@ -5,48 +6,47 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document, Types } from 'mongoose';
 import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
-import { FullGameMap } from '@app/model/schema/full-game-map.schema';
 
 export type GameMapDocument = GameMap & Document;
 
 @Schema()
 export class GameMap implements FullGameMap {
     @ApiProperty()
-    readonly id: string;
+    public readonly id: string;
 
     @ApiProperty()
     @Prop({ required: true, unique: true })
-    name: string;
+    public name: string;
 
     @ApiProperty()
     @Prop({ required: true })
-    description: string;
+    public description: string;
 
     @ApiProperty()
     @Prop({ required: true, enum: MapSize })
-    mapSize: MapSize;
+    public mapSize: MapSize;
 
     @ApiProperty()
     @Prop({ required: true, enum: GameType })
-    gameType: GameType;
+    public gameType: GameType;
 
     @ApiProperty()
     @Prop({ required: true, default: false })
-    isVisible: boolean;
+    public isVisible: boolean;
 
     @Prop({ required: false })
-    lastModified?: Date;
+    public lastModified?: Date;
 
     @ApiProperty()
     @Prop({ required: true })
-    tiles: Tile[][];
+    public tiles: Tile[][];
 
     @ApiProperty()
-    @Prop({ required: true })
-    previewImage: string;
+    @Prop({ required: false, default: '' })
+    public previewImage: string;
 
     @ApiProperty()
-    _id?: Types.ObjectId;
+    public _id?: Types.ObjectId;
 }
 
 export const gameMapSchema = SchemaFactory.createForClass(GameMap).plugin(mongooseLeanVirtuals);

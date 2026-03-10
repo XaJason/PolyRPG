@@ -2,8 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-
-const DEFAULT_TEAM_NUMBER = 202;
+import { DEFAULT_TEAM_NUMBER } from '@app/constants/app.constants';
 
 @Component({
     selector: 'app-main-page',
@@ -12,8 +11,8 @@ const DEFAULT_TEAM_NUMBER = 202;
     imports: [MatIconModule, RouterLink, NgOptimizedImage],
 })
 export class MainPageComponent {
-    readonly teamNumber = DEFAULT_TEAM_NUMBER;
-    readonly teamMembers: string[] = [
+    public readonly teamNumber = DEFAULT_TEAM_NUMBER;
+    public readonly teamMembers: string[] = [
         'Jean Gabriel Bergeron',
         'Nils Lahaye',
         'Adrien Lesage',
