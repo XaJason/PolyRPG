@@ -88,11 +88,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @SubscribeMessage(SocketEvents.AvatarTaken)
     public handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         const previousSelection = this.socketToAvatarMap.get(socket.id);
-        if (previousSelection && !this.matchesAvatarSelection(previousSelection, data)) {
-            this.eventEmitter.emit(DomainEvents.AvatarReleased, {
-                gameId: previousSelection.gameId,
-                avatarIndex: previousSelection.avatarIndex,
-            });
+
+        if (previousSelection) {
+            if (this.matchesAvatarSelection(previousSelection, data)) {
+                return;
+            }
+
+            // Switching requires explicit AvatarReleased first.
+            return;
         }
 
         this.socketToAvatarMap.set(socket.id, { gameId: data.gameId, avatarIndex: data.avatarIndex });

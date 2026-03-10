@@ -151,14 +151,22 @@ describe('GeneralGateway', () => {
                 });
             });
 
-            it('should release previous avatar when same socket picks a new one', () => {
+            it('should ignore avatar switch without explicit release for same socket', () => {
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
                     gameId: 'game-1',
                     avatarIndex: 1,
                 });
+                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
+            });
+
+            it('should ignore duplicate AvatarTaken for same socket selection', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
             });
         });
 
