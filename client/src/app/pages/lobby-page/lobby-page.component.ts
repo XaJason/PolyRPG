@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
@@ -28,7 +28,7 @@ import { Observable } from 'rxjs';
         ChatService,
     ],
 })
-export class LobbyPageComponent implements OnDestroy {
+export class LobbyPageComponent implements OnInit, OnDestroy {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
@@ -37,6 +37,12 @@ export class LobbyPageComponent implements OnDestroy {
 
     protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+
+    public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
+            this.navigationService.goToJoinGame();
+        }
+    }
 
     public ngOnDestroy(): void {
         this.leaveGame();

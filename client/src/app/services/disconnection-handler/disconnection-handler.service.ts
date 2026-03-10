@@ -1,4 +1,6 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { RoutePath } from '@app/enums/routes.enum';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -13,6 +15,7 @@ export class DisconnectionHandlerService implements OnDestroy {
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
+    private readonly router = inject(Router);
 
     private readonly subscription = new Subscription();
     private hasHandledCurrentDisconnect = false;
@@ -25,11 +28,15 @@ export class DisconnectionHandlerService implements OnDestroy {
                     return;
                 }
 
-                if (!connected && this.playerService.getPlayer()) {
+                if (!connected && (this.playerService.getPlayer() || this.isOnLobbyRoute())) {
                     this.handleDisconnection();
                 }
             }),
         );
+    }
+
+    private isOnLobbyRoute(): boolean {
+        return this.router.url.includes(`/${RoutePath.Lobby}`);
     }
 
     private handleDisconnection(): void {
