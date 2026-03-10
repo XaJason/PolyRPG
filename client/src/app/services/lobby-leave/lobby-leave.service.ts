@@ -4,6 +4,7 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { environment } from '@env/environment';
 
 @Injectable()
 export class LobbyLeaveService {
@@ -47,6 +48,28 @@ export class LobbyLeaveService {
             next: () => this.finalizeLeave(),
             error: () => this.finalizeLeave(),
         });
+    }
+
+    public leaveOnDestroy(): void {
+        if (this.hasHandledLeave) return;
+
+        const player = this.playerService.getPlayer();
+        const gameId = this.lobbyService.getLobbyId();
+        const hostId = this.lobbyService.getHostId();
+
+        if (!player || !gameId || !hostId) return;
+
+        this.hasHandledLeave = true;
+
+        const gameApiUrl = `${environment.serverUrl}/game`;
+        if (player.id === hostId) {
+            fetch(`${gameApiUrl}/${gameId}`, { method: 'DELETE', keepalive: true });
+        } else {
+            fetch(`${gameApiUrl}/${gameId}/player/${player.id}`, { method: 'DELETE', keepalive: true });
+        }
+
+        this.playerService.reset();
+        this.lobbyService.reset();
     }
 
     private finalizeLeave(): void {

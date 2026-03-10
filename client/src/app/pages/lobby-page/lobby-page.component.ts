@@ -54,6 +54,6 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
-        this.lobbyLeaveService.leave();
+        this.lobbyLeaveService.leaveOnDestroy();
     }
 }
