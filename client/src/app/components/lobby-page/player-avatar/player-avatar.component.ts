@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Player } from '@common/interface/player.interface';
 
 @Component({
     selector: 'app-player-avatar',
@@ -8,9 +9,16 @@ import { MatIconModule } from '@angular/material/icon';
     imports: [MatIconModule],
 })
 export class PlayerAvatarComponent {
-    protected avatarUrl: string = 'assets/avatars/cropped/avatar1.png';
-    protected playerName: string = 'EveryoneisStef';
-    // TODO: Add kick button logic
+    public readonly player = input.required<Player>();
+    public readonly isMe = input<boolean>(false);
+    public readonly isHost = input<boolean>(false);
 
-    // TODO: Add logic to retrieve avatar and player name from player creation view
+    protected get avatarUrl(): string {
+        const avatarIndex = this.player().avatarIndex;
+        return `assets/avatars/cropped/avatar${avatarIndex}.png`;
+    }
+
+    protected get playerName(): string {
+        return this.player().name;
+    }
 }
