@@ -75,43 +75,43 @@ export class SocketEmitService {
         }
     }
 
-    emitGameStarted(gameId: string): void {
+    public emitGameStarted(gameId: string): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted);
     }
 
-    emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {
+    public emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerMoved, data);
     }
 
-    emitPlayerAttacked(gameId: string, data: PlayerAttackedPayload): void {
+    public emitPlayerAttacked(gameId: string, data: PlayerAttackedPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerAttacked, data);
     }
 
-    emitTurnInfo(gameId: string, data: TurnInfoPayload): void {
+    public emitTurnInfo(gameId: string, data: TurnInfoPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnInfo, data);
     }
 
-    emitPlayerLeft(gameId: string, data: PlayerLeftPayload): void {
+    public emitPlayerLeft(gameId: string, data: PlayerLeftPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerLeft, data);
     }
 
-    emitPossibleMoves(socketId: string, data: MovesInfoPayload): void {
+    public emitPossibleMoves(socketId: string, data: MovesInfoPayload): void {
         this.generalGateway.getServer().to(socketId).emit(SocketEvents.MovesInfo, data);
     }
 
-    emitTileInfo(socketId: string, data: TileInfoPayload): void {
+    public emitTileInfo(socketId: string, data: TileInfoPayload): void {
         this.generalGateway.getServer().to(socketId).emit(SocketEvents.TileInfo, data);
     }
 
-    emitCountdownInfo(gameId: string, data: CountdownInfoPayload): void {
+    public emitCountdownInfo(gameId: string, data: CountdownInfoPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.CountdownInfo, data);
     }
 
-    emitDebugInfo(gameId: string, data: DebugInfoPayload): void {
+    public emitDebugInfo(gameId: string, data: DebugInfoPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.DebugInfo, data);
     }
 
-    emitGameOver(gameId: string, data: GameOverPayload): void {
+    public emitGameOver(gameId: string, data: GameOverPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameOver, data);
     }
 }

@@ -95,77 +95,76 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.StartGame)
-    handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+    public handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.StartGame, {
             gameId: data.gameId,
             playerId: data.playerId,
-        });
+        } as GameInteractionPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.PlayerMove)
-    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
+    public handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
         this.eventEmitter.emit(DomainEvents.PlayerMove, {
             gameId: data.gameId,
             playerId: data.playerId,
             direction: data.direction,
-        });
+        } as PlayerMovePayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.PlayerAttack)
-    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerAttackPayloadDto): void {
+    public handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerAttackPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.PlayerAttack, {
             gameId: data.gameId,
             playerId: data.playerId,
             direction: data.direction,
-        });
+        } as PlayerAttackPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.EndTurn)
-    handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+    public handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.EndTurn, {
             gameId: data.gameId,
             playerId: data.playerId,
-        });
+        } as GameInteractionPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.GiveUp)
-    handleGiveUp(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+    public handleGiveUp(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.GiveUp, {
             gameId: data.gameId,
             playerId: data.playerId,
-        });
+        } as GameInteractionPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.GetMoves)
-    handleGetMoves(@ConnectedSocket() socket: Socket, @MessageBody() data: GetMovesPayloadDto): void {
+    public handleGetMoves(@ConnectedSocket() socket: Socket, @MessageBody() data: GetMovesPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.GetMoves, {
             gameId: data.gameId,
             playerId: data.playerId,
             requesterSocketId: socket.id,
-        });
+        } as GetMovesPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.GetTileInfo)
-    handleGetTileInfo(@ConnectedSocket() socket: Socket, @MessageBody() data: GetTileInfoPayloadDto): void {
+    public handleGetTileInfo(@ConnectedSocket() socket: Socket, @MessageBody() data: GetTileInfoPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.GetTileInfo, {
             gameId: data.gameId,
             tileCoordinate: data.tileCoordinate,
             requesterSocketId: socket.id,
-        });
+        } as GetTileInfoPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.ToggleDebug)
-    handleToggleDebug(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+    public handleToggleDebug(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
         this.eventEmitter.emit(DomainEvents.ToggleDebug, {
             gameId: data.gameId,
             playerId: data.playerId,
-        });
+        } as GameInteractionPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)
     public handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
         const playerId = this.socketToPlayerMap.get(socket.id);
-
         const messageData: MessageSentPayload = {
             ...data,
             socketId: socket.id,

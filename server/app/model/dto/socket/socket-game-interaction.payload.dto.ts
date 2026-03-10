@@ -1,14 +1,14 @@
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsUUID } from 'class-validator';
 import { Expose } from 'class-transformer';
 
 export class GameInteractionPayloadDto {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    gameId: string;
+    public gameId: string;
 
     @Expose()
-    @IsString()
+    @IsUUID()
     @IsNotEmpty()
-    playerId: string;
+    public playerId: string;
 }

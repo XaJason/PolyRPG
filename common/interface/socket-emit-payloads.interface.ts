@@ -4,7 +4,6 @@ import { Coordinate } from "./coordinate.interface";
 import { TurnState } from "@common/enum/turn-state.enum";
 import { Direction } from "@common/enum/direction.enum";
 import { TileInfo } from "./tile-info.interface";
-import { DebugState } from "@common/enum/debug-state.enum";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -141,8 +140,7 @@ export interface CountdownInfoPayload {
 }
 
 export interface DebugInfoPayload {
-    hostPlayerId: string;
-    debugState: DebugState;
+    isDebugActive: boolean;
 }
 
 export interface GameOverPayload {
