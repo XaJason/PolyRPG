@@ -26,6 +26,10 @@ export class NavigationService {
         this.router.navigate(['/', RoutePath.Player], { queryParams: params });
     }
 
+    public goToJoinGame(): void {
+        this.router.navigate(['/', RoutePath.JoinGame]);
+    }
+
     public goToAdmin(): void {
         this.router.navigate(['/', RoutePath.Admin]);
     }

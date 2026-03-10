@@ -126,4 +126,19 @@ export class GameController {
     public async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<Player> {
         return this.gameStore.addPlayerToGame(playerInfo, id);
     }
+
+    @ApiNoContentResponse({
+        description: 'Remove a player from a game',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if the specified game or player does not exist',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Delete('/:id/player/:playerId')
+    public async removePlayerFromGame(@Param('id') id: string, @Param('playerId') playerId: string): Promise<void> {
+        return this.gameStore.removePlayerFromGame(id, playerId);
+    }
 }
