@@ -27,6 +27,14 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 
+interface NonHostDisconnectedContext {
+    socketId: string;
+    gameId: string;
+    playerId: string;
+    game: FullGame;
+    avatarIndex: number | undefined;
+}
+
 @Injectable()
 export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
@@ -214,14 +222,39 @@ export class GameStoreService {
         }
 
         const game = await this.getFullGame(playerInfo.gameId);
-
         const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
-        const avatarIndex = disconnectedPlayer?.avatarIndex;
 
-        game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
+        if (disconnectedPlayer?.isHost) {
+            this.handleHostDisconnected(playerInfo.gameId, playerInfo.playerId, game.players);
+        } else {
+            this.handleNonHostDisconnected({
+                socketId: payload.socketId,
+                gameId: playerInfo.gameId,
+                playerId: playerInfo.playerId,
+                game,
+                avatarIndex: disconnectedPlayer?.avatarIndex,
+            });
+        }
+    }
+
+    private handleHostDisconnected(gameId: string, hostId: string, players: FullGame['players']): void {
+        for (const player of players.filter((p) => p.id !== hostId)) {
+            const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
+            if (socketId) {
+                this.socketEmitService.emitClosedGameRoom(socketId, { reason: GAME_CLOSED_MESSAGE });
+                this.playerService.unregisterPlayerSocket(gameId, player.id);
+            }
+        }
+        this.games.delete(gameId);
+        this.playerService.unregisterPlayerSocket(gameId, hostId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
+    private handleNonHostDisconnected({ socketId, gameId, playerId, game, avatarIndex }: NonHostDisconnectedContext): void {
+        game.players = game.players.filter((player) => player.id !== playerId);
 
         this.updateTurnOrder(game);
-        this.games.set(playerInfo.gameId, game);
+        this.games.set(gameId, game);
 
         if (typeof avatarIndex === 'number') {
             this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: playerInfo.gameId, avatarIndex });
