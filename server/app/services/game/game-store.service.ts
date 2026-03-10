@@ -216,9 +216,9 @@ export class GameStoreService {
             this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: playerInfo.gameId, avatarIndex });
         }
 
-        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
-
         this.playerService.removePlayerSocket(payload.socketId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {

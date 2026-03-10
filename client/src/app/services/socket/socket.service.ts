@@ -51,10 +51,6 @@ export class SocketService implements OnDestroy {
     }
 
     public join<T = unknown>(eventName: string, data?: T): void {
-        if (!this.socket.connected) {
-            return;
-        }
-
         this.emit(eventName, data);
     }
 
