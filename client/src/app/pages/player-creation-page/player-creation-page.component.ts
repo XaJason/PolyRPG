@@ -104,22 +104,22 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';
 
-        if (this.isJoiner && this.gameId) {
-            this.avatarSelectionService.connect(this.gameId, this.lobbyPlayerId);
-            this.subscriptions.add(
-                this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
-                    this.takenAvatars.clear();
-                    avatars.forEach((avatar) => this.takenAvatars.add(avatar));
-                }),
-            );
+        if (!this.isJoiner || !this.gameId) return;
 
-            this.subscriptions.add(
-                this.gameService.onClosedGame$.subscribe(() => {
-                    this.popupMessageService.showPopup('La partie a été verrouillée');
-                    this.navigationService.goHome();
-                }),
-            );
-        }
+        this.avatarSelectionService.connect(this.gameId, this.lobbyPlayerId);
+        this.subscriptions.add(
+            this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
+                this.takenAvatars.clear();
+                avatars.forEach((avatar) => this.takenAvatars.add(avatar));
+            }),
+        );
+
+        this.subscriptions.add(
+            this.gameService.onClosedGame$.subscribe(() => {
+                this.popupMessageService.showPopup('La partie a été verrouillée');
+                this.navigationService.goHome();
+            }),
+        );
     }
 
     public ngOnDestroy(): void {
