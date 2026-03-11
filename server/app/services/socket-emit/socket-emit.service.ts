@@ -50,7 +50,7 @@ export class SocketEmitService {
     }
 
     public emitClosedGameRoom(socketId: string, data: ClosedGameRoomPayload): boolean {
-        const socket = this.generalGateway.getServer()?.sockets?.sockets?.get(socketId);
+        const socket = this.generalGateway.getSocketById(socketId);
         if (!socket) return false;
 
         socket.emit(SocketEvents.ClosedGameRoom, data);

@@ -56,6 +56,7 @@ describe('SocketEmitService', () => {
 
         const mockGeneralGateway = {
             getServer: jest.fn().mockReturnValue(mockServer),
+            getSocketById: jest.fn().mockImplementation((id: string) => mockServer.sockets.sockets.get(id)),
         };
 
         const module: TestingModule = await Test.createTestingModule({

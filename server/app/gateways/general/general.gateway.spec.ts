@@ -67,6 +67,24 @@ describe('GeneralGateway', () => {
         });
     });
 
+    describe('getSocketById', () => {
+        it('should return the socket when it exists', () => {
+            const socketsMap = new Map([['test-socket-id', mockSocket]]);
+            (mockServer as unknown as { sockets: { sockets: Map<string, Socket> } }).sockets = { sockets: socketsMap };
+
+            const result = gateway.getSocketById('test-socket-id');
+            expect(result).toBe(mockSocket);
+        });
+
+        it('should return undefined when socket does not exist', () => {
+            const socketsMap = new Map<string, Socket>();
+            (mockServer as unknown as { sockets: { sockets: Map<string, Socket> } }).sockets = { sockets: socketsMap };
+
+            const result = gateway.getSocketById('non-existent-id');
+            expect(result).toBeUndefined();
+        });
+    });
+
     describe('Room Join Handlers', () => {
         describe('handleJoinAdminRoom (GameMapRoom)', () => {
             it('should join socket to GameMapRoom', () => {

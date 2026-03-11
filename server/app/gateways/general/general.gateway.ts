@@ -142,6 +142,10 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         return this.server;
     }
 
+    public getSocketById(socketId: string): Socket | undefined {
+        return this.server?.sockets?.sockets?.get(socketId);
+    }
+
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {
         const selectedAvatar = this.socketToAvatarMap.get(socket.id);
         if (selectedAvatar) {
