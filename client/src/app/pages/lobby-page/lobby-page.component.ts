@@ -41,6 +41,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly popupMessageService = inject(PopupMessageService);
 
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+
     protected get currentPlayerId(): string | null {
         return this.playerService.getPlayer()?.id ?? null;
     }
