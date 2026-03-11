@@ -20,6 +20,8 @@ import { GAME_ID } from '@app/tokens';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
 
+const PLAYER_KICKED_MESSAGE = "Vous avez ete expulse du jeu par l'hote";
+
 @Component({
     selector: 'app-lobby-page',
     templateUrl: './lobby-page.component.html',
@@ -82,6 +84,10 @@ export class LobbyPageComponent implements OnInit {
         }
 
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
+            if (this.currentPlayerId && !game.players.some((player) => player.id === this.currentPlayerId)) {
+                this.lobbyLeaveService.leaveToHome(PLAYER_KICKED_MESSAGE);
+                return;
+            }
             this.lobbyService.updateLobby(game);
         });
 
