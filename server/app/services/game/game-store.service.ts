@@ -270,12 +270,13 @@ export class GameStoreService {
     }
 
     private closeGameForLastPlayer(gameId: string, remainingPlayers: FullGame['players']): void {
-        for (const player of remainingPlayers) {
-            const lastSocketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
+        const lastPlayer = remainingPlayers[0];
+        if (lastPlayer) {
+            const lastSocketId = this.playerService.getSocketIdFromPlayerId(gameId, lastPlayer.id);
             if (lastSocketId) {
                 this.socketEmitService.emitClosedGameRoom(lastSocketId, { reason: LAST_PLAYER_STANDING_MESSAGE });
             }
-            this.playerService.unregisterPlayerSocket(gameId, player.id);
+            this.playerService.unregisterPlayerSocket(gameId, lastPlayer.id);
         }
         this.games.delete(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
