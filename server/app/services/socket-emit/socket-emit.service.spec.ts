@@ -38,6 +38,8 @@ describe('SocketEmitService', () => {
     };
 
     beforeEach(async () => {
+        jest.useFakeTimers();
+
         mockSocket = {
             emit: jest.fn(),
             disconnect: jest.fn(),
@@ -72,6 +74,11 @@ describe('SocketEmitService', () => {
         service = module.get<SocketEmitService>(SocketEmitService);
 
         jest.clearAllMocks();
+    });
+
+    afterEach(() => {
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
     });
 
     it('should be defined', () => {
@@ -167,6 +174,9 @@ describe('SocketEmitService', () => {
 
             expect(result).toBe(true);
             expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
+            expect(mockSocket.disconnect).not.toHaveBeenCalled();
+
+            jest.runAllTimers();
             expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
         });
 

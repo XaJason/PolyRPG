@@ -12,6 +12,8 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
+const CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS = 0;
+
 @Injectable()
 export class SocketEmitService {
     public constructor(private readonly generalGateway: GeneralGateway) {}
@@ -53,7 +55,8 @@ export class SocketEmitService {
         if (!socket) return false;
 
         socket.emit(SocketEvents.ClosedGameRoom, data);
-        socket.disconnect(true);
+        // Defer the forced disconnect so the client can process the reasoned event first.
+        setTimeout(() => socket.disconnect(true), CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS);
         return true;
     }
 
