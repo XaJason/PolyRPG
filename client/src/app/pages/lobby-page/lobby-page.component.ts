@@ -7,6 +7,7 @@ import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { LOBBY_NOT_FOUND_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -82,7 +83,7 @@ export class LobbyPageComponent implements OnInit {
     protected startGame(gameId: string): void {
         this.gameService.startGame(gameId).subscribe({
             error: (error: HttpErrorResponse) => {
-                this.popupMessageService.showPopup(error.error?.message ?? 'Impossible de commencer la partie.');
+                this.popupMessageService.showPopup(error.error?.message ?? START_GAME_ERROR_MESSAGE);
             },
         });
     }
@@ -90,7 +91,7 @@ export class LobbyPageComponent implements OnInit {
     protected excludePlayer(playerId: string): void {
         const gameId = this.lobbyService.getLobbyId();
         if (!gameId) {
-            this.popupMessageService.showPopup('Impossible de retrouver le salon.');
+            this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
             return;
         }
 
