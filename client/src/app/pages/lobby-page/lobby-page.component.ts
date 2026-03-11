@@ -1,11 +1,13 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
+import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { GAME_ID } from '@app/tokens';
@@ -26,10 +28,18 @@ import { Observable } from 'rxjs';
         ChatService,
     ],
 })
-export class LobbyPageComponent {
+export class LobbyPageComponent implements OnInit {
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly gameService = inject(GameService);
     private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
 
     protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+
+    public ngOnInit(): void {
+        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
+            this.lobbyService.updateLobby(game);
+        });
+    }
 }
