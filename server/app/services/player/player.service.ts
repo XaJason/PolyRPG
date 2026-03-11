@@ -119,6 +119,9 @@ export class PlayerService {
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
+    //Removes a socket registration and emits PlayerDisconnected for the mapped player.
+    //This method is used for disconnect-driven cleanup where the removal itself should notify clients.
+
     public removePlayerSocket(socketId: string): void {
         const playerInfo = this.playerSocketIds.get(socketId);
         if (!playerInfo) return;
@@ -127,6 +130,9 @@ export class PlayerService {
         this.playerIdToSocketId.delete(playerInfo.playerId);
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
     }
+
+    //Removes a socket registration without emitting PlayerDisconnected.
+    //This method is used when the caller is already responsible for emitting or intentionally staying silent.
 
     public unregisterPlayerSocket(gameId: string, playerId: string): void {
         const socketId = this.getSocketIdFromPlayerId(gameId, playerId);
