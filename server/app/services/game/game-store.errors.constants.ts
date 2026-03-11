@@ -4,3 +4,4 @@ export const GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE = "La carte de jeu spécifiée n
 export const GAME_IS_FULL_MESSAGE = 'Le jeu est complet et ne peut pas accueillir de nouveaux joueurs';
 export const GAME_IS_STARTED_MESSAGE = 'Le jeu a déjà commencé et ne peut pas accueillir de nouveaux joueurs';
 export const GAME_CLOSED_MESSAGE = "Le jeu a été supprimé parce que l'hôte a quitté";
+export const LAST_PLAYER_STANDING_MESSAGE = 'La partie est terminée car tous les autres joueurs ont quitté';

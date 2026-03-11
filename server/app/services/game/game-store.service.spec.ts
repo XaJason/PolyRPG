@@ -23,6 +23,7 @@ import {
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
+    LAST_PLAYER_STANDING_MESSAGE,
 } from '@app/services/game/game-store.errors.constants';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -720,6 +721,32 @@ describe('GameStoreService', () => {
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledTimes(1);
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, playerId);
             expect(playerService.removePlayerSocket).not.toHaveBeenCalled();
+        });
+
+        it('should not close room when host disconnects from a started game', async () => {
+            const game = { ...MOCK_FULL_GAME, isStarted: true, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            const playerId = GameTestHelper.mockHostPlayer.id;
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId });
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(socketEmitService.emitClosedGameRoomToLobby).not.toHaveBeenCalled();
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+        });
+
+        it('should close game and notify last remaining player when all others left a started game', async () => {
+            const lastPlayer = { ...GameTestHelper.mockHostPlayer };
+            const leavingPlayer = { ...GameTestHelper.mockPlayer };
+            const game = { ...MOCK_FULL_GAME, isStarted: true, players: [lastPlayer, leavingPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId: leavingPlayer.id });
+            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('last-player-socket');
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'leaving-socket-id' });
+
+            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith('last-player-socket', { reason: LAST_PLAYER_STANDING_MESSAGE });
+            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, lastPlayer.id);
         });
 
         it('should not emit signal when socket ID not found', async () => {
