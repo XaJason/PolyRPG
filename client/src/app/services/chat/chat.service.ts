@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SELF_MESSAGE_LABEL } from '@app/constants/socket.constants';
 import { ChatMessage } from '@app/interfaces/chat-message.interface';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -13,6 +14,7 @@ import { Subject } from 'rxjs';
 })
 export class ChatService {
     private readonly socketService = inject(SocketService);
+    private readonly playerService = inject(PlayerService);
     private readonly gameId = inject(GAME_ID);
     private readonly destroyRef = inject(DestroyRef);
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
@@ -20,6 +22,8 @@ export class ChatService {
     public readonly messages = signal<ChatMessage[]>([]);
 
     public constructor() {
+        const playerId = this.playerService.getPlayer()?.id;
+
         this.socketService.subscribe(SocketEvents.MessageReceived, this.messageReceived$);
         this.messageReceived$.pipe(takeUntilDestroyed()).subscribe((message: ReceiveMessagePayload) => {
             const chatMessage: ChatMessage = {
@@ -30,6 +34,9 @@ export class ChatService {
             };
             this.messages.update((msgs) => [...msgs, chatMessage]);
         });
+        if (playerId) {
+            this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
+        }
         this.socketService.joinOnConnect(SocketEvents.JoinChatRoom, { gameId: this.gameId }, this.destroyRef);
         this.destroyRef.onDestroy(() => {
             this.socketService.unSubscribe(SocketEvents.MessageReceived);
