@@ -665,6 +665,12 @@ describe('GameStoreService', () => {
     });
 
     describe('handlePlayerSocketDisconnected', () => {
+        let eventEmitter: jest.Mocked<EventEmitter2>;
+
+        beforeEach(() => {
+            eventEmitter = service['eventEmitter'] as jest.Mocked<EventEmitter2>;
+        });
+
         it('should remove player from game when socket disconnects', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
@@ -685,6 +691,27 @@ describe('GameStoreService', () => {
 
             expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId });
+        });
+
+        it('should emit AvatarReleased when disconnected player has an avatar', async () => {
+            const game = {
+                ...MOCK_FULL_GAME,
+                players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
+                selectedAvatars: new Set([GameTestHelper.mockHostPlayer.avatarIndex, GameTestHelper.mockPlayer.avatarIndex]),
+            };
+            addGameToService(game);
+
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({
+                gameId: game.id,
+                playerId: GameTestHelper.mockPlayer.id,
+            });
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(eventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                gameId: game.id,
+                avatarIndex: GameTestHelper.mockPlayer.avatarIndex,
+            });
         });
 
         it('should not emit signal when socket ID not found', async () => {

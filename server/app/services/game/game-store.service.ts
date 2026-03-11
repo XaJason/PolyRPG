@@ -188,12 +188,12 @@ export class GameStoreService {
 
         game.players = game.players.filter((player) => player.id !== playerInfo.playerId);
 
-        if (typeof avatarIndex === 'number') {
-            game.selectedAvatars.delete(avatarIndex);
-        }
-
         this.updateTurnOrder(game);
         this.games.set(playerInfo.gameId, game);
+
+        if (typeof avatarIndex === 'number') {
+            this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: playerInfo.gameId, avatarIndex });
+        }
 
         this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
 

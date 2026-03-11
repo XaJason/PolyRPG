@@ -38,6 +38,7 @@
         "join-game",
         "model",
         "player-service",
-        "linter"
+        "linter",
+        "websocket"
     ]
 }
