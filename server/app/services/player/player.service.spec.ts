@@ -97,7 +97,7 @@ describe('PlayerService', () => {
         });
 
         it('should reject with validation error if player info is invalid', async () => {
-            const playerInfo = { ...GameTestHelper.mockPlayerInfo, name: '' } as PlayerInfoDto; // Invalid name
+            const playerInfo = { ...GameTestHelper.mockPlayerInfo, avatarIndex: -1 } as PlayerInfoDto; // Invalid avatarIndex
             await expect(service.createPlayer(playerInfo)).rejects.toMatchObject({
                 type: ErrorType.Validation,
             });
