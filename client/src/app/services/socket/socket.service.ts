@@ -50,6 +50,8 @@ export class SocketService implements OnDestroy {
         this.socket.emit(eventName, data);
     }
 
+    // Intentionally emit even when disconnected: socket.io buffers outgoing
+    // events and flushes them automatically on reconnection.
     public join<T = unknown>(eventName: string, data?: T): void {
         this.emit(eventName, data);
     }
