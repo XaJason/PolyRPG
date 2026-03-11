@@ -7,6 +7,7 @@ export interface JoinGameLobbyPayload {
 
 export interface JoinGamePayload {
     gameId: string;
+    playerId: string;
 }
 
 export interface JoinChatRoomPayload {
