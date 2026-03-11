@@ -78,6 +78,7 @@ describe('GameStoreService', () => {
                     useValue: {
                         createPlayer: jest.fn(),
                         canInsertPlayer: jest.fn(),
+                        resolveUniqueName: jest.fn(),
                         getPlayerAndGameFromSocketId: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
@@ -558,6 +559,7 @@ describe('GameStoreService', () => {
             createdPlayer = { ...GameTestHelper.mockPlayer, id: 'new-player-id', name: GameTestHelper.mockPlayerInfo.name } as PlayerDto;
             playerService.createPlayer.mockResolvedValue(createdPlayer);
             playerService.canInsertPlayer.mockResolvedValue(null);
+            playerService.resolveUniqueName.mockImplementation((name: string) => name);
             jest.clearAllMocks();
         });
 
@@ -568,6 +570,15 @@ describe('GameStoreService', () => {
             expect(updatedGame).not.toBeNull();
             expect(updatedGame.players.length).toBe(initialLength + 1);
             expect(updatedGame.players[updatedGame.players.length - 1].id).toBe(createdPlayer.id);
+        });
+
+        it('should call resolveUniqueName after creating the player to avoid exceeding DTO limits', async () => {
+            playerService.resolveUniqueName.mockReturnValue('ResolvedName');
+
+            await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
+
+            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: GameTestHelper.mockPlayerInfo.name }), false);
+            expect(playerService.resolveUniqueName).toHaveBeenCalledWith(GameTestHelper.mockPlayerInfo.name, game.players);
         });
 
         it('should emit all four signals exactly once when adding player', async () => {

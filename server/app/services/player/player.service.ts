@@ -13,7 +13,6 @@ import {
     PLAYER_AVATAR_TAKEN_MESSAGE,
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
-    PLAYER_NAME_TAKEN_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
     UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/services/player/player-errors.constants';
@@ -22,6 +21,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, validateDto } from '@app/utils/dto-utils';
 import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
@@ -53,6 +53,21 @@ export class PlayerService {
         };
     }
 
+    public resolveUniqueName(desiredName: string, existingPlayers: Player[]): string {
+        const takenNames = new Set(existingPlayers.map((p) => p.name));
+
+        if (!takenNames.has(desiredName)) {
+            return desiredName;
+        }
+
+        let suffix = 2;
+        while (takenNames.has(`${desiredName}-${suffix}`)) {
+            ++suffix;
+        }
+
+        return `${desiredName}-${suffix}`;
+    }
+
     public getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
         return {
             remainingHealth: playerStats.health,
@@ -80,7 +95,6 @@ export class PlayerService {
     private collectInsertionValidationMessages(player: PlayerDto, list: PlayerDto[]): ErrorSchema | string[] {
         const messages: string[] = [];
 
-        let hasNameCollision = false;
         let hasAvatarCollision = false;
 
         for (const p of list) {
@@ -88,17 +102,12 @@ export class PlayerService {
                 return createPlayerError(ErrorType.Internal, PLAYER_ID_DUPLICATE_MESSAGE);
             }
 
-            if (!hasNameCollision && p.name === player.name) {
-                messages.push(PLAYER_NAME_TAKEN_MESSAGE);
-                hasNameCollision = true;
-            }
-
             if (!hasAvatarCollision && p.avatarIndex === player.avatarIndex) {
                 messages.push(PLAYER_AVATAR_TAKEN_MESSAGE);
                 hasAvatarCollision = true;
             }
 
-            if (hasNameCollision && hasAvatarCollision) break;
+            if (hasAvatarCollision) break;
         }
 
         return messages;

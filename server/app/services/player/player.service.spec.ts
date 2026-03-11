@@ -28,7 +28,6 @@ import {
     PLAYER_AVATAR_TAKEN_MESSAGE,
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
-    PLAYER_NAME_TAKEN_MESSAGE,
     UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
@@ -98,7 +97,7 @@ describe('PlayerService', () => {
         });
 
         it('should reject with validation error if player info is invalid', async () => {
-            const playerInfo = { ...GameTestHelper.mockPlayerInfo, name: '' } as PlayerInfoDto; // Invalid name
+            const playerInfo = { ...GameTestHelper.mockPlayerInfo, avatarIndex: -1 } as PlayerInfoDto; // Invalid avatarIndex
             await expect(service.createPlayer(playerInfo)).rejects.toMatchObject({
                 type: ErrorType.Validation,
             });
@@ -140,13 +139,10 @@ describe('PlayerService', () => {
             expect(result).toBeNull();
         });
 
-        it('should return validation error if player name is taken', async () => {
+        it('should return null if the player name is the same (names are resolved by GameStoreService)', async () => {
             player2.name = player1.name;
             const result = await service.canInsertPlayer(player2, [player1]);
-            expect(result).toMatchObject({
-                type: ErrorType.Validation,
-                messages: expect.arrayContaining([expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE)]),
-            });
+            expect(result).toBeNull();
         });
 
         it('should return validation error if avatar index is taken', async () => {
@@ -165,18 +161,26 @@ describe('PlayerService', () => {
                 message: expect.stringContaining(PLAYER_ID_DUPLICATE_MESSAGE),
             });
         });
+    });
 
-        it('should return multiple validation errors if both name and avatar index are taken', async () => {
-            player2.name = player1.name;
-            player2.avatarIndex = player1.avatarIndex;
-            const result = await service.canInsertPlayer(player2, [player1]);
-            expect(result).toMatchObject({
-                type: ErrorType.Validation,
-                messages: expect.arrayContaining([
-                    expect.stringContaining(PLAYER_NAME_TAKEN_MESSAGE),
-                    expect.stringContaining(PLAYER_AVATAR_TAKEN_MESSAGE),
-                ]),
-            });
+    describe('resolveUniqueName', () => {
+        it('should return the desired name if no conflict exists', () => {
+            const players = [{ ...GameTestHelper.mockPlayer, name: 'John Pork' }] as PlayerDto[];
+            expect(service.resolveUniqueName('Islam Makachev', players)).toBe('Islam Makachev');
+        });
+
+        it('should append -2 when the desired name is already taken', () => {
+            const players = [{ ...GameTestHelper.mockPlayer, name: 'Diddy' }] as PlayerDto[];
+            expect(service.resolveUniqueName('Diddy', players)).toBe('Diddy-2');
+        });
+
+        it('should increment suffix when lower suffixes are taken', () => {
+            const players = [
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James', id: 'p1' },
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James-2', id: 'p2' },
+                { ...GameTestHelper.mockPlayer, name: 'LeBron James-3', id: 'p3' },
+            ] as PlayerDto[];
+            expect(service.resolveUniqueName('LeBron James', players)).toBe('LeBron James-4');
         });
     });
 

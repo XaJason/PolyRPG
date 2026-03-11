@@ -137,6 +137,8 @@ export class GameStoreService {
             return Promise.reject(error);
         }
 
+        player.name = this.playerService.resolveUniqueName(player.name, game.players);
+
         game.players.push(player);
         game.selectedAvatars.add(player.avatarIndex);
         this.updateTurnOrder(game);
