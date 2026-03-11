@@ -50,24 +50,19 @@ export class SocketEmitService {
     }
 
     public emitClosedGameRoom(socketId: string, data: ClosedGameRoomPayload): boolean {
-        const server = this.generalGateway.getServer();
-        const socketNamespace = server?.sockets as
-            | {
-                  sockets?: Map<
-                      string,
-                      { emit: (eventName: SocketEvents, payload: ClosedGameRoomPayload) => void; disconnect: (close?: boolean) => void }
-                  >;
-                  get?: (
-                      id: string,
-                  ) => { emit: (eventName: SocketEvents, payload: ClosedGameRoomPayload) => void; disconnect: (close?: boolean) => void } | undefined;
-              }
-            | undefined;
-        const socket = socketNamespace?.sockets?.get(socketId) ?? socketNamespace?.get?.(socketId);
+        const socket = this.generalGateway.getServer()?.sockets?.sockets?.get(socketId);
         if (!socket) return false;
 
         socket.emit(SocketEvents.ClosedGameRoom, data);
         socket.disconnect(true);
         return true;
+    }
+
+    public emitClosedGameRoomToLobby(gameId: string, data: ClosedGameRoomPayload): void {
+        const room = buildRoomName(SocketRooms.GameLobbyRoom, gameId);
+        const server = this.generalGateway.getServer();
+        server.to(room).emit(SocketEvents.ClosedGameRoom, data);
+        server.in(room).disconnectSockets(true);
     }
 
     public emitReceivedMessage(gameId: string, data: ReceiveMessagePayload, senderSocketId?: string): void {

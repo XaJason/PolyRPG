@@ -123,13 +123,8 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
+        this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
         for (const player of game.players) {
-            const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
-            if (!socketId) {
-                continue;
-            }
-
-            this.socketEmitService.emitClosedGameRoom(socketId, { reason: GAME_CLOSED_MESSAGE });
             this.playerService.unregisterPlayerSocket(gameId, player.id);
         }
 
@@ -244,15 +239,11 @@ export class GameStoreService {
     }
 
     private handleHostDisconnected(gameId: string, hostId: string, players: FullGame['players']): void {
-        for (const player of players.filter((p) => p.id !== hostId)) {
-            const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
-            if (socketId) {
-                this.socketEmitService.emitClosedGameRoom(socketId, { reason: GAME_CLOSED_MESSAGE });
-                this.playerService.unregisterPlayerSocket(gameId, player.id);
-            }
+        this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
+        for (const player of players) {
+            this.playerService.unregisterPlayerSocket(gameId, player.id);
         }
         this.games.delete(gameId);
-        this.playerService.unregisterPlayerSocket(gameId, hostId);
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
