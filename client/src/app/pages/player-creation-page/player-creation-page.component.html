@@ -91,7 +91,12 @@
     <div class="title">AVATARS</div>
     <div class="avatar-container">
         @for (avatarId of avatars; track avatarId) {
-        <div class="avatar-item" [class.selected]="currentStats.avatarIndex === avatarId" (click)="selectAvatar(avatarId)">
+        <div
+            class="avatar-item"
+            [class.selected]="currentStats.avatarIndex === avatarId"
+            [class.unavailable]="isAvatarUnavailable(avatarId)"
+            (click)="selectAvatar(avatarId)"
+        >
             <img
                 [ngSrc]="'assets/avatars/face/avatar' + avatarId + '.png'"
                 width="128"
