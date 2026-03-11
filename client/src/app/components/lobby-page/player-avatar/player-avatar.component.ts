@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Player } from '@common/interface/player.interface';
 
@@ -13,6 +13,8 @@ export class PlayerAvatarComponent {
     public readonly isMe = input<boolean>(false);
     public readonly isHost = input<boolean>(false);
 
+    public readonly canExclude = input<boolean>(false);
+    public readonly exclude = output<void>();
     protected get avatarUrl(): string {
         const avatarIndex = this.player().avatarIndex;
         return `assets/avatars/cropped/avatar${avatarIndex}.png`;
@@ -20,5 +22,9 @@ export class PlayerAvatarComponent {
 
     protected get playerName(): string {
         return this.player().name;
+    }
+
+    protected onExcludeClick(): void {
+        this.exclude.emit();
     }
 }

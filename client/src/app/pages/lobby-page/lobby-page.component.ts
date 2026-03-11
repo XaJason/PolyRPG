@@ -1,16 +1,17 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { AsyncPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
-import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GAME_ID } from '@app/tokens';
@@ -35,6 +36,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     private readonly gameService = inject(GameService);
     private readonly lobbyService = inject(LobbyService);
+    private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly popupMessageService = inject(PopupMessageService);
 
@@ -68,6 +70,12 @@ export class LobbyPageComponent implements OnInit {
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
             this.lobbyService.updateLobby(game);
         });
+
+        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
+            this.lobbyService.reset();
+            this.popupMessageService.showPopup(reason);
+            this.navigationService.goHome();
+        });
     }
 
     protected startGame(gameId: string): void {
@@ -76,5 +84,15 @@ export class LobbyPageComponent implements OnInit {
                 this.popupMessageService.showPopup(error.error?.message ?? 'Impossible de commencer la partie.');
             },
         });
+    }
+
+    protected excludePlayer(playerId: string): void {
+        const gameId = this.lobbyService.getLobbyId();
+        if (!gameId) {
+            this.popupMessageService.showPopup('Impossible de retrouver le salon.');
+            return;
+        }
+
+        this.gameService.kickPlayer({ gameId, kickedPlayerId: playerId });
     }
 }
