@@ -572,13 +572,13 @@ describe('GameStoreService', () => {
             expect(updatedGame.players[updatedGame.players.length - 1].id).toBe(createdPlayer.id);
         });
 
-        it('should call resolveUniqueName before creating the player', async () => {
+        it('should call resolveUniqueName after creating the player to avoid exceeding DTO limits', async () => {
             playerService.resolveUniqueName.mockReturnValue('ResolvedName');
 
             await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
 
+            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: GameTestHelper.mockPlayerInfo.name }), false);
             expect(playerService.resolveUniqueName).toHaveBeenCalledWith(GameTestHelper.mockPlayerInfo.name, game.players);
-            expect(playerService.createPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: 'ResolvedName' }), false);
         });
 
         it('should emit all four signals exactly once when adding player', async () => {
