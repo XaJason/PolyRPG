@@ -25,7 +25,7 @@ export class AvatarSelectionService implements OnDestroy {
         this.subscriptions = new Subscription();
         this.gameId = gameId;
 
-        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId }));
+        this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinPlayerCreation, { gameId }));
 
         this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsPayloadSubject);
         this.subscriptions.add(

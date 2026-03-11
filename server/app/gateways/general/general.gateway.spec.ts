@@ -84,6 +84,22 @@ describe('GeneralGateway', () => {
             });
         });
 
+        describe('handleJoinPlayerCreation', () => {
+            it('should join socket to GameLobbyRoom and clear avatar cache', () => {
+                const data = gameIdPayload;
+
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-123', avatarIndex: 6 });
+                gateway.handleJoinPlayerCreation(mockSocket, data);
+
+                expect(mockSocket.join).toHaveBeenCalledWith('lobby-game-123');
+                gateway.handleDisconnect(mockSocket);
+                expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                    gameId: 'game-123',
+                    avatarIndex: 6,
+                });
+            });
+        });
+
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
                 const PLAYER_ID = 'player-123';
