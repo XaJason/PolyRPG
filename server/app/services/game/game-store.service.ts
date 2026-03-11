@@ -222,7 +222,14 @@ export class GameStoreService {
             return;
         }
 
-        const game = await this.getFullGame(playerInfo.gameId);
+        let game: FullGame;
+        try {
+            game = await this.getFullGame(playerInfo.gameId);
+        } catch {
+            this.playerService.removePlayerSocket(payload.socketId);
+            return;
+        }
+
         const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
 
         if (disconnectedPlayer?.isHost) {

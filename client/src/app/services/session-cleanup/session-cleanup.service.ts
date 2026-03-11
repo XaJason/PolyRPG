@@ -11,9 +11,15 @@ export class SessionCleanupService {
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
 
-    public cleanupAndRedirect(): void {
+    public cleanupAndGoToJoinGame(): void {
         this.playerService.reset();
         this.lobbyService.reset();
         this.navigationService.goToJoinGame();
+    }
+
+    public cleanupAndGoHome(): void {
+        this.playerService.reset();
+        this.lobbyService.reset();
+        this.navigationService.goHome();
     }
 }

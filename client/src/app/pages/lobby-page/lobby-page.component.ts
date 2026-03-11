@@ -1,11 +1,12 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
@@ -31,7 +32,7 @@ import { Observable } from 'rxjs';
         LobbyLeaveService,
     ],
 })
-export class LobbyPageComponent implements OnInit, OnDestroy {
+export class LobbyPageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
@@ -41,6 +42,10 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
 
     protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+    protected readonly homeButtonOverride: NavBarButton = {
+        icon: 'home',
+        action: () => this.lobbyLeaveService.leaveToHome(),
+    };
 
     public ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
@@ -51,9 +56,5 @@ export class LobbyPageComponent implements OnInit, OnDestroy {
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
             this.lobbyLeaveService.leave(payload.reason);
         });
-    }
-
-    public ngOnDestroy(): void {
-        this.lobbyLeaveService.leaveOnDestroy();
     }
 }

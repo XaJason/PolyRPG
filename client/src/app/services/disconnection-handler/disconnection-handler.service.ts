@@ -6,6 +6,8 @@ import { SessionCleanupService } from '@app/services/session-cleanup/session-cle
 import { SocketService } from '@app/services/socket/socket.service';
 import { Subscription } from 'rxjs';
 
+const DISCONNECT_CLEANUP_DELAY_MS = 200;
+
 @Injectable({
     providedIn: 'root',
 })
@@ -17,12 +19,14 @@ export class DisconnectionHandlerService implements OnDestroy {
 
     private readonly subscription = new Subscription();
     private hasHandledCurrentDisconnect = false;
+    private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
 
     public constructor() {
         this.subscription.add(
             this.socketService.isConnected$.subscribe((connected) => {
                 if (connected) {
                     this.hasHandledCurrentDisconnect = false;
+                    this.clearCleanupTimeout();
                     return;
                 }
 
@@ -42,11 +46,29 @@ export class DisconnectionHandlerService implements OnDestroy {
             return;
         }
 
-        this.hasHandledCurrentDisconnect = true;
-        this.sessionCleanupService.cleanupAndRedirect();
+        this.clearCleanupTimeout();
+
+        // ClosedGameRoom can be emitted right before server-forced disconnect.
+        // Delay fallback cleanup slightly so reasoned leave flow can display its popup.
+        this.cleanupTimeout = setTimeout(() => {
+            if (this.hasHandledCurrentDisconnect || !this.isOnLobbyRoute()) {
+                return;
+            }
+
+            this.hasHandledCurrentDisconnect = true;
+            this.sessionCleanupService.cleanupAndGoToJoinGame();
+        }, DISCONNECT_CLEANUP_DELAY_MS);
+    }
+
+    private clearCleanupTimeout(): void {
+        if (this.cleanupTimeout) {
+            clearTimeout(this.cleanupTimeout);
+            this.cleanupTimeout = null;
+        }
     }
 
     public ngOnDestroy(): void {
+        this.clearCleanupTimeout();
         this.subscription.unsubscribe();
     }
 }
