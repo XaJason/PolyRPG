@@ -32,8 +32,6 @@ interface NonHostDisconnectedContext {
     socketId: string;
     gameId: string;
     playerId: string;
-    game: FullGame;
-    avatarIndex: number | undefined;
 }
 
 @Injectable()
@@ -185,16 +183,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
-        const leavingPlayer = game.players.find((player) => player.id === playerId);
-        if (!leavingPlayer) {
-            return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
-        }
-
-        game.players = game.players.filter((player) => player.id !== playerId);
-        game.selectedAvatars.delete(leavingPlayer.avatarIndex);
-
-        this.updateTurnOrder(game);
-        this.games.set(gameId, game);
+        await this.removePlayerFromGameState(gameId, playerId, game);
 
         this.playerService.unregisterPlayerSocket(gameId, playerId);
         this.socketEmitService.emitPlayerDisconnected(gameId, { playerId });
@@ -239,12 +228,10 @@ export class GameStoreService {
         if (disconnectedPlayer?.isHost) {
             this.handleHostDisconnected(playerInfo.gameId, playerInfo.playerId, game.players);
         } else {
-            this.handleNonHostDisconnected({
+            await this.handleNonHostDisconnected({
                 socketId: payload.socketId,
                 gameId: playerInfo.gameId,
                 playerId: playerInfo.playerId,
-                game,
-                avatarIndex: disconnectedPlayer?.avatarIndex,
             });
         }
     }
@@ -262,11 +249,8 @@ export class GameStoreService {
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
-    private handleNonHostDisconnected({ socketId, gameId, playerId, game, avatarIndex }: NonHostDisconnectedContext): void {
-        game.players = game.players.filter((player) => player.id !== playerId);
-
-        this.updateTurnOrder(game);
-        this.games.set(gameId, game);
+    private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
+        const game = await this.removePlayerFromGameState(gameId, playerId);
 
         if (typeof avatarIndex === 'number') {
             this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: playerInfo.gameId, avatarIndex });
@@ -277,6 +261,26 @@ export class GameStoreService {
         this.socketEmitService.emitUpdateGame({ game });
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
+    }
+
+    private async removePlayerFromGameState(gameId: string, playerId: string, game?: FullGame): Promise<FullGame> {
+        const gameToUpdate = game ?? (await this.getFullGame(gameId));
+        if (!gameToUpdate) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
+        }
+
+        const leavingPlayer = gameToUpdate.players.find((player) => player.id === playerId);
+        if (!leavingPlayer) {
+            return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
+        }
+
+        gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
+        gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
+
+        this.updateTurnOrder(gameToUpdate);
+        this.games.set(gameId, gameToUpdate);
+
+        return gameToUpdate;
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {
