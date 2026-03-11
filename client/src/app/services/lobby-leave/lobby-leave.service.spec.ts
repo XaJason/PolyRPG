@@ -7,6 +7,7 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { Player } from '@common/interface/player.interface';
 import { of, throwError } from 'rxjs';
 
@@ -18,6 +19,7 @@ describe('LobbyLeaveService', () => {
     let lobbyServiceSpy: jasmine.SpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'reset'>>;
     let navigationServiceSpy: jasmine.SpyObj<Pick<NavigationService, 'goToJoinGame'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
+    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'getSocketId'>>;
 
     const mockPlayer = { id: 'player-1' } as Player;
     const gameId = 'game-1';
@@ -36,12 +38,14 @@ describe('LobbyLeaveService', () => {
         ]);
         navigationServiceSpy = jasmine.createSpyObj<Pick<NavigationService, 'goToJoinGame'>>('NavigationService', ['goToJoinGame']);
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
+        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'getSocketId'>>('SocketService', ['getSocketId']);
 
         playerServiceSpy.getPlayer.and.returnValue(mockPlayer);
         lobbyServiceSpy.getLobbyId.and.returnValue(gameId);
         lobbyServiceSpy.getHostId.and.returnValue(hostId);
         gameServiceSpy.removePlayerFromGame.and.returnValue(of(void 0));
         gameServiceSpy.deleteGame.and.returnValue(of(void 0));
+        socketServiceSpy.getSocketId.and.returnValue('socket-id');
 
         TestBed.configureTestingModule({
             providers: [
@@ -51,6 +55,7 @@ describe('LobbyLeaveService', () => {
                 { provide: LobbyService, useValue: lobbyServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: SocketService, useValue: socketServiceSpy },
             ],
         });
 

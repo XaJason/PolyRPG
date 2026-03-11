@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, OnDestroy, inject } from '@angular/core';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
+import { SOCKET_ID_HEADER } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
@@ -78,6 +79,9 @@ export class GameService implements OnDestroy {
     }
 
     public removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${gameId}/player/${playerId}`);
+        const headers = new HttpHeaders().set(SOCKET_ID_HEADER, this.socketService.getSocketId());
+        return this.http.delete<void>(`${this.apiUrl}/${gameId}/player/${playerId}`, {
+            headers,
+        });
     }
 }
