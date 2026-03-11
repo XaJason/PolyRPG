@@ -106,6 +106,7 @@ describe('GameStoreService', () => {
                         emitPlayerDisconnected: jest.fn(),
                         emitAvatarReleased: jest.fn(),
                         emitClosedGameRoom: jest.fn(),
+                        emitClosedGameRoomToLobby: jest.fn(),
                     },
                 },
             ],
@@ -280,15 +281,14 @@ describe('GameStoreService', () => {
             expect(getGameFromService(gameId)).toBeNull();
         });
 
-        it('should notify and unregister each connected player before deleting game', async () => {
+        it('should notify lobby and unregister each player before deleting game', async () => {
             addGameToService(MOCK_FULL_GAME);
-            playerService.getSocketIdFromPlayerId.mockImplementation((_, playerId: string) => `socket-${playerId}`);
 
             await service.deleteGame(MOCK_FULL_GAME.id);
 
-            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledTimes(MOCK_FULL_GAME.players.length);
+            expect(socketEmitService.emitClosedGameRoomToLobby).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitClosedGameRoomToLobby).toHaveBeenCalledWith(MOCK_FULL_GAME.id, { reason: GAME_CLOSED_MESSAGE });
             for (const player of MOCK_FULL_GAME.players) {
-                expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(`socket-${player.id}`, { reason: GAME_CLOSED_MESSAGE });
                 expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(MOCK_FULL_GAME.id, player.id);
             }
         });
