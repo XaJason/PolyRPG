@@ -86,8 +86,7 @@ describe('GeneralGateway', () => {
 
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
-                const PLAYER_ID = 'player-123';
-                const data = { ...gameIdPayload, playerId: PLAYER_ID };
+                const data = { ...gameIdPayload };
 
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
@@ -95,7 +94,18 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
-                    playerId: data.playerId,
+                });
+            });
+
+            it('should clear socket avatar selection cache on lobby join', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
+
+                gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: 'game-1' });
+                gateway.handleDisconnect(mockSocket);
+
+                expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                    gameId: 'game-1',
+                    avatarIndex: 2,
                 });
             });
         });
@@ -137,6 +147,24 @@ describe('GeneralGateway', () => {
                     gameId: data.gameId,
                     avatarIndex: data.avatarIndex,
                 });
+            });
+
+            it('should ignore avatar switch without explicit release for same socket', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
+                    gameId: 'game-1',
+                    avatarIndex: 1,
+                });
+                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
+            });
+
+            it('should ignore duplicate AvatarTaken for same socket selection', () => {
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
+
+                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
             });
         });
 
@@ -188,6 +216,17 @@ describe('GeneralGateway', () => {
 
             expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerSocketDisconnected, {
                 socketId: mockSocket.id,
+            });
+        });
+
+        it('should emit AvatarReleased when socket disconnects with selected avatar', () => {
+            gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 4 });
+
+            gateway.handleDisconnect(mockSocket);
+
+            expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                gameId: 'game-1',
+                avatarIndex: 4,
             });
         });
     });

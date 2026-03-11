@@ -199,7 +199,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const testEvent = 'test.event';
             const testPayload = { data: 'test' };
 
-            eventEmitter.on(testEvent, (payload) => {
+            eventEmitter.on(testEvent, (payload: { data: string }) => {
                 expect(payload).toEqual(testPayload);
                 done();
             });
@@ -250,7 +250,6 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -270,7 +269,6 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: customGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -552,7 +550,6 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -716,7 +713,6 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
