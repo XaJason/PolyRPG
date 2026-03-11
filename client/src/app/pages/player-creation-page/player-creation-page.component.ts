@@ -1,7 +1,8 @@
 /** AI Usage Declaration: Real-time avatar selection */
 import { NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -35,7 +36,6 @@ import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
-import { Subscription } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
 @Component({
@@ -57,6 +57,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private lobbyService = inject(LobbyService);
     private popupMessageService = inject(PopupMessageService);
     private socketService = inject(SocketService);
+    private readonly destroyRef = inject(DestroyRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
@@ -96,7 +97,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         defense: 'Défense: Résistance aux attaques.',
     };
     private hasCreatedOrJoined = false;
-    private readonly subscriptions = new Subscription();
 
     public ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
@@ -106,23 +106,18 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         if (!this.isJoiner || !this.gameId) return;
 
         this.avatarSelectionService.connect(this.gameId);
-        this.subscriptions.add(
-            this.avatarSelectionService.takenAvatars$.subscribe((avatars) => {
-                this.takenAvatars.clear();
-                avatars.forEach((avatar) => this.takenAvatars.add(avatar));
-            }),
-        );
+        this.avatarSelectionService.takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
+            this.takenAvatars.clear();
+            avatars.forEach((avatar) => this.takenAvatars.add(avatar));
+        });
 
-        this.subscriptions.add(
-            this.gameService.onClosedGame$.subscribe(() => {
-                this.popupMessageService.showPopup('La partie a été verrouillée');
-                this.navigationService.goHome();
-            }),
-        );
+        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.popupMessageService.showPopup('La partie a été verrouillée');
+            this.navigationService.goHome();
+        });
     }
 
     public ngOnDestroy(): void {
-        this.subscriptions.unsubscribe();
         this.releaseSelectedAvatarIfNeeded();
         this.avatarSelectionService.disconnect();
     }
