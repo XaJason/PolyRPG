@@ -87,8 +87,6 @@ describe('GameStoreService', () => {
                         getPlayerAndGameFromSocketId: jest.fn(),
                         getSocketIdFromPlayerId: jest.fn(),
                         unregisterPlayerSocket: jest.fn(),
-                        getSocketIdFromPlayerId: jest.fn(),
-                        unregisterPlayerSocket: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
                     },
@@ -107,7 +105,6 @@ describe('GameStoreService', () => {
                         emitTakenAvatars: jest.fn(),
                         emitPlayerDisconnected: jest.fn(),
                         emitAvatarReleased: jest.fn(),
-                        emitClosedGameRoom: jest.fn(),
                         emitClosedGameRoom: jest.fn(),
                         emitClosedGameRoomToLobby: jest.fn(),
                     },
@@ -715,12 +712,6 @@ describe('GameStoreService', () => {
     });
 
     describe('handlePlayerSocketDisconnected', () => {
-        let eventEmitter: jest.Mocked<EventEmitter2>;
-
-        beforeEach(() => {
-            eventEmitter = service['eventEmitter'] as jest.Mocked<EventEmitter2>;
-        });
-
         it('should remove player from game when socket disconnects', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);

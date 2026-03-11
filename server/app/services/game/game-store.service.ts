@@ -248,15 +248,16 @@ export class GameStoreService {
     }
 
     private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
-        const game = await this.removePlayerFromGameState(gameId, playerId);
+        const game = await this.getFullGame(gameId);
+        const leavingPlayer = game.players.find((player) => player.id === playerId);
 
-        if (typeof avatarIndex === 'number') {
-            this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: playerInfo.gameId, avatarIndex });
+        await this.removePlayerFromGameState(gameId, playerId, game);
+
+        if (leavingPlayer) {
+            this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId, avatarIndex: leavingPlayer.avatarIndex });
         }
 
-        this.playerService.removePlayerSocket(payload.socketId);
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game });
+        this.playerService.removePlayerSocket(socketId);
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
     }

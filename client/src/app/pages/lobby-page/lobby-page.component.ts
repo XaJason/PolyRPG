@@ -57,16 +57,4 @@ export class LobbyPageComponent implements OnInit {
             this.lobbyLeaveService.leave(payload.reason);
         });
     }
-
-    public ngOnInit(): void {
-        if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
-            this.navigationService.goToJoinGame();
-        }
-
-        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            this.hasHandledLeave = true;
-            this.popupMessageService.showPopup(payload.reason);
-            this.finalizeLeave();
-        });
-    }
 }

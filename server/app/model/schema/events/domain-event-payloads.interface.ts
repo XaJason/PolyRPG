@@ -2,6 +2,7 @@ import { SendMessagePayload } from '@common/interface/socket-emit-payloads.inter
 
 export interface PlayerJoinedLobbyRoomPayload {
     gameId: string;
+    playerId?: string;
     socketId: string;
 }
 

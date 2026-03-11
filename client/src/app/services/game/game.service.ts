@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SOCKET_ID_HEADER } from '@common/constants';
@@ -23,6 +24,7 @@ import { Observable, Subject } from 'rxjs';
 export class GameService {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
+    private readonly playerService = inject(PlayerService);
     private readonly gameId = inject(GAME_ID, { optional: true });
     private readonly destroyRef = inject(DestroyRef);
     private readonly apiUrl = `${environment.serverUrl}/game`;
@@ -33,8 +35,9 @@ export class GameService {
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
 
     public constructor() {
-        if (this.gameId) {
-            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }, this.destroyRef);
+        const playerId = this.playerService.getPlayer()?.id;
+        if (this.gameId && playerId) {
+            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId, playerId }, this.destroyRef);
         }
         this.setupSubscriptions();
         this.destroyRef.onDestroy(() => {

@@ -1,78 +1,78 @@
 # AI Usage Declaration: Implement pre-commit hooks to enforce code quality and consistency, including linting, formatting, and commit message validation, to maintain a clean and maintainable codebase while reducing the likelihood of introducing errors.
 default_install_hook_types:
-  - pre-commit
-  - commit-msg
+    - pre-commit
+    - commit-msg
 
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-merge-conflict
-      - id: mixed-line-ending
-      - id: check-added-large-files
-      - id: check-case-conflict
-      - id: no-commit-to-branch
-        args: ['--branch', 'master']
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v6.0.0
+      hooks:
+          - id: trailing-whitespace
+          - id: end-of-file-fixer
+          - id: check-yaml
+          - id: check-merge-conflict
+          - id: mixed-line-ending
+          - id: check-added-large-files
+          - id: check-case-conflict
+          - id: no-commit-to-branch
+            args: ['--branch', 'master']
 
-  - repo: local
-    hooks:
-      - id: server-format
-        name: server-format
-        entry: npm --prefix server run format
-        language: node
-        pass_filenames: false
-        files: ^server/
-        types_or: [javascript, jsx, ts, tsx]
+    - repo: local
+      hooks:
+          - id: server-format
+            name: server-format
+            entry: npm --prefix server run format
+            language: node
+            pass_filenames: false
+            files: ^server/
+            types_or: [javascript, jsx, ts, tsx]
 
-      - id: client-format
-        name: client-format
-        entry: npm --prefix client run format
-        language: node
-        pass_filenames: false
-        files: ^client/
-        types_or: [javascript, jsx, ts, tsx]
+          - id: client-format
+            name: client-format
+            entry: npm --prefix client run format
+            language: node
+            pass_filenames: false
+            files: ^client/
+            types_or: [javascript, jsx, ts, tsx]
 
-      - id: server-eslint
-        name: "server-eslint (run: npm --prefix server run lint)"
-        entry: npm --prefix server run lint
-        language: node
-        pass_filenames: false
-        files: ^server/
-        types_or: [javascript, jsx, ts, tsx]
-        verbose: true
+          - id: server-eslint
+            name: 'server-eslint (run: npm --prefix server run lint)'
+            entry: npm --prefix server run lint
+            language: node
+            pass_filenames: false
+            files: ^server/
+            types_or: [javascript, jsx, ts, tsx]
+            verbose: true
 
-      - id: client-eslint
-        name: client-eslint
-        entry: npm --prefix client run lint
-        language: node
-        pass_filenames: false
-        files: ^client/
-        types_or: [javascript, jsx, ts, tsx]
-        verbose: true
+          - id: client-eslint
+            name: client-eslint
+            entry: npm --prefix client run lint
+            language: node
+            pass_filenames: false
+            files: ^client/
+            types_or: [javascript, jsx, ts, tsx]
+            verbose: true
 
-      - id: kebab-case-filenames
-        name: Enforce kebab-case filenames
-        language: fail
-        entry: "Filename contains uppercase or underscore. Use kebab-case (e.g. my-file.ts)"
-        files: '(?<!node_modules/)(?<![/\\])[A-Z_][^/\\]*\.(ts|html|scss|css|json|spec\.ts)$'
+          - id: kebab-case-filenames
+            name: Enforce kebab-case filenames
+            language: fail
+            entry: 'Filename contains uppercase or underscore. Use kebab-case (e.g. my-file.ts)'
+            files: '(?<!node_modules/)(?<!/)[A-Z_][^/]*\.(ts|html|scss|css|json|spec\.ts)$'
 
-  - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.36.0
-    hooks:
-      - id: check-gitlab-ci
-        args: ["--verbose"]
+    - repo: https://github.com/python-jsonschema/check-jsonschema
+      rev: 0.36.0
+      hooks:
+          - id: check-gitlab-ci
+            args: ['--verbose']
 
-  - repo: https://gitlab.com/bmares/check-json5
-    rev: v1.0.1
-    hooks:
-    - id: check-json5
+    - repo: https://gitlab.com/bmares/check-json5
+      rev: v1.0.1
+      hooks:
+          - id: check-json5
 
-  - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.3.0
-    hooks:
-      - id: conventional-pre-commit
-        stages: [commit-msg]
-        args: []
+    - repo: https://github.com/compilerla/conventional-pre-commit
+      rev: v4.3.0
+      hooks:
+          - id: conventional-pre-commit
+            stages: [commit-msg]
+            args: []
