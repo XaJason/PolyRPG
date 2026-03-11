@@ -12,7 +12,6 @@ export enum SocketEvents {
     AvailableGamesUpdated = 'availableGamesUpdated',
 
     // Lobby Room (lobby-{gameId})
-    JoinPlayerCreation = 'joinPlayerCreation',
     JoinGameLobbyRoom = 'joinGameLobbyRoom',
     TakenAvatars = 'takenAvatars',
     AvatarTaken = 'avatarTaken',

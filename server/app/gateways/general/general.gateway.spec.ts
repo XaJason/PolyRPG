@@ -84,26 +84,9 @@ describe('GeneralGateway', () => {
             });
         });
 
-        describe('handleJoinPlayerCreation', () => {
-            it('should join socket to GameLobbyRoom and clear avatar cache', () => {
-                const data = gameIdPayload;
-
-                gateway.handleAvatarTaken(mockSocket, { gameId: 'game-123', avatarIndex: 6 });
-                gateway.handleJoinPlayerCreation(mockSocket, data);
-
-                expect(mockSocket.join).toHaveBeenCalledWith('lobby-game-123');
-                gateway.handleDisconnect(mockSocket);
-                expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
-                    gameId: 'game-123',
-                    avatarIndex: 6,
-                });
-            });
-        });
-
         describe('handleJoinGameLobbyRoom', () => {
             it('should join socket to GameLobbyRoom with correct game ID', () => {
-                const PLAYER_ID = 'player-123';
-                const data = { ...gameIdPayload, playerId: PLAYER_ID };
+                const data = { ...gameIdPayload };
 
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
@@ -111,14 +94,13 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
-                    playerId: data.playerId,
                 });
             });
 
             it('should clear socket avatar selection cache on lobby join', () => {
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
 
-                gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: 'game-1', playerId: 'player-1' });
+                gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: 'game-1' });
                 gateway.handleDisconnect(mockSocket);
 
                 expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {

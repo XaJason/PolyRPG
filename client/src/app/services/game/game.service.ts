@@ -33,7 +33,7 @@ export class GameService implements OnDestroy {
 
     public constructor() {
         if (this.gameId) {
-            this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinPlayerCreation, { gameId: this.gameId }));
+            this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
         }
         this.setupSubscriptions();
     }

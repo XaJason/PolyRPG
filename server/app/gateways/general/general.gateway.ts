@@ -3,7 +3,6 @@ import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payl
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.payload.dto';
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
-import { JoinPlayerCreationPayloadDto } from '@app/model/dto/socket/join-player-creation.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
@@ -63,25 +62,19 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         socket.join(SocketRooms.AvailableGamesRoom);
     }
 
-    @SubscribeMessage(SocketEvents.JoinPlayerCreation)
-    public handleJoinPlayerCreation(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinPlayerCreationPayloadDto): void {
-        this.socketToAvatarMap.delete(socket.id);
-        socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
-    }
-
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
     public handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
         this.socketToAvatarMap.delete(socket.id);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
-        this.socketToPlayerMap.set(socket.id, data.playerId);
-        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id, playerId: data.playerId });
+        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
     public handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
         socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
 
+        this.socketToPlayerMap.set(socket.id, data.playerId);
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
             gameId: data.gameId,
             playerId: data.playerId,

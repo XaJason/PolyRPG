@@ -3,11 +3,6 @@ import { PlayerInfo } from "./player.interface";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
-    playerId: string;
-}
-
-export interface JoinPlayerCreationPayload {
-    gameId: string;
 }
 
 export interface JoinGamePayload {
