@@ -1,11 +1,12 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import localeFr from '@angular/common/locales/fr';
-import { LOCALE_ID, enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
+import { APP_INITIALIZER, LOCALE_ID, enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
+import { DisconnectionHandlerService } from '@app/services/disconnection-handler/disconnection-handler.service';
 
 import { AppComponent } from '@app/pages/app/app.component';
 
@@ -44,6 +45,12 @@ bootstrapApplication(AppComponent, {
         provideZoneChangeDetection(),
         provideHttpClient(),
         provideRouter(routes, withHashLocation()),
+        {
+            provide: APP_INITIALIZER,
+            multi: true,
+            useFactory: () => () => undefined,
+            deps: [DisconnectionHandlerService],
+        },
         { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-rounded' } },
         { provide: LOCALE_ID, useValue: 'fr' },
     ],

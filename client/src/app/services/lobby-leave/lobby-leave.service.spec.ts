@@ -4,10 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
-import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { SocketService } from '@app/services/socket/socket.service';
+import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { Player } from '@common/interface/player.interface';
 import { of, throwError } from 'rxjs';
 
@@ -17,9 +16,8 @@ describe('LobbyLeaveService', () => {
     let gameServiceSpy: jasmine.SpyObj<Pick<GameService, 'removePlayerFromGame' | 'deleteGame'>>;
     let playerServiceSpy: jasmine.SpyObj<Pick<PlayerService, 'getPlayer' | 'reset'>>;
     let lobbyServiceSpy: jasmine.SpyObj<Pick<LobbyService, 'getLobbyId' | 'getHostId' | 'reset'>>;
-    let navigationServiceSpy: jasmine.SpyObj<Pick<NavigationService, 'goToJoinGame'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
-    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'getSocketId'>>;
+    let sessionCleanupServiceSpy: jasmine.SpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>;
 
     const mockPlayer = { id: 'player-1' } as Player;
     const gameId = 'game-1';
@@ -36,26 +34,25 @@ describe('LobbyLeaveService', () => {
             'getHostId',
             'reset',
         ]);
-        navigationServiceSpy = jasmine.createSpyObj<Pick<NavigationService, 'goToJoinGame'>>('NavigationService', ['goToJoinGame']);
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
-        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'getSocketId'>>('SocketService', ['getSocketId']);
+        sessionCleanupServiceSpy = jasmine.createSpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>(
+            'SessionCleanupService',
+            ['cleanupAndGoToJoinGame', 'cleanupAndGoHome'],
+        );
 
         playerServiceSpy.getPlayer.and.returnValue(mockPlayer);
         lobbyServiceSpy.getLobbyId.and.returnValue(gameId);
         lobbyServiceSpy.getHostId.and.returnValue(hostId);
         gameServiceSpy.removePlayerFromGame.and.returnValue(of(void 0));
         gameServiceSpy.deleteGame.and.returnValue(of(void 0));
-        socketServiceSpy.getSocketId.and.returnValue('socket-id');
-
         TestBed.configureTestingModule({
             providers: [
                 LobbyLeaveService,
                 { provide: GameService, useValue: gameServiceSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
-                { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
-                { provide: SocketService, useValue: socketServiceSpy },
+                { provide: SessionCleanupService, useValue: sessionCleanupServiceSpy },
             ],
         });
 
@@ -66,9 +63,7 @@ describe('LobbyLeaveService', () => {
         service.leave('Lobby closed');
 
         expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Lobby closed');
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
         expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
     });
@@ -80,9 +75,7 @@ describe('LobbyLeaveService', () => {
         service.leave();
 
         expect(gameServiceSpy.removePlayerFromGame).toHaveBeenCalledOnceWith(gameId, mockPlayer.id);
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
     });
 
     it('should kick all players and delete game when current player is host', () => {
@@ -93,9 +86,7 @@ describe('LobbyLeaveService', () => {
 
         expect(gameServiceSpy.deleteGame).toHaveBeenCalledOnceWith(gameId);
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
     });
 
     it('should still finalize leave when remove player request fails', () => {
@@ -103,9 +94,7 @@ describe('LobbyLeaveService', () => {
 
         service.leave();
 
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
     });
 
     it('should still finalize leave when delete game request fails', () => {
@@ -115,30 +104,32 @@ describe('LobbyLeaveService', () => {
 
         service.leave();
 
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
     });
 
-    it('should do nothing when required data is missing', () => {
+    it('should fallback to local cleanup when required data is missing', () => {
         playerServiceSpy.getPlayer.and.returnValue(null);
 
         service.leave();
 
         expect(gameServiceSpy.removePlayerFromGame).not.toHaveBeenCalled();
         expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
-        expect(playerServiceSpy.reset).not.toHaveBeenCalled();
-        expect(lobbyServiceSpy.reset).not.toHaveBeenCalled();
-        expect(navigationServiceSpy.goToJoinGame).not.toHaveBeenCalled();
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
     });
 
     it('should be idempotent once leave has been handled', () => {
         service.leave('Lobby closed');
         service.leave();
 
-        expect(playerServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(lobbyServiceSpy.reset).toHaveBeenCalledTimes(1);
-        expect(navigationServiceSpy.goToJoinGame).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
         expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(1);
+    });
+
+    it('should leave to home when requested', () => {
+        service.leaveToHome();
+
+        expect(gameServiceSpy.removePlayerFromGame).toHaveBeenCalledOnceWith(gameId, mockPlayer.id);
+        expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).not.toHaveBeenCalled();
     });
 });
