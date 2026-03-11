@@ -1,4 +1,5 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
@@ -33,7 +34,10 @@ export class PlayerService {
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
     private playerIdToSocketId: Map<string, string> = new Map();
 
-    public constructor(private readonly socketEmitService: SocketEmitService) {}
+    public constructor(
+        private readonly socketEmitService: SocketEmitService,
+        private readonly generalGateway: GeneralGateway,
+    ) {}
 
     private generatePlayerId(): string {
         return randomUUID();
@@ -111,8 +115,9 @@ export class PlayerService {
 
     @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
     public handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
-        if (payload.playerId) {
-            this.registerPlayerSocket({ gameId: payload.gameId, playerId: payload.playerId, socketId: payload.socketId });
+        const playerId = this.generalGateway.getPlayerIdBySocketId(payload.socketId);
+        if (playerId) {
+            this.registerPlayerSocket({ gameId: payload.gameId, playerId, socketId: payload.socketId });
         }
     }
 

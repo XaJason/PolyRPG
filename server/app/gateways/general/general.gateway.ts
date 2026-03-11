@@ -70,7 +70,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         if (data.playerId) {
             this.socketToPlayerMap.set(socket.id, data.playerId);
         }
-        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id, playerId: data.playerId });
+        this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
@@ -144,6 +144,10 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     public getSocketById(socketId: string): Socket | undefined {
         return this.server?.sockets?.sockets?.get(socketId);
+    }
+
+    public getPlayerIdBySocketId(socketId: string): string | undefined {
+        return this.socketToPlayerMap.get(socketId);
     }
 
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {
