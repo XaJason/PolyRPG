@@ -79,6 +79,14 @@ export class SocketService implements OnDestroy {
         this.socket.off(eventName);
     }
 
+    public disconnect(): void {
+        this.socket.disconnect();
+    }
+
+    public connect(): void {
+        this.socket.connect();
+    }
+
     public isConnected(): boolean {
         return this.socket.connected;
     }
