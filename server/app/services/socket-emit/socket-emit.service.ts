@@ -6,7 +6,6 @@ import {
     AvatarPayload,
     ClosedGameRoomPayload,
     GameStateChangedPayload,
-    PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
@@ -45,17 +44,24 @@ export class SocketEmitService {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameLobbyRoom, gameId)).emit(SocketEvents.AvatarReleased, data);
     }
 
-    public emitPlayerDisconnected(gameId: string, data: PlayerDisconnectedPayload): void {
-        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerDisconnected, data);
+    public emitPlayerDisconnected(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerDisconnected);
     }
 
     public emitClosedGameRoom(socketId: string, data: ClosedGameRoomPayload): boolean {
-        const socket = this.generalGateway.getServer().sockets.sockets.get(socketId);
+        const socket = this.generalGateway.getSocketById(socketId);
         if (!socket) return false;
 
         socket.emit(SocketEvents.ClosedGameRoom, data);
         socket.disconnect(true);
         return true;
+    }
+
+    public emitClosedGameRoomToLobby(gameId: string, data: ClosedGameRoomPayload): void {
+        const room = buildRoomName(SocketRooms.GameLobbyRoom, gameId);
+        const server = this.generalGateway.getServer();
+        server.to(room).emit(SocketEvents.ClosedGameRoom, data);
+        server.in(room).disconnectSockets(true);
     }
 
     public emitReceivedMessage(gameId: string, data: ReceiveMessagePayload, senderSocketId?: string): void {

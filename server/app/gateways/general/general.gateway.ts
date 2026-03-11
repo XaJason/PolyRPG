@@ -1,9 +1,9 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
-import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.payload.dto';
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
+import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
+import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
@@ -67,6 +67,9 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         this.socketToAvatarMap.delete(socket.id);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
 
+        if (data.playerId) {
+            this.socketToPlayerMap.set(socket.id, data.playerId);
+        }
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
@@ -137,6 +140,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     public getServer(): Server {
         return this.server;
+    }
+
+    public getSocketById(socketId: string): Socket | undefined {
+        return this.server?.sockets?.sockets?.get(socketId);
+    }
+
+    public getPlayerIdBySocketId(socketId: string): string | undefined {
+        return this.socketToPlayerMap.get(socketId);
     }
 
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {

@@ -112,4 +112,14 @@ describe('GameController', () => {
             expect(gameStoreService.addPlayerToGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-id')).toBe(true);
         });
     });
+
+    describe('removePlayerFromGame', () => {
+        it('should remove player only for requester socket id', async () => {
+            gameStoreService.removePlayerFromGame.resolves();
+
+            await controller.removePlayerFromGame('game-id', 'player-id', 'socket-id');
+
+            expect(gameStoreService.removePlayerFromGame.calledOnceWithExactly('game-id', 'player-id', 'socket-id')).toBe(true);
+        });
+    });
 });

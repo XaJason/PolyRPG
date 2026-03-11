@@ -45,8 +45,10 @@ describe('SocketEmitService', () => {
 
         mockServer = {
             to: jest.fn().mockReturnThis(),
+            in: jest.fn().mockReturnThis(),
             except: jest.fn().mockReturnThis(),
             emit: jest.fn(),
+            disconnectSockets: jest.fn(),
             sockets: {
                 sockets: new Map([['valid-socket-id', mockSocket]]),
             },
@@ -54,6 +56,7 @@ describe('SocketEmitService', () => {
 
         const mockGeneralGateway = {
             getServer: jest.fn().mockReturnValue(mockServer),
+            getSocketById: jest.fn().mockImplementation((id: string) => mockServer.sockets.sockets.get(id)),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -149,11 +152,9 @@ describe('SocketEmitService', () => {
 
     describe('emitPlayerDisconnected', () => {
         it('should emit PlayerDisconnected event to game room', () => {
-            const payload = { playerId: 'player-1' };
+            service.emitPlayerDisconnected(DEFAULT_GAME_ID);
 
-            service.emitPlayerDisconnected(DEFAULT_GAME_ID, payload);
-
-            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected, payload);
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected);
         });
     });
 
@@ -181,6 +182,18 @@ describe('SocketEmitService', () => {
             expect(result).toBe(false);
             expect(mockSocket.emit).not.toHaveBeenCalled();
             expect(mockSocket.disconnect).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('emitClosedGameRoomToLobby', () => {
+        it('should emit ClosedGameRoom to lobby room and disconnect all sockets in it', () => {
+            const payload = { reason: 'Game was cancelled' };
+
+            service.emitClosedGameRoomToLobby(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.ClosedGameRoom, payload);
+            expect(mockServer.in).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`);
+            expect(mockServer.disconnectSockets).toHaveBeenCalledWith(true);
         });
     });
 

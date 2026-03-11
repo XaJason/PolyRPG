@@ -508,9 +508,8 @@ describe('Internal Events Flow Integration Tests', () => {
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
             expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeDefined();
 
-            // Then disconnect
-            const disconnectPayload: PlayerSocketDisconnectedPayload = { socketId };
-            eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, disconnectPayload);
+            // GameStoreService handles PlayerSocketDisconnected by calling removePlayerSocket
+            playerService.removePlayerSocket(socketId);
 
             expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeNull();
         });
@@ -530,7 +529,7 @@ describe('Internal Events Flow Integration Tests', () => {
             // Disconnect
             playerService.removePlayerSocket(socketId);
 
-            expect(spy).toHaveBeenCalledWith(mockGame.id, { playerId });
+            expect(spy).toHaveBeenCalledWith(mockGame.id);
         });
 
         it('should handle disconnect of non-existent socket gracefully', () => {

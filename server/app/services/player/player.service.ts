@@ -1,10 +1,11 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { PlayerJoinedGameRoomPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerJoinedGameRoomPayload, PlayerJoinedLobbyRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
@@ -33,7 +34,10 @@ export class PlayerService {
     private playerSocketIds: Map<string, PlayerSocketInfo> = new Map();
     private playerIdToSocketId: Map<string, string> = new Map();
 
-    public constructor(private readonly socketEmitService: SocketEmitService) {}
+    public constructor(
+        private readonly socketEmitService: SocketEmitService,
+        private readonly generalGateway: GeneralGateway,
+    ) {}
 
     private generatePlayerId(): string {
         return randomUUID();
@@ -109,15 +113,21 @@ export class PlayerService {
         this.registerPlayerSocket(payload);
     }
 
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom)
+    public handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): void {
+        const playerId = this.generalGateway.getPlayerIdBySocketId(payload.socketId);
+        if (playerId) {
+            this.registerPlayerSocket({ gameId: payload.gameId, playerId, socketId: payload.socketId });
+        }
+    }
+
     private registerPlayerSocket(payload: { gameId: string; playerId: string; socketId: string }): void {
         this.playerSocketIds.set(payload.socketId, { gameId: payload.gameId, playerId: payload.playerId });
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
-    @OnEvent(DomainEvents.PlayerSocketDisconnected)
-    public handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
-        this.removePlayerSocket(payload.socketId);
-    }
+    //Removes a socket registration and emits PlayerDisconnected for the mapped player.
+    //This method is used for disconnect-driven cleanup where the removal itself should notify clients.
 
     public removePlayerSocket(socketId: string): void {
         const playerInfo = this.playerSocketIds.get(socketId);
@@ -125,7 +135,18 @@ export class PlayerService {
 
         this.playerSocketIds.delete(socketId);
         this.playerIdToSocketId.delete(playerInfo.playerId);
-        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId);
+    }
+
+    //Removes a socket registration without emitting PlayerDisconnected.
+    //This method is used when the caller is already responsible for emitting or intentionally staying silent.
+
+    public unregisterPlayerSocket(gameId: string, playerId: string): void {
+        const socketId = this.getSocketIdFromPlayerId(gameId, playerId);
+        if (!socketId) return;
+
+        this.playerSocketIds.delete(socketId);
+        this.playerIdToSocketId.delete(playerId);
     }
 
     public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {

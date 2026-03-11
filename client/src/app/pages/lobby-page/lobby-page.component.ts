@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
@@ -11,6 +11,7 @@ import { LOBBY_NOT_FOUND_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constant
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
+import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -31,6 +32,7 @@ import { Observable } from 'rxjs';
             deps: [ActivatedRoute],
         },
         ChatService,
+        LobbyLeaveService,
     ],
 })
 export class LobbyPageComponent implements OnInit {
@@ -40,8 +42,13 @@ export class LobbyPageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly popupMessageService = inject(PopupMessageService);
+    private readonly lobbyLeaveService = inject(LobbyLeaveService);
 
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+    protected readonly homeButtonOverride: NavBarButton = {
+        icon: 'home',
+        action: () => this.lobbyLeaveService.leaveToHome(),
+    };
 
     protected get currentPlayerId(): string | null {
         return this.playerService.getPlayer()?.id ?? null;
@@ -69,14 +76,17 @@ export class LobbyPageComponent implements OnInit {
     }
 
     public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
+            this.navigationService.goToJoinGame();
+            return;
+        }
+
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
             this.lobbyService.updateLobby(game);
         });
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
-            this.lobbyService.reset();
-            this.popupMessageService.showPopup(reason);
-            this.navigationService.goHome();
+            this.lobbyLeaveService.leave(reason);
         });
     }
 
