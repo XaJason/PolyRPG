@@ -74,4 +74,14 @@ describe('LobbyLeaveService', () => {
         expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
         expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).not.toHaveBeenCalled();
     });
+
+    it('should leave to home and show popup when a reason is provided', () => {
+        service.leaveToHome('Kicked by host');
+
+        expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
+        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).not.toHaveBeenCalled();
+
+        jasmine.clock().tick(0);
+        expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Kicked by host');
+    });
 });

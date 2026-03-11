@@ -90,7 +90,7 @@ export class LobbyPageComponent implements OnInit {
         });
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
-            this.lobbyLeaveService.leave(reason);
+            this.lobbyLeaveService.leaveToHome(reason);
         });
     }
 

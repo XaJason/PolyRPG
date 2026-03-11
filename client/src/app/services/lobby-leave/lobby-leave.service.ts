@@ -17,8 +17,8 @@ export class LobbyLeaveService {
         this.leaveWithDestination('join', reason);
     }
 
-    public leaveToHome(): void {
-        this.leaveWithDestination('home');
+    public leaveToHome(reason?: string): void {
+        this.leaveWithDestination('home', reason);
     }
 
     private leaveWithDestination(destination: LeaveDestination, reason?: string): void {
