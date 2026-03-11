@@ -1,8 +1,8 @@
-import { MIN_PLAYER_NAME_LENGTH } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
 import { PlayerInfo } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';
-import { IsInt, IsString, IsUUID, Min, MinLength } from 'class-validator';
+import { IsInt, IsString, IsUUID, Length, Min } from 'class-validator';
 import { PlayerStatsDto } from './player-stats.dto';
 
 export class PlayerInfoDto implements PlayerInfo {
@@ -20,8 +20,8 @@ export class PlayerInfoDto implements PlayerInfo {
     @ApiProperty()
     @IsString({ message: 'Le nom du joueur doit être une chaîne de caractères.' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @MinLength(MIN_PLAYER_NAME_LENGTH, {
-        message: `Le nom du joueur doit comporter au moins ${MIN_PLAYER_NAME_LENGTH} caractères.`,
+    @Length(MIN_PLAYER_NAME_LENGTH, MAX_PLAYER_NAME_LENGTH, {
+        message: `Le nom du joueur doit comporter entre ${MIN_PLAYER_NAME_LENGTH} et ${MAX_PLAYER_NAME_LENGTH} caractères.`,
     })
     @Expose()
     public name: string;
