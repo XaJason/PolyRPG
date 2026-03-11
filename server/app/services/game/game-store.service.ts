@@ -130,15 +130,14 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_FULL_MESSAGE } as ErrorSchema);
         }
 
-        const uniqueName = this.playerService.resolveUniqueName(playerInfo.name, game.players);
-        const resolvedPlayerInfo = { ...playerInfo, name: uniqueName };
-
-        const player = await this.playerService.createPlayer(resolvedPlayerInfo, false);
+        const player = await this.playerService.createPlayer(playerInfo, false);
 
         const error = await this.playerService.canInsertPlayer(player, game.players);
         if (error) {
             return Promise.reject(error);
         }
+
+        player.name = this.playerService.resolveUniqueName(player.name, game.players);
 
         game.players.push(player);
         game.selectedAvatars.add(player.avatarIndex);
