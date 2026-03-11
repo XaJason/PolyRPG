@@ -1,4 +1,4 @@
-<app-nav-bar title="SALON D'ATTENTE" />
+<app-nav-bar title="SALON D'ATTENTE" [buttons]="navbarButtons" />
 <div class="lobby-page">
     @if (lobby$ | async; as lobby) {
     <div class="avatars-column">

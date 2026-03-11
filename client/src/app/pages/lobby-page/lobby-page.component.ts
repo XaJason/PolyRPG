@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -5,11 +6,13 @@ import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GAME_ID } from '@app/tokens';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
@@ -33,13 +36,45 @@ export class LobbyPageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
+    private readonly popupMessageService = inject(PopupMessageService);
 
-    protected readonly currentPlayerId: string | null = this.playerService.getPlayer()?.id ?? null;
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
+    protected get currentPlayerId(): string | null {
+        return this.playerService.getPlayer()?.id ?? null;
+    }
+
+    protected get isHost(): boolean {
+        const currentPlayer = this.lobbyService.lobby?.players.find((player) => player.id === this.currentPlayerId);
+        return currentPlayer?.isHost ?? this.playerService.getPlayer()?.isHost ?? false;
+    }
+
+    protected get navbarButtons(): NavBarButton[] {
+        const lobby = this.lobbyService.lobby;
+        if (!this.isHost || !lobby) {
+            return [];
+        }
+
+        return [
+            {
+                icon: 'play_arrow',
+                label: 'Commencer',
+                disabled: lobby.players.length < 2 || lobby.isStarted,
+                action: () => this.startGame(lobby.id),
+            },
+        ];
+    }
 
     public ngOnInit(): void {
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
             this.lobbyService.updateLobby(game);
+        });
+    }
+
+    protected startGame(gameId: string): void {
+        this.gameService.startGame(gameId).subscribe({
+            error: (error: HttpErrorResponse) => {
+                this.popupMessageService.showPopup(error.error?.message ?? 'Impossible de commencer la partie.');
+            },
         });
     }
 }

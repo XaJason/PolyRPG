@@ -18,7 +18,12 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { GAME_IS_FULL_MESSAGE, GAME_IS_STARTED_MESSAGE, GAME_NOT_FOUND_MESSAGE } from '@app/services/game/game-store.errors.constants';
+import {
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
+} from '@app/services/game/game-store.errors.constants';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -502,6 +507,16 @@ describe('GameStoreService', () => {
                 messages: expect.any(Array),
             });
             expect(getGameFromService(game.id).currentPlayerIndex).toBe(game.currentPlayerIndex);
+        });
+
+        it('should reject when starting a game with fewer than two players', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer] };
+            addGameToService(game);
+
+            await expect(service.updateGame({ id: game.id, isStarted: true })).rejects.toEqual({
+                type: ErrorType.Conflict,
+                message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
+            });
         });
 
         it('should only update provided fields', async () => {

@@ -73,6 +73,10 @@ export class GameService implements OnDestroy {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}`);
     }
 
+    public startGame(gameId: string): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}/${gameId}`, { isStarted: true });
+    }
+
     public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         return this.http.post<Player>(`${this.apiUrl}/${gameId}/player`, playerInfo);
     }

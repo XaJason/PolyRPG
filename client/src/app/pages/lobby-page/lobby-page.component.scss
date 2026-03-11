@@ -20,6 +20,14 @@ app-nav-bar {
     overflow: hidden;
 }
 
+.avatars-column {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: $space-sm;
+}
+
 .lobby-avatars-list {
     display: flex;
     flex-direction: column;

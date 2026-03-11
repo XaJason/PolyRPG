@@ -97,6 +97,14 @@ describe('GameController', () => {
         });
     });
 
+    describe('updateGame', () => {
+        it('should update game by id', async () => {
+            gameStoreService.updateGame.resolves();
+            await controller.updateGame('game-id', { isStarted: true });
+            expect(gameStoreService.updateGame.calledOnceWithExactly({ id: 'game-id', isStarted: true })).toBe(true);
+        });
+    });
+
     describe('addPlayerToGame', () => {
         it('should add player to game', async () => {
             gameStoreService.addPlayerToGame.resolves();

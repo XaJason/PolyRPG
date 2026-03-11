@@ -10,6 +10,7 @@ import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-erro
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
     GAME_IS_FULL_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
@@ -205,6 +206,10 @@ export class GameStoreService {
         await validateDto(game);
 
         const existingGame = await this.getFullGame(game.id);
+
+        if (game.isStarted === true && existingGame.players.length < 2) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
+        }
 
         const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));

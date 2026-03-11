@@ -1,12 +1,13 @@
 import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
+import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { CacheInterceptor } from '@nestjs/cache-manager';
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
     ApiConflictResponse,
@@ -104,6 +105,27 @@ export class GameController {
     @Delete('/:id')
     public async deleteGame(@Param('id') id: string): Promise<void> {
         return this.gameStore.deleteGame(id);
+    }
+
+    @ApiNoContentResponse({
+        description: 'Update a game by its ID',
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if the request body is invalid',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if the specified game does not exist',
+    })
+    @ApiConflictResponse({
+        description: 'Return CONFLICT http status if the update violates a game rule',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Put('/:id')
+    public async updateGame(@Param('id') id: string, @Body() game: UpdateGameDto): Promise<void> {
+        return this.gameStore.updateGame({ ...game, id });
     }
 
     @ApiCreatedResponse({
