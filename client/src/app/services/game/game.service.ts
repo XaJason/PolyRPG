@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SOCKET_ID_HEADER } from '@common/constants';
@@ -15,17 +15,17 @@ import {
     PlayerKickPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class GameService implements OnDestroy {
+export class GameService {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
     private readonly gameId = inject(GAME_ID, { optional: true });
+    private readonly destroyRef = inject(DestroyRef);
     private readonly apiUrl = `${environment.serverUrl}/game`;
-    private readonly subscriptions = new Subscription();
 
     public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
     public readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
@@ -34,9 +34,15 @@ export class GameService implements OnDestroy {
 
     public constructor() {
         if (this.gameId) {
-            this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
+            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }, this.destroyRef);
         }
         this.setupSubscriptions();
+        this.destroyRef.onDestroy(() => {
+            this.socketService.unSubscribe(SocketEvents.PlayerJoined);
+            this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
+            this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
+            this.socketService.unSubscribe(SocketEvents.GameStateChanged);
+        });
     }
 
     private setupSubscriptions(): void {
@@ -48,14 +54,6 @@ export class GameService implements OnDestroy {
 
     public kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
-    }
-
-    public ngOnDestroy(): void {
-        this.subscriptions.unsubscribe();
-        this.socketService.unSubscribe(SocketEvents.PlayerJoined);
-        this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
-        this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
-        this.socketService.unSubscribe(SocketEvents.GameStateChanged);
     }
 
     public getGameById(gameId: string): Observable<GameInfo> {

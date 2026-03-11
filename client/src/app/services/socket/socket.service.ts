@@ -1,7 +1,8 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { DestroyRef, Injectable, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
-import { Subject, Subscription } from 'rxjs';
+import { Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
@@ -56,12 +57,12 @@ export class SocketService implements OnDestroy {
         this.emit(eventName, data);
     }
 
-    public joinOnConnect<T = unknown>(eventName: string, data?: T): Subscription {
+    public joinOnConnect<T = unknown>(eventName: string, data: T | undefined, destroyRef: DestroyRef): void {
         if (this.socket.connected) {
             this.emit(eventName, data);
         }
 
-        return this.isConnected$.subscribe((connected) => {
+        this.isConnected$.pipe(takeUntilDestroyed(destroyRef)).subscribe((connected) => {
             if (connected) {
                 this.emit(eventName, data);
             }

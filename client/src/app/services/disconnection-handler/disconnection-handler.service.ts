@@ -1,40 +1,41 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { Subscription } from 'rxjs';
 
 const DISCONNECT_CLEANUP_DELAY_MS = 200;
 
 @Injectable({
     providedIn: 'root',
 })
-export class DisconnectionHandlerService implements OnDestroy {
+export class DisconnectionHandlerService {
     private readonly socketService = inject(SocketService);
     private readonly playerService = inject(PlayerService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
     private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
 
-    private readonly subscription = new Subscription();
     private hasHandledCurrentDisconnect = false;
     private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
 
     public constructor() {
-        this.subscription.add(
-            this.socketService.isConnected$.subscribe((connected) => {
-                if (connected) {
-                    this.hasHandledCurrentDisconnect = false;
-                    this.clearCleanupTimeout();
-                    return;
-                }
+        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+            if (connected) {
+                this.hasHandledCurrentDisconnect = false;
+                this.clearCleanupTimeout();
+                return;
+            }
 
-                if (this.playerService.getPlayer() || this.isOnLobbyRoute()) {
-                    this.handleDisconnection();
-                }
-            }),
-        );
+            if (this.playerService.getPlayer() || this.isOnLobbyRoute()) {
+                this.handleDisconnection();
+            }
+        });
+        this.destroyRef.onDestroy(() => {
+            this.clearCleanupTimeout();
+        });
     }
 
     private isOnLobbyRoute(): boolean {
@@ -65,11 +66,6 @@ export class DisconnectionHandlerService implements OnDestroy {
             clearTimeout(this.cleanupTimeout);
             this.cleanupTimeout = null;
         }
-    }
-
-    public ngOnDestroy(): void {
-        this.clearCleanupTimeout();
-        this.subscription.unsubscribe();
     }
 }
 
