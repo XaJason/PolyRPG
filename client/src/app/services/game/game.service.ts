@@ -11,6 +11,7 @@ import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     GameStateChangedPayload,
+    LobbyNotificationPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
@@ -33,6 +34,7 @@ export class GameService {
     public readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
     public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
+    public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
 
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -45,6 +47,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
             this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
             this.socketService.unSubscribe(SocketEvents.GameStateChanged);
+            this.socketService.unSubscribe(SocketEvents.LobbyNotification);
         });
     }
 
@@ -53,6 +56,7 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+        this.socketService.subscribe(SocketEvents.LobbyNotification, this.onLobbyNotification$);
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {

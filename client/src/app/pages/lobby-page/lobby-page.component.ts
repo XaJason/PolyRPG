@@ -85,6 +85,10 @@ export class LobbyPageComponent implements OnInit {
             this.lobbyService.updateLobby(game);
         });
 
+        this.gameService.onLobbyNotification$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
+            this.popupMessageService.showPopup(message);
+        });
+
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
             this.lobbyLeaveService.leave(reason);
         });

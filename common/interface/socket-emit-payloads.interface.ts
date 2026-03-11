@@ -17,6 +17,10 @@ export interface GameStateChangedPayload {
     game: Game;
 }
 
+export interface LobbyNotificationPayload {
+    message: string;
+}
+
 export interface TakenAvatarsPayload {
     takenAvatars: number[];
 }

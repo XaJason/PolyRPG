@@ -4,6 +4,7 @@ import { SessionCleanupService } from '@app/services/session-cleanup/session-cle
 import { SocketService } from '@app/services/socket/socket.service';
 
 type LeaveDestination = 'join' | 'home';
+const POST_NAVIGATION_POPUP_DELAY_MS = 0;
 
 @Injectable()
 export class LobbyLeaveService {
@@ -28,12 +29,12 @@ export class LobbyLeaveService {
         this.hasHandledLeave = true;
 
         if (reason) {
-            this.popupMessageService.showPopup(reason);
+            this.finalizeLeave(destination);
+            setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
         } else {
             this.socketService.disconnect();
+            this.finalizeLeave(destination);
         }
-
-        this.finalizeLeave(destination);
     }
 
     private finalizeLeave(destination: LeaveDestination): void {

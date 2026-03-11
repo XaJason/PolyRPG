@@ -14,6 +14,8 @@ describe('LobbyLeaveService', () => {
     let sessionCleanupServiceSpy: jasmine.SpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>;
 
     beforeEach(() => {
+        jasmine.clock().install();
+
         socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'disconnect'>>('SocketService', ['disconnect']);
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
         sessionCleanupServiceSpy = jasmine.createSpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>(
@@ -33,12 +35,19 @@ describe('LobbyLeaveService', () => {
         service = TestBed.inject(LobbyLeaveService);
     });
 
+    afterEach(() => {
+        jasmine.clock().uninstall();
+    });
+
     it('should finalize leave and show popup when a reason is provided', () => {
         service.leave('Lobby closed');
 
-        expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Lobby closed');
+        expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
         expect(socketServiceSpy.disconnect).not.toHaveBeenCalled();
         expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
+
+        jasmine.clock().tick(0);
+        expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Lobby closed');
     });
 
     it('should disconnect socket and finalize leave when no reason is provided', () => {
@@ -53,6 +62,8 @@ describe('LobbyLeaveService', () => {
         service.leave();
 
         expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
+
+        jasmine.clock().tick(0);
         expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(1);
     });
 

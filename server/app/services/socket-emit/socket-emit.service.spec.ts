@@ -115,6 +115,25 @@ describe('SocketEmitService', () => {
         });
     });
 
+    describe('emitLobbyNotification', () => {
+        it('should emit LobbyNotification to the lobby room', () => {
+            const payload = { message: 'Player kicked' };
+
+            service.emitLobbyNotification(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.LobbyNotification, payload);
+        });
+
+        it('should emit LobbyNotification excluding a socket when provided', () => {
+            const payload = { message: 'Player kicked' };
+            const excludedSocketId = 'socket-2';
+
+            service.emitLobbyNotification(DEFAULT_GAME_ID, payload, excludedSocketId);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.LobbyNotification, payload, excludedSocketId);
+        });
+    });
+
     describe('emitPlayerJoined', () => {
         it('should emit PlayerJoined to game room', () => {
             const payload = {

@@ -6,6 +6,7 @@ import {
     AvatarPayload,
     ClosedGameRoomPayload,
     GameStateChangedPayload,
+    LobbyNotificationPayload,
     PlayerJoinedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
@@ -28,6 +29,18 @@ export class SocketEmitService {
 
     public emitUpdateGame(data: GameStateChangedPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameLobbyRoom, data.game.id)).emit(SocketEvents.GameStateChanged, data);
+    }
+
+    public emitLobbyNotification(gameId: string, data: LobbyNotificationPayload, excludedSocketId?: string): void {
+        const roomName = buildRoomName(SocketRooms.GameLobbyRoom, gameId);
+        const server = this.generalGateway.getServer().to(roomName);
+
+        if (excludedSocketId) {
+            server.except(excludedSocketId).emit(SocketEvents.LobbyNotification, data);
+            return;
+        }
+
+        server.emit(SocketEvents.LobbyNotification, data);
     }
 
     public emitPlayerJoined(gameId: string, data: PlayerJoinedPayload): void {

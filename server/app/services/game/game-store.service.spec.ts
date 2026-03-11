@@ -102,6 +102,7 @@ describe('GameStoreService', () => {
                     useValue: {
                         emitAvailableGamesUpdate: jest.fn(),
                         emitUpdateGame: jest.fn(),
+                        emitLobbyNotification: jest.fn(),
                         emitPlayerJoined: jest.fn(),
                         emitAvatarTaken: jest.fn(),
                         emitTakenAvatars: jest.fn(),
@@ -837,6 +838,7 @@ describe('GameStoreService', () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
 
+            playerService.getSocketIdFromPlayerId.mockReturnValue('kicked-socket-id');
             playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
 
             await service.handlePlayerKick({
@@ -847,13 +849,37 @@ describe('GameStoreService', () => {
 
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledTimes(1);
             expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+        });
+
+        it('should emit a lobby notification to remaining players when a player is kicked', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+
+            playerService.getSocketIdFromPlayerId.mockReturnValue('kicked-socket-id');
+            playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
+
+            await service.handlePlayerKick({
+                gameId: game.id,
+                requesterSocketId: 'requester-socket',
+                kickedPlayerId: GameTestHelper.mockPlayer.id,
+            });
+
+            expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledWith(
+                game.id,
+                {
+                    message: `${GameTestHelper.mockPlayer.name} a été expulsé du salon par l'hôte`,
+                },
+                'kicked-socket-id',
+            );
         });
 
         it('should emit AvatarReleased event with correct payload', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
 
+            playerService.getSocketIdFromPlayerId.mockReturnValue('kicked-socket-id');
             playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
 
             await service.handlePlayerKick({
@@ -872,6 +898,7 @@ describe('GameStoreService', () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
 
+            playerService.getSocketIdFromPlayerId.mockReturnValue('kicked-socket-id');
             playerService.kickPlayer = jest.fn().mockResolvedValue(GameTestHelper.mockPlayer);
 
             await service.handlePlayerKick({
@@ -895,6 +922,7 @@ describe('GameStoreService', () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
 
+            playerService.getSocketIdFromPlayerId.mockReturnValue('kicked-socket-id');
             playerService.kickPlayer = jest.fn().mockRejectedValue({ error: 'kick failed' });
 
             await expect(
@@ -907,6 +935,7 @@ describe('GameStoreService', () => {
 
             expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
             expect(socketEmitService.emitUpdateGame).not.toHaveBeenCalled();
+            expect(socketEmitService.emitLobbyNotification).not.toHaveBeenCalled();
             expect(eventEmitter.emit).not.toHaveBeenCalled();
         });
     });

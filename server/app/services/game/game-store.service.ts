@@ -11,10 +11,10 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
-    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     LAST_PLAYER_STANDING_MESSAGE,
     PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/services/game/game-store.errors.constants';
@@ -35,6 +35,8 @@ interface NonHostDisconnectedContext {
     gameId: string;
     playerId: string;
 }
+
+const buildPlayerKickedLobbyMessage = (playerName: string): string => `${playerName} a été expulsé du salon par l'hôte`;
 
 @Injectable()
 export class GameStoreService {
@@ -324,6 +326,7 @@ export class GameStoreService {
     @OnEvent(DomainEvents.PlayerKick, { async: true })
     public async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
         const game = await this.getFullGame(payload.gameId);
+        const kickedSocketId = this.playerService.getSocketIdFromPlayerId(payload.gameId, payload.kickedPlayerId) ?? undefined;
 
         const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);
 
@@ -334,5 +337,12 @@ export class GameStoreService {
 
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitLobbyNotification(
+            payload.gameId,
+            {
+                message: buildPlayerKickedLobbyMessage(kickedPlayer.name),
+            },
+            kickedSocketId,
+        );
     }
 }
