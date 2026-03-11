@@ -57,7 +57,7 @@ repos:
             name: Enforce kebab-case filenames
             language: fail
             entry: 'Filename contains uppercase or underscore. Use kebab-case (e.g. my-file.ts)'
-            files: '(?<!node_modules/)(?<!/)[A-Z_][^/]*\.(ts|html|scss|css|json|spec\.ts)$'
+            files: '(?<!node_modules/)(?<![/\\])[A-Z_][^/\\]*\.(ts|html|scss|css|json|spec\.ts)$'
 
     - repo: https://github.com/python-jsonschema/check-jsonschema
       rev: 0.36.0
