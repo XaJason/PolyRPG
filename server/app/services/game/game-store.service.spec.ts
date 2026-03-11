@@ -40,6 +40,7 @@ import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import * as classTransformer from 'class-transformer';
@@ -724,6 +725,52 @@ describe('GameStoreService', () => {
 
             expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
             expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+        });
+    });
+
+    describe('removePlayerFromGame', () => {
+        it('should reject when requester socket does not map to player in game', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue(null);
+
+            await expect(service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'bad-socket-id')).rejects.toEqual({
+                type: ErrorType.Forbidden,
+                message: UNAUTHORIZED_REQUEST_MESSAGE,
+            });
+        });
+
+        it('should reject when non-host requester removes another player', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockPlayer.id });
+
+            await expect(service.removePlayerFromGame(game.id, GameTestHelper.mockHostPlayer.id, 'player-socket-id')).rejects.toEqual({
+                type: ErrorType.Forbidden,
+                message: UNAUTHORIZED_REQUEST_MESSAGE,
+            });
+        });
+
+        it('should remove player when requester socket maps to same player and game', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockPlayer.id });
+
+            await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'player-socket-id');
+
+            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId: GameTestHelper.mockPlayer.id });
+        });
+
+        it('should allow host to remove another player', async () => {
+            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockHostPlayer.id });
+
+            await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'host-socket-id');
+
+            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId: GameTestHelper.mockPlayer.id });
         });
     });
 

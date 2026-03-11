@@ -16,6 +16,7 @@ import {
     GAME_NOT_FOUND_MESSAGE,
     PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/services/game/game-store.errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
@@ -170,8 +171,19 @@ export class GameStoreService {
         return player;
     }
 
-    public async removePlayerFromGame(gameId: string, playerId: string): Promise<void> {
+    public async removePlayerFromGame(gameId: string, playerId: string, requesterSocketId: string): Promise<void> {
+        const requester = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
+        if (!requester || requester.gameId !== gameId) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
+        }
+
         const game = await this.getFullGame(gameId);
+        const requesterPlayer = game.players.find((player) => player.id === requester.playerId);
+
+        const canRemoveTargetPlayer = requester.playerId === playerId || requesterPlayer?.isHost;
+        if (!canRemoveTargetPlayer) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
+        }
 
         const leavingPlayer = game.players.find((player) => player.id === playerId);
         if (!leavingPlayer) {

@@ -4,6 +4,8 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { SOCKET_ID_HEADER } from '@common/constants';
 import { environment } from '@env/environment';
 
 @Injectable()
@@ -13,6 +15,7 @@ export class LobbyLeaveService {
     private readonly lobbyService = inject(LobbyService);
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
+    private readonly socketService = inject(SocketService);
     private hasHandledLeave = false;
 
     public leave(reason?: string): void {
@@ -65,7 +68,13 @@ export class LobbyLeaveService {
         if (player.id === hostId) {
             fetch(`${gameApiUrl}/${gameId}`, { method: 'DELETE', keepalive: true });
         } else {
-            fetch(`${gameApiUrl}/${gameId}/player/${player.id}`, { method: 'DELETE', keepalive: true });
+            const headers = new Headers();
+            headers.append(SOCKET_ID_HEADER, this.socketService.getSocketId());
+            fetch(`${gameApiUrl}/${gameId}/player/${player.id}`, {
+                method: 'DELETE',
+                keepalive: true,
+                headers,
+            });
         }
 
         this.playerService.reset();
