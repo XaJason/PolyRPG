@@ -6,3 +6,4 @@ export const GAME_IS_STARTED_MESSAGE = 'Le jeu a déjà commencé et ne peut pas
 export const GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE = 'La partie doit contenir au moins 2 joueurs pour commencer';
 export const GAME_CLOSED_MESSAGE = "Le jeu a été supprimé parce que l'hôte a quitté";
 export const LAST_PLAYER_STANDING_MESSAGE = 'La partie est terminée car tous les autres joueurs ont quitté';
+export const buildPlayerKickedLobbyMessage = (playerName: string): string => `${playerName} a été expulsé du salon par l'hôte`;

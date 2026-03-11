@@ -9,6 +9,7 @@ import { FullGame } from '@app/model/schema/full-game.interface';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
+    buildPlayerKickedLobbyMessage,
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
@@ -35,8 +36,6 @@ interface NonHostDisconnectedContext {
     gameId: string;
     playerId: string;
 }
-
-const buildPlayerKickedLobbyMessage = (playerName: string): string => `${playerName} a été expulsé du salon par l'hôte`;
 
 @Injectable()
 export class GameStoreService {

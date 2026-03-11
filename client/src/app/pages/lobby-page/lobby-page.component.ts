@@ -7,7 +7,7 @@ import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
-import { LOBBY_NOT_FOUND_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
+import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -19,8 +19,6 @@ import { PopupMessageService } from '@app/services/popup-message/popup-message.s
 import { GAME_ID } from '@app/tokens';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
-
-const PLAYER_KICKED_MESSAGE = "Vous avez ete expulse du jeu par l'hote";
 
 @Component({
     selector: 'app-lobby-page',
