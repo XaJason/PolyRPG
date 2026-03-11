@@ -6,7 +6,6 @@ import {
     AvatarPayload,
     ClosedGameRoomPayload,
     GameStateChangedPayload,
-    PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
@@ -45,8 +44,8 @@ export class SocketEmitService {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameLobbyRoom, gameId)).emit(SocketEvents.AvatarReleased, data);
     }
 
-    public emitPlayerDisconnected(gameId: string, data: PlayerDisconnectedPayload): void {
-        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerDisconnected, data);
+    public emitPlayerDisconnected(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerDisconnected);
     }
 
     public emitClosedGameRoom(socketId: string, data: ClosedGameRoomPayload): boolean {

@@ -529,7 +529,7 @@ describe('Internal Events Flow Integration Tests', () => {
             // Disconnect
             playerService.removePlayerSocket(socketId);
 
-            expect(spy).toHaveBeenCalledWith(mockGame.id, { playerId });
+            expect(spy).toHaveBeenCalledWith(mockGame.id);
         });
 
         it('should handle disconnect of non-existent socket gracefully', () => {

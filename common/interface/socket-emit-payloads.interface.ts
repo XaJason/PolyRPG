@@ -3,12 +3,10 @@ import { PlayerInfo } from './player.interface';
 
 export interface JoinGameLobbyPayload {
     gameId: string;
-    playerId?: string;
 }
 
 export interface JoinGamePayload {
     gameId: string;
-    playerId: string;
 }
 
 export interface JoinChatRoomPayload {
@@ -35,9 +33,8 @@ export interface PlayerJoinedPayload {
     player: PlayerInfo;
 }
 
-export interface PlayerDisconnectedPayload {
-    playerId: string;
-}
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface PlayerDisconnectedPayload {}
 
 export interface PlayerKickPayload {
     gameId: string;

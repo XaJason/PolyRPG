@@ -182,7 +182,7 @@ export class GameStoreService {
         await this.removePlayerFromGameState(gameId, playerId, game);
 
         this.playerService.unregisterPlayerSocket(gameId, playerId);
-        this.socketEmitService.emitPlayerDisconnected(gameId, { playerId });
+        this.socketEmitService.emitPlayerDisconnected(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
     }

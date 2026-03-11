@@ -135,7 +135,7 @@ export class PlayerService {
 
         this.playerSocketIds.delete(socketId);
         this.playerIdToSocketId.delete(playerInfo.playerId);
-        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId);
     }
 
     //Removes a socket registration without emitting PlayerDisconnected.

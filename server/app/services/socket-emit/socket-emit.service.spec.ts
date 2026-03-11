@@ -152,11 +152,9 @@ describe('SocketEmitService', () => {
 
     describe('emitPlayerDisconnected', () => {
         it('should emit PlayerDisconnected event to game room', () => {
-            const payload = { playerId: 'player-1' };
+            service.emitPlayerDisconnected(DEFAULT_GAME_ID);
 
-            service.emitPlayerDisconnected(DEFAULT_GAME_ID, payload);
-
-            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected, payload);
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected);
         });
     });
 

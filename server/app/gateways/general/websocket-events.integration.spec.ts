@@ -34,12 +34,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import {
-    AvatarPayload,
-    PlayerDisconnectedPayload,
-    ReceiveMessagePayload,
-    TakenAvatarsPayload,
-} from '@common/interface/socket-emit-payloads.interface';
+import { AvatarPayload, ReceiveMessagePayload, TakenAvatarsPayload } from '@common/interface/socket-emit-payloads.interface';
 import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -593,8 +588,7 @@ describe('WebSocket Events Integration Tests', () => {
                     socket1.emit(SocketEvents.JoinGameRoom, { gameId, playerId: mockGame.players[0].id });
                     socket2.emit(SocketEvents.JoinGameRoom, { gameId, playerId });
 
-                    socket1.on(SocketEvents.PlayerDisconnected, (data: PlayerDisconnectedPayload) => {
-                        expect(data.playerId).toBe(playerId);
+                    socket1.on(SocketEvents.PlayerDisconnected, () => {
                         done();
                     });
 

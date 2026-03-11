@@ -798,7 +798,7 @@ describe('GameStoreService', () => {
             await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'player-socket-id');
 
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId: GameTestHelper.mockPlayer.id });
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id);
         });
 
         it('should allow host to remove another player', async () => {
@@ -809,7 +809,7 @@ describe('GameStoreService', () => {
             await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'host-socket-id');
 
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id, { playerId: GameTestHelper.mockPlayer.id });
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id);
         });
     });
 
