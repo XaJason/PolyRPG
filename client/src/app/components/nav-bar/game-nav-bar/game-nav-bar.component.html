@@ -1,0 +1,23 @@
+<header [class.scrollable]="scrollable()">
+    <nav class="card top-navbar">
+        <span class="title-group">
+            @if (homeButtonOverride(); as homeButton) {
+            <button class="icon-button" title="" (click)="onButtonClick(homeButton)">
+                <mat-icon>{{ homeButton.icon }}</mat-icon>
+                @if (homeButton.label) {
+                <span>{{ homeButton.label }}</span>
+                }
+            </button>
+            } @else {
+            <app-home-button />
+            }
+            <span class="title">{{ title() }}</span>
+        </span>
+        <span class="inline-button-group">
+            <span id="countdown">
+                <mat-icon>timer</mat-icon>
+                {{ count() }}
+            </span>
+        </span>
+    </nav>
+</header>
