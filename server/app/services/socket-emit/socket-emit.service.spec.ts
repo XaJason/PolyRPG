@@ -184,16 +184,22 @@ describe('SocketEmitService', () => {
 
     describe('emitClosedGameRoom', () => {
         it('should emit ClosedGameRoom and leave all rooms when socket exists', () => {
-            const socketId = 'valid-socket-id';
-            const payload = { reason: 'Game was cancelled' };
+            jest.useFakeTimers();
+            try {
+                const socketId = 'valid-socket-id';
+                const payload = { reason: 'Game was cancelled' };
 
-            const result = service.emitClosedGameRoom(socketId, payload);
+                const result = service.emitClosedGameRoom(socketId, payload);
 
-            expect(result).toBe(true);
-            expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
-            expect(mockSocket.leave).toHaveBeenCalledTimes(mockSocket.rooms.size);
-            for (const room of mockSocket.rooms) {
-                expect(mockSocket.leave).toHaveBeenCalledWith(room);
+                expect(result).toBe(true);
+                expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
+                jest.runAllTimers();
+                expect(mockSocket.leave).toHaveBeenCalledTimes(mockSocket.rooms.size);
+                for (const room of mockSocket.rooms) {
+                    expect(mockSocket.leave).toHaveBeenCalledWith(room);
+                }
+            } finally {
+                jest.useRealTimers();
             }
         });
 

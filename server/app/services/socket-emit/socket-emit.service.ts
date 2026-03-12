@@ -69,10 +69,11 @@ export class SocketEmitService {
 
         socket.emit(SocketEvents.ClosedGameRoom, data);
         // Defer the forced disconnect so the client can process the reasoned event first.
-        setTimeout(() => socket.disconnect(true), CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS);
-        for (const room of socket.rooms) {
-            socket.leave(room);
-        }
+        setTimeout(() => {
+            for (const room of socket.rooms) {
+                socket.leave(room);
+            }
+        }, CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS);
         return true;
     }
 
