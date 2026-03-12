@@ -20,14 +20,10 @@ export class PlayerAvatarComponent {
 
     protected readonly canKick = computed(() => this.playerService.isHost() && this.player().id !== this.playerService.getPlayer()?.id);
 
-    protected get avatarUrl(): string {
+    protected avatarUrl = computed(() => {
         const avatarIndex = this.player().avatarIndex;
         return `assets/avatars/cropped/avatar${avatarIndex}.png`;
-    }
-
-    protected get playerName(): string {
-        return this.player().name;
-    }
+    });
 
     protected onKickClicked(): void {
         const lobbyId = this.lobbyService.getLobbyId();

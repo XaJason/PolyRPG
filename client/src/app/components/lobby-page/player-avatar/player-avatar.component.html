@@ -1,10 +1,12 @@
-<div class="player-avatar-container">
-    <img class="player-avatar-image" [src]="avatarUrl" alt="Avatar du joueur" />
-    <span class="player-avatar-name">{{ playerName }}</span>
-
+<div id="player-container">
+    <img id="avatar-image" [src]="avatarUrl()" alt="Avatar du joueur" />
+    @if (player().isHost) {
+    <mat-icon id="host-icon" aria-label="Hôte">crown</mat-icon>
+    }
+    <span id="name">{{ player().name }}</span>
     @if (canKick()) {
-    <button class="icon-button kick-button" type="button" aria-label="Expulser le joueur" (click)="onKickClicked()">
-        <mat-icon fontSet="material-symbols-rounded">person_cancel</mat-icon>
+    <button class="icon-button" type="button" (click)="onKickClicked()">
+        <mat-icon>person_cancel</mat-icon>
     </button>
     }
 </div>
