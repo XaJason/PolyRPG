@@ -80,7 +80,7 @@ export class GameLogicService {
         const game = await this.gameStoreService.getGame(data.gameId);
         const attacker = this.findPlayerById(data.playerId, game);
 
-        if (!attacker) return;
+        if (!attacker || !this.isInTurn(data.playerId, game)) return;
 
         const targetPlayer = this.getTarget(attacker, MOVEMENTS[data.direction], game);
 
