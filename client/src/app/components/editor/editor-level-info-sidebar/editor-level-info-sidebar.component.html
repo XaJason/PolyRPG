@@ -5,10 +5,16 @@
                 <div class="title">NIVEAU</div>
                 <div class="content">
                     <div>Nom</div>
-                    <input type="text" [ngModel]="mapNameInput()()" (ngModelChange)="mapNameInput().set($event)" [maxlength]="nameInputMaxLength()" />
+                    <input
+                        type="text"
+                        class="outline"
+                        [ngModel]="mapNameInput()()"
+                        (ngModelChange)="mapNameInput().set($event)"
+                        [maxlength]="nameInputMaxLength()"
+                    />
                     <div>Description</div>
                     <textarea
-                        rows="7"
+                        class="outline text-grow"
                         [ngModel]="mapDescriptionInput()()"
                         (ngModelChange)="mapDescriptionInput().set($event)"
                         [maxlength]="descriptionInputMaxLength()"

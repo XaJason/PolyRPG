@@ -1,11 +1,12 @@
-<app-nav-bar title="CRÉATION DE PERSONNAGE" [buttons]="navbarButtons" />
+<app-nav-bar title="CRÉATION DE PERSONNAGE" />
 <div class="top-content">
     <div class="column">
         <div class="card column player-config">
-            <div class="title">CARACTÉRISTIQUES</div>
+            <div class="title" id="stats-title">CARACTÉRISTIQUES</div>
             <div class="player-name-section">
                 <input
                     type="text"
+                    class="outline"
                     [(ngModel)]="currentStats.name"
                     (input)="validateUsername()"
                     placeholder="Nom du joueur"
@@ -62,6 +63,10 @@
                     <div class="mode-description">Dés: D4 Attaque, D6 Défense. Survie privilégiée.</div>
                 </div>
             </div>
+            <button class="large-icon-button" id="random" (click)="generateRandomPlayer()" aria-label="Randomize stats">
+                <mat-icon>shuffle</mat-icon>
+                <span>Aléatoire</span>
+            </button>
         </div>
     </div>
     <div class="avatar-display">
@@ -81,7 +86,7 @@
             <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
-        <button class="icon-button join-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+        <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
             <mat-icon>play_arrow</mat-icon>
             <span>Rejoindre</span>
         </button>
