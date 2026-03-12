@@ -27,3 +27,5 @@ export const PLAYER_CREATION_ERROR_MESSAGES: Record<ErrorType, string> = {
 
 export const PLAYER_CREATION_FALLBACK_ERROR_MESSAGE = 'Une erreur inattendue est survenue.';
 export const LOCKED_ROOM_ERROR_MESSAGE = 'Impossible de rejoindre : la partie a été verrouillée.';
+
+export const PLAYER_NOT_FOUND_MESSAGE = 'Impossible de retrouver le joueur.';

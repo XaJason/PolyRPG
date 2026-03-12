@@ -16,6 +16,7 @@ import {
     PLAYER_CREATION_DEFAULT_STATS,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
+    PLAYER_NOT_FOUND_MESSAGE,
     RANDOM_NAME_PREFIXES,
     RANDOM_NAME_SUFFIXES,
     RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
@@ -282,7 +283,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId });
             this.navigationService.goToLobby(gameId);
         } else {
-            this.popupMessageService.showPopup('Impossible de retrouver le joueur.');
+            this.popupMessageService.showPopup(PLAYER_NOT_FOUND_MESSAGE);
             this.navigationService.goHome();
         }
     }
