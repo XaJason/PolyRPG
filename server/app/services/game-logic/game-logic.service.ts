@@ -53,15 +53,6 @@ export class GameLogicService {
         this.startTurn(game);
     }
 
-    @OnEvent(DomainEvents.StartGame, { async: true })
-    public async handleStartGame(data: GameInteractionPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
-        const player = this.findPlayerById(data.playerId, game);
-        if (player && player.isHost) {
-            await this.startGame(data.gameId);
-        }
-    }
-
     @OnEvent(DomainEvents.PlayerMove, { async: true })
     public async playerMove(data: PlayerMovePayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
@@ -126,7 +117,9 @@ export class GameLogicService {
         game.turnOrder = game.turnOrder.filter((id) => id !== data.playerId);
         await this.gameStoreService.updateGame(game);
 
-        // const remainingPlayersCount = await this.gameStoreService.removePlayerFromGame(data.playerId, data.gameId);
+        const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
+
+        await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
         // End of AI use
 
