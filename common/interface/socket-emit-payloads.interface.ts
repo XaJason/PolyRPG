@@ -89,9 +89,9 @@ export interface GiveUpPayload {
     playerId: string;
 }
 
-export interface ToggleDebugPayload {
+export interface SetDebugModePayload {
     gameId: string;
-    playerId: string;
+    debugMode: boolean;
 }
 
 // Server events interfaces

@@ -6,7 +6,7 @@ import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payl
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -14,6 +14,7 @@ import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/c
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
 
 @WebSocketGateway({
     cors: {
@@ -156,12 +157,13 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         } as GameInteractionPayloadDto);
     }
 
-    @SubscribeMessage(SocketEvents.ToggleDebug)
-    public handleToggleDebug(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
-        this.eventEmitter.emit(DomainEvents.ToggleDebug, {
+    @SubscribeMessage(SocketEvents.SetDebugMode)
+    public handleSetDebugMode(@ConnectedSocket() socket: Socket, @MessageBody() data: SetDebugModePayLoadDto): void {
+        this.eventEmitter.emit(DomainEvents.SetDebugMode, {
             gameId: data.gameId,
-            playerId: data.playerId,
-        } as GameInteractionPayloadDto);
+            debugMode: data.debugMode,
+            socketId: socket.id,
+        } as InternalSetDebugModePayload);
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)

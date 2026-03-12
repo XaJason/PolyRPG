@@ -1,4 +1,4 @@
-import { SendMessagePayload } from '@common/interface/socket-emit-payloads.interface';
+import { SendMessagePayload, SetDebugModePayload } from '@common/interface/socket-emit-payloads.interface';
 
 export interface PlayerJoinedLobbyRoomPayload {
     gameId: string;
@@ -30,6 +30,10 @@ export interface InternalPlayerKickPayload {
     gameId: string;
     kickedPlayerId: string;
     requesterSocketId: string;
+}
+
+export interface InternalSetDebugModePayload extends SetDebugModePayload {
+    socketId: string;
 }
 
 export interface MessageSentPayload extends SendMessagePayload {

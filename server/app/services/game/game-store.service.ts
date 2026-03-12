@@ -300,7 +300,17 @@ export class GameStoreService {
         gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
         gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
 
-        this.updateTurnOrder(gameToUpdate);
+        if (gameToUpdate.isStarted) {
+            gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== playerId);
+        } else {
+            this.updateTurnOrder(gameToUpdate);
+        }
+
+        if (leavingPlayer.isHost && gameToUpdate.debugMode) {
+            gameToUpdate.debugMode = false;
+            this.socketEmitService.emitDebugInfo(gameId, { isDebugActive: false });
+        }
+
         this.games.set(gameId, gameToUpdate);
 
         return gameToUpdate;

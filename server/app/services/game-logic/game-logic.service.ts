@@ -13,6 +13,7 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { PlayerService } from '@app/services/player/player.service';
+import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 interface PathQueueNode {
     cost: number;
@@ -132,10 +133,11 @@ export class GameLogicService {
         this.startTurn(game);
     }
 
-    @OnEvent(DomainEvents.ToggleDebug, { async: true })
-    public async toggleDebug(data: GameInteractionPayloadDto): Promise<void> {
+    @OnEvent(DomainEvents.SetDebugMode, { async: true })
+    public async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
-        const player = this.findPlayerById(data.playerId, game);
+        const playerId = this.playerService.getPlayerAndGameFromSocketId(data.socketId).playerId;
+        const player = this.findPlayerById(playerId, game);
 
         if (!player || !player.isHost) return;
 
