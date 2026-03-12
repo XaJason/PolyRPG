@@ -1,16 +1,17 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { DestroyRef, Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SOCKET_ID_HEADER } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
-import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
+import { CreateGameRequest, Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     EndTurnPayload,
+    GameStartedPayload,
     GameStateChangedPayload,
     GiveUpPayload,
     LobbyNotificationPayload,
@@ -40,6 +41,10 @@ export class GameService {
     public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
+    public readonly onGameStarted$ = new Subject<GameStartedPayload>();
+    public readonly moveToGamePage$ = new Subject<void>();
+
+    private readonly game = signal<Game | null>(null);
 
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -48,12 +53,19 @@ export class GameService {
             this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
         }
         this.setupSubscriptions();
+
+        this.onGameStarted$.subscribe((data) => {
+            this.game.set(data.initialGame);
+            this.moveToGamePage$.next();
+        });
+
         this.destroyRef.onDestroy(() => {
             this.socketService.unSubscribe(SocketEvents.PlayerJoined);
             this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
             this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
             this.socketService.unSubscribe(SocketEvents.GameStateChanged);
             this.socketService.unSubscribe(SocketEvents.LobbyNotification);
+            this.socketService.unSubscribe(SocketEvents.GameStarted);
         });
     }
 
@@ -63,6 +75,7 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
         this.socketService.subscribe(SocketEvents.LobbyNotification, this.onLobbyNotification$);
+        this.socketService.subscribe(SocketEvents.GameStarted, this.onGameStarted$);
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
@@ -91,6 +104,10 @@ export class GameService {
 
     public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
+    }
+
+    public getGame(): Signal<Game | null> {
+        return this.game.asReadonly();
     }
 
     public createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {

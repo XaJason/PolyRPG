@@ -1,0 +1,29 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-sm;
+    flex-direction: row;
+}
+
+#icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 constants.$space-xs 0 constants.$space-xs;
+    gap: constants.$space-sm;
+    background-color: colors.$stats-cube-background-color;
+    border-radius: constants.$radius-sm;
+    font-weight: 700;
+    font-size: constants.$font-size-md;
+    @include mixins.border(colors.$stats-cube-background-color);
+}
+
+#text {
+    font-size: constants.$font-size-sm;
+}
