@@ -18,7 +18,7 @@
         @if (buttons().length > 0) {
         <span class="inline-button-group">
             @for (button of buttons(); track button) {
-            <button class="icon-button" [disabled]="button.disabled?.() ?? false" (click)="onButtonClick(button)">
+            <button class="icon-button" [disabled]="button.disabled" (click)="onButtonClick(button)">
                 <mat-icon>{{ button.icon }}</mat-icon>
                 @if (button.label) {
                 <span>{{ button.label }}</span>

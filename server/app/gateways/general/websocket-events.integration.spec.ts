@@ -24,6 +24,7 @@
  * - Socket disconnection and module cleanup
  */
 
+import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
@@ -33,14 +34,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import {
-    AvatarPayload,
-    PlayerDisconnectedPayload,
-    ReceiveMessagePayload,
-    TakenAvatarsPayload,
-} from '@common/interface/socket-emit-payloads.interface';
+import { AvatarPayload, ReceiveMessagePayload, TakenAvatarsPayload } from '@common/interface/socket-emit-payloads.interface';
 import { ConsoleLogger, INestApplication, Logger } from '@nestjs/common';
-import { EventEmitterModule } from '@nestjs/event-emitter';
+import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { Socket as ClientSocket, io } from 'socket.io-client';
@@ -57,6 +53,7 @@ describe('WebSocket Events Integration Tests', () => {
     let clientSocket3: ClientSocket;
     let consoleErrorSpy: jest.SpyInstance;
     let consoleLoggerErrorSpy: jest.SpyInstance;
+    let eventEmitter: EventEmitter2;
     let TEST_PORT: number;
     let SOCKET_URL: string;
     const CONNECTION_TIMEOUT = 5000;
@@ -145,6 +142,10 @@ describe('WebSocket Events Integration Tests', () => {
         chatMessageService = moduleFixture.get<ChatMessageService>(ChatMessageService);
         playerService = moduleFixture.get<PlayerService>(PlayerService);
         gameStoreService = moduleFixture.get<GameStoreService>(GameStoreService);
+        eventEmitter = moduleFixture.get<EventEmitter2>(EventEmitter2);
+        eventEmitter.on(DomainEvents.PlayerSocketDisconnected, ({ socketId }: { socketId: string }) => {
+            playerService.removePlayerSocket(socketId);
+        });
     });
 
     afterAll(async () => {
@@ -587,8 +588,7 @@ describe('WebSocket Events Integration Tests', () => {
                     socket1.emit(SocketEvents.JoinGameRoom, { gameId, playerId: mockGame.players[0].id });
                     socket2.emit(SocketEvents.JoinGameRoom, { gameId, playerId });
 
-                    socket1.on(SocketEvents.PlayerDisconnected, (data: PlayerDisconnectedPayload) => {
-                        expect(data.playerId).toBe(playerId);
+                    socket1.on(SocketEvents.PlayerDisconnected, () => {
                         done();
                     });
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
 import { FALLBACK_PREVIEW_IMAGE } from '@app/constants/app.constants';
 import { Message } from '@app/interfaces/message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -21,14 +21,18 @@ import { Observable, Subject } from 'rxjs';
 export class GameMapService {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
+    private readonly destroyRef = inject(DestroyRef);
 
     private readonly apiUrl = `${environment.serverUrl}/game-map`;
 
     public readonly gameMapUpdated$ = new Subject<void>();
 
     public constructor() {
-        this.socketService.joinOnConnect(SocketEvents.JoinGameMapRoom);
+        this.socketService.joinOnConnect(SocketEvents.JoinGameMapRoom, undefined, this.destroyRef);
         this.socketService.subscribe(SocketEvents.GameMapUpdated, this.gameMapUpdated$);
+        this.destroyRef.onDestroy(() => {
+            this.socketService.unSubscribe(SocketEvents.GameMapUpdated);
+        });
     }
 
     public getAllGameMaps(): Observable<GameMapInfo[]> {
