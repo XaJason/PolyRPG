@@ -2,7 +2,7 @@
     <nav class="card top-navbar">
         <span class="title-group">
             @if (homeButtonOverride(); as homeButton) {
-            <button class="icon-button" (click)="onButtonClick(homeButton)">
+            <button class="icon-button" title="" (click)="onButtonClick(homeButton)">
                 <mat-icon>{{ homeButton.icon }}</mat-icon>
                 @if (homeButton.label) {
                 <span>{{ homeButton.label }}</span>
@@ -18,7 +18,7 @@
         @if (buttons().length > 0) {
         <span class="inline-button-group">
             @for (button of buttons(); track button) {
-            <button class="icon-button" [disabled]="button.disabled" (click)="onButtonClick(button)">
+            <button class="icon-button" title="" [disabled]="button.disabled" (click)="onButtonClick(button)">
                 <mat-icon>{{ button.icon }}</mat-icon>
                 @if (button.label) {
                 <span>{{ button.label }}</span>
