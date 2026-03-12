@@ -1,7 +1,6 @@
 import { Game } from "./game.interface";
 import { PlayerInfo } from "./player.interface";
 import { Direction } from "@common/enum/direction.enum";
-import { TurnState } from "@common/enum/turn-state.enum";
 import { Coordinate } from "@common/interface/coordinate.interface";
 import { Player } from "@common/interface/player.interface";
 
