@@ -12,9 +12,8 @@ import {
     TakenAvatarsPayload,
     PlayerMovedPayload,
     PlayerAttackedPayload,
-    TurnInfoPayload,
     PlayerLeftPayload,
-    MovesInfoPayload,
+    TurnStartingPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
@@ -112,16 +111,20 @@ export class SocketEmitService {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerAttacked, data);
     }
 
-    public emitTurnInfo(gameId: string, data: TurnInfoPayload): void {
-        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnInfo, data);
+    public emitTurnStarting(gameId: string, data: TurnStartingPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarting, data);
+    }
+
+    public emitTurnStarted(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarted);
+    }
+
+    public emitTurnEnded(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnEnded);
     }
 
     public emitPlayerLeft(gameId: string, data: PlayerLeftPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerLeft, data);
-    }
-
-    public emitPossibleMoves(socketId: string, data: MovesInfoPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.MovesInfo, data);
     }
 
     public emitCountdownInfo(gameId: string, data: CountdownInfoPayload): void {
@@ -134,5 +137,9 @@ export class SocketEmitService {
 
     public emitGameOver(gameId: string, data: GameOverPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameOver, data);
+    }
+
+    public emitGameCancelled(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameCancelled);
     }
 }

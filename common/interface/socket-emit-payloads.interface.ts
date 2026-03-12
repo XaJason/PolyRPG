@@ -3,6 +3,7 @@ import { PlayerInfo } from "./player.interface";
 import { Direction } from "@common/enum/direction.enum";
 import { TurnState } from "@common/enum/turn-state.enum";
 import { Coordinate } from "@common/interface/coordinate.interface";
+import { Player } from "@common/interface/player.interface";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -97,25 +98,22 @@ export interface SetDebugModePayload {
 // Server events interfaces
 
 export interface PlayerMovedPayload {
-    playerMovedId: string;
+    players: Player[];
+    moves: Coordinate[];
 }
 
 export interface PlayerAttackedPayload {
-    playerAtackerId: string;
-    playerAttackedId: string;
+    players: Player[];
+    moves: Coordinate[];
 }
 
-export interface TurnInfoPayload {
+export interface TurnStartingPayload {
     playerInTurnId: string;
-    turnState: TurnState;
+    moves: Coordinate[];
 }
 
 export interface PlayerLeftPayload {
     leavingPlayerId: string;
-}
-
-export interface MovesInfoPayload {
-    moves: Coordinate[];
 }
 
 export interface CountdownInfoPayload {
