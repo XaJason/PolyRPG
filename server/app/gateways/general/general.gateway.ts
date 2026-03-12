@@ -7,11 +7,12 @@ import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/soc
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
-import { InternalGiveUpPayload, InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
+import { InternalGiveUpPayload, InternalSetDebugModePayload, InternalTeleportPayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
+import { EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -158,7 +159,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.EndTurn)
-    public handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+    public handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: EndTurnPayload): void {
         this.eventEmitter.emit(DomainEvents.EndTurn, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -171,6 +172,16 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             gameId: data.gameId,
             playerId: data.playerId,
         } as InternalGiveUpPayload);
+    }
+
+    @SubscribeMessage(SocketEvents.Teleport)
+    public handleTeleport(@ConnectedSocket() socket: Socket, @MessageBody() data: TeleportPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.Teleport, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            destination: data.destination,
+            socketId: socket.id,
+        } as InternalTeleportPayload);
     }
 
     @SubscribeMessage(SocketEvents.SetDebugMode)

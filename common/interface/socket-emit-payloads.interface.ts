@@ -89,6 +89,12 @@ export interface GiveUpPayload {
     playerId: string;
 }
 
+export interface TeleportPayload {
+    gameId: string;
+    playerId: string;
+    destination: Coordinate;
+}
+
 export interface SetDebugModePayload {
     gameId: string;
     debugMode: boolean;
@@ -112,6 +118,12 @@ export interface PlayerMovedPayload {
 export interface PlayerAttackedPayload {
     players: Player[];
     moves: Coordinate[];
+}
+
+export interface PlayerTeleportedPayload {
+    players: Player[];
+    moves: Coordinate[];
+    teleportedPlayerId: string;
 }
 
 export interface TurnStartingPayload {
