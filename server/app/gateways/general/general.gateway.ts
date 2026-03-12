@@ -66,10 +66,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     public handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
         this.socketToAvatarMap.delete(socket.id);
         socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
-
-        if (data.playerId) {
-            this.socketToPlayerMap.set(socket.id, data.playerId);
-        }
         this.eventEmitter.emit(DomainEvents.PlayerJoinedLobbyRoom, { gameId: data.gameId, socketId: socket.id });
     }
 
