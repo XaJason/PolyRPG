@@ -188,6 +188,7 @@ textarea {
     padding: constants.$space-xs;
     border-radius: constants.$radius-sm;
     background-color: colors.$button-background-color;
+    justify-content: center;
     color: colors.$button-text-color;
     cursor: pointer;
 
@@ -225,6 +226,7 @@ textarea {
     padding: constants.$space-sm constants.$space-lg;
     border-radius: constants.$radius-md;
     flex-shrink: 0;
+    justify-content: center;
 
     mat-icon {
         font-size: 36px;

@@ -20,7 +20,6 @@ import {
     RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
 } from '@app/constants/player-creation.constants';
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
-import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
@@ -70,14 +69,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected readonly isJoiner: boolean = this.gameId !== null;
     protected readonly takenAvatars = new Set<number>();
-
-    protected readonly navbarButtons: NavBarButton[] = [
-        {
-            icon: 'shuffle',
-            label: 'Personnage aléatoire',
-            action: () => this.generateRandomPlayer(),
-        },
-    ];
 
     private baseStats: PlayerStats = { ...PLAYER_CREATION_DEFAULT_STATS };
 
@@ -186,7 +177,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         return array;
     }
 
-    private generateRandomPlayer(): void {
+    protected generateRandomPlayer(): void {
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.usernameError = '';

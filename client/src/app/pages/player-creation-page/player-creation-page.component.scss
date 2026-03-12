@@ -34,6 +34,10 @@
     gap: constants.$space-sm;
 }
 
+#random {
+    border-radius: constants.$radius-sm;
+}
+
 .player-name-section {
     display: flex;
     flex-direction: column;
