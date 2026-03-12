@@ -186,6 +186,16 @@ describe('SocketEmitService', () => {
         });
     });
 
+    describe('emitPlayerTeleported', () => {
+        it('should emit PlayerTeleported to game room', () => {
+            const payload = { players: GameTestHelper.mockGame.players, moves: [{ x: 1, y: 1 }], teleportedPlayerId: 'player-id' };
+
+            service.emitPlayerTeleported(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerTeleported, payload);
+        });
+    });
+
     describe('emitClosedGameRoom', () => {
         it('should emit ClosedGameRoom and leave game rooms when socket exists', () => {
             const socketId = 'valid-socket-id';

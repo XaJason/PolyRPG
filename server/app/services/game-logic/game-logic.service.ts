@@ -2,8 +2,13 @@ import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
+import {
+    InternalGiveUpPayload,
+    InternalEndTurnPayload,
+    InternalSetDebugModePayload,
+    InternalTeleportPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
-import { InternalGiveUpPayload, InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -160,9 +165,25 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.EndTurn, { async: true })
-    public async handleEndTurn(data: GameInteractionPayloadDto): Promise<void> {
+    public async handleEndTurn(data: InternalEndTurnPayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
-        this.endTurn(game, data.playerId);
+        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+
+        if (!requesterInfo) return;
+        if (requesterInfo.gameId !== data.gameId) return;
+
+        if (requesterInfo.playerId === data.playerId) {
+            this.endTurn(game, data.playerId);
+            return;
+        }
+
+        if (!game.debugMode) return;
+
+        const requester = this.findPlayerById(requesterInfo.playerId, game);
+        if (!requester || !requester.isHost) return;
+
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (currentPlayerId) this.endTurn(game, currentPlayerId);
     }
 
     @OnEvent(DomainEvents.GiveUp, { async: true })
@@ -197,15 +218,38 @@ export class GameLogicService {
         }
     }
 
+    @OnEvent(DomainEvents.Teleport, { async: true })
+    public async teleport(data: InternalTeleportPayload): Promise<void> {
+        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
+        if (requesterInfo.gameId !== data.gameId) return;
+
+        const game = await this.gameStoreService.getGame(data.gameId);
+        if (!game.debugMode) return;
+
+        const player = this.findPlayerById(requesterInfo.playerId, game);
+        if (!player || !this.isInTurn(player.id, game)) return;
+        if (!this.isFreeTerrainTile(data.destination, game)) return;
+
+        player.state.position = { ...data.destination };
+        const newMoves = this.computeReachableTiles(game, player);
+        this.socketEmitService.emitPlayerTeleported(data.gameId, {
+            players: game.players,
+            moves: newMoves,
+            teleportedPlayerId: player.id,
+        });
+    }
+
     @OnEvent(DomainEvents.SetDebugMode, { async: true })
     public async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
-        const playerId = this.playerService.getPlayerAndGameFromSocketId(data.socketId).playerId;
-        const player = this.findPlayerById(playerId, game);
+        const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!socketPlayerInfo || socketPlayerInfo.gameId !== data.gameId) return;
 
+        const player = this.findPlayerById(socketPlayerInfo.playerId, game);
         if (!player || !player.isHost) return;
 
-        game.debugMode = !game.debugMode;
+        game.debugMode = data.debugMode;
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
         });
@@ -254,13 +298,37 @@ export class GameLogicService {
     }
 
     private endTurn(game: Game, playerId: string): void {
-        if (this.isInTurn(playerId, game)) {
-            this.turnManagers.get(game.id).endTurn();
-        }
+        if (!this.isInTurn(playerId, game)) return;
+
+        this.turnManagers.get(game.id).endTurn();
+        this.socketEmitService.emitTurnEnded(game.id);
+        this.startTurn(game);
     }
 
     private isInTurn(playerId: string, game: Game): boolean {
         return game.turnOrder[game.currentPlayerIndex] === playerId;
+    }
+
+    private isFreeTerrainTile(position: Coordinate, game: Game): boolean {
+        const rows = game.gameMap.tiles.length;
+        const cols = game.gameMap.tiles[0].length;
+        if (this.isOutOfBounds(position, rows, cols)) return false;
+
+        const tile = game.gameMap.tiles[position.x][position.y];
+        if (!tile || tile.object) return false;
+        if (this.isImpassableTerrain(position, game)) return false;
+
+        return !this.isTileOccupied(position, game);
+    }
+
+    private isImpassableTerrain(position: Coordinate, game: Game): boolean {
+        return TILE_MOVEMENT_COST[game.gameMap.tiles[position.x][position.y].terrainType] === -1;
+    }
+
+    private isTileOccupied(position: Coordinate, game: Game, excludePlayerId?: string): boolean {
+        return game.players.some(
+            (player) => player.id !== excludePlayerId && player.state.position?.x === position.x && player.state.position?.y === position.y,
+        );
     }
 
     private initializeTurnOrder(game: Game): void {
@@ -299,15 +367,8 @@ export class GameLogicService {
     }
 
     private isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
-        const terrainCost = TILE_MOVEMENT_COST[game.gameMap.tiles[neighbor.x][neighbor.y].terrainType];
-        if (terrainCost === -1) return true;
-
-        return game.players.some(
-            (occupyingPlayer) =>
-                occupyingPlayer.id !== player.id &&
-                occupyingPlayer.state.position?.x === neighbor.x &&
-                occupyingPlayer.state.position?.y === neighbor.y,
-        );
+        if (this.isImpassableTerrain(neighbor, game)) return true;
+        return this.isTileOccupied(neighbor, game, player.id);
     }
 
     private getNeighborCost(neighbor: Coordinate, game: Game): number {

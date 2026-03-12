@@ -112,6 +112,7 @@ describe('GameStoreService', () => {
                         emitAvatarReleased: jest.fn(),
                         emitClosedGameRoom: jest.fn(),
                         emitClosedGameRoomToLobby: jest.fn(),
+                        emitDebugInfo: jest.fn(),
                     },
                 },
             ],
@@ -767,6 +768,25 @@ describe('GameStoreService', () => {
 
             expect(socketEmitService.emitClosedGameRoomToLobby).not.toHaveBeenCalled();
             expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
+        });
+
+        it('should disable debug mode when host disconnects from a started game', async () => {
+            const game = {
+                ...MOCK_FULL_GAME,
+                isStarted: true,
+                debugMode: true,
+                players: [
+                    { ...GameTestHelper.mockHostPlayer, isHost: true },
+                    { ...GameTestHelper.mockPlayer, isHost: false },
+                ],
+                turnOrder: [GameTestHelper.mockHostPlayer.id, GameTestHelper.mockPlayer.id],
+            };
+            addGameToService(game);
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockHostPlayer.id });
+
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
+
+            expect(socketEmitService.emitDebugInfo).toHaveBeenCalledWith(game.id, { isDebugActive: false });
         });
 
         it('should close game and notify last remaining player when all others left a started game', async () => {
