@@ -78,14 +78,6 @@
                         [textIcon]="`${selfPlayer()?.state?.remainingActions}`"
                         [text]="`${selfPlayer()?.state?.remainingActions === 1 ? 'action restante' : 'actions restantes'}`"
                     ></app-player-stat-entry>
-                    <!-- <div>
-                        <strong>{{ selfPlayer()?.state?.remainingMoves }}</strong>
-                        {{ selfPlayer()?.state?.remainingMoves === 1 ? 'déplacement restant' : 'déplacements restants' }}
-                    </div>
-                    <div>
-                        <strong>{{ selfPlayer()?.state?.remainingActions }}</strong>
-                        {{ selfPlayer()?.state?.remainingActions === 1 ? 'action restante' : 'actions restantes' }}
-                    </div> -->
                 </div>
             </div>
             <app-chat></app-chat>
