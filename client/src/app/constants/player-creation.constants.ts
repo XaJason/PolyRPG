@@ -19,8 +19,7 @@ export const RANDOM_NAME_SUFFIXES: string[] = ['VibeCoder', 'Doomscroller', 'HEC
 
 export const PLAYER_CREATION_ERROR_MESSAGES: Record<ErrorType, string> = {
     [ErrorType.NotFound]: "La partie spécifiée n'existe pas ou a été supprimée.",
-    [ErrorType.Conflict]:
-        'Impossible de rejoindre : le salon est plein ou la partie a déjà commencé. Vous pouvez retourner au menu avec le bouton Home.',
+    [ErrorType.Conflict]: 'Impossible de rejoindre : le salon est plein ou la partie a déjà commencé. Vous pouvez retourner à la page d’accueil.',
     [ErrorType.Validation]: 'Les informations fournies sont invalides (nom, avatar ou statistiques).',
     [ErrorType.Internal]: 'Une erreur interne du serveur est survenue. Veuillez réessayer plus tard.',
     [ErrorType.Forbidden]: "L'accès à cette partie est interdit.",
