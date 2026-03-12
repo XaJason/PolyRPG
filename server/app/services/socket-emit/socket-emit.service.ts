@@ -5,18 +5,19 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
     ClosedGameRoomPayload,
-    GameStateChangedPayload,
-    LobbyNotificationPayload,
-    PlayerJoinedPayload,
-    ReceiveMessagePayload,
-    TakenAvatarsPayload,
-    PlayerMovedPayload,
-    PlayerAttackedPayload,
-    PlayerLeftPayload,
-    TurnStartingPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
+    GameStartedPayload,
+    GameStateChangedPayload,
+    LobbyNotificationPayload,
+    PlayerAttackedPayload,
+    PlayerJoinedPayload,
+    PlayerLeftPayload,
+    PlayerMovedPayload,
+    ReceiveMessagePayload,
+    TakenAvatarsPayload,
+    TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -99,8 +100,8 @@ export class SocketEmitService {
         }
     }
 
-    public emitGameStarted(gameId: string): void {
-        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted);
+    public emitGameStarted(gameId: string, data: GameStartedPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted, data);
     }
 
     public emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {

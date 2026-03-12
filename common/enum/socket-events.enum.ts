@@ -37,6 +37,7 @@ export enum SocketEvents {
     EndTurn = 'endTurn',
     GiveUp = 'giveUp',
     SetDebugMode = 'setDebugMode',
+    StartGame = 'startGame',
 
     // Game Server Events
     GameStarted = 'gameStarted',

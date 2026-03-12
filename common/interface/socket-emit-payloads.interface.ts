@@ -1,8 +1,8 @@
-import { Game } from "./game.interface";
-import { PlayerInfo } from "./player.interface";
-import { Direction } from "@common/enum/direction.enum";
-import { Coordinate } from "@common/interface/coordinate.interface";
-import { Player } from "@common/interface/player.interface";
+import { Direction } from '@common/enum/direction.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Player } from '@common/interface/player.interface';
+import { Game } from './game.interface';
+import { PlayerInfo } from './player.interface';
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -94,7 +94,15 @@ export interface SetDebugModePayload {
     debugMode: boolean;
 }
 
+export interface StartGamePayload {
+    gameId: string;
+}
+
 // Server events interfaces
+
+export interface GameStartedPayload {
+    initialGame: Game;
+}
 
 export interface PlayerMovedPayload {
     players: Player[];
