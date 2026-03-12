@@ -86,7 +86,7 @@ export class GameService {
     }
 
     public toggleDebug(payload: ToggleDebugPayload): void {
-        this.socketService.emit(SocketEvents.ToggleDebug, payload);
+        this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
     }
 
     public getGameById(gameId: string): Observable<GameInfo> {
