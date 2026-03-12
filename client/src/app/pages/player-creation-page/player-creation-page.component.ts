@@ -10,11 +10,13 @@ import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {
+    LOCKED_ROOM_ERROR_MESSAGE,
     MAX_AVATAR_ID,
     MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_STATS,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
+    PLAYER_NOT_FOUND_MESSAGE,
     RANDOM_NAME_PREFIXES,
     RANDOM_NAME_SUFFIXES,
     RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
@@ -102,7 +104,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         });
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.popupMessageService.showPopup('La partie a été verrouillée');
+            this.popupMessageService.showPopup(LOCKED_ROOM_ERROR_MESSAGE);
             this.navigationService.goHome();
         });
     }
@@ -272,7 +274,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId });
             this.navigationService.goToLobby(gameId);
         } else {
-            this.popupMessageService.showPopup('Impossible de retrouver le joueur.');
+            this.popupMessageService.showPopup(PLAYER_NOT_FOUND_MESSAGE);
             this.navigationService.goHome();
         }
     }
