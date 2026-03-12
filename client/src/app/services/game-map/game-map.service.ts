@@ -29,7 +29,7 @@ export class GameMapService {
 
     public constructor() {
         this.socketService.joinOnConnect(SocketEvents.JoinGameMapRoom, undefined, this.destroyRef);
-        this.socketService.subscribe(SocketEvents.GameMapUpdated, this.gameMapUpdated$);
+        this.socketService.bindToSubject(SocketEvents.GameMapUpdated, this.gameMapUpdated$);
         this.destroyRef.onDestroy(() => {
             this.socketService.unSubscribe(SocketEvents.GameMapUpdated);
         });

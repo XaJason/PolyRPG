@@ -70,10 +70,15 @@ export class SocketService implements OnDestroy {
         });
     }
 
-    public subscribe<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
+    public bindToSubject<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
         this.on<T>(eventName, (data: T) => {
             subject.next(data);
         });
+        this.registeredEvents.add(eventName);
+    }
+
+    public subscribe<T = void>(eventName: SocketEvents, callback: (data: T) => void): void {
+        this.on<T>(eventName, callback);
         this.registeredEvents.add(eventName);
     }
 
