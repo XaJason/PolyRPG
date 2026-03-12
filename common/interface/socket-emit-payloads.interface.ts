@@ -1,5 +1,5 @@
-import { Game } from "./game.interface";
-import { PlayerInfo } from "./player.interface";
+import { Game } from './game.interface';
+import { PlayerInfo } from './player.interface';
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -15,6 +15,10 @@ export interface JoinChatRoomPayload {
 }
 export interface GameStateChangedPayload {
     game: Game;
+}
+
+export interface LobbyNotificationPayload {
+    message: string;
 }
 
 export interface TakenAvatarsPayload {

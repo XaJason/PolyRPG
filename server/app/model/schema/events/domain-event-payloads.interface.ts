@@ -34,5 +34,4 @@ export interface InternalPlayerKickPayload {
 
 export interface MessageSentPayload extends SendMessagePayload {
     socketId: string;
-    playerId?: string;
 }

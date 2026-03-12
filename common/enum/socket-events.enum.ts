@@ -17,6 +17,7 @@ export enum SocketEvents {
     AvatarTaken = 'avatarTaken',
     AvatarReleased = 'avatarReleased',
     GameStateChanged = 'gameStateChanged',
+    LobbyNotification = 'lobbyNotification',
 
     // Game Session Room (game-{gameId})
     JoinGameRoom = 'joinGameRoom',

@@ -204,7 +204,7 @@ describe('PlayerService', () => {
         it('should remove player socket and emit signal', () => {
             service.removePlayerSocket(payload.socketId);
 
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(payload.gameId, { playerId: payload.playerId });
+            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(payload.gameId);
             expect(service['playerSocketIds'].has(payload.socketId)).toBe(false);
             expect(service['playerIdToSocketId'].has(payload.playerId)).toBe(false);
         });

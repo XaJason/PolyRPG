@@ -4,7 +4,7 @@ import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { PlayerJoinedGameRoomPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
@@ -123,10 +123,8 @@ export class PlayerService {
         this.playerIdToSocketId.set(payload.playerId, payload.socketId);
     }
 
-    @OnEvent(DomainEvents.PlayerSocketDisconnected)
-    public handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): void {
-        this.removePlayerSocket(payload.socketId);
-    }
+    //Removes a socket registration and emits PlayerDisconnected for the mapped player.
+    //This method is used for disconnect-driven cleanup where the removal itself should notify clients.
 
     public removePlayerSocket(socketId: string): void {
         const playerInfo = this.playerSocketIds.get(socketId);
@@ -134,7 +132,18 @@ export class PlayerService {
 
         this.playerSocketIds.delete(socketId);
         this.playerIdToSocketId.delete(playerInfo.playerId);
-        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId, { playerId: playerInfo.playerId });
+        this.socketEmitService.emitPlayerDisconnected(playerInfo.gameId);
+    }
+
+    //Removes a socket registration without emitting PlayerDisconnected.
+    //This method is used when the caller is already responsible for emitting or intentionally staying silent.
+
+    public unregisterPlayerSocket(gameId: string, playerId: string): void {
+        const socketId = this.getSocketIdFromPlayerId(gameId, playerId);
+        if (!socketId) return;
+
+        this.playerSocketIds.delete(socketId);
+        this.playerIdToSocketId.delete(playerId);
     }
 
     public getPlayerAndGameFromSocketId(socketId: string): PlayerSocketInfo | null {

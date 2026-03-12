@@ -97,11 +97,29 @@ describe('GameController', () => {
         });
     });
 
+    describe('updateGame', () => {
+        it('should update game by id', async () => {
+            gameStoreService.updateGame.resolves();
+            await controller.updateGame('game-id', { isStarted: true });
+            expect(gameStoreService.updateGame.calledOnceWithExactly({ id: 'game-id', isStarted: true })).toBe(true);
+        });
+    });
+
     describe('addPlayerToGame', () => {
         it('should add player to game', async () => {
             gameStoreService.addPlayerToGame.resolves();
             await controller.addPlayerToGame('game-id', GameTestHelper.mockPlayerInfo);
             expect(gameStoreService.addPlayerToGame.calledOnceWithExactly(GameTestHelper.mockPlayerInfo, 'game-id')).toBe(true);
+        });
+    });
+
+    describe('removePlayerFromGame', () => {
+        it('should remove player only for requester socket id', async () => {
+            gameStoreService.removePlayerFromGame.resolves();
+
+            await controller.removePlayerFromGame('game-id', 'player-id', 'socket-id');
+
+            expect(gameStoreService.removePlayerFromGame.calledOnceWithExactly('game-id', 'player-id', 'socket-id')).toBe(true);
         });
     });
 });
