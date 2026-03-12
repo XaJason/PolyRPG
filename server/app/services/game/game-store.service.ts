@@ -278,7 +278,7 @@ export class GameStoreService {
         if (lastPlayer) {
             const lastSocketId = this.playerService.getSocketIdFromPlayerId(gameId, lastPlayer.id);
             if (lastSocketId) {
-                this.socketEmitService.emitClosedGameRoom(lastSocketId, { reason: LAST_PLAYER_STANDING_MESSAGE });
+                this.socketEmitService.emitClosedGameRoom(lastSocketId, gameId, { reason: LAST_PLAYER_STANDING_MESSAGE });
             }
             this.playerService.unregisterPlayerSocket(gameId, lastPlayer.id);
         }
