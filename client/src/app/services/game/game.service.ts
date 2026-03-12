@@ -19,7 +19,6 @@ import {
     PlayerAttackPayload,
     EndTurnPayload,
     GiveUpPayload,
-    ToggleDebugPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -85,9 +84,9 @@ export class GameService {
         this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
-    public toggleDebug(payload: ToggleDebugPayload): void {
-        this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
-    }
+    // public toggleDebug(payload: ): void {
+    //     this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
+    // }
 
     public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
