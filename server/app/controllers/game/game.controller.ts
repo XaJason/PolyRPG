@@ -109,7 +109,7 @@ export class GameController {
         return this.gameStore.deleteGame(id);
     }
 
-    @ApiNoContentResponse({
+    @ApiOkResponse({
         description: 'Update a game by its ID',
     })
     @ApiBadRequestResponse({
@@ -124,7 +124,7 @@ export class GameController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
     })
-    @HttpCode(HttpStatus.NO_CONTENT)
+    @HttpCode(HttpStatus.OK)
     @Put('/:id')
     public async updateGame(@Param('id') id: string, @Body() game: UpdateGameDto): Promise<void> {
         return this.gameStore.updateGame({ ...game, id });

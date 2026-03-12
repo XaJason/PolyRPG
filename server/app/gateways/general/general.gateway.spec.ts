@@ -87,7 +87,7 @@ describe('GeneralGateway', () => {
 
     describe('getPlayerIdBySocketId', () => {
         it('should return the player ID when socket has a mapped player', () => {
-            gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: GAME_ID, playerId: 'player-1' });
+            gateway.handleJoinGameRoom(mockSocket, { gameId: GAME_ID, playerId: 'player-1' });
 
             const result = gateway.getPlayerIdBySocketId(mockSocket.id);
             expect(result).toBe('player-1');

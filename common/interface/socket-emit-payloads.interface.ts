@@ -38,8 +38,9 @@ export interface PlayerJoinedPayload {
     player: PlayerInfo;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface PlayerDisconnectedPayload {}
+export interface PlayerDisconnectedPayload {
+    playerId: string;
+}
 
 export interface PlayerKickPayload {
     gameId: string;
