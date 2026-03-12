@@ -4,54 +4,77 @@
     display: flex;
     flex-direction: column;
     gap: $space-sm;
-    height: calc(100vh - #{$space-sm} * 2);
-    overflow: hidden;
+    flex-grow: 1;
+    height: 100%;
 }
 
 app-nav-bar {
     top: 0;
 }
 
-.lobby-page {
+.content {
     display: flex;
-    flex: 1;
     min-height: 0;
+    flex-grow: 1;
     gap: $space-lg;
     overflow: hidden;
 }
 
+.avatars-column {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
 .lobby-avatars-list {
+    --player-card-width: 32rem;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
-    align-content: flex-start;
+    align-content: start;
     gap: $space-xs;
-    flex: 1;
+    width: fit-content;
+    max-width: 100%;
     min-height: 0;
     height: 100%;
+    overflow: auto;
 }
 
-.card.column {
+// .lobby-avatars-list app-player-avatar {
+//     flex: 0 0 auto;
+//     width: min(var(--player-card-width), 100%);
+// }
+
+// .card.column {
+//     display: flex;
+//     flex-direction: column;
+//     align-items: center;
+//     justify-content: center;
+//     gap: $space-xs;
+//     padding: $space-xs $space-sm;
+
+//     flex: 1 1 auto;
+
+//     min-height: 120px;
+//     min-width: 120px;
+// }
+
+.avatar-wrapper {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: $space-xs;
-    padding: $space-xs $space-sm;
-
-    flex: 1 1 auto;
-
-    min-height: 120px;
-    min-width: 120px;
+    width: 100%;
+    flex: 1;
+    min-height: 80px;
+    min-width: 80px;
 }
 
 app-chat {
     margin-left: auto;
-    max-width: 400px;
-    min-width: 280px;
     flex: 0 0 auto;
-    min-height: 0;
-    max-height: 100%;
+    max-width: $sidebar-max-width;
+    min-width: $sidebar-min-width;
     overflow: hidden;
 }
 
@@ -63,18 +86,17 @@ app-chat {
     }
 
     .lobby-avatars-list {
-        flex-direction: column;
         flex-wrap: nowrap;
+        width: 100%;
         height: auto;
-        flex: 0 0 auto;
     }
 
-    .card.column {
-        flex: 0 0 120px;
+    .lobby-avatars-list app-player-avatar {
         width: 100%;
     }
 
     app-chat {
+        margin-left: 0;
         flex: 1;
         min-height: 300px;
         width: 100%;
