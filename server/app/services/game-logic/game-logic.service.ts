@@ -38,6 +38,7 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.StartGame, { async: true })
     public async startGame(data: StartGamePayloadDto): Promise<void> {
+        await this.gameStoreService.updateGame({ id: data.gameId, isStarted: true });
         const game = await this.gameStoreService.getGame(data.gameId);
         this.socketEmitService.emitGameStarted(data.gameId, { initialGame: game });
         this.logger.log(`Game ${data.gameId} has started.`);
