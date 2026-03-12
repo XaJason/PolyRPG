@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
@@ -11,12 +12,15 @@ import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.in
 
 const DISCONNECT_CLEANUP_DELAY_MS = 200;
 const POST_NAVIGATION_POPUP_DELAY_MS = 0;
+const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason';
+const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie';
 
 @Injectable({
     providedIn: 'root',
 })
 export class DisconnectionHandlerService {
     private readonly socketService = inject(SocketService);
+    private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
@@ -25,8 +29,19 @@ export class DisconnectionHandlerService {
 
     private hasHandledCurrentDisconnect = false;
     private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
+    private readonly handleBeforeUnload = (): void => {
+        if (!this.shouldTreatRefreshAsGiveUp()) {
+            return;
+        }
+
+        sessionStorage.setItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY, REFRESH_GIVE_UP_MESSAGE);
+        this.socketService.disconnect();
+    };
 
     public constructor() {
+        this.consumeStoredRefreshGiveUpReason();
+        window.addEventListener('beforeunload', this.handleBeforeUnload);
+
         this.socketService.on<ClosedGameRoomPayload>(SocketEvents.ClosedGameRoom, ({ reason }) => {
             this.handleClosedGame(reason);
         });
@@ -44,6 +59,7 @@ export class DisconnectionHandlerService {
         });
         this.destroyRef.onDestroy(() => {
             this.clearCleanupTimeout();
+            window.removeEventListener('beforeunload', this.handleBeforeUnload);
         });
     }
 
@@ -83,6 +99,22 @@ export class DisconnectionHandlerService {
             this.hasHandledCurrentDisconnect = true;
             this.sessionCleanupService.cleanupAndGoToJoinGame();
         }, DISCONNECT_CLEANUP_DELAY_MS);
+    }
+
+    private consumeStoredRefreshGiveUpReason(): void {
+        const reason = sessionStorage.getItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        if (!reason) {
+            return;
+        }
+
+        sessionStorage.removeItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        this.hasHandledCurrentDisconnect = true;
+        this.sessionCleanupService.cleanupAndGoHome();
+        setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
+    }
+
+    private shouldTreatRefreshAsGiveUp(): boolean {
+        return this.isOnLobbyRoute() && !!this.playerService.getPlayer() && this.lobbyService.lobby?.isStarted === true;
     }
 
     private clearCleanupTimeout(): void {
