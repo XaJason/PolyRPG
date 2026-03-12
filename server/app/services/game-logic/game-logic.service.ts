@@ -1,4 +1,5 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
@@ -24,6 +25,7 @@ interface BFSState {
     costMap: number[][];
     queue: PathQueueNode[];
 }
+
 @Injectable()
 export class GameLogicService {
     private turnManagers = new Map<string, TurnManagerService>();
@@ -115,14 +117,16 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.GiveUp, { async: true })
     public async giveUp(data: GameInteractionPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
-
-        // AI use declaration - vibe coded function
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
-        const wasCurrentPlayer = game.turnOrder[game.currentPlayerIndex] === data.playerId;
+        if (!socketId) return;
 
-        game.turnOrder = game.turnOrder.filter((id) => id !== data.playerId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
+        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
+
+        this.socketEmitService.emitClosedGameRoom(socketId, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
+        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
         if (game.players.length === 1) {
             this.socketEmitService.emitGameCancelled(data.gameId);
@@ -130,8 +134,13 @@ export class GameLogicService {
         }
 
         if (wasCurrentPlayer) {
-            game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
-            this.turnManagers.get(data.gameId).endTurn();
+            game.currentPlayerIndex = (game.currentPlayerIndex - 1 + game.turnOrder.length) % game.turnOrder.length;
+            this.turnManagers.get(data.gameId)?.endTurn();
+            return;
+        }
+
+        if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < game.currentPlayerIndex) {
+            game.currentPlayerIndex--;
         }
     }
 

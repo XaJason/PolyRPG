@@ -3,10 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
 import { PlayerService } from '@app/services/player/player.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
 
 const DISCONNECT_CLEANUP_DELAY_MS = 200;
+const POST_NAVIGATION_POPUP_DELAY_MS = 0;
 
 @Injectable({
     providedIn: 'root',
@@ -14,6 +18,7 @@ const DISCONNECT_CLEANUP_DELAY_MS = 200;
 export class DisconnectionHandlerService {
     private readonly socketService = inject(SocketService);
     private readonly playerService = inject(PlayerService);
+    private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
@@ -22,6 +27,10 @@ export class DisconnectionHandlerService {
     private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
 
     public constructor() {
+        this.socketService.on<ClosedGameRoomPayload>(SocketEvents.ClosedGameRoom, ({ reason }) => {
+            this.handleClosedGame(reason);
+        });
+
         this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) {
                 this.hasHandledCurrentDisconnect = false;
@@ -40,6 +49,21 @@ export class DisconnectionHandlerService {
 
     private isOnLobbyRoute(): boolean {
         return this.router.url.includes(`/${RoutePath.Lobby}`);
+    }
+
+    private isOnPlayerCreationRoute(): boolean {
+        return this.router.url.includes(`/${RoutePath.Player}`);
+    }
+
+    private handleClosedGame(reason: string): void {
+        if (this.hasHandledCurrentDisconnect || !this.playerService.getPlayer() || this.isOnLobbyRoute() || this.isOnPlayerCreationRoute()) {
+            return;
+        }
+
+        this.hasHandledCurrentDisconnect = true;
+        this.clearCleanupTimeout();
+        this.sessionCleanupService.cleanupAndGoHome();
+        setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
     }
 
     private handleDisconnection(): void {
