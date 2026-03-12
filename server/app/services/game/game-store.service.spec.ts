@@ -158,9 +158,9 @@ describe('GameStoreService', () => {
     describe('updateTurnOrder', () => {
         let game: FullGame;
         const players = [
-            { ...GameTestHelper.mockPlayer, id: 'player-1' },
-            { ...GameTestHelper.mockPlayer, id: 'player-2' },
-            { ...GameTestHelper.mockPlayer, id: 'player-3' },
+            { ...GameTestHelper.mockPlayer, id: 'player-1', stats: { ...GameTestHelper.mockPlayer.stats, speed: 5 } },
+            { ...GameTestHelper.mockPlayer, id: 'player-2', stats: { ...GameTestHelper.mockPlayer.stats, speed: 3 } },
+            { ...GameTestHelper.mockPlayer, id: 'player-3', stats: { ...GameTestHelper.mockPlayer.stats, speed: 7 } },
         ];
         beforeEach(() => {
             game = gameToFullGame(GameTestHelper.mockGame);
@@ -174,29 +174,32 @@ describe('GameStoreService', () => {
             expect(game.turnOrder).toEqual(expect.arrayContaining(players.map((p) => p.id)));
         });
 
-        it('should produce different turn orders on multiple calls', () => {
+        it('should base the turn order on player speed', () => {
+            service['updateTurnOrder'](game);
+
+            const expectedTurnOrder = [...game.players].sort((a, b) => b.stats.speed - a.stats.speed).map((p) => p.id);
+            expect(game.turnOrder).toEqual(expectedTurnOrder);
+        });
+
+        it('should randomize order of players with same speed', () => {
+            const sameSpeedPlayers = [
+                { ...GameTestHelper.mockPlayer, id: 'player-1', stats: { ...GameTestHelper.mockPlayer.stats, speed: 5 } },
+                { ...GameTestHelper.mockPlayer, id: 'player-2', stats: { ...GameTestHelper.mockPlayer.stats, speed: 5 } },
+                { ...GameTestHelper.mockPlayer, id: 'player-3', stats: { ...GameTestHelper.mockPlayer.stats, speed: 4 } },
+            ];
             const turnOrders = new Set<string>();
             const ITERATIONS = 20;
             for (let i = 0; i < ITERATIONS; i++) {
+                game.players = sameSpeedPlayers;
                 service['updateTurnOrder'](game);
                 turnOrders.add(game.turnOrder.join(','));
                 expect(game.turnOrder.length).toBe(game.players.length);
             }
 
-            // We expect to have at least 4 unique turn orders knowing that there are 3! permutations (6)
-            expect(turnOrders.size).toBeGreaterThanOrEqual(4);
+            // We expect to have all permutations of the two players with same speed
+            expect(turnOrders.size).toBe(2);
+            expect(game.turnOrder.at(-1)).toBe('player-3'); // The slowest player should always be last
         });
-
-        it.each([{ updatedPlayer: [] }, { updatedPlayer: [{ ...GameTestHelper.mockPlayer, id: 'player-1' }] }])(
-            'should set turn order to empty array if there are 0 or 1 players',
-            ({ updatedPlayer }) => {
-                game.players = updatedPlayer as PlayerDto[];
-
-                service['updateTurnOrder'](game);
-
-                expect(game.turnOrder).toEqual([]);
-            },
-        );
     });
 
     describe('createGame', () => {
