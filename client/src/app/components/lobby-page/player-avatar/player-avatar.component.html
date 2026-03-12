@@ -2,8 +2,8 @@
     <img class="player-avatar-image" [src]="avatarUrl" alt="Avatar du joueur" />
     <span class="player-avatar-name">{{ playerName }}</span>
 
-    @if (canExclude()) {
-    <button class="icon-button kick-button" type="button" aria-label="Expulser le joueur" (click)="onExcludeClick()">
+    @if (canKick()) {
+    <button class="icon-button kick-button" type="button" aria-label="Expulser le joueur" (click)="onKickClicked()">
         <mat-icon fontSet="material-symbols-rounded">person_cancel</mat-icon>
     </button>
     }

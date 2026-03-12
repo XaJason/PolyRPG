@@ -1,13 +1,13 @@
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
-import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
+import { PLAYER_KICKED_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -44,36 +44,30 @@ export class LobbyPageComponent implements OnInit {
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly lobbyLeaveService = inject(LobbyLeaveService);
 
-    protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
     protected readonly homeButtonOverride: NavBarButton = {
         icon: 'home',
         action: () => this.lobbyLeaveService.leaveToHome(),
     };
 
-    protected get currentPlayerId(): string | null {
-        return this.playerService.getPlayer()?.id ?? null;
-    }
+    protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
 
-    protected get isHost(): boolean {
-        const currentPlayer = this.lobbyService.lobby?.players.find((player) => player.id === this.currentPlayerId);
-        return currentPlayer?.isHost ?? this.playerService.getPlayer()?.isHost ?? false;
-    }
+    private readonly lobby = toSignal(this.lobby$);
 
-    protected get navbarButtons(): NavBarButton[] {
-        const lobby = this.lobbyService.lobby;
-        if (!this.isHost || !lobby) {
+    protected readonly navbarButtons = computed(() => {
+        const lobby = this.lobby();
+        if (!lobby || !this.playerService.isHost()) {
             return [];
         }
 
         return [
             {
                 icon: 'play_arrow',
-                label: 'Commencer',
+                label: 'Démarrer',
                 disabled: lobby.players.length < 2 || lobby.isStarted,
                 action: () => this.startGame(lobby.id),
             },
         ];
-    }
+    });
 
     public ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.lobbyService.getLobbyId()) {
@@ -82,7 +76,8 @@ export class LobbyPageComponent implements OnInit {
         }
 
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
-            if (this.currentPlayerId && !game.players.some((player) => player.id === this.currentPlayerId)) {
+            const currentPlayerId = this.playerService.getPlayer()?.id;
+            if (currentPlayerId && !game.players.some((player) => player.id === currentPlayerId)) {
                 this.lobbyLeaveService.leaveToHome(PLAYER_KICKED_MESSAGE);
                 return;
             }
@@ -104,15 +99,5 @@ export class LobbyPageComponent implements OnInit {
                 this.popupMessageService.showPopup(error.error?.message ?? START_GAME_ERROR_MESSAGE);
             },
         });
-    }
-
-    protected excludePlayer(playerId: string): void {
-        const gameId = this.lobbyService.getLobbyId();
-        if (!gameId) {
-            this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
-            return;
-        }
-
-        this.gameService.kickPlayer({ gameId, kickedPlayerId: playerId });
     }
 }

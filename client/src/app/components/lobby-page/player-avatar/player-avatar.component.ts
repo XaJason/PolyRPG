@@ -1,5 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { GameService } from '@app/services/game/game.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { Player } from '@common/interface/player.interface';
 
 @Component({
@@ -9,12 +12,14 @@ import { Player } from '@common/interface/player.interface';
     imports: [MatIconModule],
 })
 export class PlayerAvatarComponent {
-    public readonly player = input.required<Player>();
-    public readonly isMe = input<boolean>(false);
-    public readonly isHost = input<boolean>(false);
+    private readonly playerService = inject(PlayerService);
+    private readonly lobbyService = inject(LobbyService);
+    private readonly gameService = inject(GameService);
 
-    public readonly canExclude = input<boolean>(false);
-    public readonly exclude = output<void>();
+    public readonly player = input.required<Player>();
+
+    protected readonly canKick = computed(() => this.playerService.isHost() && this.player().id !== this.playerService.getPlayer()?.id);
+
     protected get avatarUrl(): string {
         const avatarIndex = this.player().avatarIndex;
         return `assets/avatars/cropped/avatar${avatarIndex}.png`;
@@ -24,7 +29,11 @@ export class PlayerAvatarComponent {
         return this.player().name;
     }
 
-    protected onExcludeClick(): void {
-        this.exclude.emit();
+    protected onKickClicked(): void {
+        const lobbyId = this.lobbyService.getLobbyId();
+
+        if (!this.canKick || !lobbyId) return;
+
+        this.gameService.kickPlayer({ gameId: lobbyId, kickedPlayerId: this.player().id });
     }
 }
