@@ -28,7 +28,7 @@ interface BFSState {
 export class GameLogicService {
     private turnManagers = new Map<string, TurnManagerService>();
 
-    private constructor(
+    public constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
