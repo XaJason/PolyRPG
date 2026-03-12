@@ -85,20 +85,6 @@ describe('GeneralGateway', () => {
         });
     });
 
-    describe('getPlayerIdBySocketId', () => {
-        it('should return the player ID when socket has a mapped player', () => {
-            gateway.handleJoinGameRoom(mockSocket, { gameId: GAME_ID, playerId: 'player-1' });
-
-            const result = gateway.getPlayerIdBySocketId(mockSocket.id);
-            expect(result).toBe('player-1');
-        });
-
-        it('should return undefined when socket has no mapped player', () => {
-            const result = gateway.getPlayerIdBySocketId('unknown-socket');
-            expect(result).toBeUndefined();
-        });
-    });
-
     describe('Room Join Handlers', () => {
         describe('handleJoinAdminRoom (GameMapRoom)', () => {
             it('should join socket to GameMapRoom', () => {
@@ -126,6 +112,7 @@ describe('GeneralGateway', () => {
                 expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
+                    playerId: undefined,
                 });
             });
 

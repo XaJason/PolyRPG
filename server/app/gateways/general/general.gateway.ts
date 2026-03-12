@@ -25,7 +25,6 @@ import { Server, Socket } from 'socket.io';
 export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
-    private readonly socketToPlayerMap = new Map<string, string>();
     private readonly socketToAvatarMap = new Map<string, { gameId: string; avatarIndex: number }>();
 
     public constructor(private readonly eventEmitter: EventEmitter2) {}
@@ -73,7 +72,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     public handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
         socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
 
-        this.socketToPlayerMap.set(socket.id, data.playerId);
         this.eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -124,12 +122,9 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.SendMessage)
     public handleSendMessage(@ConnectedSocket() socket: Socket, @MessageBody() data: SendMessagePayloadDto): void {
-        const playerId = this.socketToPlayerMap.get(socket.id);
-
         const messageData: MessageSentPayload = {
             ...data,
             socketId: socket.id,
-            playerId,
         };
         this.eventEmitter.emit(DomainEvents.MessageSent, messageData);
     }
@@ -142,10 +137,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         return this.server?.sockets?.sockets?.get(socketId);
     }
 
-    public getPlayerIdBySocketId(socketId: string): string | undefined {
-        return this.socketToPlayerMap.get(socketId);
-    }
-
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {
         const selectedAvatar = this.socketToAvatarMap.get(socket.id);
         if (selectedAvatar) {
@@ -156,11 +147,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             this.socketToAvatarMap.delete(socket.id);
         }
 
-        const playerId = this.socketToPlayerMap.get(socket.id);
-        this.socketToPlayerMap.delete(socket.id);
         this.eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, {
             socketId: socket.id,
-            playerId,
         });
     }
 }

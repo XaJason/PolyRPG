@@ -17,7 +17,6 @@ import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 
-import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
@@ -59,12 +58,6 @@ describe('PlayerService', () => {
                     useValue: {
                         emitClosedGameRoom: jest.fn().mockReturnValue(true),
                         emitPlayerDisconnected: jest.fn(),
-                    },
-                },
-                {
-                    provide: GeneralGateway,
-                    useValue: {
-                        getPlayerIdBySocketId: jest.fn(),
                     },
                 },
             ],

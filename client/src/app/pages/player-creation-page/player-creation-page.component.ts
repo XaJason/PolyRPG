@@ -279,10 +279,11 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             this.hasCreatedOrJoined = true;
             this.playerService.setPlayer(me);
             this.lobbyService.setLobby(game);
-            this.socketService.join(SocketEvents.JoinGameLobbyRoom, {
+            this.socketService.join(SocketEvents.JoinGameRoom, {
                 gameId,
-                playerId: me.id,
+                playerId: myId,
             });
+            this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId });
             this.navigationService.goToLobby(gameId);
         } else {
             this.popupMessageService.showPopup('Impossible de retrouver le joueur.');

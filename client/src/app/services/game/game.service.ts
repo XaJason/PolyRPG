@@ -39,7 +39,8 @@ export class GameService {
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
         if (this.gameId && playerId) {
-            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId, playerId }, this.destroyRef);
+            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }, this.destroyRef);
+            this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
         }
         this.setupSubscriptions();
         this.destroyRef.onDestroy(() => {
