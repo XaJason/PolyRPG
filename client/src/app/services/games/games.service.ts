@@ -19,7 +19,7 @@ export class GamesService {
 
     public constructor() {
         this.socketService.joinOnConnect(SocketEvents.JoinAvailableGamesRoom, undefined, this.destroyRef);
-        this.socketService.subscribe(SocketEvents.AvailableGamesUpdated, this.onAvailableGamesUpdated$);
+        this.socketService.bindToSubject(SocketEvents.AvailableGamesUpdated, this.onAvailableGamesUpdated$);
         this.destroyRef.onDestroy(() => {
             this.socketService.unSubscribe(SocketEvents.AvailableGamesUpdated);
         });

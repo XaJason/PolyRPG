@@ -10,6 +10,7 @@ import { CreateGameRequest, Game, GameInfo } from '@common/interface/game.interf
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
+    CountdownInfoPayload,
     EndTurnPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -46,6 +47,8 @@ export class GameService {
 
     private readonly game = signal<Game | null>(null);
 
+    private readonly countdownValue = signal<number>(0);
+
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
         if (this.gameId && playerId) {
@@ -66,16 +69,20 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.GameStateChanged);
             this.socketService.unSubscribe(SocketEvents.LobbyNotification);
             this.socketService.unSubscribe(SocketEvents.GameStarted);
+            this.socketService.unSubscribe(SocketEvents.CountdownInfo);
         });
     }
 
     private setupSubscriptions(): void {
-        this.socketService.subscribe(SocketEvents.PlayerJoined, this.onPlayerJoined$);
-        this.socketService.subscribe(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
-        this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
-        this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
-        this.socketService.subscribe(SocketEvents.LobbyNotification, this.onLobbyNotification$);
-        this.socketService.subscribe(SocketEvents.GameStarted, this.onGameStarted$);
+        this.socketService.bindToSubject(SocketEvents.PlayerJoined, this.onPlayerJoined$);
+        this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
+        this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
+        this.socketService.bindToSubject(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+        this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
+        this.socketService.bindToSubject(SocketEvents.GameStarted, this.onGameStarted$);
+        this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
+            this.countdownValue.set(data.countdown);
+        });
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
@@ -108,6 +115,10 @@ export class GameService {
 
     public getGame(): Signal<Game | null> {
         return this.game.asReadonly();
+    }
+
+    public getCountdown(): Signal<number> {
+        return this.countdownValue.asReadonly();
     }
 
     public createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
