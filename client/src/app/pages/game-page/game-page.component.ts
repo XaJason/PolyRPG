@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
@@ -12,6 +12,7 @@ import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { GAME_ID } from '@app/tokens';
 
@@ -40,9 +41,10 @@ const AVATAR_ICON_SIZE = 96;
         LobbyLeaveService,
     ],
 })
-export class GamePageComponent {
+export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
+    private readonly navigationService = inject(NavigationService);
 
     protected readonly game = this.gameService.getGame();
 
@@ -50,4 +52,10 @@ export class GamePageComponent {
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
+
+    public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.game()) {
+            this.navigationService.goHome();
+        }
+    }
 }
