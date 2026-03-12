@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
-import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -20,7 +20,7 @@ const AVATAR_ICON_SIZE = 96;
 @Component({
     selector: 'app-game-page',
     imports: [
-        NavBarComponent,
+        GameNavBarComponent,
         ChatComponent,
         InfoPillComponent,
         NgOptimizedImage,
