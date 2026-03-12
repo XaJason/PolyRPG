@@ -28,46 +28,14 @@ app-nav-bar {
 }
 
 .lobby-avatars-list {
-    --player-card-width: 32rem;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
-    align-content: start;
-    gap: $space-xs;
-    width: fit-content;
-    max-width: 100%;
+    align-content: flex-start;
+    gap: $space-sm;
     min-height: 0;
     height: 100%;
     overflow: auto;
-}
-
-// .lobby-avatars-list app-player-avatar {
-//     flex: 0 0 auto;
-//     width: min(var(--player-card-width), 100%);
-// }
-
-// .card.column {
-//     display: flex;
-//     flex-direction: column;
-//     align-items: center;
-//     justify-content: center;
-//     gap: $space-xs;
-//     padding: $space-xs $space-sm;
-
-//     flex: 1 1 auto;
-
-//     min-height: 120px;
-//     min-width: 120px;
-// }
-
-.avatar-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    flex: 1;
-    min-height: 80px;
-    min-width: 80px;
 }
 
 app-chat {
@@ -76,6 +44,11 @@ app-chat {
     max-width: $sidebar-max-width;
     min-width: $sidebar-min-width;
     overflow: hidden;
+}
+
+.lobby-avatars-list app-player-avatar {
+    width: 28rem;
+    flex: 0 0 auto;
 }
 
 @media (max-width: $breakpoint-sm) {
@@ -89,10 +62,6 @@ app-chat {
         flex-wrap: nowrap;
         width: 100%;
         height: auto;
-    }
-
-    .lobby-avatars-list app-player-avatar {
-        width: 100%;
     }
 
     app-chat {
