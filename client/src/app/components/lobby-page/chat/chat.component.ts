@@ -38,6 +38,13 @@ export class ChatComponent {
         });
     }
 
+    protected handleKeydown(event: KeyboardEvent) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            this.sendMessage();
+        }
+    }
+
     protected sendMessage() {
         const text = this.newMessage().trim();
         if (text) {

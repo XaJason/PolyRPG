@@ -16,6 +16,7 @@
             [(ngModel)]="newMessage"
             placeholder="Écris un message..."
             autocomplete="off"
+            (keydown)="handleKeydown($event)"
             (focus)="inputFocused.set(true)"
             (blur)="inputFocused.set(false)"
             [maxlength]="chatMessageMaxLength"
