@@ -1,4 +1,4 @@
-import { CARDINAL_DIRECTIONS, MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
+import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
@@ -8,7 +8,7 @@ import {
     ERROR_MAP_NOT_CONNECTED,
 } from '@app/services/game-map/game-map-validation-messages.constants';
 import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { MAP_SIZES_INFOS, MOVEMENTS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -184,14 +184,14 @@ export class GameMapValidationService {
             const current = stack.pop() as Coordinate;
             reachablePassableTileCount++;
 
-            for (const direction of CARDINAL_DIRECTIONS) {
-                const newRow = current.y + direction.row;
-                const newCol = current.x + direction.col;
+            for (const movement of Object.values(MOVEMENTS)) {
+                const newX = current.x + movement.x;
+                const newY = current.y + movement.y;
 
-                if (this.isCoordinateInMap(gameMap, { x: newCol, y: newRow })) {
-                    if (!visited[newRow][newCol] && this.isPassableTile(gameMap[newRow][newCol].terrainType)) {
-                        visited[newRow][newCol] = true;
-                        stack.push({ x: newCol, y: newRow });
+                if (this.isCoordinateInMap(gameMap, { x: newX, y: newY })) {
+                    if (!visited[newY][newX] && this.isPassableTile(gameMap[newY][newX].terrainType)) {
+                        visited[newY][newX] = true;
+                        stack.push({ x: newX, y: newY });
                     }
                 }
             }

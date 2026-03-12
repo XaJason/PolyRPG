@@ -73,13 +73,13 @@ export class GameStoreService {
             return;
         }
 
-        const turnOrder = game.players.map((player) => player.id);
-        // Shuffle the turn order https://www.geeksforgeeks.org/dsa/shuffle-a-given-array-using-fisher-yates-shuffle-algorithm/
-        for (let i = turnOrder.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [turnOrder[i], turnOrder[j]] = [turnOrder[j], turnOrder[i]];
-        }
-        game.turnOrder = turnOrder;
+        const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
+            if (left.stats.speed === right.stats.speed) {
+                return Math.random() < 1 / 2 ? -1 : 1;
+            }
+            return right.stats.speed - left.stats.speed;
+        });
+        game.turnOrder = sortedPlayers.map((player) => player.id);
     }
 
     public async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
@@ -300,7 +300,17 @@ export class GameStoreService {
         gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
         gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
 
-        this.updateTurnOrder(gameToUpdate);
+        if (gameToUpdate.isStarted) {
+            gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== playerId);
+        } else {
+            this.updateTurnOrder(gameToUpdate);
+        }
+
+        if (leavingPlayer.isHost && gameToUpdate.debugMode) {
+            gameToUpdate.debugMode = false;
+            this.socketEmitService.emitDebugInfo(gameId, { isDebugActive: false });
+        }
+
         this.games.set(gameId, gameToUpdate);
 
         return gameToUpdate;

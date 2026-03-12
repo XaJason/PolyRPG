@@ -1,4 +1,6 @@
+import { Direction } from './enum/direction.enum';
 import { MapTerrainType } from './enum/map-terrain-type.enum';
+import { Coordinate } from './interface/coordinate.interface';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
@@ -11,6 +13,14 @@ export const MAX_GAME_MAP_DESCRIPTION_LENGTH = 200;
 export const CHAT_MESSAGE_MAX_LENGTH = 250;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 export const SOCKET_ID_HEADER = 'x-socket-id';
+
+export const RANDOMIZING_FACTOR = 0.5;
+
+export const PRE_TURN_DELAY_SECONDS = 3;
+export const TURN_DURATION_SECONDS = 30;
+export const ONE_SECOND_INTERVAL_MILLISECONDS = 1000;
+
+export const BATTLES_WON_VICTORY_THRESHOLD = 3;
 
 export const PLAYER_ACTIONS_PER_TURN = 1;
 
@@ -49,4 +59,18 @@ export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
     resolution: 512,
     type: 'image/jpeg',
     quality: 0.67,
+};
+
+export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
+    [MapTerrainType.Ground]: 1,
+    [MapTerrainType.Ice]:    0,
+    [MapTerrainType.Water]:  2,
+    [MapTerrainType.Wall]:   -1,
+};
+
+export const MOVEMENTS: Record<Direction, Coordinate> = {
+    [Direction.Left]: { x: -1, y: 0 },
+    [Direction.Right]: { x: 1,  y: 0 },
+    [Direction.Down]: { x: 0,  y: -1 },
+    [Direction.Up]: { x: 0,  y: 1 },
 };

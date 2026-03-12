@@ -30,4 +30,24 @@ export enum SocketEvents {
     JoinChatRoom = 'joinChatRoom',
     SendMessage = 'sendMessage',
     MessageReceived = 'messageReceived',
+
+    // Game Client Events
+    PlayerMove = 'playerMove',
+    PlayerAttack = 'playerAttack',
+    EndTurn = 'endTurn',
+    GiveUp = 'giveUp',
+    SetDebugMode = 'setDebugMode',
+
+    // Game Server Events
+    GameStarted = 'gameStarted',
+    PlayerMoved = 'playerMoved',
+    PlayerAttacked = 'playerAttacked',
+    TurnStarting = 'turnStarting',
+    TurnStarted = 'turnStarted',
+    TurnEnded = 'turnEnded',
+    PlayerLeft = 'playerLeft',
+    CountdownInfo = 'CountdownInfo',
+    DebugInfo = 'debugInfo',
+    GameOver = 'gameOver',
+    GameCancelled = 'gameCancelled',
 }

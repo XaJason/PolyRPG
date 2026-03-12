@@ -1,0 +1,288 @@
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
+import { GameStoreService } from '@app/services/game/game-store.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
+import { getStartingPositions } from '@app/utils/location-helper.util';
+import { MOVEMENTS, RANDOMIZING_FACTOR, TILE_MOVEMENT_COST, BATTLES_WON_VICTORY_THRESHOLD } from '@common/constants';
+import { TurnState } from '@common/enum/turn-state.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+import { Injectable } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { PlayerService } from '@app/services/player/player.service';
+import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
+
+interface PathQueueNode {
+    cost: number;
+    position: Coordinate;
+}
+
+interface BFSState {
+    costMap: number[][];
+    queue: PathQueueNode[];
+}
+@Injectable()
+export class GameLogicService {
+    private turnManagers = new Map<string, TurnManagerService>();
+
+    private constructor(
+        private readonly gameStoreService: GameStoreService,
+        private readonly socketEmitService: SocketEmitService,
+        private readonly playerService: PlayerService,
+    ) {}
+
+    public async startGame(gameId: string): Promise<void> {
+        this.socketEmitService.emitGameStarted(gameId);
+        const game = await this.gameStoreService.getGame(gameId);
+
+        const timer = new TurnManagerService(gameId, this.socketEmitService);
+        this.turnManagers.set(gameId, timer);
+
+        timer.phase$.subscribe((phase) => {
+            if (phase === TurnState.Starting) {
+                const newMoves = this.computeReachableTiles(game, game.players[game.currentPlayerIndex]);
+                this.socketEmitService.emitTurnStarting(gameId, { playerInTurnId: game.turnOrder[game.currentPlayerIndex], moves: newMoves });
+            } else if (phase === TurnState.Active) {
+                this.socketEmitService.emitTurnStarted(gameId);
+            } else if (phase === TurnState.Ended) {
+                this.socketEmitService.emitTurnEnded(gameId);
+                game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.length;
+                this.startTurn(game);
+            }
+        });
+
+        this.initializeTurnOrder(game);
+        this.assignStartingPositions(game);
+        this.startTurn(game);
+    }
+
+    @OnEvent(DomainEvents.PlayerMove, { async: true })
+    public async playerMove(data: PlayerMovePayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const player = this.findPlayerById(data.playerId, game);
+
+        if (!player || !player.state.remainingMoves || !this.isInTurn(data.playerId, game)) return;
+
+        const movement = MOVEMENTS[data.direction];
+        const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
+
+        if (this.computeReachableTiles(game, player).some((tile) => tile.x === newPos.x && tile.y === newPos.y)) {
+            player.state.position = newPos;
+            player.state.remainingMoves--;
+            const newMoves = this.computeReachableTiles(game, player);
+            this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players, moves: newMoves });
+            if (player.state.remainingMoves === 0) {
+                this.endTurn(game, data.playerId);
+            }
+        }
+    }
+
+    @OnEvent(DomainEvents.PlayerAttack, { async: true })
+    public async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const attacker = this.findPlayerById(data.playerId, game);
+
+        if (!attacker || !this.isInTurn(data.playerId, game) || !attacker.state.remainingActions) return;
+
+        const targetPos = {
+            x: attacker.state.position.x + MOVEMENTS[data.direction].x,
+            y: attacker.state.position.y + MOVEMENTS[data.direction].y,
+        };
+        const targetPlayer = this.getTarget(attacker, targetPos, game);
+
+        if (!targetPlayer) return;
+
+        attacker.state.numberOfBattlesWon++;
+        attacker.state.remainingActions--;
+        targetPlayer.state.position = targetPlayer.state.startingPoint;
+
+        const newMoves = this.computeReachableTiles(game, attacker);
+        this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players, moves: newMoves });
+
+        if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+            this.socketEmitService.emitGameOver(data.gameId, { winnerPlayerId: attacker.id });
+        }
+    }
+
+    @OnEvent(DomainEvents.EndTurn, { async: true })
+    public async handleEndTurn(data: GameInteractionPayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        this.endTurn(game, data.playerId);
+    }
+
+    @OnEvent(DomainEvents.GiveUp, { async: true })
+    public async giveUp(data: GameInteractionPayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+
+        // AI use declaration - vibe coded function
+        const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
+        const wasCurrentPlayer = game.turnOrder[game.currentPlayerIndex] === data.playerId;
+
+        game.turnOrder = game.turnOrder.filter((id) => id !== data.playerId);
+        await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
+
+        if (game.players.length === 1) {
+            this.socketEmitService.emitGameCancelled(data.gameId);
+            return;
+        }
+
+        if (wasCurrentPlayer) {
+            game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
+            this.turnManagers.get(data.gameId).endTurn();
+        }
+    }
+
+    @OnEvent(DomainEvents.SetDebugMode, { async: true })
+    public async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const playerId = this.playerService.getPlayerAndGameFromSocketId(data.socketId).playerId;
+        const player = this.findPlayerById(playerId, game);
+
+        if (!player || !player.isHost) return;
+
+        game.debugMode = !game.debugMode;
+        this.socketEmitService.emitDebugInfo(data.gameId, {
+            isDebugActive: game.debugMode,
+        });
+    }
+
+    private findPlayerById(playerId: string, game: Game): Player | null {
+        return game.players.find((p) => p.id === playerId) || null;
+    }
+
+    private findPlayerByPosition(position: Coordinate, game: Game): Player | null {
+        return game.players.find((p) => p.state.position.x === position.x && p.state.position.y === position.y) || null;
+    }
+
+    private getTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {
+        const targetPlayer = this.findPlayerByPosition(targetLocation, game);
+        if (!targetPlayer || targetPlayer.id === attacker.id) return null;
+        const attackDirection: Coordinate = {
+            x: targetLocation.x - attacker.state.position.x,
+            y: targetLocation.y - attacker.state.position.y,
+        };
+        if (Object.values(MOVEMENTS).some((movement) => movement.x === attackDirection.x && movement.y === attackDirection.y)) return targetPlayer;
+        return null;
+    }
+
+    private startTurn(game: Game): void {
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const currentPlayer = this.findPlayerById(currentPlayerId, game);
+
+        if (!currentPlayer) return;
+
+        currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
+        currentPlayer.state.remainingActions = 1;
+
+        this.turnManagers.get(game.id).startTurn();
+    }
+
+    private endTurn(game: Game, playerId: string): void {
+        if (this.isInTurn(playerId, game)) {
+            this.turnManagers.get(game.id).endTurn();
+            this.socketEmitService.emitTurnEnded(game.id);
+            this.startTurn(game);
+        }
+    }
+
+    private isInTurn(playerId: string, game: Game): boolean {
+        return game.turnOrder[game.currentPlayerIndex] === playerId;
+    }
+
+    private initializeTurnOrder(game: Game): void {
+        const sortedTurnOrder = [...game.players].sort((a, b) => {
+            const speedDiff = b.stats.speed - a.stats.speed;
+            return speedDiff === 0 ? Math.random() - RANDOMIZING_FACTOR : speedDiff;
+        });
+        game.turnOrder = sortedTurnOrder.map((player) => player.id);
+        game.currentPlayerIndex = 0;
+    }
+
+    private assignStartingPositions(game: Game): void {
+        const availablePositions = getStartingPositions(game.gameMap);
+        const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);
+
+        for (let i = 0; i < game.players.length; i++) {
+            game.players[i].state.startingPoint = shuffledPositions[i];
+            game.players[i].state.position = { ...shuffledPositions[i] };
+        }
+    }
+
+    // AI use declaration, implement Dijkstra's algorithm with a cost map to find the list
+    // of reachable tiles during a player's turn
+
+    // AI was also used to break down the initial computeReachableTiles method
+    // into many more smaller components
+
+    private initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
+        const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
+        costMap[start.x][start.y] = 0;
+        return costMap;
+    }
+
+    private isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
+        return neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols;
+    }
+
+    private isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
+        const terrainCost = TILE_MOVEMENT_COST[game.gameMap.tiles[neighbor.x][neighbor.y].terrainType];
+        if (terrainCost === -1) return true;
+
+        return game.players.some(
+            (occupyingPlayer) =>
+                occupyingPlayer.id !== player.id &&
+                occupyingPlayer.state.position?.x === neighbor.x &&
+                occupyingPlayer.state.position?.y === neighbor.y,
+        );
+    }
+
+    private getNeighborCost(neighbor: Coordinate, game: Game): number {
+        return TILE_MOVEMENT_COST[game.gameMap.tiles[neighbor.x][neighbor.y].terrainType];
+    }
+
+    private processNeighbors(node: PathQueueNode, game: Game, player: Player, bfsState: BFSState): void {
+        const { cost, position } = node;
+        const rows = game.gameMap.tiles.length;
+        const cols = game.gameMap.tiles[0].length;
+
+        for (const direction of Object.values(MOVEMENTS)) {
+            const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
+
+            if (this.isOutOfBounds(neighbor, rows, cols)) continue;
+            if (this.isTileBlocked(neighbor, game, player)) continue;
+
+            const newCost = cost + this.getNeighborCost(neighbor, game);
+            if (newCost <= player.state.remainingMoves && newCost < bfsState.costMap[neighbor.x][neighbor.y]) {
+                bfsState.costMap[neighbor.x][neighbor.y] = newCost;
+                bfsState.queue.push({ cost: newCost, position: neighbor });
+            }
+        }
+    }
+
+    private computeReachableTiles(game: Game, player: Player): Coordinate[] {
+        const start = player.state.position;
+        const tiles = game.gameMap.tiles;
+        const bfsState: BFSState = {
+            costMap: this.initializeCostMap(tiles.length, tiles[0].length, start),
+            queue: [{ cost: 0, position: start }],
+        };
+        const reachableTiles: Coordinate[] = [];
+
+        while (bfsState.queue.length > 0) {
+            bfsState.queue.sort((a, b) => a.cost - b.cost);
+            const node = bfsState.queue.shift();
+            if (!node) break;
+
+            const { cost, position } = node;
+            if (cost > bfsState.costMap[position.x][position.y]) continue;
+            if (!(position.x === start.x && position.y === start.y)) reachableTiles.push({ ...position });
+
+            this.processNeighbors(node, game, player, bfsState);
+        }
+
+        return reachableTiles;
+    }
+}

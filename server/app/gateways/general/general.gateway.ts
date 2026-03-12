@@ -4,7 +4,9 @@ import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.p
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
-import { MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
+import { InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -12,6 +14,7 @@ import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/c
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
 
 @WebSocketGateway({
     cors: {
@@ -118,6 +121,49 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             kickedPlayerId: data.kickedPlayerId,
             requesterSocketId: socket.id,
         });
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerMove)
+    public handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerMove, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        } as PlayerMovePayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.PlayerAttack)
+    public handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerAttackPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.PlayerAttack, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        } as PlayerAttackPayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.EndTurn)
+    public handleEndTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.EndTurn, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+        } as GameInteractionPayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.GiveUp)
+    public handleGiveUp(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
+        this.eventEmitter.emit(DomainEvents.GiveUp, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+        } as GameInteractionPayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.SetDebugMode)
+    public handleSetDebugMode(@ConnectedSocket() socket: Socket, @MessageBody() data: SetDebugModePayLoadDto): void {
+        this.eventEmitter.emit(DomainEvents.SetDebugMode, {
+            gameId: data.gameId,
+            debugMode: data.debugMode,
+            socketId: socket.id,
+        } as InternalSetDebugModePayload);
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)

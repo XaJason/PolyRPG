@@ -10,6 +10,13 @@ import {
     PlayerJoinedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
+    PlayerMovedPayload,
+    PlayerAttackedPayload,
+    PlayerLeftPayload,
+    TurnStartingPayload,
+    CountdownInfoPayload,
+    DebugInfoPayload,
+    GameOverPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -90,5 +97,49 @@ export class SocketEmitService {
         if (senderSocketId) {
             this.generalGateway.getServer().to(roomName).except(senderSocketId).emit(SocketEvents.MessageReceived, data);
         }
+    }
+
+    public emitGameStarted(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted);
+    }
+
+    public emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerMoved, data);
+    }
+
+    public emitPlayerAttacked(gameId: string, data: PlayerAttackedPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerAttacked, data);
+    }
+
+    public emitTurnStarting(gameId: string, data: TurnStartingPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarting, data);
+    }
+
+    public emitTurnStarted(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarted);
+    }
+
+    public emitTurnEnded(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnEnded);
+    }
+
+    public emitPlayerLeft(gameId: string, data: PlayerLeftPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerLeft, data);
+    }
+
+    public emitCountdownInfo(gameId: string, data: CountdownInfoPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.CountdownInfo, data);
+    }
+
+    public emitDebugInfo(gameId: string, data: DebugInfoPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.DebugInfo, data);
+    }
+
+    public emitGameOver(gameId: string, data: GameOverPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameOver, data);
+    }
+
+    public emitGameCancelled(gameId: string): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameCancelled);
     }
 }

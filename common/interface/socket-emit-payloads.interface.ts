@@ -1,5 +1,8 @@
-import { Game } from './game.interface';
-import { PlayerInfo } from './player.interface';
+import { Game } from "./game.interface";
+import { PlayerInfo } from "./player.interface";
+import { Direction } from "@common/enum/direction.enum";
+import { Coordinate } from "@common/interface/coordinate.interface";
+import { Player } from "@common/interface/player.interface";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
@@ -60,4 +63,66 @@ export interface ReceiveMessagePayload {
     message: string;
     senderName: string;
     time: string;
+}
+
+// Client events interfaces
+
+export interface PlayerMovePayload {
+    gameId: string;
+    playerId: string;
+    direction: Direction;
+}
+
+export interface PlayerAttackPayload {
+    gameId: string;
+    playerId: string;
+    direction: Direction;
+}
+
+export interface EndTurnPayload {
+    gameId: string;
+    playerId: string;
+}
+
+export interface GiveUpPayload {
+    gameId: string;
+    playerId: string;
+}
+
+export interface SetDebugModePayload {
+    gameId: string;
+    debugMode: boolean;
+}
+
+// Server events interfaces
+
+export interface PlayerMovedPayload {
+    players: Player[];
+    moves: Coordinate[];
+}
+
+export interface PlayerAttackedPayload {
+    players: Player[];
+    moves: Coordinate[];
+}
+
+export interface TurnStartingPayload {
+    playerInTurnId: string;
+    moves: Coordinate[];
+}
+
+export interface PlayerLeftPayload {
+    leavingPlayerId: string;
+}
+
+export interface CountdownInfoPayload {
+    countdown: number;
+}
+
+export interface DebugInfoPayload {
+    isDebugActive: boolean;
+}
+
+export interface GameOverPayload {
+    winnerPlayerId: string;
 }

@@ -6,4 +6,9 @@ export enum DomainEvents {
     AvatarReleased = 'AvatarReleased',
     PlayerKick = 'PlayerKick',
     MessageSent = 'MessageSent',
+    PlayerMove = 'PlayerMove',
+    PlayerAttack = 'PlayerAttack',
+    EndTurn = 'EndTurn',
+    GiveUp = 'GiveUp',
+    SetDebugMode = 'SetDebugMode',
 }

@@ -15,6 +15,10 @@ import {
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
+    PlayerMovePayload,
+    PlayerAttackPayload,
+    EndTurnPayload,
+    GiveUpPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -63,6 +67,26 @@ export class GameService {
     public kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
     }
+
+    public playerMove(payload: PlayerMovePayload): void {
+        this.socketService.emit(SocketEvents.PlayerMove, payload);
+    }
+
+    public playerAttack(payload: PlayerAttackPayload): void {
+        this.socketService.emit(SocketEvents.PlayerAttack, payload);
+    }
+
+    public endTurn(payload: EndTurnPayload): void {
+        this.socketService.emit(SocketEvents.EndTurn, payload);
+    }
+
+    public giveUp(payload: GiveUpPayload): void {
+        this.socketService.emit(SocketEvents.GiveUp, payload);
+    }
+
+    // public toggleDebug(payload: ): void {
+    //     this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
+    // }
 
     public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
