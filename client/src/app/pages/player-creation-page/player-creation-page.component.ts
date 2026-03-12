@@ -75,7 +75,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         {
             icon: 'shuffle',
             label: 'Personnage aléatoire',
-            disabled: () => this.hasNoAvailableAvatars(),
             action: () => this.generateRandomPlayer(),
         },
     ];
@@ -188,18 +187,14 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private generateRandomPlayer(): void {
-        const availableAvatars = this.avatars.filter((avatarId) => this.isAvatarAvailable(avatarId));
-        if (availableAvatars.length === 0) return;
-        this.selectAvatar(this.pickRandom(availableAvatars));
-        this.currentStats.name = this.generateRandomName();
-
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.usernameError = '';
-    }
+        this.currentStats.name = this.generateRandomName();
 
-    private hasNoAvailableAvatars(): boolean {
-        return this.avatars.every((avatarId) => this.isAvatarUnavailable(avatarId));
+        const availableAvatars = this.avatars.filter((avatarId) => this.isAvatarAvailable(avatarId));
+        if (availableAvatars.length === 0) return;
+        this.selectAvatar(this.pickRandom(availableAvatars));
     }
 
     private isAvatarAvailable(avatarId: number): boolean {

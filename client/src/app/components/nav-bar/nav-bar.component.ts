@@ -15,14 +15,7 @@ export class NavBarComponent {
     public readonly homeButtonOverride = input<NavBarButton>();
     public readonly scrollable = input<boolean>(false);
 
-    protected isButtonDisabled(button: NavBarButton): boolean {
-        return typeof button.disabled === 'function' ? button.disabled() : !!button.disabled;
-    }
-
     protected onButtonClick(button: NavBarButton): void {
-        if (this.isButtonDisabled(button)) {
-            return;
-        }
         button.action();
     }
 }
