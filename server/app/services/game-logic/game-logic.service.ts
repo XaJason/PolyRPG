@@ -63,7 +63,7 @@ export class GameLogicService {
         const movement = MOVEMENTS[data.direction];
         const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
 
-        if (this.computeReachableTiles(game, player).includes(newPos)) {
+        if (this.computeReachableTiles(game, player).some((tile) => tile.x === newPos.x && tile.y === newPos.y)) {
             player.state.position = newPos;
             player.state.remainingMoves--;
             this.socketEmitService.emitPlayerMoved(data.gameId, { playerMovedId: player.id });
@@ -169,7 +169,7 @@ export class GameLogicService {
             x: targetLocation.x - attacker.state.position.x,
             y: targetLocation.y - attacker.state.position.y,
         };
-        if (Object.values(MOVEMENTS).includes(attackDirection)) return targetPlayer;
+        if (Object.values(MOVEMENTS).some((movement) => movement.x === attackDirection.x && movement.y === attackDirection.y)) return targetPlayer;
         return null;
     }
 
