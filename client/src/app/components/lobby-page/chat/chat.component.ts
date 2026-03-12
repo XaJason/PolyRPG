@@ -47,6 +47,7 @@ export class ChatComponent {
 
     protected sendMessage() {
         const text = this.newMessage().trim();
+        this.newMessage.set(text);
         if (text) {
             this.chatService.sendMessage(text);
             this.newMessage.set('');
