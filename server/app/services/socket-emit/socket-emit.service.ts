@@ -8,6 +8,7 @@ import {
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
+    GameStartedPayload,
     GameStateChangedPayload,
     LobbyNotificationPayload,
     PlayerAttackedPayload,
@@ -97,8 +98,8 @@ export class SocketEmitService {
         this.generalGateway.getServer().to(roomName).except(senderSocketId).emit(SocketEvents.MessageReceived, data);
     }
 
-    public emitGameStarted(gameId: string): void {
-        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted);
+    public emitGameStarted(gameId: string, data: GameStartedPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.GameStarted, data);
     }
 
     public emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {

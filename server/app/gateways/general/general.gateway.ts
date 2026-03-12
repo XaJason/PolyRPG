@@ -2,19 +2,20 @@ import { DomainEvents } from '@app/enum/domain-events.enum';
 import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.payload.dto';
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
+import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
+import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
-import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
+import { StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
 
 @WebSocketGateway({
     cors: {
@@ -120,6 +121,13 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             gameId: data.gameId,
             kickedPlayerId: data.kickedPlayerId,
             requesterSocketId: socket.id,
+        });
+    }
+
+    @SubscribeMessage(SocketEvents.StartGame)
+    public handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: StartGamePayload): void {
+        this.eventEmitter.emit(DomainEvents.StartGame, {
+            gameId: data.gameId,
         });
     }
 

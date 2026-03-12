@@ -10,15 +10,16 @@ import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
+    EndTurnPayload,
     GameStateChangedPayload,
+    GiveUpPayload,
     LobbyNotificationPayload,
+    PlayerAttackPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
-    PlayerAttackPayload,
-    EndTurnPayload,
-    GiveUpPayload,
+    StartGamePayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -104,8 +105,8 @@ export class GameService {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}`);
     }
 
-    public startGame(gameId: string): Observable<void> {
-        return this.http.put<void>(`${this.apiUrl}/${gameId}`, { isStarted: true });
+    public startGame(payload: StartGamePayload): void {
+        this.socketService.emit(SocketEvents.StartGame, payload);
     }
 
     public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
