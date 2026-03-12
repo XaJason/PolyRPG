@@ -39,6 +39,7 @@
         "model",
         "player-service",
         "linter",
-        "websocket"
+        "websocket",
+        "game-page"
     ]
 }
