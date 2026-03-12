@@ -9,22 +9,33 @@ import { FullGame } from '@app/model/schema/full-game.interface';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
+    buildPlayerKickedLobbyMessage,
+    GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
     GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
     GAME_NOT_FOUND_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
+    LAST_PLAYER_STANDING_MESSAGE,
+    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/services/game/game-store.errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
-import { DebugState } from '@common/enum/debug-state.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
+
+interface NonHostDisconnectedContext {
+    socketId: string;
+    gameId: string;
+    playerId: string;
+}
 
 @Injectable()
 export class GameStoreService {
@@ -110,14 +121,19 @@ export class GameStoreService {
     }
 
     public async deleteGame(gameId: string): Promise<void> {
-        const res = this.games.delete(gameId);
-
-        if (res) {
-            this.socketEmitService.emitAvailableGamesUpdate();
-            return Promise.resolve();
+        const game = this.games.get(gameId);
+        if (!game) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
-        return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
+        this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
+        for (const player of game.players) {
+            this.playerService.unregisterPlayerSocket(gameId, player.id);
+        }
+
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+        return Promise.resolve();
     }
 
     public async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
@@ -138,6 +154,8 @@ export class GameStoreService {
             return Promise.reject(error);
         }
 
+        player.name = this.playerService.resolveUniqueName(player.name, game.players);
+
         game.players.push(player);
         game.selectedAvatars.add(player.avatarIndex);
         this.updateTurnOrder(game);
@@ -151,35 +169,26 @@ export class GameStoreService {
         return player;
     }
 
-    public async removePlayerFromGame(playerId: string, gameId: string): Promise<number> {
+    public async removePlayerFromGame(gameId: string, playerId: string, requesterSocketId: string): Promise<void> {
+        const requester = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
+        if (!requester || requester.gameId !== gameId) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
+        }
+
         const game = await this.getFullGame(gameId);
+        const requesterPlayer = game.players.find((player) => player.id === requester.playerId);
 
-        const disconnectedPlayer = game.players.find((player) => player.id === playerId);
-        const avatarIndex = disconnectedPlayer?.avatarIndex;
-
-        game.players = game.players.filter((player) => player.id !== playerId);
-
-        if (typeof avatarIndex === 'number') {
-            game.selectedAvatars.delete(avatarIndex);
+        const canRemoveTargetPlayer = requester.playerId === playerId || requesterPlayer?.isHost;
+        if (!canRemoveTargetPlayer) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
-        if (game.debugMode && disconnectedPlayer.isHost) {
-            game.debugMode = false;
-            this.socketEmitService.emitDebugInfo(gameId, { hostPlayerId: playerId, debugState: DebugState.Inactive });
-        }
+        await this.removePlayerFromGameState(gameId, playerId, game);
 
-        const playerTurnIndex = game.turnOrder.findIndex((id) => id === playerId);
-        if (playerTurnIndex !== -1) {
-            game.turnOrder.splice(playerTurnIndex, 1);
-        }
-        this.games.set(gameId, game);
-
-        this.socketEmitService.emitPlayerDisconnected(gameId, { playerId });
-
-        const playerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
-        this.playerService.removePlayerSocket(playerSocketId);
-
-        return game.players.length;
+        this.playerService.unregisterPlayerSocket(gameId, playerId);
+        this.socketEmitService.emitPlayerDisconnected(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
     }
 
     public async getAllGames(): Promise<GameInfoDto[]> {
@@ -213,7 +222,88 @@ export class GameStoreService {
             return;
         }
 
-        await this.removePlayerFromGame(playerInfo.playerId, playerInfo.gameId);
+        let game: FullGame;
+        try {
+            game = await this.getFullGame(playerInfo.gameId);
+        } catch {
+            this.playerService.removePlayerSocket(payload.socketId);
+            return;
+        }
+
+        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
+
+        if (disconnectedPlayer?.isHost && !game.isStarted) {
+            this.handleHostDisconnected(playerInfo.gameId, playerInfo.playerId, game.players);
+        } else {
+            await this.handleNonHostDisconnected({
+                socketId: payload.socketId,
+                gameId: playerInfo.gameId,
+                playerId: playerInfo.playerId,
+            });
+        }
+    }
+
+    private handleHostDisconnected(gameId: string, hostId: string, players: FullGame['players']): void {
+        this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
+        for (const player of players) {
+            this.playerService.unregisterPlayerSocket(gameId, player.id);
+        }
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
+    private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
+        const game = await this.getFullGame(gameId);
+        const leavingPlayer = game.players.find((player) => player.id === playerId);
+
+        await this.removePlayerFromGameState(gameId, playerId, game);
+
+        if (leavingPlayer) {
+            this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId, avatarIndex: leavingPlayer.avatarIndex });
+        }
+
+        this.playerService.removePlayerSocket(socketId);
+
+        if (game.isStarted && game.players.length <= 1) {
+            this.closeGameForLastPlayer(gameId, game.players);
+            return;
+        }
+
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
+    }
+
+    private closeGameForLastPlayer(gameId: string, remainingPlayers: FullGame['players']): void {
+        const lastPlayer = remainingPlayers[0];
+        if (lastPlayer) {
+            const lastSocketId = this.playerService.getSocketIdFromPlayerId(gameId, lastPlayer.id);
+            if (lastSocketId) {
+                this.socketEmitService.emitClosedGameRoom(lastSocketId, { reason: LAST_PLAYER_STANDING_MESSAGE });
+            }
+            this.playerService.unregisterPlayerSocket(gameId, lastPlayer.id);
+        }
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
+    private async removePlayerFromGameState(gameId: string, playerId: string, game?: FullGame): Promise<FullGame> {
+        const gameToUpdate = game ?? (await this.getFullGame(gameId));
+        if (!gameToUpdate) {
+            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
+        }
+
+        const leavingPlayer = gameToUpdate.players.find((player) => player.id === playerId);
+        if (!leavingPlayer) {
+            return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
+        }
+
+        gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
+        gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
+
+        this.updateTurnOrder(gameToUpdate);
+        this.games.set(gameId, gameToUpdate);
+
+        return gameToUpdate;
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {
@@ -221,6 +311,10 @@ export class GameStoreService {
         await validateDto(game);
 
         const existingGame = await this.getFullGame(game.id);
+
+        if (game.isStarted === true && existingGame.players.length < 2) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
+        }
 
         const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
@@ -233,6 +327,7 @@ export class GameStoreService {
     @OnEvent(DomainEvents.PlayerKick, { async: true })
     public async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
         const game = await this.getFullGame(payload.gameId);
+        const kickedSocketId = this.playerService.getSocketIdFromPlayerId(payload.gameId, payload.kickedPlayerId) ?? undefined;
 
         const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);
 
@@ -243,5 +338,12 @@ export class GameStoreService {
 
         this.socketEmitService.emitAvailableGamesUpdate();
         this.socketEmitService.emitUpdateGame({ game });
+        this.socketEmitService.emitLobbyNotification(
+            payload.gameId,
+            {
+                message: buildPlayerKickedLobbyMessage(kickedPlayer.name),
+            },
+            kickedSocketId,
+        );
     }
 }

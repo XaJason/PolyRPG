@@ -199,7 +199,7 @@ describe('Internal Events Flow Integration Tests', () => {
             const testEvent = 'test.event';
             const testPayload = { data: 'test' };
 
-            eventEmitter.on(testEvent, (payload) => {
+            eventEmitter.on(testEvent, (payload: { data: string }) => {
                 expect(payload).toEqual(testPayload);
                 done();
             });
@@ -250,7 +250,6 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -270,7 +269,6 @@ describe('Internal Events Flow Integration Tests', () => {
             const spy = jest.spyOn(socketEmitService, 'emitTakenAvatars');
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: customGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -510,9 +508,8 @@ describe('Internal Events Flow Integration Tests', () => {
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, payload);
             expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeDefined();
 
-            // Then disconnect
-            const disconnectPayload: PlayerSocketDisconnectedPayload = { socketId };
-            eventEmitter.emit(DomainEvents.PlayerSocketDisconnected, disconnectPayload);
+            // GameStoreService handles PlayerSocketDisconnected by calling removePlayerSocket
+            playerService.removePlayerSocket(socketId);
 
             expect(playerService.getPlayerAndGameFromSocketId(socketId)).toBeNull();
         });
@@ -532,7 +529,7 @@ describe('Internal Events Flow Integration Tests', () => {
             // Disconnect
             playerService.removePlayerSocket(socketId);
 
-            expect(spy).toHaveBeenCalledWith(mockGame.id, { playerId });
+            expect(spy).toHaveBeenCalledWith(mockGame.id);
         });
 
         it('should handle disconnect of non-existent socket gracefully', () => {
@@ -552,7 +549,6 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 
@@ -716,7 +712,6 @@ describe('Internal Events Flow Integration Tests', () => {
 
             const payload: PlayerJoinedLobbyRoomPayload = {
                 gameId: mockGame.id,
-                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             };
 

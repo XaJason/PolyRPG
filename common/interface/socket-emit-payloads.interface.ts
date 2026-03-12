@@ -1,13 +1,11 @@
 import { Game } from "./game.interface";
 import { PlayerInfo } from "./player.interface";
-import { Coordinate } from "./coordinate.interface";
-import { TurnState } from "@common/enum/turn-state.enum";
 import { Direction } from "@common/enum/direction.enum";
-import { TileInfo } from "./tile-info.interface";
+import { TurnState } from "@common/enum/turn-state.enum";
+import { Coordinate } from "@common/interface/coordinate.interface";
 
 export interface JoinGameLobbyPayload {
     gameId: string;
-    playerId: string;
 }
 
 export interface JoinGamePayload {
@@ -20,6 +18,10 @@ export interface JoinChatRoomPayload {
 }
 export interface GameStateChangedPayload {
     game: Game;
+}
+
+export interface LobbyNotificationPayload {
+    message: string;
 }
 
 export interface TakenAvatarsPayload {
@@ -65,11 +67,6 @@ export interface ReceiveMessagePayload {
 
 // Client events interfaces
 
-export interface StartGamePayload {
-    gameId: string;
-    playerId: string;
-}
-
 export interface PlayerMovePayload {
     gameId: string;
     playerId: string;
@@ -88,16 +85,6 @@ export interface EndTurnPayload {
 }
 
 export interface GiveUpPayload {
-    gameId: string;
-    playerId: string;
-}
-
-export interface GetTileInfoPayload {
-    gameId: string;
-    tileCoordinate: Coordinate;
-}
-
-export interface GetMovesPayload {
     gameId: string;
     playerId: string;
 }
@@ -129,10 +116,6 @@ export interface PlayerLeftPayload {
 
 export interface MovesInfoPayload {
     moves: Coordinate[];
-}
-
-export interface TileInfoPayload {
-    tileInfo: TileInfo;
 }
 
 export interface CountdownInfoPayload {

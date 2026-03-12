@@ -17,6 +17,10 @@ export class PlayerService {
         return this.playerSubject.getValue();
     }
 
+    public isHost(): boolean {
+        return this.getPlayer()?.isHost ?? false;
+    }
+
     public reset(): void {
         this.playerSubject.next(null);
     }

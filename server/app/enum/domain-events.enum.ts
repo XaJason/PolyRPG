@@ -11,7 +11,5 @@ export enum DomainEvents {
     PlayerAttack = 'PlayerAttack',
     EndTurn = 'EndTurn',
     GiveUp = 'GiveUp',
-    GetMoves = 'GetMoves',
-    GetTileInfo = 'GetTileInfo',
     ToggleDebug = 'ToggleDebug',
 }

@@ -17,6 +17,7 @@ export enum SocketEvents {
     AvatarTaken = 'avatarTaken',
     AvatarReleased = 'avatarReleased',
     GameStateChanged = 'gameStateChanged',
+    LobbyNotification = 'lobbyNotification',
 
     // Game Session Room (game-{gameId})
     JoinGameRoom = 'joinGameRoom',
@@ -31,23 +32,19 @@ export enum SocketEvents {
     MessageReceived = 'messageReceived',
 
     // Game Client Events
-    StartGame = 'startGame',
     PlayerMove = 'playerMove',
     PlayerAttack = 'playerAttack',
     EndTurn = 'endTurn',
     GiveUp = 'giveUp',
-    GetMoves = 'getMoves',
-    GetTileInfo = 'getTileInfo',
     ToggleDebug = 'toggleDebug',
 
     // Game Server Events
     GameStarted = 'gameStarted',
     PlayerMoved = 'playerMoved',
     PlayerAttacked = 'playerAttacked',
+    MovesInfo = 'movesInfo',
     TurnInfo = 'turnInfo',
     PlayerLeft = 'playerLeft',
-    MovesInfo = 'movesInfo',
-    TileInfo = 'tileInfo',
     CountdownInfo = 'CountdownInfo',
     DebugInfo = 'debugInfo',
     GameOver = 'gameOver',

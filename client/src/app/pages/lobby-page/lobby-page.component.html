@@ -1,14 +1,12 @@
-<app-nav-bar title="SALON D'ATTENTE" />
+<app-nav-bar title="SALON D'ATTENTE" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
 <div class="lobby-page">
     @if (lobby$ | async; as lobby) {
-    <div class="avatars-column">
-        <div class="lobby-avatars-list">
-            @for (player of lobby.players; track player.id) {
-            <div class="card column">
-                <app-player-avatar [player]="player" [isMe]="currentPlayerId === player.id" [isHost]="player.isHost"></app-player-avatar>
-            </div>
-            }
+    <div class="lobby-avatars-list">
+        @for (player of lobby.players; track player.id) {
+        <div class="card column">
+            <app-player-avatar [player]="player"></app-player-avatar>
         </div>
+        }
     </div>
     }
 

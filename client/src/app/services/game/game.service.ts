@@ -1,7 +1,9 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
+import { SOCKET_ID_HEADER } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
@@ -9,41 +11,50 @@ import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     GameStateChangedPayload,
+    LobbyNotificationPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
-    StartGamePayload,
     PlayerMovePayload,
     PlayerAttackPayload,
     EndTurnPayload,
     GiveUpPayload,
-    GetMovesPayload,
-    GetTileInfoPayload,
     ToggleDebugPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class GameService implements OnDestroy {
+export class GameService {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
+    private readonly playerService = inject(PlayerService);
     private readonly gameId = inject(GAME_ID, { optional: true });
+    private readonly destroyRef = inject(DestroyRef);
     private readonly apiUrl = `${environment.serverUrl}/game`;
-    private readonly subscriptions = new Subscription();
 
     public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
     public readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
     public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
+    public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
 
     public constructor() {
-        if (this.gameId) {
-            this.subscriptions.add(this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }));
+        const playerId = this.playerService.getPlayer()?.id;
+        if (this.gameId && playerId) {
+            this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }, this.destroyRef);
+            this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
         }
         this.setupSubscriptions();
+        this.destroyRef.onDestroy(() => {
+            this.socketService.unSubscribe(SocketEvents.PlayerJoined);
+            this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
+            this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
+            this.socketService.unSubscribe(SocketEvents.GameStateChanged);
+            this.socketService.unSubscribe(SocketEvents.LobbyNotification);
+        });
     }
 
     private setupSubscriptions(): void {
@@ -51,50 +62,31 @@ export class GameService implements OnDestroy {
         this.socketService.subscribe(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.subscribe(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+        this.socketService.subscribe(SocketEvents.LobbyNotification, this.onLobbyNotification$);
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
     }
 
-    startGame(payload: StartGamePayload): void {
-        this.socketService.emit(SocketEvents.StartGame, payload);
-    }
-
-    playerMove(payload: PlayerMovePayload): void {
+    public playerMove(payload: PlayerMovePayload): void {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
-    playerAttack(payload: PlayerAttackPayload): void {
+    public playerAttack(payload: PlayerAttackPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
 
-    endTurn(payload: EndTurnPayload): void {
+    public endTurn(payload: EndTurnPayload): void {
         this.socketService.emit(SocketEvents.EndTurn, payload);
     }
 
-    giveUp(payload: GiveUpPayload): void {
+    public giveUp(payload: GiveUpPayload): void {
         this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
-    getMoves(payload: GetMovesPayload): void {
-        this.socketService.emit(SocketEvents.GetMoves, payload);
-    }
-
-    getTileInfo(payload: GetTileInfoPayload): void {
-        this.socketService.emit(SocketEvents.GetTileInfo, payload);
-    }
-
-    toggleDebug(payload: ToggleDebugPayload): void {
+    public toggleDebug(payload: ToggleDebugPayload): void {
         this.socketService.emit(SocketEvents.ToggleDebug, payload);
-    }
-
-    ngOnDestroy(): void {
-        this.subscriptions.unsubscribe();
-        this.socketService.unSubscribe(SocketEvents.PlayerJoined);
-        this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
-        this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
-        this.socketService.unSubscribe(SocketEvents.GameStateChanged);
     }
 
     public getGameById(gameId: string): Observable<GameInfo> {
@@ -113,7 +105,18 @@ export class GameService implements OnDestroy {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}`);
     }
 
+    public startGame(gameId: string): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}/${gameId}`, { isStarted: true });
+    }
+
     public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         return this.http.post<Player>(`${this.apiUrl}/${gameId}/player`, playerInfo);
+    }
+
+    public removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
+        const headers = new HttpHeaders().set(SOCKET_ID_HEADER, this.socketService.getSocketId());
+        return this.http.delete<void>(`${this.apiUrl}/${gameId}/player/${playerId}`, {
+            headers,
+        });
     }
 }

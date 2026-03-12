@@ -1,5 +1,4 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { GetMovesPayloadDto, GetTileInfoPayloadDto } from '@app/model/dto/socket/socket-game-info-request.payload.dto';
 import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { GameStoreService } from '@app/services/game/game-store.service';
@@ -11,9 +10,9 @@ import { TurnState } from '@common/enum/turn-state.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { TileInfo } from '@common/interface/tile-info.interface';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { PlayerService } from '@app/services/player/player.service';
 
 interface PathQueueNode {
     cost: number;
@@ -31,6 +30,7 @@ export class GameLogicService {
     private constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
+        private readonly playerService: PlayerService,
     ) {}
 
     public async startGame(gameId: string): Promise<void> {
@@ -76,6 +76,7 @@ export class GameLogicService {
             player.state.position = newPos;
             player.state.remainingMoves--;
             this.socketEmitService.emitPlayerMoved(data.gameId, { playerMovedId: player.id });
+            this.sendMoves(data.gameId, player.id);
             if (player.state.remainingMoves === 0) {
                 game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.length;
                 this.startTurn(game);
@@ -125,40 +126,17 @@ export class GameLogicService {
         game.turnOrder = game.turnOrder.filter((id) => id !== data.playerId);
         await this.gameStoreService.updateGame(game);
 
-        const remainingPlayersCount = await this.gameStoreService.removePlayerFromGame(data.playerId, data.gameId);
+        // const remainingPlayersCount = await this.gameStoreService.removePlayerFromGame(data.playerId, data.gameId);
 
         // End of AI use
 
-        if (remainingPlayersCount === 1) {
+        if (game.players.length === 1) {
             this.turnManagers.get(data.gameId).endTurn();
             this.socketEmitService.emitGameOver(data.gameId, { winnerPlayerId: game.turnOrder[0] });
             return;
         }
 
         this.startTurn(game);
-    }
-
-    @OnEvent(DomainEvents.GetMoves, { async: true })
-    public async getMoves(data: GetMovesPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
-        const player = this.findPlayerById(data.playerId, game);
-        if (!player) return;
-        this.socketEmitService.emitPossibleMoves(data.requesterSocketId, {
-            moves: this.computeReachableTiles(game, player),
-        });
-    }
-
-    @OnEvent(DomainEvents.GetTileInfo, { async: true })
-    public async getTileInfo(data: GetTileInfoPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
-        const tile = game.gameMap.tiles[data.tileCoordinate.x][data.tileCoordinate.y];
-        const occupyingPlayer = this.findPlayerByPosition(data.tileCoordinate, game);
-        this.socketEmitService.emitTileInfo(data.requesterSocketId, {
-            tileInfo: {
-                terrainType: tile.terrainType,
-                player: occupyingPlayer || null,
-            } as TileInfo,
-        });
     }
 
     @OnEvent(DomainEvents.ToggleDebug, { async: true })
@@ -171,6 +149,15 @@ export class GameLogicService {
         game.debugMode = !game.debugMode;
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
+        });
+    }
+
+    private async sendMoves(gameId: string, playerId: string): Promise<void> {
+        const game = await this.gameStoreService.getGame(gameId);
+        const player = this.findPlayerById(playerId, game);
+        if (!player) return;
+        this.socketEmitService.emitPossibleMoves(this.playerService.getSocketIdFromPlayerId(gameId, playerId), {
+            moves: this.computeReachableTiles(game, player),
         });
     }
 

@@ -40,13 +40,16 @@ describe('SocketEmitService', () => {
     beforeEach(async () => {
         mockSocket = {
             emit: jest.fn(),
-            disconnect: jest.fn(),
+            leave: jest.fn(),
+            rooms: new Set(['valid-socket-id', `${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, `${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`]),
         } as unknown as jest.Mocked<Socket>;
 
         mockServer = {
             to: jest.fn().mockReturnThis(),
+            in: jest.fn().mockReturnThis(),
             except: jest.fn().mockReturnThis(),
             emit: jest.fn(),
+            socketsLeave: jest.fn(),
             sockets: {
                 sockets: new Map([['valid-socket-id', mockSocket]]),
             },
@@ -54,6 +57,7 @@ describe('SocketEmitService', () => {
 
         const mockGeneralGateway = {
             getServer: jest.fn().mockReturnValue(mockServer),
+            getSocketById: jest.fn().mockImplementation((id: string) => mockServer.sockets.sockets.get(id)),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -68,6 +72,10 @@ describe('SocketEmitService', () => {
 
         service = module.get<SocketEmitService>(SocketEmitService);
 
+        jest.clearAllMocks();
+    });
+
+    afterEach(() => {
         jest.clearAllMocks();
     });
 
@@ -102,6 +110,25 @@ describe('SocketEmitService', () => {
             service.emitUpdateGame(payload);
 
             expectRoomEmission(`${SocketRooms.GameLobbyRoom}${GameTestHelper.mockGame.id}`, SocketEvents.GameStateChanged, payload);
+        });
+    });
+
+    describe('emitLobbyNotification', () => {
+        it('should emit LobbyNotification to the lobby room', () => {
+            const payload = { message: 'Player kicked' };
+
+            service.emitLobbyNotification(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.LobbyNotification, payload);
+        });
+
+        it('should emit LobbyNotification excluding a socket when provided', () => {
+            const payload = { message: 'Player kicked' };
+            const excludedSocketId = 'socket-2';
+
+            service.emitLobbyNotification(DEFAULT_GAME_ID, payload, excludedSocketId);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.LobbyNotification, payload, excludedSocketId);
         });
     });
 
@@ -149,24 +176,31 @@ describe('SocketEmitService', () => {
 
     describe('emitPlayerDisconnected', () => {
         it('should emit PlayerDisconnected event to game room', () => {
-            const payload = { playerId: 'player-1' };
+            service.emitPlayerDisconnected(DEFAULT_GAME_ID);
 
-            service.emitPlayerDisconnected(DEFAULT_GAME_ID, payload);
-
-            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected, payload);
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerDisconnected);
         });
     });
 
     describe('emitClosedGameRoom', () => {
-        it('should emit ClosedGameRoom and disconnect when socket exists', () => {
-            const socketId = 'valid-socket-id';
-            const payload = { reason: 'Game was cancelled' };
+        it('should emit ClosedGameRoom and leave all rooms when socket exists', () => {
+            jest.useFakeTimers();
+            try {
+                const socketId = 'valid-socket-id';
+                const payload = { reason: 'Game was cancelled' };
 
-            const result = service.emitClosedGameRoom(socketId, payload);
+                const result = service.emitClosedGameRoom(socketId, payload);
 
-            expect(result).toBe(true);
-            expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
-            expect(mockSocket.disconnect).toHaveBeenCalledWith(true);
+                expect(result).toBe(true);
+                expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvents.ClosedGameRoom, payload);
+                jest.runAllTimers();
+                expect(mockSocket.leave).toHaveBeenCalledTimes(mockSocket.rooms.size);
+                for (const room of mockSocket.rooms) {
+                    expect(mockSocket.leave).toHaveBeenCalledWith(room);
+                }
+            } finally {
+                jest.useRealTimers();
+            }
         });
 
         it.each([
@@ -180,7 +214,19 @@ describe('SocketEmitService', () => {
 
             expect(result).toBe(false);
             expect(mockSocket.emit).not.toHaveBeenCalled();
-            expect(mockSocket.disconnect).not.toHaveBeenCalled();
+            expect(mockSocket.leave).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('emitClosedGameRoomToLobby', () => {
+        it('should emit ClosedGameRoom to lobby room and make all sockets leave it', () => {
+            const payload = { reason: 'Game was cancelled' };
+
+            service.emitClosedGameRoomToLobby(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.ClosedGameRoom, payload);
+            expect(mockServer.in).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`);
+            expect(mockServer.socketsLeave).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`);
         });
     });
 
