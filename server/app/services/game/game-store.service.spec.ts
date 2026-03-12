@@ -30,7 +30,6 @@ import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
-import { DebugState } from '@common/enum/debug-state.enum';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game } from '@common/interface/game.interface';
@@ -93,7 +92,6 @@ describe('GameStoreService', () => {
                         unregisterPlayerSocket: jest.fn(),
                         removePlayerSocket: jest.fn(),
                         kickPlayer: jest.fn(),
-                        getSocketIdFromPlayerId: jest.fn(),
                     },
                 },
                 {
@@ -724,109 +722,24 @@ describe('GameStoreService', () => {
         });
     });
 
-    describe('removePlayerFromGame', () => {
-        it('should remove player from game and return remaining player count', async () => {
+    describe('handlePlayerSocketDisconnected', () => {
+        it('should remove player from game when socket disconnects', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
 
-            const remainingPlayers = await service.removePlayerFromGame(playerId, game.id);
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
 
-            expect(remainingPlayers).toBe(1);
-            const updatedGame = getGameFromService(game.id);
-            expect(updatedGame.players.length).toBe(1);
-            expect(updatedGame.players.find((p) => p.id === playerId)).toBeUndefined();
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
         });
 
-        it('should remove avatar from selectedAvatars when player is removed', async () => {
-            const game = {
-                ...MOCK_FULL_GAME,
-                players: [GameTestHelper.mockHostPlayer, { ...GameTestHelper.mockPlayer, avatarIndex: 3 }],
-                selectedAvatars: new Set([0, 3]),
-            };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
-
-            const updatedGame = getGameFromService(game.id);
-            expect(updatedGame.selectedAvatars.has(3)).toBe(false);
-            expect(updatedGame.selectedAvatars.has(0)).toBe(true);
-        });
-
-        it('should emit player disconnected signal exactly once with correct payload', async () => {
+        it('should unregister host socket exactly once on host disconnect', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer] };
             addGameToService(game);
             const playerId = GameTestHelper.mockHostPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId });
 
-            await service.removePlayerFromGame(playerId, game.id);
-
-            const updatedGame = getGameFromService(game.id);
-            expect(updatedGame.debugMode).toBe(false);
-        });
-
-        it('should emit debug info when host is removed in debug mode', async () => {
-            const game = {
-                ...MOCK_FULL_GAME,
-                players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
-                debugMode: true,
-            };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockHostPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
-
-            expect(socketEmitService.emitDebugInfo).toHaveBeenCalledWith(game.id, {
-                hostPlayerId: playerId,
-                debugState: DebugState.Inactive,
-            });
-        });
-
-        it('should not disable debug mode when non-host is removed', async () => {
-            const game = {
-                ...MOCK_FULL_GAME,
-                players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
-                debugMode: true,
-            };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
-
-            const updatedGame = getGameFromService(game.id);
-            expect(updatedGame.debugMode).toBe(true);
-        });
-
-        it('should handle player with no avatarIndex', async () => {
-            const playerWithNoAvatar = { ...GameTestHelper.mockPlayer, avatarIndex: undefined as unknown as number };
-            const game = {
-                ...MOCK_FULL_GAME,
-                players: [GameTestHelper.mockHostPlayer, playerWithNoAvatar],
-                selectedAvatars: new Set([0]),
-            };
-            addGameToService(game);
-            const playerId = playerWithNoAvatar.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
-
-            const updatedGame = getGameFromService(game.id);
-            expect(updatedGame.players.length).toBe(1);
-            expect(updatedGame.selectedAvatars.size).toBe(1);
-        });
-
-        it('should emit player disconnected signal', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
+            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
 
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledTimes(1);
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, playerId);
@@ -859,37 +772,7 @@ describe('GameStoreService', () => {
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, lastPlayer.id);
         });
 
-        it('should call removePlayerSocket with correct socket ID', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('player-socket-id');
-
-            await service.removePlayerFromGame(playerId, game.id);
-
-            expect(playerService.getSocketIdFromPlayerId).toHaveBeenCalledWith(game.id, playerId);
-            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('player-socket-id');
-        });
-
-        it('should reject for non-existent game', async () => {
-            await expect(service.removePlayerFromGame('player-id', 'non-existent-game')).rejects.toEqual({
-                type: ErrorType.NotFound,
-                message: GAME_NOT_FOUND_MESSAGE,
-            });
-        });
-    });
-
-    describe('handlePlayerSocketDisconnected', () => {
-        it('should call removePlayerSocket when socket ID not found', async () => {
-            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
-
-            await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
-
-            expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
-            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
-        });
-
-        it('should not emit signals when socket ID not found', async () => {
+        it('should not emit signal when socket ID not found', async () => {
             playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
 
             await service.handlePlayerSocketDisconnected({ socketId: 'unknown-socket-id' });
@@ -897,63 +780,13 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitPlayerDisconnected).not.toHaveBeenCalled();
         });
 
-        it('should call removePlayerFromGame when player info is found', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            const playerId = GameTestHelper.mockPlayer.id;
-            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId });
-            playerService.getSocketIdFromPlayerId = jest.fn().mockReturnValue('test-socket-id');
-            const removePlayerSpy = jest.spyOn(service, 'removePlayerFromGame');
+        it('should call removePlayerSocket exactly once', async () => {
+            playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue(null);
 
             await service.handlePlayerSocketDisconnected({ socketId: 'test-socket-id' });
 
-            expect(removePlayerSpy).toHaveBeenCalledWith(playerId, game.id);
-        });
-    });
-
-    describe('removePlayerFromGame', () => {
-        it('should reject when requester socket does not map to player in game', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            playerService.getPlayerAndGameFromSocketId.mockReturnValue(null);
-
-            await expect(service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'bad-socket-id')).rejects.toEqual({
-                type: ErrorType.Forbidden,
-                message: UNAUTHORIZED_REQUEST_MESSAGE,
-            });
-        });
-
-        it('should reject when non-host requester removes another player', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockPlayer.id });
-
-            await expect(service.removePlayerFromGame(game.id, GameTestHelper.mockHostPlayer.id, 'player-socket-id')).rejects.toEqual({
-                type: ErrorType.Forbidden,
-                message: UNAUTHORIZED_REQUEST_MESSAGE,
-            });
-        });
-
-        it('should remove player when requester socket maps to same player and game', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockPlayer.id });
-
-            await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'player-socket-id');
-
-            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id);
-        });
-
-        it('should allow host to remove another player', async () => {
-            const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
-            addGameToService(game);
-            playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockHostPlayer.id });
-
-            await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, 'host-socket-id');
-
-            expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, GameTestHelper.mockPlayer.id);
-            expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id);
+            expect(playerService.removePlayerSocket).toHaveBeenCalledTimes(1);
+            expect(playerService.removePlayerSocket).toHaveBeenCalledWith('test-socket-id');
         });
     });
 

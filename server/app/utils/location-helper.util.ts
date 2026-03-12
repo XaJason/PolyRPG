@@ -8,12 +8,13 @@ export function getStartingPositions(map: GameMap) {
     const tiles: Tile[][] = map.tiles;
     for (let i = 0; i < tiles.length; i++) {
         for (let j = 0; j < tiles[i].length; j++) {
-            if (tiles[i][j].object && tiles[i][j].object.type === MapObjectType.StartPoint) {
-                startingPositions.push({
-                    x: i,
-                    y: j,
-                });
-            }
+            if (!tiles[i][j].object) continue;
+            if (tiles[i][j].object.type !== MapObjectType.StartPoint) continue;
+
+            startingPositions.push({
+                x: i,
+                y: j,
+            });
         }
     }
     return startingPositions;
