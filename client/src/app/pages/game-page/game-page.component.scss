@@ -161,6 +161,10 @@ app-chat {
         min-height: 0;
         overflow: auto;
         container-type: size;
+
+        app-game-tile-area {
+            border-radius: constants.$radius-xs;
+        }
     }
 
     // AI Declaration: Automatic sizing done with help of AI
