@@ -91,7 +91,7 @@ export class LobbyPageComponent implements OnInit {
             this.lobbyLeaveService.leaveToHome(reason);
         });
 
-        this.gameService.moveToGamePage$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameService.onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             const lobbyId = this.lobbyService.getLobbyId();
             if (!lobbyId) {
                 this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);

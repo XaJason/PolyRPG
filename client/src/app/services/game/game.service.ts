@@ -42,8 +42,7 @@ export class GameService {
     public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
-    public readonly onGameStarted$ = new Subject<GameStartedPayload>();
-    public readonly moveToGamePage$ = new Subject<void>();
+    public readonly onGameStarted$ = new Subject<void>();
 
     private readonly game = signal<Game | null>(null);
 
@@ -56,11 +55,6 @@ export class GameService {
             this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
         }
         this.setupSubscriptions();
-
-        this.onGameStarted$.subscribe((data) => {
-            this.game.set(data.initialGame);
-            this.moveToGamePage$.next();
-        });
 
         this.destroyRef.onDestroy(() => {
             this.socketService.unSubscribe(SocketEvents.PlayerJoined);
@@ -79,7 +73,10 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.bindToSubject(SocketEvents.GameStateChanged, this.onGameStateChanged$);
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
-        this.socketService.bindToSubject(SocketEvents.GameStarted, this.onGameStarted$);
+        this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
+            this.game.set(data.initialGame);
+            this.onGameStarted$.next();
+        });
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
         });
