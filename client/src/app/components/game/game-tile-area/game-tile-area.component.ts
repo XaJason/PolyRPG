@@ -1,6 +1,8 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
+import { GameService } from '@app/services/game/game.service';
+import { TILE_MOVEMENT_COST } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -14,9 +16,14 @@ import { Player } from '@common/interface/player.interface';
     styleUrl: './game-tile-area.component.scss',
 })
 export class GameTileAreaComponent {
+    private readonly gameService = inject(GameService);
+
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
+    public readonly debugMode = input<boolean>();
+    public readonly currentPlayerId = input<string>();
+    public readonly selfPlayer = input<Player | null | undefined>();
 
     protected readonly startingPointIconUrl = this.getObjectTextureUrl(MapObjectType.StartPoint);
 
@@ -60,5 +67,45 @@ export class GameTileAreaComponent {
     protected getPlayerIconAt(x: number, y: number): string | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return this.playerIconKeys().get(y * columns + x) ?? null;
+    }
+
+    protected handleRightClick(event: MouseEvent, x: number, y: number): void {
+        event.preventDefault();
+
+        const game = this.gameService.getGame()();
+        const selfPlayer = this.selfPlayer();
+        if (!game || !selfPlayer) return;
+        if (!this.debugMode()) return;
+        if (this.currentPlayerId() !== selfPlayer.id) return;
+        if (!this.isFreeTerrainTile({ x, y })) return;
+
+        this.gameService.teleport({
+            gameId: game.id,
+            playerId: selfPlayer.id,
+            destination: { x, y },
+        });
+    }
+
+    private isFreeTerrainTile(position: Coordinate): boolean {
+        const map = this.map();
+        if (!map) return false;
+
+        if (this.isOutOfBounds(position, map)) return false;
+
+        const tile = map.tiles[position.x][position.y];
+        if (!tile || tile.object) return false;
+        if (TILE_MOVEMENT_COST[tile.terrainType] === -1) return false;
+
+        return !this.isTileOccupied(position);
+    }
+
+    private isOutOfBounds(position: Coordinate, map: GameMap): boolean {
+        const rows = map.tiles.length;
+        const cols = map.tiles[0]?.length ?? 0;
+        return position.x < 0 || position.y < 0 || position.x >= rows || position.y >= cols;
+    }
+
+    private isTileOccupied(position: Coordinate): boolean {
+        return (this.players() ?? []).some((player) => player.state.position?.x === position.x && player.state.position?.y === position.y);
     }
 }

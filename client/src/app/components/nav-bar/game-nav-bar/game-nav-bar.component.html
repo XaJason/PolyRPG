@@ -6,6 +6,11 @@
             </button>
             <span class="title">{{ title() }}</span>
         </span>
+        @if (isDebugMode()) {
+        <span class="debug">
+            <span>MODE DEBUG</span>
+        </span>
+        }
         <span id="countdown">
             <mat-icon>timer</mat-icon>
             <span>{{ count() }}</span>
