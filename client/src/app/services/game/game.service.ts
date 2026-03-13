@@ -74,7 +74,6 @@ export class GameService {
     private readonly countdownValue = signal<number>(0);
 
     private readonly availableMoves = signal<Coordinate[]>([]);
-    private readonly players = signal<Player[]>([]);
 
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -195,10 +194,6 @@ export class GameService {
     
     public getAvailableMoves(): Signal<Coordinate[] | null> {
         return this.availableMoves.asReadonly();
-    }
-
-    public getPlayers(): Signal<Player[]> {
-        return this.players.asReadonly();
     }
 
     public getCountdown(): Signal<number> {
