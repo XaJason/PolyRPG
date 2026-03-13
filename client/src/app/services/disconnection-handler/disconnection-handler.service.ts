@@ -2,10 +2,10 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
@@ -22,7 +22,7 @@ export class DisconnectionHandlerService {
     private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
-    private readonly lobbyLeaveService = inject(LobbyLeaveService);
+    private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
@@ -77,7 +77,7 @@ export class DisconnectionHandlerService {
 
         this.hasHandledCurrentDisconnect = true;
         this.clearCleanupTimeout();
-        this.lobbyLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome(reason);
     }
 
     private handleDisconnection(): void {
@@ -107,7 +107,7 @@ export class DisconnectionHandlerService {
 
         sessionStorage.removeItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
         this.hasHandledCurrentDisconnect = true;
-        this.lobbyLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome(reason);
     }
 
     private shouldTreatRefreshAsGiveUp(): boolean {

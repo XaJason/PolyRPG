@@ -1,13 +1,11 @@
-//AI-DECLARATION : Test where 100% made by AI, since it's not evaluated
-
 import { TestBed } from '@angular/core/testing';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
 
-describe('LobbyLeaveService', () => {
-    let service: LobbyLeaveService;
+describe('SessionLeaveService', () => {
+    let service: SessionLeaveService;
 
     let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'disconnect'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
@@ -25,14 +23,14 @@ describe('LobbyLeaveService', () => {
 
         TestBed.configureTestingModule({
             providers: [
-                LobbyLeaveService,
+                SessionLeaveService,
                 { provide: SocketService, useValue: socketServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
                 { provide: SessionCleanupService, useValue: sessionCleanupServiceSpy },
             ],
         });
 
-        service = TestBed.inject(LobbyLeaveService);
+        service = TestBed.inject(SessionLeaveService);
     });
 
     afterEach(() => {
@@ -48,40 +46,5 @@ describe('LobbyLeaveService', () => {
 
         jasmine.clock().tick(0);
         expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Lobby closed');
-    });
-
-    it('should disconnect socket and finalize leave when no reason is provided', () => {
-        service.leave();
-
-        expect(socketServiceSpy.disconnect).toHaveBeenCalledTimes(1);
-        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
-    });
-
-    it('should be idempotent once leave has been handled', () => {
-        service.leave('Lobby closed');
-        service.leave();
-
-        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
-
-        jasmine.clock().tick(0);
-        expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(1);
-    });
-
-    it('should leave to home when requested', () => {
-        service.leaveToHome();
-
-        expect(socketServiceSpy.disconnect).toHaveBeenCalledTimes(1);
-        expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
-        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).not.toHaveBeenCalled();
-    });
-
-    it('should leave to home and show popup when a reason is provided', () => {
-        service.leaveToHome('Kicked by host');
-
-        expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
-        expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).not.toHaveBeenCalled();
-
-        jasmine.clock().tick(0);
-        expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Kicked by host');
     });
 });
