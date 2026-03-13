@@ -11,6 +11,7 @@ import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     CountdownInfoPayload,
+    DebugInfoPayload,
     EndTurnPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -21,8 +22,11 @@ import {
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    PlayerTeleportedPayload,
+    SetDebugModePayload,
     StartGamePayload,
     TurnStartedPayload,
+    TeleportPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
@@ -82,6 +86,8 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
             this.socketService.unSubscribe(SocketEvents.TurnStarted);
+            this.socketService.unSubscribe(SocketEvents.DebugInfo);
+            this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
         });
     }
 
@@ -114,6 +120,20 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
         });
+        this.socketService.subscribe(SocketEvents.DebugInfo, (data: DebugInfoPayload) => this.updateDebugMode(data.isDebugActive));
+        this.socketService.subscribe(SocketEvents.PlayerTeleported, (data: PlayerTeleportedPayload) => this.updateGamePlayers(data.players));
+    }
+
+    private updateDebugMode(isDebugMode: boolean): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, debugMode: isDebugMode });
+    }
+
+    private updateGamePlayers(players: Player[]): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, players });
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
@@ -136,9 +156,13 @@ export class GameService {
         this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
-    // public toggleDebug(payload: ): void {
-    //     this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
-    // }
+    public toggleDebugMode(payload: SetDebugModePayload): void {
+        this.socketService.emit(SocketEvents.SetDebugMode, payload);
+    }
+
+    public teleport(payload: TeleportPayload): void {
+        this.socketService.emit(SocketEvents.Teleport, payload);
+    }
 
     public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);

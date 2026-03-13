@@ -41,3 +41,11 @@ header.scrollable {
         text-align: center;
     }
 }
+
+#debug {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-xs;
+    color: colors.$error-color;
+    font-weight: 700;
+}

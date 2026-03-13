@@ -34,7 +34,13 @@
     <div id="map-area">
         <div id="map-view-container">
             <div class="card" id="map-view">
-                <app-game-tile-area [map]="game()?.gameMap" [players]="game()?.players"></app-game-tile-area>
+                <app-game-tile-area
+                    [map]="game()?.gameMap"
+                    [players]="game()?.players"
+                    [debugMode]="game()?.debugMode"
+                    [currentPlayerId]="game()?.turnOrder?.at(game()?.currentPlayerIndex ?? 0)"
+                    [selfPlayer]="selfPlayer()"
+                ></app-game-tile-area>
             </div>
         </div>
         <div id="game-buttons">
@@ -42,7 +48,7 @@
                 <mat-icon>left_click</mat-icon>
                 <span>Exécuter action</span>
             </button>
-            <button class="large-icon-button" [disabled]="!isSelfInTurn()" (click)="onEndTurnClick()">
+            <button class="large-icon-button" [disabled]="!canEndTurn()" (click)="onEndTurnClick()">
                 <mat-icon>check_circle</mat-icon>
                 <span>Terminer tour</span>
             </button>

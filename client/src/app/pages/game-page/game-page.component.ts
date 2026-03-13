@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
@@ -18,6 +18,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { GAME_ID } from '@app/tokens';
 
 const AVATAR_ICON_SIZE = 96;
+const DEBUG_MODE_TOGGLE_KEY = 'm';
 
 @Component({
     selector: 'app-game-page',
@@ -66,7 +67,14 @@ export class GamePageComponent implements OnInit {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
 
-    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
+    protected readonly canEndTurn = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+        if (!game || !self) return false;
+
+        if (game.debugMode && self.isHost) return true;
+        return this.isSelfInTurn();
+    });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
@@ -92,18 +100,34 @@ export class GamePageComponent implements OnInit {
         return game.players.find((player) => player.id === playerId) ?? null;
     }
 
-    protected onEndTurnClick(): void {
+    @HostListener('window:keydown', ['$event'])
+    public onKeyDown(event: KeyboardEvent): void {
+        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
+
         const game = this.game();
         const self = this.selfPlayer();
-        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+        if (!game || !self) return;
+        if (!self.isHost) return;
 
-        if (!canEndTurn) {
-            return;
-        }
+        this.gameService.toggleDebugMode({
+            gameId: game.id,
+            debugMode: !game.debugMode,
+        });
+    }
+
+    protected onEndTurnClick(): void {
+        const game = this.game();
+        if (!game) return;
+
+        const canEndTurn = this.canEndTurn();
+        if (!canEndTurn) return;
+
+        const playerId = game.turnOrder.at(game.currentPlayerIndex);
+        if (!playerId) return;
 
         this.gameService.endTurn({
             gameId: game.id,
-            playerId: self.id,
+            playerId,
         });
     }
 }
