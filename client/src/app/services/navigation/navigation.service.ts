@@ -50,4 +50,8 @@ export class NavigationService {
             },
         });
     }
+
+    public goToGame(gameId: string): void {
+        this.router.navigate(['/', RoutePath.Game], { queryParams: { gameId } });
+    }
 }

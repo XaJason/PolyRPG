@@ -56,7 +56,7 @@ export class AvatarSelectionService {
     }
 
     private subscribeTakenAvatars(): void {
-        this.socketService.subscribe(SocketEvents.TakenAvatars, this.takenAvatarsPayloadSubject);
+        this.socketService.bindToSubject(SocketEvents.TakenAvatars, this.takenAvatarsPayloadSubject);
         this.subscriptions.add(
             this.takenAvatarsPayloadSubject.subscribe(({ takenAvatars }: TakenAvatarsPayload) => {
                 this.takenAvatarsSubject.next([...takenAvatars]);
@@ -65,7 +65,7 @@ export class AvatarSelectionService {
     }
 
     private subscribeAvatarTaken(): void {
-        this.socketService.subscribe(SocketEvents.AvatarTaken, this.avatarTakenSubject);
+        this.socketService.bindToSubject(SocketEvents.AvatarTaken, this.avatarTakenSubject);
         this.subscriptions.add(
             this.avatarTakenSubject.subscribe((data: AvatarPayload) => {
                 const current = this.takenAvatarsSubject.getValue();
@@ -77,7 +77,7 @@ export class AvatarSelectionService {
     }
 
     private subscribeAvatarReleased(): void {
-        this.socketService.subscribe(SocketEvents.AvatarReleased, this.avatarReleasedSubject);
+        this.socketService.bindToSubject(SocketEvents.AvatarReleased, this.avatarReleasedSubject);
         this.subscriptions.add(
             this.avatarReleasedSubject.subscribe((data: AvatarPayload) => {
                 const current = this.takenAvatarsSubject.getValue();

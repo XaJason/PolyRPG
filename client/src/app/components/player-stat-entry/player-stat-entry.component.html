@@ -1,0 +1,8 @@
+<span id="icon">
+    @if (matIcon()) {
+    <mat-icon>{{ matIcon() }}</mat-icon>
+    } @if (textIcon()) {
+    {{ textIcon() }}
+    }
+</span>
+<span id="text">{{ text() }}</span>

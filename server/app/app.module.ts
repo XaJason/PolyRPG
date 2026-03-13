@@ -10,6 +10,7 @@ import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
+import { GameLogicService } from './services/game-logic/game-logic.service';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameStoreService } from './services/game/game-store.service';
@@ -44,6 +45,15 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         ]),
     ],
     controllers: [GameMapController, GameController],
-    providers: [GameMapService, GameMapValidationService, GameStoreService, PlayerService, AvatarSelectionService, ChatMessageService, Logger],
+    providers: [
+        GameMapService,
+        GameMapValidationService,
+        GameStoreService,
+        GameLogicService,
+        PlayerService,
+        AvatarSelectionService,
+        ChatMessageService,
+        Logger,
+    ],
 })
 export class AppModule {}

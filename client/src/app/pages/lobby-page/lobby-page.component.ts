@@ -1,5 +1,4 @@
 import { AsyncPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -7,7 +6,7 @@ import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
-import { PLAYER_KICKED_MESSAGE, START_GAME_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
+import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -91,13 +90,20 @@ export class LobbyPageComponent implements OnInit {
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
             this.lobbyLeaveService.leaveToHome(reason);
         });
+
+        this.gameService.onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            const lobbyId = this.lobbyService.getLobbyId();
+            if (!lobbyId) {
+                this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
+                this.lobbyLeaveService.leaveToHome();
+                return;
+            }
+
+            this.navigationService.goToGame(lobbyId);
+        });
     }
 
     protected startGame(gameId: string): void {
-        this.gameService.startGame(gameId).subscribe({
-            error: (error: HttpErrorResponse) => {
-                this.popupMessageService.showPopup(error.error?.message ?? START_GAME_ERROR_MESSAGE);
-            },
-        });
+        this.gameService.startGame({ gameId });
     }
 }

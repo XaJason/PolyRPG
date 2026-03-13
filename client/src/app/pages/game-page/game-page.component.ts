@@ -1,0 +1,63 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute } from '@angular/router';
+import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
+import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
+import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
+import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
+import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
+import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
+import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { ChatService } from '@app/services/chat/chat.service';
+import { GameService } from '@app/services/game/game.service';
+import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { GAME_ID } from '@app/tokens';
+
+const AVATAR_ICON_SIZE = 96;
+
+@Component({
+    selector: 'app-game-page',
+    imports: [
+        GameNavBarComponent,
+        ChatComponent,
+        InfoPillComponent,
+        NgOptimizedImage,
+        MatIconModule,
+        PlayerStatEntryComponent,
+        PlayerGameInfoCardComponent,
+        GameTileAreaComponent,
+    ],
+    templateUrl: './game-page.component.html',
+    styleUrl: './game-page.component.scss',
+    providers: [
+        {
+            provide: GAME_ID,
+            useFactory: (route: ActivatedRoute) => route.snapshot.queryParamMap.get('gameId') ?? DEFAULT_LOBBY_ID,
+            deps: [ActivatedRoute],
+        },
+        ChatService,
+        LobbyLeaveService,
+    ],
+})
+export class GamePageComponent implements OnInit {
+    private readonly gameService = inject(GameService);
+    private readonly playerService = inject(PlayerService);
+    private readonly navigationService = inject(NavigationService);
+
+    protected readonly game = this.gameService.getGame();
+
+    private readonly selfPlayer$ = this.playerService.player$;
+    protected readonly selfPlayer = toSignal(this.selfPlayer$);
+
+    protected readonly avatarIconSize = AVATAR_ICON_SIZE;
+
+    public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.game()) {
+            this.navigationService.goHome();
+        }
+    }
+}

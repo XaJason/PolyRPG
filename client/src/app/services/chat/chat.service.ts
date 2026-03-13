@@ -24,7 +24,7 @@ export class ChatService {
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
 
-        this.socketService.subscribe(SocketEvents.MessageReceived, this.messageReceived$);
+        this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);
         this.messageReceived$.pipe(takeUntilDestroyed()).subscribe((message: ReceiveMessagePayload) => {
             const chatMessage: ChatMessage = {
                 user: message.senderName,
