@@ -396,10 +396,6 @@ export class GameLogicService {
         return this.isTileOccupied(neighbor, game.players, player.id);
     }
 
-    private getNeighborCost(neighbor: Coordinate, game: Game): number {
-        return TILE_MOVEMENT_COST[game.gameMap.tiles[neighbor.x][neighbor.y].terrainType];
-    }
-
     private processNeighbors(node: PathQueueNode, game: Game, player: Player, bfsState: BFSState): void {
         const { cost, position } = node;
         const rows = game.gameMap.tiles.length;
@@ -411,7 +407,7 @@ export class GameLogicService {
             if (this.isOutOfBounds(neighbor, rows, cols)) continue;
             if (this.isTileBlocked(neighbor, game, player)) continue;
 
-            const newCost = cost + this.getNeighborCost(neighbor, game);
+            const newCost = cost + this.getCost(game, neighbor);
             if (newCost <= player.state.remainingMoves && newCost < bfsState.costMap[neighbor.x][neighbor.y]) {
                 bfsState.costMap[neighbor.x][neighbor.y] = newCost;
                 bfsState.queue.push({ cost: newCost, position: neighbor });
@@ -441,5 +437,9 @@ export class GameLogicService {
         }
 
         return reachableTiles;
+    }
+
+    private getCost(game: Game, coordinate: Coordinate) {
+        return TILE_MOVEMENT_COST[game.gameMap.tiles[coordinate.x][coordinate.y].terrainType];
     }
 }
