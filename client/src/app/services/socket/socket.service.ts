@@ -19,6 +19,7 @@ export class SocketService implements OnDestroy {
         this.socket = io(environment.socketUrl, {
             transports: ['websocket'],
             upgrade: false,
+            closeOnBeforeunload: true,
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 5000,

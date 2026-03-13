@@ -361,7 +361,7 @@ describe('PlayerService', () => {
             await service.kickPlayer([host, player], hostJoined.socketId, player.id);
 
             expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledTimes(1);
-            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(playerJoined.socketId, {
+            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith(playerJoined.socketId, hostJoined.gameId, {
                 reason: PLAYER_KICKED_MESSAGE,
             });
         });

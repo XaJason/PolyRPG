@@ -19,6 +19,7 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
+    buildPlayerKickedLobbyMessage,
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
@@ -771,7 +772,9 @@ describe('GameStoreService', () => {
 
             await service.handlePlayerSocketDisconnected({ socketId: 'leaving-socket-id' });
 
-            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith('last-player-socket', { reason: LAST_PLAYER_STANDING_MESSAGE });
+            expect(socketEmitService.emitClosedGameRoom).toHaveBeenCalledWith('last-player-socket', game.id, {
+                reason: LAST_PLAYER_STANDING_MESSAGE,
+            });
             expect(playerService.unregisterPlayerSocket).toHaveBeenCalledWith(game.id, lastPlayer.id);
         });
 
@@ -883,7 +886,7 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledWith(
                 game.id,
                 {
-                    message: `${GameTestHelper.mockPlayer.name} a été expulsé du salon par l'hôte`,
+                    message: buildPlayerKickedLobbyMessage(GameTestHelper.mockPlayer.name),
                 },
                 'kicked-socket-id',
             );
