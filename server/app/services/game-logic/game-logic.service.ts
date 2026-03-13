@@ -38,8 +38,11 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.StartGame, { async: true })
     public async startGame(data: StartGamePayloadDto): Promise<void> {
-        await this.gameStoreService.updateGame({ id: data.gameId, isStarted: true });
         const game = await this.gameStoreService.getGame(data.gameId);
+        // this.initializeTurnOrder(game);
+        game.isStarted = true;
+        this.assignStartingPositions(game);
+        await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitGameStarted(data.gameId, { initialGame: game });
         this.logger.log(`Game ${data.gameId} has started.`);
 
@@ -58,9 +61,6 @@ export class GameLogicService {
                 this.startTurn(game);
             }
         });
-
-        this.initializeTurnOrder(game);
-        this.assignStartingPositions(game);
         this.startTurn(game);
     }
 
