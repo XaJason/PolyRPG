@@ -308,7 +308,7 @@ export class GameLogicService {
         currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
         currentPlayer.state.remainingActions = 1;
 
-        this.gameStoreService.updateGame(game);
+        await this.gameStoreService.updateGame(game);
 
         this.turnManagers.get(game.id).startTurn();
         return true;
