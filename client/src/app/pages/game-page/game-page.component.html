@@ -12,7 +12,8 @@
                         </span>
                     </span>
                     <div class="content" id="player-turn">
-                        C'est au tour de {{ game()?.players?.at(game()?.currentPlayerIndex ?? 0)?.name ?? '?' }}!
+                        @if (isPreTurnNotificationVisible()) { Le tour de {{ displayedTurnPlayerName() }} commence dans {{ countdown() }} s... } @else
+                        { C'est au tour de {{ displayedTurnPlayerName() }}! }
                     </div>
                 </div>
                 <div class="card column">
@@ -38,7 +39,7 @@
                 <mat-icon>left_click</mat-icon>
                 <span>Exécuter action</span>
             </button>
-            <button class="large-icon-button">
+            <button class="large-icon-button" [disabled]="!isSelfInTurn()" (click)="onEndTurnClick()">
                 <mat-icon>check_circle</mat-icon>
                 <span>Terminer tour</span>
             </button>

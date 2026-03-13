@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
@@ -47,17 +47,66 @@ export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
+    private readonly destroyRef = inject(DestroyRef);
 
     protected readonly game = this.gameService.getGame();
+    protected readonly countdown = this.gameService.getCountdown();
+    protected readonly isPreTurnNotificationVisible = signal(false);
+
+    private readonly currentTurnPlayerId = signal<string | null>(null);
 
     private readonly selfPlayer$ = this.playerService.player$;
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
+
+    protected readonly displayedTurnPlayerName = computed(() => {
+        const game = this.game();
+        if (!game) return '?';
+
+        const playerByEvent = game.players.find((player) => player.id === this.currentTurnPlayerId());
+        if (playerByEvent) return playerByEvent.name;
+
+        return game.players.at(game.currentPlayerIndex)?.name ?? '?';
+    });
+
+    protected readonly isSelfInTurn = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+
+        if (!game || !self) return false;
+        const currentPlayerId = game.turnOrder.at(game.currentPlayerIndex);
+        return currentPlayerId === self.id;
+    });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
     public ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.game()) {
             this.navigationService.goHome();
+            return;
         }
+
+        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            this.currentTurnPlayerId.set(payload.playerInTurnId);
+            this.isPreTurnNotificationVisible.set(true);
+        });
+
+        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.isPreTurnNotificationVisible.set(false);
+        });
+    }
+
+    protected onEndTurnClick(): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+
+        if (!canEndTurn) {
+            return;
+        }
+
+        this.gameService.endTurn({
+            gameId: game.id,
+            playerId: self.id,
+        });
     }
 }

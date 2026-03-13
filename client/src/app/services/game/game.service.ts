@@ -22,6 +22,7 @@ import {
     PlayerKickPayload,
     PlayerMovePayload,
     StartGamePayload,
+    TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -43,6 +44,8 @@ export class GameService {
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
     public readonly onGameStarted$ = new Subject<void>();
+    public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
+    public readonly onTurnStarted$ = new Subject<void>();
 
     private readonly game = signal<Game | null>(null);
 
@@ -64,6 +67,8 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.LobbyNotification);
             this.socketService.unSubscribe(SocketEvents.GameStarted);
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
+            this.socketService.unSubscribe(SocketEvents.TurnStarting);
+            this.socketService.unSubscribe(SocketEvents.TurnStarted);
         });
     }
 
@@ -71,11 +76,18 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.PlayerJoined, this.onPlayerJoined$);
         this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
-        this.socketService.bindToSubject(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+        this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
+            this.game.set(data.game);
+            this.onGameStateChanged$.next(data);
+        });
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
+        this.socketService.bindToSubject(SocketEvents.TurnStarting, this.onTurnStarting$);
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
+        });
+        this.socketService.subscribe(SocketEvents.TurnStarted, () => {
+            this.onTurnStarted$.next();
         });
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
