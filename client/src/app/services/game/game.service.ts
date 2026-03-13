@@ -30,7 +30,9 @@ import {
     TurnStartedPayload,
     TeleportPayload,
     TurnStartingPayload,
+    PlayerMovedPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
 
@@ -53,6 +55,7 @@ export class GameService {
     public readonly onGameStarted$ = new Subject<void>();
     public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
     public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
+    public readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
 
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
@@ -69,6 +72,9 @@ export class GameService {
     });
 
     private readonly countdownValue = signal<number>(0);
+
+    private readonly availableMoves = signal<Coordinate[]>([]);
+    private readonly players = signal<Player[]>([]);
 
     public constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -88,6 +94,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
             this.socketService.unSubscribe(SocketEvents.TurnStarted);
+            this.socketService.unSubscribe(SocketEvents.PlayerMoved);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
         });
@@ -136,6 +143,10 @@ export class GameService {
         const currentGame = this.game();
         if (!currentGame) return;
         this.game.set({ ...currentGame, players });
+        this.socketService.subscribe(SocketEvents.PlayerMoved, (data: PlayerMovedPayload) => {
+            this.availableMoves.set(data.moves);
+            this.players.set(data.players);
+        });
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
@@ -176,6 +187,14 @@ export class GameService {
 
     public getCurrentTurnPlayerId(): Signal<string | null> {
         return this.currentTurnPlayerId.asReadonly();
+    }
+    
+    public getAvailableMoves(): Signal<Coordinate[] | null> {
+        return this.availableMoves.asReadonly();
+    }
+
+    public getPlayers(): Signal<Player[] | null> {
+        return this.players.asReadonly();
     }
 
     public getCountdown(): Signal<number> {
