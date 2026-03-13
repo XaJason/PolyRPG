@@ -12,9 +12,9 @@ import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/play
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
 
 const AVATAR_ICON_SIZE = 96;
@@ -40,7 +40,7 @@ const AVATAR_ICON_SIZE = 96;
             deps: [ActivatedRoute],
         },
         ChatService,
-        LobbyLeaveService,
+        SessionLeaveService,
     ],
 })
 export class GamePageComponent implements OnInit {

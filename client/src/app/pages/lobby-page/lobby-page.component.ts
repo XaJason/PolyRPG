@@ -94,7 +94,7 @@ export class LobbyPageComponent implements OnInit {
             const lobbyId = this.lobbyService.getLobbyId();
             if (!lobbyId) {
                 this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
-                this.lobbyLeaveService.leaveToHome();
+                this.sessionLeaveService.leaveToHome();
                 return;
             }
 
