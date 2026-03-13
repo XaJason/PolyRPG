@@ -32,7 +32,6 @@ import { Observable } from 'rxjs';
             deps: [ActivatedRoute],
         },
         ChatService,
-        LobbyLeaveService,
     ],
 })
 export class LobbyPageComponent implements OnInit {

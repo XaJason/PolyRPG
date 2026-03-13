@@ -2,16 +2,15 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { RoutePath } from '@app/enums/routes.enum';
+import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
 
 const DISCONNECT_CLEANUP_DELAY_MS = 200;
-const POST_NAVIGATION_POPUP_DELAY_MS = 0;
 const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason';
 const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie';
 
@@ -22,8 +21,8 @@ export class DisconnectionHandlerService {
     private readonly socketService = inject(SocketService);
     private readonly lobbyService = inject(LobbyService);
     private readonly playerService = inject(PlayerService);
-    private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
+    private readonly lobbyLeaveService = inject(LobbyLeaveService);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
@@ -78,8 +77,7 @@ export class DisconnectionHandlerService {
 
         this.hasHandledCurrentDisconnect = true;
         this.clearCleanupTimeout();
-        this.sessionCleanupService.cleanupAndGoHome();
-        setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
+        this.lobbyLeaveService.leaveToHome(reason);
     }
 
     private handleDisconnection(): void {
@@ -109,8 +107,7 @@ export class DisconnectionHandlerService {
 
         sessionStorage.removeItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
         this.hasHandledCurrentDisconnect = true;
-        this.sessionCleanupService.cleanupAndGoHome();
-        setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
+        this.lobbyLeaveService.leaveToHome(reason);
     }
 
     private shouldTreatRefreshAsGiveUp(): boolean {

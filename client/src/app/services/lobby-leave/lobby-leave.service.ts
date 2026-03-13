@@ -6,7 +6,9 @@ import { SocketService } from '@app/services/socket/socket.service';
 type LeaveDestination = 'join' | 'home';
 const POST_NAVIGATION_POPUP_DELAY_MS = 0;
 
-@Injectable()
+@Injectable({
+    providedIn: 'root',
+})
 export class LobbyLeaveService {
     private readonly socketService = inject(SocketService);
     private readonly popupMessageService = inject(PopupMessageService);
