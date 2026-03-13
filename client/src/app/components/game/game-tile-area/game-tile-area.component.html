@@ -8,6 +8,8 @@
             <img class="tile-base tile-overlay tile-starting-point" [src]="startingPointIconUrl" alt="Starting point" />
             } @if (getPlayerIconAt(x, y); as playerIconUrl) {
             <img class="tile-base tile-overlay tile-player" [src]="playerIconUrl" alt="Player" />
+            } @if (isPossibleMoveAt(x, y)) {
+            <div class="tile-base tile-overlay tile-possible-move"></div>
             }
         </div>
         }

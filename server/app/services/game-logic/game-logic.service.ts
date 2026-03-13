@@ -55,7 +55,6 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitGameStarted(data.gameId, { initialGame: game });
         this.logger.log(`Game ${data.gameId} has started.`);
-
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
 
@@ -220,7 +219,9 @@ export class GameLogicService {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
         if (wasCurrentPlayer) {
-            this.turnManagers.get(data.gameId)?.endTurn();
+            game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
+            await this.gameStoreService.updateGame(game);
+            this.turnManagers.get(data.gameId).endTurn();
         }
     }
 
@@ -307,6 +308,9 @@ export class GameLogicService {
         currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
         currentPlayer.state.remainingActions = 1;
 
+        this.gameStoreService.updateGame(game);
+
+        this.turnManagers.get(game.id).startTurn();
         return true;
     }
 

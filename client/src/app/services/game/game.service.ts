@@ -114,6 +114,10 @@ export class GameService {
             this.onGameStateChanged$.next(data);
         });
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
+        this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
+            this.availableMoves.set(data.moves);
+            this.onTurnStarting$.next(data);
+        });
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
@@ -145,7 +149,7 @@ export class GameService {
         this.game.set({ ...currentGame, players });
         this.socketService.subscribe(SocketEvents.PlayerMoved, (data: PlayerMovedPayload) => {
             this.availableMoves.set(data.moves);
-            this.players.set(data.players);
+            this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });
     }
 
@@ -193,7 +197,7 @@ export class GameService {
         return this.availableMoves.asReadonly();
     }
 
-    public getPlayers(): Signal<Player[] | null> {
+    public getPlayers(): Signal<Player[]> {
         return this.players.asReadonly();
     }
 

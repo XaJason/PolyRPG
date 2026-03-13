@@ -69,8 +69,8 @@ export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
 };
 
 export const MOVEMENTS: Record<Direction, Coordinate> = {
-    [Direction.Left]: { x: -1, y: 0 },
-    [Direction.Right]: { x: 1,  y: 0 },
-    [Direction.Down]: { x: 0,  y: -1 },
-    [Direction.Up]: { x: 0,  y: 1 },
+    [Direction.Up]:    { x: -1, y:  0 },
+    [Direction.Down]:  { x: +1, y:  0 },
+    [Direction.Left]:  { x:  0, y: -1 },
+    [Direction.Right]: { x:  0, y: +1 },
 };

@@ -47,6 +47,16 @@ export class GameTileAreaComponent {
         );
     });
 
+    private readonly possibleMoveKeys = computed(() => {
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        return new Set((this.possibleMoves() ?? []).map((move) => move.y * columns + move.x));
+    });
+
+    protected isPossibleMoveAt(x: number, y: number): boolean {
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        return this.possibleMoveKeys().has(y * columns + x);
+    }
+
     public getTerrainTextureUrl(terrainType: MapTerrainType): string {
         return EDITOR_TERRAIN_TILES.find((terrainTile) => terrainTile.type === terrainType)?.textureUrl ?? '';
     }

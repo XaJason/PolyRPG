@@ -1,6 +1,6 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
@@ -49,8 +49,22 @@ export class GamePageComponent implements OnInit {
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
-    private readonly selfPlayer$ = this.playerService.player$;
-    protected readonly selfPlayer = toSignal(this.selfPlayer$);
+    protected readonly selfPlayer = computed(() => {
+        const game = this.game();
+        const self = this.playerService.getPlayer();
+        if (!game || !self) return null;
+        return game.players.find((p) => p.id === self.id) ?? null;
+    });
+    protected readonly availableMoves = this.gameService.getAvailableMoves();
+
+    protected readonly selfPosition = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+        if (!game || !self) return null;
+        const newPos = game.players.find((p) => p.id === self.id)?.state.position ?? null;
+        if (!newPos) return;
+        return newPos;
+    });
 
     protected readonly displayedTurnPlayerName = computed(() => {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
