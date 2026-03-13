@@ -1,6 +1,6 @@
-import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
-import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -133,7 +133,7 @@ export class GameLogicService {
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
 
-        this.socketEmitService.emitClosedGameRoom(socketId, { reason: PLAYER_GAVE_UP_MESSAGE });
+        this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
