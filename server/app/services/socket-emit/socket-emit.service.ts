@@ -5,26 +5,31 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
     ClosedGameRoomPayload,
-    GameStateChangedPayload,
-    LobbyNotificationPayload,
-    PlayerJoinedPayload,
-    ReceiveMessagePayload,
-    TakenAvatarsPayload,
-    PlayerMovedPayload,
-    PlayerAttackedPayload,
-    PlayerLeftPayload,
-    TurnStartingPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
+    GameStateChangedPayload,
+    LobbyNotificationPayload,
+    PlayerAttackedPayload,
+    PlayerJoinedPayload,
+    PlayerLeftPayload,
+    PlayerMovedPayload,
+    ReceiveMessagePayload,
+    TakenAvatarsPayload,
+    TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
-
-const CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS = 500;
 
 @Injectable()
 export class SocketEmitService {
     public constructor(private readonly generalGateway: GeneralGateway) {}
+
+    public removeSocketFromGameRooms(socketId: string, gameId: string): void {
+        const server = this.generalGateway.getServer();
+        server.in(socketId).socketsLeave(buildRoomName(SocketRooms.GameRoom, gameId));
+        server.in(socketId).socketsLeave(buildRoomName(SocketRooms.GameLobbyRoom, gameId));
+        server.in(socketId).socketsLeave(buildRoomName(SocketRooms.ChatRoom, gameId));
+    }
 
     public emitGameMapUpdate(): void {
         this.generalGateway.getServer().to(SocketRooms.GameMapRoom).emit(SocketEvents.GameMapUpdated);
@@ -70,33 +75,26 @@ export class SocketEmitService {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerDisconnected);
     }
 
-    public emitClosedGameRoom(socketId: string, data: ClosedGameRoomPayload): boolean {
-        const socket = this.generalGateway.getSocketById(socketId);
-        if (!socket) return false;
-
-        socket.emit(SocketEvents.ClosedGameRoom, data);
-        // Defer the forced disconnect so the client can process the reasoned event first.
-        setTimeout(() => {
-            for (const room of socket.rooms) {
-                socket.leave(room);
-            }
-        }, CLOSED_GAME_ROOM_DISCONNECT_DELAY_MS);
+    public emitClosedGameRoom(socketId: string, gameId: string, data: ClosedGameRoomPayload): boolean {
+        const server = this.generalGateway.getServer();
+        this.removeSocketFromGameRooms(socketId, gameId);
+        server.to(socketId).emit(SocketEvents.ClosedGameRoom, data);
         return true;
     }
 
     public emitClosedGameRoomToLobby(gameId: string, data: ClosedGameRoomPayload): void {
-        const room = buildRoomName(SocketRooms.GameLobbyRoom, gameId);
+        const lobbyRoom = buildRoomName(SocketRooms.GameLobbyRoom, gameId);
         const server = this.generalGateway.getServer();
-        server.to(room).emit(SocketEvents.ClosedGameRoom, data);
-        server.in(room).socketsLeave(room);
+        server.to(lobbyRoom).emit(SocketEvents.ClosedGameRoom, data);
+        server.in(lobbyRoom).socketsLeave(lobbyRoom);
     }
 
     public emitReceivedMessage(gameId: string, data: ReceiveMessagePayload, senderSocketId?: string): void {
         const roomName = buildRoomName(SocketRooms.ChatRoom, gameId);
 
-        if (senderSocketId) {
-            this.generalGateway.getServer().to(roomName).except(senderSocketId).emit(SocketEvents.MessageReceived, data);
-        }
+        if (!senderSocketId) return;
+
+        this.generalGateway.getServer().to(roomName).except(senderSocketId).emit(SocketEvents.MessageReceived, data);
     }
 
     public emitGameStarted(gameId: string): void {
