@@ -2,19 +2,20 @@ import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { PlayerMovePayloadDto, PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
+import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
+import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
 import { getStartingPositions } from '@app/utils/location-helper.util';
-import { MOVEMENTS, RANDOMIZING_FACTOR, TILE_MOVEMENT_COST, BATTLES_WON_VICTORY_THRESHOLD } from '@common/constants';
+import { BATTLES_WON_VICTORY_THRESHOLD, MOVEMENTS, RANDOMIZING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { PlayerService } from '@app/services/player/player.service';
-import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
 
 interface PathQueueNode {
     cost: number;
@@ -29,35 +30,43 @@ interface BFSState {
 @Injectable()
 export class GameLogicService {
     private turnManagers = new Map<string, TurnManagerService>();
+    private logger = new Logger(GameLogicService.name);
 
-    private constructor(
+    public constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
     ) {}
 
-    public async startGame(gameId: string): Promise<void> {
-        this.socketEmitService.emitGameStarted(gameId);
-        const game = await this.gameStoreService.getGame(gameId);
+    @OnEvent(DomainEvents.StartGame, { async: true })
+    public async startGame(data: StartGamePayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        // this.initializeTurnOrder(game);
+        game.isStarted = true;
+        this.assignStartingPositions(game);
+        await this.gameStoreService.updateGame(game);
+        this.socketEmitService.emitGameStarted(data.gameId, { initialGame: game });
+        this.logger.log(`Game ${data.gameId} has started.`);
 
-        const timer = new TurnManagerService(gameId, this.socketEmitService);
-        this.turnManagers.set(gameId, timer);
+        const timer = new TurnManagerService(data.gameId, this.socketEmitService);
+        this.turnManagers.set(data.gameId, timer);
 
-        timer.phase$.subscribe((phase) => {
+        timer.phase$.subscribe(async (phase) => {
+            const currentGame = await this.gameStoreService.getGame(data.gameId);
             if (phase === TurnState.Starting) {
                 const newMoves = this.computeReachableTiles(game, game.players[game.currentPlayerIndex]);
-                this.socketEmitService.emitTurnStarting(gameId, { playerInTurnId: game.turnOrder[game.currentPlayerIndex], moves: newMoves });
+                this.socketEmitService.emitTurnStarting(data.gameId, { playerInTurnId: game.turnOrder[game.currentPlayerIndex], moves: newMoves });
             } else if (phase === TurnState.Active) {
-                this.socketEmitService.emitTurnStarted(gameId);
+                this.socketEmitService.emitTurnStarted(data.gameId);
             } else if (phase === TurnState.Ended) {
-                this.socketEmitService.emitTurnEnded(gameId);
+                this.socketEmitService.emitTurnEnded(data.gameId);
+                currentGame.currentPlayerIndex = (currentGame.currentPlayerIndex + 1) % currentGame.players.length;
                 game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.length;
                 this.startTurn(game);
+                await this.gameStoreService.updateGame(currentGame);
+                this.socketEmitService.emitUpdateGame({ game });
             }
         });
-
-        this.initializeTurnOrder(game);
-        this.assignStartingPositions(game);
         this.startTurn(game);
     }
 
@@ -192,8 +201,6 @@ export class GameLogicService {
     private endTurn(game: Game, playerId: string): void {
         if (this.isInTurn(playerId, game)) {
             this.turnManagers.get(game.id).endTurn();
-            this.socketEmitService.emitTurnEnded(game.id);
-            this.startTurn(game);
         }
     }
 

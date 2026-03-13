@@ -10,7 +10,6 @@ import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {
-    LOCKED_ROOM_ERROR_MESSAGE,
     MAX_AVATAR_ID,
     MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_STATS,
@@ -103,9 +102,8 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             avatars.forEach((avatar) => this.takenAvatars.add(avatar));
         });
 
-        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.popupMessageService.showPopup(LOCKED_ROOM_ERROR_MESSAGE);
-            this.navigationService.goHome();
+        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            this.popupMessageService.showPopup(payload.reason);
         });
     }
 

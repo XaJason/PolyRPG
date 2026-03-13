@@ -1,0 +1,50 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+#player-card {
+    display: flex;
+    flex-direction: row;
+    gap: constants.$space-md;
+    align-items: center;
+    padding: constants.$space-sm;
+    background-color: colors.$tile-background-color;
+    color: colors.$text-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$tile-background-color);
+
+    &.current-player {
+        background-color: colors.$tile-selected-background-color;
+        @include mixins.border(colors.$tile-selected-background-color);
+    }
+}
+
+#player-info {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+
+    #player-name {
+        font-size: constants.$font-size-md;
+        font-weight: 600;
+        word-break: break-word;
+
+        mat-icon {
+            vertical-align: text-bottom;
+        }
+    }
+
+    #player-battles-won {
+        font-size: constants.$font-size-sm;
+    }
+}
+
+img {
+    min-width: constants.$avatar-md;
+    width: constants.$avatar-md;
+    height: constants.$avatar-md;
+    object-fit: contain;
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$tile-background-color);
+}

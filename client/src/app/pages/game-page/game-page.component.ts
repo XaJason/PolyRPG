@@ -1,0 +1,112 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute } from '@angular/router';
+import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
+import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
+import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
+import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
+import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
+import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
+import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { ChatService } from '@app/services/chat/chat.service';
+import { GameService } from '@app/services/game/game.service';
+import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { GAME_ID } from '@app/tokens';
+
+const AVATAR_ICON_SIZE = 96;
+
+@Component({
+    selector: 'app-game-page',
+    imports: [
+        GameNavBarComponent,
+        ChatComponent,
+        InfoPillComponent,
+        NgOptimizedImage,
+        MatIconModule,
+        PlayerStatEntryComponent,
+        PlayerGameInfoCardComponent,
+        GameTileAreaComponent,
+    ],
+    templateUrl: './game-page.component.html',
+    styleUrl: './game-page.component.scss',
+    providers: [
+        {
+            provide: GAME_ID,
+            useFactory: (route: ActivatedRoute) => route.snapshot.queryParamMap.get('gameId') ?? DEFAULT_LOBBY_ID,
+            deps: [ActivatedRoute],
+        },
+        ChatService,
+        LobbyLeaveService,
+    ],
+})
+export class GamePageComponent implements OnInit {
+    private readonly gameService = inject(GameService);
+    private readonly playerService = inject(PlayerService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly destroyRef = inject(DestroyRef);
+
+    protected readonly game = this.gameService.getGame();
+    protected readonly countdown = this.gameService.getCountdown();
+    protected readonly isPreTurnNotificationVisible = signal(false);
+
+    private readonly currentTurnPlayerId = signal<string | null>(null);
+
+    private readonly selfPlayer$ = this.playerService.player$;
+    protected readonly selfPlayer = toSignal(this.selfPlayer$);
+
+    protected readonly displayedTurnPlayerName = computed(() => {
+        const game = this.game();
+        if (!game) return '?';
+
+        const playerByEvent = game.players.find((player) => player.id === this.currentTurnPlayerId());
+        if (playerByEvent) return playerByEvent.name;
+
+        return game.players.at(game.currentPlayerIndex)?.name ?? '?';
+    });
+
+    protected readonly isSelfInTurn = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+
+        if (!game || !self) return false;
+        const currentPlayerId = game.turnOrder.at(game.currentPlayerIndex);
+        return currentPlayerId === self.id;
+    });
+
+    protected readonly avatarIconSize = AVATAR_ICON_SIZE;
+
+    public ngOnInit(): void {
+        if (!this.playerService.getPlayer() || !this.game()) {
+            this.navigationService.goHome();
+            return;
+        }
+
+        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            this.currentTurnPlayerId.set(payload.playerInTurnId);
+            this.isPreTurnNotificationVisible.set(true);
+        });
+
+        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.isPreTurnNotificationVisible.set(false);
+        });
+    }
+
+    protected onEndTurnClick(): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+
+        if (!canEndTurn) {
+            return;
+        }
+
+        this.gameService.endTurn({
+            gameId: game.id,
+            playerId: self.id,
+        });
+    }
+}

@@ -186,7 +186,7 @@ export class PlayerService {
             return rejectPlayerError(ErrorType.Internal, SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE);
         }
 
-        const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, { reason: PLAYER_KICKED_MESSAGE });
+        const emitted = this.socketEmitService.emitClosedGameRoom(kickedSocketId, requesterId.gameId, { reason: PLAYER_KICKED_MESSAGE });
         if (!emitted) {
             this.logger.warn(`Echec de l'emission de ClosedGameRoom vers le socket ${kickedSocketId} : socket introuvable`);
         }

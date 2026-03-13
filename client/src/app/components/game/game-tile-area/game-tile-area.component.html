@@ -1,0 +1,16 @@
+<div class="tile-grid">
+    @for (row of map()?.tiles; track row; let x = $index) {
+    <div class="tile-row">
+        @for (column of row; track column; let y = $index) {
+        <div class="tile-cell">
+            <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
+            @if (isStartingPointAt(x, y)) {
+            <img class="tile-base tile-overlay tile-starting-point" [src]="startingPointIconUrl" alt="Starting point" />
+            } @if (getPlayerIconAt(x, y); as playerIconUrl) {
+            <img class="tile-base tile-overlay tile-player" [src]="playerIconUrl" alt="Player" />
+            }
+        </div>
+        }
+    </div>
+    }
+</div>

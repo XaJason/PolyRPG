@@ -19,6 +19,7 @@ export class SocketService implements OnDestroy {
         this.socket = io(environment.socketUrl, {
             transports: ['websocket'],
             upgrade: false,
+            closeOnBeforeunload: true,
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 5000,
@@ -69,10 +70,15 @@ export class SocketService implements OnDestroy {
         });
     }
 
-    public subscribe<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
+    public bindToSubject<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
         this.on<T>(eventName, (data: T) => {
             subject.next(data);
         });
+        this.registeredEvents.add(eventName);
+    }
+
+    public subscribe<T = void>(eventName: SocketEvents, callback: (data: T) => void): void {
+        this.on<T>(eventName, callback);
         this.registeredEvents.add(eventName);
     }
 

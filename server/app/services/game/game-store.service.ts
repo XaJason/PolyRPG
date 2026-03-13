@@ -23,9 +23,11 @@ import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { getStartingPositions } from '@app/utils/location-helper.util';
+import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
@@ -35,6 +37,15 @@ interface NonHostDisconnectedContext {
     socketId: string;
     gameId: string;
     playerId: string;
+}
+
+interface InitialGameContext {
+    gameId: string;
+    gameMap: GameMap;
+    previewImage: string;
+    player: Player;
+    maxPlayers: number;
+    minPlayers: number;
 }
 
 @Injectable()
@@ -98,26 +109,39 @@ export class GameStoreService {
         }
 
         const player = await this.playerService.createPlayer(host, true);
-
-        const game: FullGame = {
-            id: gameId,
-            isStarted: false,
-            players: [player],
-            maxPlayers: MAP_SIZES_INFOS[gameMap.mapSize].maxPlayers,
-            minPlayers: MAP_SIZES_INFOS[gameMap.mapSize].minPlayers,
+        const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
+        const game = this.createInitialGame({
+            gameId,
             gameMap,
-            debugMode: false,
-            currentPlayerIndex: 0,
-            turnOrder: [],
             previewImage: previewImage.previewImage,
-            selectedAvatars: new Set([player.avatarIndex]),
-        };
+            player,
+            maxPlayers: gameSizeInfo.maxPlayers,
+            minPlayers: gameSizeInfo.minPlayers,
+        });
+
+        this.assignStartingPointToPlayer(game, player);
 
         this.games.set(gameId, game);
 
         this.socketEmitService.emitAvailableGamesUpdate();
 
         return { gameId, player };
+    }
+
+    private createInitialGame({ gameId, gameMap, previewImage, player, maxPlayers, minPlayers }: InitialGameContext): FullGame {
+        return {
+            id: gameId,
+            isStarted: false,
+            players: [player],
+            maxPlayers,
+            minPlayers,
+            gameMap,
+            debugMode: false,
+            currentPlayerIndex: 0,
+            turnOrder: [],
+            previewImage,
+            selectedAvatars: new Set([player.avatarIndex]),
+        };
     }
 
     public async deleteGame(gameId: string): Promise<void> {
@@ -157,6 +181,7 @@ export class GameStoreService {
         player.name = this.playerService.resolveUniqueName(player.name, game.players);
 
         game.players.push(player);
+        this.assignStartingPointToPlayer(game, player);
         game.selectedAvatars.add(player.avatarIndex);
         this.updateTurnOrder(game);
         this.games.set(gameId, game);
@@ -278,7 +303,7 @@ export class GameStoreService {
         if (lastPlayer) {
             const lastSocketId = this.playerService.getSocketIdFromPlayerId(gameId, lastPlayer.id);
             if (lastSocketId) {
-                this.socketEmitService.emitClosedGameRoom(lastSocketId, { reason: LAST_PLAYER_STANDING_MESSAGE });
+                this.socketEmitService.emitClosedGameRoom(lastSocketId, gameId, { reason: LAST_PLAYER_STANDING_MESSAGE });
             }
             this.playerService.unregisterPlayerSocket(gameId, lastPlayer.id);
         }
@@ -314,6 +339,24 @@ export class GameStoreService {
         this.games.set(gameId, gameToUpdate);
 
         return gameToUpdate;
+    }
+
+    private assignStartingPointToPlayer(game: FullGame, player: Player): void {
+        if (player.state.startingPoint) return;
+
+        const startingPositions = getStartingPositions(game.gameMap);
+        const takenKeys = new Set(
+            game.players
+                .map((p) => p.state.startingPoint)
+                .filter((point): point is NonNullable<Player['state']['startingPoint']> => !!point)
+                .map((point) => `${point.x},${point.y}`),
+        );
+
+        const availablePositions = startingPositions.filter((point) => !takenKeys.has(`${point.x},${point.y}`));
+        if (availablePositions.length === 0) return;
+
+        const shuffledPositions = [...availablePositions].sort(() => Math.random() - RANDOMIZING_FACTOR);
+        player.state.startingPoint = shuffledPositions[0];
     }
 
     public async updateGame(game: UpdateGameDto): Promise<void> {
