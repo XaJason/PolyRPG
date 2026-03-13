@@ -3,6 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
+import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
@@ -28,6 +29,7 @@ const AVATAR_ICON_SIZE = 96;
         MatIconModule,
         PlayerStatEntryComponent,
         PlayerGameInfoCardComponent,
+        GameTileAreaComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
