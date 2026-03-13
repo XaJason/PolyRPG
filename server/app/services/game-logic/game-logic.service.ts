@@ -125,15 +125,18 @@ export class GameLogicService {
         const movement = MOVEMENTS[data.direction];
         const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
 
-        if (this.computeReachableTiles(game, player).some((tile) => tile.x === newPos.x && tile.y === newPos.y)) {
-            player.state.position = newPos;
-            player.state.remainingMoves--;
-            const newMoves = this.computeReachableTiles(game, player);
-            this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players, moves: newMoves });
-            if (player.state.remainingMoves === 0) {
-                this.endTurn(game, data.playerId);
-            }
+        const reachableTiles = this.computeReachableTiles(game, player);
+        if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return;
+
+        player.state.position = newPos;
+        player.state.remainingMoves--;
+        const newMoves = this.computeReachableTiles(game, player);
+        this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players, moves: newMoves });
+        if (player.state.remainingMoves === 0) {
+            this.endTurn(game, data.playerId);
         }
+
+        await this.updatePlayer(player, game);
     }
 
     @OnEvent(DomainEvents.PlayerAttack, { async: true })
@@ -154,6 +157,8 @@ export class GameLogicService {
         attacker.state.numberOfBattlesWon++;
         attacker.state.remainingActions--;
         targetPlayer.state.position = targetPlayer.state.startingPoint;
+
+        await Promise.all([this.updatePlayer(attacker, game), this.updatePlayer(targetPlayer, game)]);
 
         const newMoves = this.computeReachableTiles(game, attacker);
         this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players, moves: newMoves });
@@ -233,6 +238,7 @@ export class GameLogicService {
 
         player.state.position = { ...data.destination };
         const newMoves = this.computeReachableTiles(game, player);
+        await this.updatePlayer(player, game);
         this.socketEmitService.emitPlayerTeleported(data.gameId, {
             players: game.players,
             moves: newMoves,
@@ -250,6 +256,7 @@ export class GameLogicService {
         if (!player || !player.isHost) return;
 
         game.debugMode = data.debugMode;
+        await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
         });
@@ -266,6 +273,11 @@ export class GameLogicService {
 
     private findPlayerByPosition(position: Coordinate, game: Game): Player | null {
         return game.players.find((p) => p.state.position.x === position.x && p.state.position.y === position.y) || null;
+    }
+
+    private async updatePlayer(player: Player, game: Game): Promise<void> {
+        game.players = game.players.map((p) => (p.id === player.id ? player : p));
+        await this.gameStoreService.updateGame(game);
     }
 
     private getTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {
@@ -301,8 +313,6 @@ export class GameLogicService {
         if (!this.isInTurn(playerId, game)) return;
 
         this.turnManagers.get(game.id).endTurn();
-        this.socketEmitService.emitTurnEnded(game.id);
-        this.startTurn(game);
     }
 
     private isInTurn(playerId: string, game: Game): boolean {
@@ -329,15 +339,6 @@ export class GameLogicService {
         return game.players.some(
             (player) => player.id !== excludePlayerId && player.state.position?.x === position.x && player.state.position?.y === position.y,
         );
-    }
-
-    private initializeTurnOrder(game: Game): void {
-        const sortedTurnOrder = [...game.players].sort((a, b) => {
-            const speedDiff = b.stats.speed - a.stats.speed;
-            return speedDiff === 0 ? Math.random() - RANDOMIZING_FACTOR : speedDiff;
-        });
-        game.turnOrder = sortedTurnOrder.map((player) => player.id);
-        game.currentPlayerIndex = 0;
     }
 
     private assignStartingPositions(game: Game): void {
