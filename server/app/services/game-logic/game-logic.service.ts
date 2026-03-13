@@ -135,12 +135,13 @@ export class GameLogicService {
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
-        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
         if (game.players.length === 1) {
             this.socketEmitService.emitGameCancelled(data.gameId);
             return;
         }
+
+        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = (game.currentPlayerIndex - 1 + game.turnOrder.length) % game.turnOrder.length;
