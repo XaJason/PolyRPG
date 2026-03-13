@@ -68,6 +68,15 @@ export class GamePageComponent implements OnInit {
         return game.players.at(game.currentPlayerIndex)?.name ?? '?';
     });
 
+    protected readonly isSelfInTurn = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+
+        if (!game || !self) return false;
+        const currentPlayerId = game.turnOrder.at(game.currentPlayerIndex);
+        return currentPlayerId === self.id;
+    });
+
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
     public ngOnInit(): void {
@@ -83,6 +92,21 @@ export class GamePageComponent implements OnInit {
 
         this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
+        });
+    }
+
+    protected onEndTurnClick(): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+
+        if (!canEndTurn) {
+            return;
+        }
+
+        this.gameService.endTurn({
+            gameId: game.id,
+            playerId: self.id,
         });
     }
 }

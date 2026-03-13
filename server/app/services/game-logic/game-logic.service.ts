@@ -49,7 +49,8 @@ export class GameLogicService {
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
 
-        timer.phase$.subscribe((phase) => {
+        timer.phase$.subscribe(async (phase) => {
+            const currentGame = await this.gameStoreService.getGame(data.gameId);
             if (phase === TurnState.Starting) {
                 const newMoves = this.computeReachableTiles(game, game.players[game.currentPlayerIndex]);
                 this.socketEmitService.emitTurnStarting(data.gameId, { playerInTurnId: game.turnOrder[game.currentPlayerIndex], moves: newMoves });
@@ -57,8 +58,11 @@ export class GameLogicService {
                 this.socketEmitService.emitTurnStarted(data.gameId);
             } else if (phase === TurnState.Ended) {
                 this.socketEmitService.emitTurnEnded(data.gameId);
+                currentGame.currentPlayerIndex = (currentGame.currentPlayerIndex + 1) % currentGame.players.length;
                 game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.length;
                 this.startTurn(game);
+                await this.gameStoreService.updateGame(currentGame);
+                this.socketEmitService.emitUpdateGame({ game });
             }
         });
         this.startTurn(game);
@@ -188,8 +192,6 @@ export class GameLogicService {
     private endTurn(game: Game, playerId: string): void {
         if (this.isInTurn(playerId, game)) {
             this.turnManagers.get(game.id).endTurn();
-            this.socketEmitService.emitTurnEnded(game.id);
-            this.startTurn(game);
         }
     }
 

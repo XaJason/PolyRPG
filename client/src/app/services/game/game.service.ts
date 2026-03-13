@@ -76,7 +76,10 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.PlayerJoined, this.onPlayerJoined$);
         this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
-        this.socketService.bindToSubject(SocketEvents.GameStateChanged, this.onGameStateChanged$);
+        this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
+            this.game.set(data.game);
+            this.onGameStateChanged$.next(data);
+        });
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
         this.socketService.bindToSubject(SocketEvents.TurnStarting, this.onTurnStarting$);
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
