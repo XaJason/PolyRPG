@@ -1,5 +1,11 @@
 image: registry.gitlab.com/nikolayradoev/docker-images/chrome-mongo-node:20261
 
+workflow:
+    rules:
+        - if: '$CI_MERGE_REQUEST_DRAFT == "true"'
+          when: never
+        - when: always
+
 cache:
     key: '${CI_COMMIT_REF_SLUG}-client'
     paths:
