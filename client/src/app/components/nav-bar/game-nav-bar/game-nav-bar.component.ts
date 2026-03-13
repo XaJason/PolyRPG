@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { GameService } from '@app/services/game/game.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
@@ -9,7 +8,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
     selector: 'app-game-nav-bar',
     templateUrl: './game-nav-bar.component.html',
     styleUrl: './game-nav-bar.component.scss',
-    imports: [HomeButtonComponent, MatIconModule],
+    imports: [MatIconModule],
 })
 export class GameNavBarComponent extends NavBarComponent {
     private readonly gameService = inject(GameService);
