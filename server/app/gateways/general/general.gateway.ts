@@ -163,7 +163,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         this.eventEmitter.emit(DomainEvents.EndTurn, {
             gameId: data.gameId,
             playerId: data.playerId,
-        } as GameInteractionPayloadDto);
+            socketId: socket.id,
+        });
     }
 
     @SubscribeMessage(SocketEvents.GiveUp)
