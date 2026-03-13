@@ -228,8 +228,6 @@ describe('SocketEmitService', () => {
             expectRoomEmission(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`, SocketEvents.ClosedGameRoom, payload);
             expect(mockServer.in).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`);
             expect(mockServer.socketsLeave).toHaveBeenCalledWith(`${SocketRooms.GameLobbyRoom}${DEFAULT_GAME_ID}`);
-            expect(mockServer.in).toHaveBeenCalledWith(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`);
-            expect(mockServer.socketsLeave).toHaveBeenCalledWith(`${SocketRooms.ChatRoom}${DEFAULT_GAME_ID}`);
         });
     });
 
