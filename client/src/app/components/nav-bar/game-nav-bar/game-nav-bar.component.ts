@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { GameService } from '@app/services/game/game.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 
 @Component({
     selector: 'app-game-nav-bar',
@@ -12,9 +13,14 @@ import { GameService } from '@app/services/game/game.service';
 })
 export class GameNavBarComponent extends NavBarComponent {
     private readonly gameService = inject(GameService);
+    private readonly sessionLeaveService = inject(SessionLeaveService);
 
     protected readonly count = this.gameService.getCountdown();
     protected readonly isDebugMode = computed(() => {
         return this.gameService.getGame()()?.debugMode;
     });
+
+    protected onHomeClicked(): void {
+        this.sessionLeaveService.leaveToHome();
+    }
 }
