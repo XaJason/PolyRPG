@@ -16,6 +16,7 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
+import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
 
@@ -85,7 +86,7 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    protected getPlayerFromId(playerId: string) {
+    protected getPlayerFromId(playerId: string): Player | null {
         const game = this.game();
         if (!game) return null;
 
