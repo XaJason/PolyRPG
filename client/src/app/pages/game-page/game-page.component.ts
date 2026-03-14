@@ -70,12 +70,7 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly isSelfInTurn = computed(() => {
-        const game = this.game();
-        const self = this.selfPlayer();
-
-        if (!game || !self) return false;
-        const currentPlayerId = game.turnOrder.at(game.currentPlayerIndex);
-        return currentPlayerId === self.id;
+        return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
