@@ -1,4 +1,4 @@
-import { NgOptimizedImage } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -49,6 +49,7 @@ export class GamePageComponent implements OnInit {
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly document = inject(DOCUMENT);
 
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
@@ -104,6 +105,11 @@ export class GamePageComponent implements OnInit {
 
     @HostListener('window:keydown', ['$event'])
     public onKeyDown(event: KeyboardEvent): void {
+        const focusedElement = this.document.activeElement;
+        if (focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA')) {
+            return;
+        }
+
         if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
 
         const game = this.game();
