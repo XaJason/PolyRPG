@@ -206,4 +206,16 @@ export class GameService {
             headers,
         });
     }
+
+    public attemptDebugModeToggle(): void {
+        const game = this.game();
+        const self = this.playerService.getPlayer();
+        if (!game || !self) return;
+        if (!self.isHost) return;
+
+        this.toggleDebugMode({
+            gameId: game.id,
+            debugMode: !game.debugMode,
+        });
+    }
 }

@@ -105,15 +105,7 @@ export class GamePageComponent implements OnInit {
 
         if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
 
-        const game = this.game();
-        const self = this.selfPlayer();
-        if (!game || !self) return;
-        if (!self.isHost) return;
-
-        this.gameService.toggleDebugMode({
-            gameId: game.id,
-            debugMode: !game.debugMode,
-        });
+        this.gameService.attemptDebugModeToggle();
     }
 
     protected onEndTurnClick(): void {
