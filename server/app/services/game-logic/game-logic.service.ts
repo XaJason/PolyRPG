@@ -273,7 +273,7 @@ export class GameLogicService {
     }
 
     private findPlayerByPosition(position: Coordinate, game: Game): Player | null {
-        return game.players.find((p) => p.state.position.x === position.x && p.state.position.y === position.y) || null;
+        return game.players.find((p) => !p.state.hasLeftGame && p.state.position.x === position.x && p.state.position.y === position.y) || null;
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {
@@ -345,7 +345,11 @@ export class GameLogicService {
 
     private isTileOccupied(position: Coordinate, game: Game, excludePlayerId?: string): boolean {
         return game.players.some(
-            (player) => player.id !== excludePlayerId && player.state.position?.x === position.x && player.state.position?.y === position.y,
+            (player) =>
+                player.id !== excludePlayerId &&
+                !player.state.hasLeftGame &&
+                player.state.position?.x === position.x &&
+                player.state.position?.y === position.y,
         );
     }
 
