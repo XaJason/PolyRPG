@@ -2,7 +2,6 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute } from '@angular/router';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
@@ -15,7 +14,6 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
-import { GAME_ID } from '@app/tokens';
 
 const AVATAR_ICON_SIZE = 96;
 
@@ -33,17 +31,10 @@ const AVATAR_ICON_SIZE = 96;
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
-    providers: [
-        {
-            provide: GAME_ID,
-            useFactory: (route: ActivatedRoute) => route.snapshot.queryParamMap.get('gameId') ?? DEFAULT_LOBBY_ID,
-            deps: [ActivatedRoute],
-        },
-        ChatService,
-        SessionLeaveService,
-    ],
+    providers: [SessionLeaveService],
 })
 export class GamePageComponent implements OnInit {
+    private readonly chatService = inject(ChatService);
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
@@ -75,6 +66,8 @@ export class GamePageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
+
+        this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
 
         this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
