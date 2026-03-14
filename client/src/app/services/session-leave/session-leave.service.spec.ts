@@ -3,18 +3,21 @@ import { PopupMessageService } from '@app/services/popup-message/popup-message.s
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { EMPTY } from 'rxjs';
 
 describe('SessionLeaveService', () => {
     let service: SessionLeaveService;
 
-    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'disconnect'>>;
+    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'disconnect' | 'isConnected$'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
     let sessionCleanupServiceSpy: jasmine.SpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>;
 
     beforeEach(() => {
         jasmine.clock().install();
 
-        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'disconnect'>>('SocketService', ['disconnect']);
+        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'disconnect' | 'isConnected$'>>('SocketService', ['disconnect'], {
+            isConnected$: EMPTY,
+        });
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
         sessionCleanupServiceSpy = jasmine.createSpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>(
             'SessionCleanupService',
