@@ -1,8 +1,8 @@
-<div class="tile-grid">
+<div class="tile-grid" [class.action-mode-active]="isActionModeActive()">
     @for (row of map()?.tiles; track row; let x = $index) {
     <div class="tile-row">
         @for (column of row; track column; let y = $index) {
-        <div class="tile-cell" (contextmenu)="handleRightClick($event, x, y)">
+        <div class="tile-cell" (contextmenu)="handleRightClick($event, x, y)" [class.tile-action-target]="isActionModeActive() && isActionTargetAt(x, y)" (click)="onTileClick(x, y)">
             <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
             @if (isStartingPointAt(x, y)) {
             <img class="tile-base tile-overlay tile-starting-point" [src]="startingPointIconUrl" alt="Starting point" />
@@ -10,6 +10,8 @@
             <img class="tile-base tile-overlay tile-player" [src]="playerIconUrl" alt="Player" />
             } @if (isPossibleMoveAt(x, y)) {
             <div class="tile-base tile-overlay tile-possible-move"></div>
+            } @if (isActionModeActive() && isActionTargetAt(x, y)) {
+            <div class="tile-base tile-overlay tile-action-target-overlay"></div>
             }
         </div>
         }

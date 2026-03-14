@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
@@ -20,6 +20,9 @@ export class GameTileAreaComponent {
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
+    public readonly isActionModeActive = input<boolean>(false);
+    public readonly actionTargetTiles = input<Coordinate[]>([]);
+    public readonly tileClick = output<Coordinate>();
 
     protected readonly startingPointIconUrl = this.getObjectTextureUrl(MapObjectType.StartPoint);
 
@@ -52,9 +55,19 @@ export class GameTileAreaComponent {
         return new Set((this.possibleMoves() ?? []).map((move) => move.y * columns + move.x));
     });
 
+    private readonly actionTargetKeys = computed(() => {
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        return new Set((this.actionTargetTiles() ?? []).map((target) => target.y * columns + target.x));
+    });
+
     protected isPossibleMoveAt(x: number, y: number): boolean {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return this.possibleMoveKeys().has(y * columns + x);
+    }
+
+    protected isActionTargetAt(x: number, y: number): boolean {
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        return this.actionTargetKeys().has(y * columns + x);
     }
 
     public getTerrainTextureUrl(terrainType: MapTerrainType): string {
@@ -81,5 +94,9 @@ export class GameTileAreaComponent {
         if (this.gameService.isDebugMode()) {
             this.gameService.attemptPlayerTeleport({ x, y });
         }
+    }
+
+    protected onTileClick(x: number, y: number): void {
+        this.tileClick.emit({ x, y });
     }
 }

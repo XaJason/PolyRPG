@@ -54,6 +54,7 @@ export class GamePageComponent implements OnInit {
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
+    protected readonly isActionTargetSelectionActive = signal(false);
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
@@ -86,7 +87,18 @@ export class GamePageComponent implements OnInit {
     
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
-        return this.isSelfInTurn() && !!self && self.state.remainingActions > 0 && this.getAttackDirectionToAdjacentEnemy() !== null;
+        return this.isSelfInTurn() && !!self && self.state.remainingActions > 0 && this.hasAttackableAdjacentEnemy();
+    });
+
+    protected readonly actionTargetTiles = computed(() => {
+        const selfPosition = this.selfPlayer()?.state.position;
+        if (!selfPosition) {
+            return [];
+        }
+
+        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+            this.hasEnemyAt(coordinate),
+        );
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
@@ -101,10 +113,12 @@ export class GamePageComponent implements OnInit {
 
         this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
+            this.isActionTargetSelectionActive.set(false);
         });
 
         this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
+            this.isActionTargetSelectionActive.set(false);
         });
 
         this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
@@ -135,6 +149,16 @@ export class GamePageComponent implements OnInit {
     }
 
     protected onEndTurnClick(): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+
+        if (!canEndTurn) {
+            return;
+        }
+
+        this.isActionTargetSelectionActive.set(false);
+
         this.gameService.endTurn({
             gameId: game.id,
             playerId: self.id,
@@ -142,13 +166,26 @@ export class GamePageComponent implements OnInit {
     }
 
     protected onExecuteActionClick(): void {
-        const game = this.game();
-        const self = this.selfPlayer();
-        const direction = this.getAttackDirectionToAdjacentEnemy();
-
-        if (!game || !self || !this.isSelfInTurn() || self.state.remainingActions <= 0 || direction === null) {
+        if (!this.canExecuteAction()) {
             return;
         }
+
+        this.isActionTargetSelectionActive.update((isActive) => !isActive);
+    }
+
+    protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const direction = this.getAttackDirectionToTargetTile(targetCoordinate);
+
+        const cannotAttack =
+            !this.isActionTargetSelectionActive() || !game || !self || !this.isSelfInTurn() || self.state.remainingActions <= 0 || direction === null;
+
+        if (cannotAttack) {
+            return;
+        }
+
+        this.isActionTargetSelectionActive.set(false);
 
         this.gameService.playerAttack({
             gameId: game.id,
@@ -157,30 +194,54 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    private getAttackDirectionToAdjacentEnemy(): Direction | null {
+    private hasAttackableAdjacentEnemy(): boolean {
         const game = this.game();
         const self = this.selfPlayer();
         const selfPosition = self?.state.position;
         if (!game || !self || !selfPosition) {
-            return null;
+            return false;
         }
 
         for (const direction of ATTACK_DIRECTIONS) {
             const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            const targetPlayer = game.players.find(
-                (player) =>
-                    player.id !== self.id &&
-                    !!player.state.position &&
-                    player.state.position.x === targetCoordinate.x &&
-                    player.state.position.y === targetCoordinate.y,
-            );
+            if (this.hasEnemyAt(targetCoordinate)) {
+                return true;
+            }
+        }
 
-            if (targetPlayer) {
+        return false;
+    }
+
+    private getAttackDirectionToTargetTile(targetCoordinate: Coordinate): Direction | null {
+        const selfPosition = this.selfPlayer()?.state.position;
+        if (!selfPosition || !this.hasEnemyAt(targetCoordinate)) {
+            return null;
+        }
+
+        for (const direction of ATTACK_DIRECTIONS) {
+            const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, direction);
+            if (adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y) {
                 return direction;
             }
         }
 
         return null;
+    }
+
+    private hasEnemyAt(targetCoordinate: Coordinate): boolean {
+        const self = this.selfPlayer();
+        const game = this.game();
+        if (!self || !game) {
+            return false;
+        }
+
+        return game.players.some(
+            (player) =>
+                player.id !== self.id &&
+                !!player.state.position &&
+                player.state.position.x === targetCoordinate.x &&
+                player.state.position.y === targetCoordinate.y,
+        );
     }
 
     private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
@@ -195,17 +256,14 @@ export class GamePageComponent implements OnInit {
         if (!this.isSelfInTurn()) return;
 
         const game = this.game();
-        if (!game) return;
+        const self = this.selfPlayer();
+        if (!game || !self) return;
+        this.isActionTargetSelectionActive.set(false);
 
-        const canEndTurn = this.canEndTurn();
-        if (!canEndTurn) return;
-
-        const playerId = game.turnOrder.at(game.currentPlayerIndex);
-        if (!playerId) return;
-
-        this.gameService.endTurn({
+        this.gameService.playerMove({
             gameId: game.id,
-            playerId,
+            playerId: self.id,
+            direction,
         });
     }
 

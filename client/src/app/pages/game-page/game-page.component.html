@@ -31,11 +31,23 @@
     <div id="map-area">
         <div id="map-view-container">
             <div class="card" id="map-view">
-                <app-game-tile-area [map]="game()?.gameMap" [players]="game()?.players" [possibleMoves]="availableMoves()"></app-game-tile-area>
+                <app-game-tile-area
+                    [map]="game()?.gameMap"
+                    [players]="game()?.players"
+                    [possibleMoves]="availableMoves()"
+                    [isActionModeActive]="isActionTargetSelectionActive()"
+                    [actionTargetTiles]="actionTargetTiles()"
+                    (tileClick)="onActionTargetTileClick($event)"
+                ></app-game-tile-area>
             </div>
         </div>
         <div id="game-buttons">
-            <button class="large-icon-button" [disabled]="!canExecuteAction()" (click)="onExecuteActionClick()">
+            <button
+                class="large-icon-button"
+                [class.action-mode-active]="isActionTargetSelectionActive()"
+                [disabled]="!canExecuteAction()"
+                (click)="onExecuteActionClick()"
+            >
                 <mat-icon>left_click</mat-icon>
                 <span>Exécuter action</span>
             </button>
@@ -44,6 +56,11 @@
                 <span>Terminer tour</span>
             </button>
         </div>
+        @if (isActionTargetSelectionActive()) {
+        <div class="card" id="action-help-message">
+            <span> Mode Exécuter action actif. Cliquez sur la personne ou l'objet adjacent à cibler. </span>
+        </div>
+        }
     </div>
 
     <div class="sidebar">
