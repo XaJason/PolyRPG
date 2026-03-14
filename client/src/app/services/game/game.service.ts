@@ -15,6 +15,7 @@ import {
     CountdownInfoPayload,
     DebugInfoPayload,
     EndTurnPayload,
+    GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
     GiveUpPayload,
@@ -56,6 +57,7 @@ export class GameService {
     public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
     public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
     public readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
+    public readonly onGameOver$ = new Subject<GameOverPayload>();
 
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
@@ -97,6 +99,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
+            this.socketService.unSubscribe(SocketEvents.GameOver);
         });
     }
 
@@ -159,6 +162,7 @@ export class GameService {
             this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });
+        this.socketService.bindToSubject(SocketEvents.GameOver, this.onGameOver$);
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {

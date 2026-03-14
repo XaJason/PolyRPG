@@ -9,6 +9,7 @@ import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-n
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
@@ -23,6 +24,7 @@ import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 const AVATAR_ICON_SIZE = 96;
 const DEBUG_MODE_TOGGLE_KEY = 'm';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
+const GAME_OVER_REDIRECT_DELAY_MS = 2000;
 
 @Component({
     selector: 'app-game-page',
@@ -47,6 +49,7 @@ export class GamePageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
+    private gameOverRedirectTimeoutId?: ReturnType<typeof setTimeout>;
 
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
@@ -102,6 +105,25 @@ export class GamePageComponent implements OnInit {
 
         this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
+        });
+
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
+            if (this.gameOverRedirectTimeoutId) {
+                return;
+            }
+
+            const winnerName = this.game()?.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+            const reason = buildGameOverReasonMessage(winnerName);
+
+            this.gameOverRedirectTimeoutId = setTimeout(() => {
+                this.lobbyLeaveService.leaveToHome(reason);
+            }, GAME_OVER_REDIRECT_DELAY_MS);
+        });
+
+        this.destroyRef.onDestroy(() => {
+            if (this.gameOverRedirectTimeoutId) {
+                clearTimeout(this.gameOverRedirectTimeoutId);
+            }
         });
     }
 
