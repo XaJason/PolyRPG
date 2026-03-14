@@ -1,7 +1,6 @@
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import {
     InternalGiveUpPayload,
     InternalEndTurnPayload,
@@ -21,6 +20,8 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapObject } from '@common/interface/tile.interface';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -325,7 +326,8 @@ export class GameLogicService {
         if (this.isOutOfBounds(position, rows, cols)) return false;
 
         const tile = game.gameMap.tiles[position.x][position.y];
-        if (!tile || tile.object) return false;
+        if (!tile) return false;
+        if (this.isImpassableObject(tile.object)) return false;
         if (this.isImpassableTerrain(position, game)) return false;
 
         return !this.isTileOccupied(position, game);
@@ -333,6 +335,12 @@ export class GameLogicService {
 
     private isImpassableTerrain(position: Coordinate, game: Game): boolean {
         return TILE_MOVEMENT_COST[game.gameMap.tiles[position.x][position.y].terrainType] === -1;
+    }
+
+    private isImpassableObject(mapObject?: MapObject): boolean {
+        if (!mapObject) return false;
+        if (mapObject.type === MapObjectType.StartPoint) return false;
+        return true;
     }
 
     private isTileOccupied(position: Coordinate, game: Game, excludePlayerId?: string): boolean {
