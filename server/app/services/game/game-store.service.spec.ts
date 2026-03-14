@@ -97,7 +97,7 @@ describe('GameStoreService', () => {
                 },
                 {
                     provide: EventEmitter2,
-                    useValue: { emit: jest.fn() },
+                    useValue: { emitAsync: jest.fn().mockResolvedValue([]) },
                 },
                 {
                     provide: SocketEmitService,
@@ -874,7 +874,7 @@ describe('GameStoreService', () => {
 
         beforeEach(() => {
             eventEmitter = service['eventEmitter'] as jest.Mocked<EventEmitter2>;
-            (service['eventEmitter'] as jest.Mocked<EventEmitter2>).emit = jest.fn();
+            (service['eventEmitter'] as jest.Mocked<EventEmitter2>).emitAsync = jest.fn().mockResolvedValue([]);
             jest.clearAllMocks();
         });
 
@@ -894,7 +894,7 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledTimes(1);
-            expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+            expect(eventEmitter.emitAsync).toHaveBeenCalledTimes(1);
         });
 
         it('should emit a lobby notification to remaining players when a player is kicked', async () => {
@@ -932,7 +932,7 @@ describe('GameStoreService', () => {
                 kickedPlayerId: GameTestHelper.mockPlayer.id,
             });
 
-            expect(eventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+            expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
                 gameId: game.id,
                 avatarIndex: GameTestHelper.mockPlayer.avatarIndex,
             });
@@ -980,7 +980,7 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
             expect(socketEmitService.emitUpdateGame).not.toHaveBeenCalled();
             expect(socketEmitService.emitLobbyNotification).not.toHaveBeenCalled();
-            expect(eventEmitter.emit).not.toHaveBeenCalled();
+            expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
         });
     });
 });

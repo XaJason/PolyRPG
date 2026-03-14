@@ -351,7 +351,7 @@ describe('Internal Events Flow Integration Tests', () => {
                 avatarIndex: 1, // Already taken
             };
 
-            await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
+            await expect(eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
                 expect(mockGame.selectedAvatars.has(1)).toBe(true);
                 expect(mockGame.selectedAvatars.size).toBe(3);
@@ -394,7 +394,7 @@ describe('Internal Events Flow Integration Tests', () => {
                 avatarIndex: 5, // Not selected
             };
 
-            await eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload);
+            await expect(eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
                 expect(mockGame.selectedAvatars.has(5)).toBe(false);
                 expect(mockGame.selectedAvatars.size).toBe(2);
@@ -465,7 +465,7 @@ describe('Internal Events Flow Integration Tests', () => {
                 socketId: DEFAULT_SOCKET_ID,
             };
 
-            await eventEmitter.emitAsync(DomainEvents.MessageSent, payload);
+            await expect(eventEmitter.emitAsync(DomainEvents.MessageSent, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
                 expect(spy).not.toHaveBeenCalled();
             });
@@ -625,7 +625,7 @@ describe('Internal Events Flow Integration Tests', () => {
             // Spy on the handler to ensure it's called and rejects
             const selectAvatarSpy = jest.spyOn(avatarSelectionService, 'selectAvatar');
 
-            await eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload);
+            await expect(eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
                 // Verify the handler was called
                 expect(selectAvatarSpy).toHaveBeenCalledWith(payload.gameId, payload.avatarIndex);
@@ -725,7 +725,7 @@ describe('Internal Events Flow Integration Tests', () => {
             // Setup player mapping
             eventEmitter.emit(DomainEvents.PlayerJoinedGameRoom, {
                 gameId: mockGame.id,
-                playerId: randomUUID(),
+                playerId: mockGame.players[0].id,
                 socketId: DEFAULT_SOCKET_ID,
             });
 

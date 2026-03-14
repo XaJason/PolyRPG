@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
@@ -46,10 +47,9 @@ export class GameLogicService {
         private readonly playerService: PlayerService,
     ) {}
 
-    @OnEvent(DomainEvents.StartGame, { async: true })
+    @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
     public async startGame(data: StartGamePayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
-        // this.initializeTurnOrder(game);
         game.isStarted = true;
         this.assignStartingPositions(game);
         await this.gameStoreService.updateGame(game);
@@ -116,7 +116,7 @@ export class GameLogicService {
         this.turnManagers.get(game.id)?.startTurn();
     }
 
-    @OnEvent(DomainEvents.PlayerMove, { async: true })
+    @OnEvent(DomainEvents.PlayerMove, ON_EVENT_OPTIONS)
     public async playerMove(data: PlayerMovePayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = this.findPlayerById(data.playerId, game);
@@ -140,7 +140,7 @@ export class GameLogicService {
         await this.updatePlayer(player, game);
     }
 
-    @OnEvent(DomainEvents.PlayerAttack, { async: true })
+    @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     public async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const attacker = this.findPlayerById(data.playerId, game);
@@ -170,7 +170,7 @@ export class GameLogicService {
         }
     }
 
-    @OnEvent(DomainEvents.EndTurn, { async: true })
+    @OnEvent(DomainEvents.EndTurn, ON_EVENT_OPTIONS)
     public async handleEndTurn(data: InternalEndTurnPayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
@@ -192,7 +192,7 @@ export class GameLogicService {
         if (currentPlayerId) this.endTurn(game, currentPlayerId);
     }
 
-    @OnEvent(DomainEvents.GiveUp, { async: true })
+    @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     public async giveUp(data: InternalGiveUpPayload): Promise<void> {
         if (data.alreadyRemoved) {
             if (data.wasCurrentPlayer) {
@@ -247,7 +247,7 @@ export class GameLogicService {
         });
     }
 
-    @OnEvent(DomainEvents.SetDebugMode, { async: true })
+    @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)
     public async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
