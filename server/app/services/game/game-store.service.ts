@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
@@ -27,13 +28,14 @@ import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
+import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { getStartingPositions } from '@app/utils/location-helper.util';
 import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 
@@ -57,6 +59,7 @@ interface InitialGameContext {
 @Injectable()
 export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
+    private readonly logger = new Logger(GameStoreService.name);
 
     public constructor(
         private readonly gameMapService: GameMapService,
@@ -67,6 +70,10 @@ export class GameStoreService {
 
     private generateGameId(): string {
         return randomUUID();
+    }
+
+    private emitInternalEvent<TPayload>(event: DomainEvents, payload: TPayload): void {
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, event, payload);
     }
 
     public async getFullGame(gameId: string): Promise<FullGame> {
@@ -252,7 +259,7 @@ export class GameStoreService {
         return game.previewImage;
     }
 
-    @OnEvent(DomainEvents.PlayerSocketDisconnected, { async: true })
+    @OnEvent(DomainEvents.PlayerSocketDisconnected, ON_EVENT_OPTIONS)
     public async handlePlayerSocketDisconnected(payload: PlayerSocketDisconnectedPayload): Promise<void> {
         const playerInfo = this.playerService.getPlayerAndGameFromSocketId(payload.socketId);
         if (!playerInfo) {
@@ -297,8 +304,11 @@ export class GameStoreService {
         await this.removePlayerFromGameState(gameId, playerId, game);
 
         if (leavingPlayer) {
-            this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId, avatarIndex: leavingPlayer.avatarIndex });
-            this.eventEmitter.emit(DomainEvents.GiveUp, {
+            this.emitInternalEvent(DomainEvents.AvatarReleased, {
+                gameId,
+                avatarIndex: leavingPlayer.avatarIndex,
+            });
+            this.emitInternalEvent(DomainEvents.GiveUp, {
                 gameId,
                 playerId,
                 alreadyRemoved: true,
@@ -412,7 +422,7 @@ export class GameStoreService {
         this.emitAvailableGamesAndState(updatedGame);
     }
 
-    @OnEvent(DomainEvents.PlayerKick, { async: true })
+    @OnEvent(DomainEvents.PlayerKick, ON_EVENT_OPTIONS)
     public async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
         const game = await this.getFullGame(payload.gameId);
         const kickedSocketId = this.playerService.getSocketIdFromPlayerId(payload.gameId, payload.kickedPlayerId) ?? undefined;
@@ -422,7 +432,10 @@ export class GameStoreService {
         game.players = game.players.filter((player) => player.id !== payload.kickedPlayerId);
         this.updateTurnOrder(game);
         this.games.set(payload.gameId, game);
-        this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: payload.gameId, avatarIndex: kickedPlayer.avatarIndex });
+        this.emitInternalEvent(DomainEvents.AvatarReleased, {
+            gameId: payload.gameId,
+            avatarIndex: kickedPlayer.avatarIndex,
+        });
 
         this.emitAvailableGamesAndState(game);
         this.socketEmitService.emitLobbyNotification(

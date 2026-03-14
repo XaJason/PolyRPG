@@ -1,3 +1,4 @@
+import { INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
@@ -13,6 +14,8 @@ export function getErrorObject(error: unknown): ErrorSchema {
         errorObject.messages = response.message;
     } else if (error instanceof Error) errorObject.message = error.message;
     else if (typeof error === 'string') errorObject.message = error;
+
+    if (!errorObject.message && !errorObject.messages) errorObject.message = INTERNAL_ERROR_MESSAGE;
 
     return errorObject;
 }

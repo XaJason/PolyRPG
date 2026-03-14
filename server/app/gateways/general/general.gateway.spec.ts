@@ -37,7 +37,7 @@ describe('GeneralGateway', () => {
         } as unknown as jest.Mocked<Server>;
 
         mockEventEmitter = {
-            emit: jest.fn(),
+            emitAsync: jest.fn().mockResolvedValue([]),
         } as unknown as jest.Mocked<EventEmitter2>;
 
         gateway = new GeneralGateway(mockEventEmitter);
@@ -111,7 +111,7 @@ describe('GeneralGateway', () => {
                 gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('lobby-game-123');
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
                     playerId: undefined,
@@ -124,7 +124,7 @@ describe('GeneralGateway', () => {
                 gateway.handleJoinGameLobbyRoom(mockSocket, { gameId: 'game-1' });
                 gateway.handleDisconnect(mockSocket);
 
-                expect(mockEventEmitter.emit).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                expect(mockEventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
                     gameId: 'game-1',
                     avatarIndex: 2,
                 });
@@ -138,7 +138,7 @@ describe('GeneralGateway', () => {
                 gateway.handleJoinGameRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('game-game-123');
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerJoinedGameRoom, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerJoinedGameRoom, {
                     gameId: data.gameId,
                     playerId: data.playerId,
                     socketId: mockSocket.id,
@@ -175,7 +175,7 @@ describe('GeneralGateway', () => {
 
                 gateway.handleAvatarTaken(mockSocket, data);
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
                     gameId: data.gameId,
                     avatarIndex: data.avatarIndex,
                 });
@@ -185,18 +185,18 @@ describe('GeneralGateway', () => {
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 2 });
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.AvatarTaken, {
                     gameId: 'game-1',
                     avatarIndex: 1,
                 });
-                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledTimes(1);
             });
 
             it('should ignore duplicate AvatarTaken for same socket selection', () => {
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
                 gateway.handleAvatarTaken(mockSocket, { gameId: 'game-1', avatarIndex: 1 });
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledTimes(1);
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledTimes(1);
             });
         });
 
@@ -206,7 +206,7 @@ describe('GeneralGateway', () => {
 
                 gateway.handleAvatarReleased(mockSocket, data);
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
                     gameId: data.gameId,
                     avatarIndex: data.avatarIndex,
                 });
@@ -219,7 +219,7 @@ describe('GeneralGateway', () => {
 
                 gateway.handlePlayerKick(mockSocket, data);
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerKick, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerKick, {
                     gameId: data.gameId,
                     kickedPlayerId: data.kickedPlayerId,
                     requesterSocketId: mockSocket.id,
@@ -233,7 +233,7 @@ describe('GeneralGateway', () => {
 
                 gateway.handleSendMessage(mockSocket, data);
 
-                expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.MessageSent, {
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.MessageSent, {
                     message: data.message,
                     gameId: data.gameId,
                     socketId: mockSocket.id,
@@ -246,7 +246,7 @@ describe('GeneralGateway', () => {
         it('should emit PlayerSocketDisconnected event with socket ID', () => {
             gateway.handleDisconnect(mockSocket);
 
-            expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.PlayerSocketDisconnected, {
+            expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerSocketDisconnected, {
                 socketId: mockSocket.id,
             });
         });
@@ -256,7 +256,7 @@ describe('GeneralGateway', () => {
 
             gateway.handleDisconnect(mockSocket);
 
-            expect(mockEventEmitter.emit).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
+            expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.AvatarReleased, {
                 gameId: 'game-1',
                 avatarIndex: 4,
             });

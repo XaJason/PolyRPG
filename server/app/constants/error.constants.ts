@@ -1,2 +1,2 @@
-export const INTERNAL_ERROR_MESSAGE = 'An internal server error occurred.';
+export const INTERNAL_ERROR_MESSAGE = 'Une erreur interne est survenue.';
 export const HTTP_SERVER_ERROR_STATUS_MIN = 500;

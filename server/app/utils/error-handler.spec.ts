@@ -13,6 +13,8 @@
  * AI USAGE DECLARATION:
  * - Header comments
  */
+
+import { INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
 import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
@@ -53,6 +55,7 @@ describe('ErrorHandler', () => {
             const result = getErrorObject(unknownError);
             expect(result).toEqual({
                 type: ErrorType.Internal,
+                message: INTERNAL_ERROR_MESSAGE,
             });
         });
     });

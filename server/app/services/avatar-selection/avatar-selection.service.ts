@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { AvatarReleasedPayload, AvatarTakenPayload, PlayerJoinedLobbyRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -15,7 +16,7 @@ export class AvatarSelectionService {
         private readonly gameStoreService: GameStoreService,
     ) {}
 
-    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom, { async: true })
+    @OnEvent(DomainEvents.PlayerJoinedLobbyRoom, ON_EVENT_OPTIONS)
     public async handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): Promise<void> {
         const avatarIndexes = await this.getSelectedAvatars(payload.gameId);
         this.socketEmitService.emitTakenAvatars(payload.socketId, { takenAvatars: avatarIndexes });
@@ -26,7 +27,7 @@ export class AvatarSelectionService {
         return Array.from(game.selectedAvatars);
     }
 
-    @OnEvent(DomainEvents.AvatarTaken, { async: true })
+    @OnEvent(DomainEvents.AvatarTaken, ON_EVENT_OPTIONS)
     public async handleAvatarTaken(payload: AvatarTakenPayload): Promise<void> {
         await this.selectAvatar(payload.gameId, payload.avatarIndex);
     }
@@ -46,7 +47,7 @@ export class AvatarSelectionService {
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex });
     }
 
-    @OnEvent(DomainEvents.AvatarReleased, { async: true })
+    @OnEvent(DomainEvents.AvatarReleased, ON_EVENT_OPTIONS)
     public async handleAvatarReleased(payload: AvatarReleasedPayload): Promise<void> {
         await this.releaseAvatar(payload.gameId, payload.avatarIndex);
     }

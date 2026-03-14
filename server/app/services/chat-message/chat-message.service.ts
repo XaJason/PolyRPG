@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { MessageSentPayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
@@ -19,7 +20,7 @@ export class ChatMessageService {
         private readonly gameStoreService: GameStoreService,
     ) {}
 
-    @OnEvent(DomainEvents.MessageSent, { async: true })
+    @OnEvent(DomainEvents.MessageSent, ON_EVENT_OPTIONS)
     public async handleMessageSent(data: MessageSentPayload): Promise<void> {
         data = toDto(MessageSentPayloadDto, data);
         await validateDto(data);
