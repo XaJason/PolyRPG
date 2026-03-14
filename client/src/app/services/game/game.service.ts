@@ -27,8 +27,6 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { TURN_STARTING_POPUP_MESSAGE } from '@app/constants/game.constants';
 
 @Injectable({
     providedIn: 'root',
@@ -39,7 +37,6 @@ export class GameService {
     private readonly playerService = inject(PlayerService);
     private readonly gameId = inject(GAME_ID, { optional: true });
     private readonly destroyRef = inject(DestroyRef);
-    private readonly popupMessageService = inject(PopupMessageService);
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
     public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
@@ -109,7 +106,6 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
             this.currentTurnPlayerId.set(data.playerInTurnId);
             this.onTurnStarting$.next(data);
-            this.popupMessageService.showPopup(TURN_STARTING_POPUP_MESSAGE.replace('%s', this.currentTurnPlayer()?.name ?? '`?`'));
         });
         this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
             this.currentTurnPlayerId.set(data.currentTurnPlayerId);
