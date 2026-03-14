@@ -20,7 +20,11 @@
                     <div class="title">JOUEURS</div>
                     <div class="content grid">
                         @for (id of game()?.turnOrder; track id) { @if (getPlayerFromId(id); as player) {
-                        <app-player-game-info-card [player]="player" [currentPlayerId]="currentTurnPlayerId()"></app-player-game-info-card>
+                        <app-player-game-info-card
+                            [player]="player"
+                            [currentPlayerId]="currentTurnPlayerId()"
+                            [isCurrentTurnPlayable]="!isPreTurnNotificationVisible()"
+                        ></app-player-game-info-card>
                         } }
                     </div>
                 </div>

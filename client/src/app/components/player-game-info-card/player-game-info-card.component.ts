@@ -14,6 +14,7 @@ const AVATAR_ICON_SIZE = 96;
 export class PlayerGameInfoCardComponent {
     public readonly player = input.required<Player>();
     public readonly currentPlayerId = input<string | null>(null);
+    public readonly isCurrentTurnPlayable = input(true);
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
@@ -22,7 +23,7 @@ export class PlayerGameInfoCardComponent {
     });
 
     protected readonly isCurrentPlayer = computed(() => {
-        return this.player().id === this.currentPlayerId();
+        return this.isCurrentTurnPlayable() && this.player().id === this.currentPlayerId();
     });
 
     protected readonly hasLeftGame = computed(() => {

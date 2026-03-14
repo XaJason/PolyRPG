@@ -15,11 +15,11 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
-import { Player } from '@common/interface/player.interface';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
+import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
 const DEBUG_MODE_TOGGLE_KEY = 'm';
@@ -77,10 +77,16 @@ export class GamePageComponent implements OnInit {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
 
+    protected readonly canInteractDuringTurn = computed(() => {
+        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
+    });
+
     protected readonly canEndTurn = computed(() => {
         const game = this.game();
         const self = this.selfPlayer();
         if (!game || !self) return false;
+
+        if(this.isPreTurnNotificationVisible()) return false;
 
         if (game.debugMode && self.isHost) return true;
         return this.isSelfInTurn();
@@ -88,7 +94,7 @@ export class GamePageComponent implements OnInit {
 
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
-        return this.isSelfInTurn() && !!self && self.state.remainingActions > 0 && this.hasAttackableAdjacentEnemy();
+        return this.canInteractDuringTurn() && !!self && self.state.remainingActions > 0 && this.hasAttackableAdjacentEnemy();
     });
 
     protected readonly actionTargetTiles = computed(() => {
@@ -152,7 +158,7 @@ export class GamePageComponent implements OnInit {
     protected onEndTurnClick(): void {
         const game = this.game();
         const self = this.selfPlayer();
-        const canEndTurn = !!game && !!self && this.isSelfInTurn();
+        const canEndTurn = !!game && !!self && this.canInteractDuringTurn();
 
         if (!canEndTurn) {
             return;
@@ -180,7 +186,12 @@ export class GamePageComponent implements OnInit {
         const direction = this.getAttackDirectionToTargetTile(targetCoordinate);
 
         const cannotAttack =
-            !this.isActionTargetSelectionActive() || !game || !self || !this.isSelfInTurn() || self.state.remainingActions <= 0 || direction === null;
+            !this.isActionTargetSelectionActive() ||
+            !game ||
+            !self ||
+            !this.canInteractDuringTurn() ||
+            self.state.remainingActions <= 0 ||
+            direction === null;
 
         if (cannotAttack) {
             return;
@@ -258,14 +269,13 @@ export class GamePageComponent implements OnInit {
         return !!focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA');
     }
 
-    @HostListener('window:keydown', ['$event'])
-    protected onKeyDown(event: KeyboardEvent): void {
+    @HostListener('window:keyup', ['$event'])
+    protected onKeyUp(event: KeyboardEvent): void {
         if (!this.isInputFocused()) return;
 
         const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
         if (direction === null) return;
-
-        if (!this.isSelfInTurn()) return;
+        if (!this.canInteractDuringTurn()) return;
 
         const game = this.game();
         const self = this.selfPlayer();
@@ -279,8 +289,8 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    @HostListener('window:keyup', ['$event'])
-    protected onKeyUp(event: KeyboardEvent): void {
+    @HostListener('window:keydown', ['$event'])
+    protected onKeyDown(event: KeyboardEvent): void {
         if (!this.isInputFocused()) return;
 
         if (event.key.toLowerCase() != DEBUG_MODE_TOGGLE_KEY) return;
