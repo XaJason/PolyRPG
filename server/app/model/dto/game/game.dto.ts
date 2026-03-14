@@ -18,8 +18,8 @@ export class GameDto extends GameInfoDto implements Game {
             validate: (value: number, args) => {
                 const object = args.object as GameDto;
                 const isNumber = typeof value === 'number';
-                const hasPlayersArray = Array.isArray(object.players);
-                const isIndexInBounds = hasPlayersArray && value >= 0 && value < object.players.length;
+                const hasTurnOrder = Array.isArray(object.turnOrder);
+                const isIndexInBounds = hasTurnOrder && value >= 0 && value < object.turnOrder.length;
 
                 return isNumber && isIndexInBounds;
             },
@@ -36,7 +36,7 @@ export class GameDto extends GameInfoDto implements Game {
         validator: {
             validate: (value: string[], args) => {
                 const object = args.object as GameDto;
-                return Array.isArray(value) && Array.isArray(object.players) && value.length === object.players.length;
+                return Array.isArray(value) && Array.isArray(object.players) && value.every((id) => object.players.some((p) => p.id === id));
             },
             defaultMessage: () => `L'ordre des joueurs doit être un tableau de la même longueur que le nombre de joueurs dans la partie.`,
         },

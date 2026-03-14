@@ -36,6 +36,13 @@ export interface InternalSetDebugModePayload extends SetDebugModePayload {
     socketId: string;
 }
 
+export interface InternalGiveUpPayload {
+    gameId: string;
+    playerId: string;
+    alreadyRemoved?: boolean;
+    wasCurrentPlayer?: boolean;
+}
+
 export interface MessageSentPayload extends SendMessagePayload {
     socketId: string;
 }

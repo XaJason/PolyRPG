@@ -4,7 +4,11 @@ import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    InternalGiveUpPayload,
+    InternalPlayerKickPayload,
+    PlayerSocketDisconnectedPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
@@ -33,12 +37,14 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 
+// TODO: REFACTOR THIS INTO SEPARATE SERVICES!
+/* eslint-disable max-lines */
+
 interface NonHostDisconnectedContext {
     socketId: string;
     gameId: string;
     playerId: string;
 }
-
 interface InitialGameContext {
     gameId: string;
     gameMap: GameMap;
@@ -76,6 +82,17 @@ export class GameStoreService {
         this.games.set(gameId, game);
         this.socketEmitService.emitUpdateGame({ game });
         this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
+    private emitAvailableGamesAndState(game: FullGame): void {
+        this.socketEmitService.emitAvailableGamesUpdate();
+        this.socketEmitService.emitUpdateGame({ game });
+    }
+
+    private unregisterPlayerSockets(gameId: string, players: FullGame['players']): void {
+        for (const player of players) {
+            this.playerService.unregisterPlayerSocket(gameId, player.id);
+        }
     }
 
     private updateTurnOrder(game: FullGame): void {
@@ -151,9 +168,7 @@ export class GameStoreService {
         }
 
         this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
-        for (const player of game.players) {
-            this.playerService.unregisterPlayerSocket(gameId, player.id);
-        }
+        this.unregisterPlayerSockets(gameId, game.players);
 
         this.games.delete(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
@@ -187,8 +202,7 @@ export class GameStoreService {
         this.games.set(gameId, game);
 
         this.socketEmitService.emitPlayerJoined(gameId, { player });
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game });
+        this.emitAvailableGamesAndState(game);
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
 
         return player;
@@ -212,8 +226,7 @@ export class GameStoreService {
 
         this.playerService.unregisterPlayerSocket(gameId, playerId);
         this.socketEmitService.emitPlayerDisconnected(gameId);
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game });
+        this.emitAvailableGamesAndState(game);
     }
 
     public async getAllGames(): Promise<GameInfoDto[]> {
@@ -254,7 +267,6 @@ export class GameStoreService {
             this.playerService.removePlayerSocket(payload.socketId);
             return;
         }
-
         const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
 
         if (disconnectedPlayer?.isHost && !game.isStarted) {
@@ -270,32 +282,39 @@ export class GameStoreService {
 
     private handleHostDisconnected(gameId: string, hostId: string, players: FullGame['players']): void {
         this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
-        for (const player of players) {
-            this.playerService.unregisterPlayerSocket(gameId, player.id);
-        }
+        this.unregisterPlayerSockets(gameId, players);
         this.games.delete(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
+    // AI Declaration: The state bugs related to a player leaving were partially fixed by AI
     private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
         const game = await this.getFullGame(gameId);
         const leavingPlayer = game.players.find((player) => player.id === playerId);
+        const leavingPlayerTurnIndex = game.turnOrder.indexOf(playerId);
+        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
 
         await this.removePlayerFromGameState(gameId, playerId, game);
 
         if (leavingPlayer) {
             this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId, avatarIndex: leavingPlayer.avatarIndex });
+            this.eventEmitter.emit(DomainEvents.GiveUp, {
+                gameId,
+                playerId,
+                alreadyRemoved: true,
+                wasCurrentPlayer,
+            } as InternalGiveUpPayload);
         }
 
         this.playerService.removePlayerSocket(socketId);
 
-        if (game.isStarted && game.players.length <= 1) {
-            this.closeGameForLastPlayer(gameId, game.players);
+        if (game.isStarted && game.turnOrder.length <= 1) {
+            const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
+            this.closeGameForLastPlayer(gameId, activePlayers);
             return;
         }
 
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game });
+        this.emitAvailableGamesAndState(game);
     }
 
     private closeGameForLastPlayer(gameId: string, remainingPlayers: FullGame['players']): void {
@@ -322,14 +341,14 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
         }
 
-        gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
-        gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
-
         if (gameToUpdate.isStarted) {
-            gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== playerId);
+            this.handleInGamePlayerLeaving(gameToUpdate, leavingPlayer);
         } else {
+            gameToUpdate.players = gameToUpdate.players.filter((player) => player.id !== playerId);
             this.updateTurnOrder(gameToUpdate);
         }
+
+        gameToUpdate.selectedAvatars.delete(leavingPlayer.avatarIndex);
 
         if (leavingPlayer.isHost && gameToUpdate.debugMode) {
             gameToUpdate.debugMode = false;
@@ -339,6 +358,23 @@ export class GameStoreService {
         this.games.set(gameId, gameToUpdate);
 
         return gameToUpdate;
+    }
+
+    // AI Declaration: The state bugs related to a player leaving were partially fixed by AI
+    private handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer: Player): void {
+        const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
+        gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
+        leavingPlayer.state.hasLeftGame = true;
+
+        if (gameToUpdate.turnOrder.length > 0) {
+            if (leavingPlayerTurnIndex === gameToUpdate.currentPlayerIndex) {
+                gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
+            } else if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < gameToUpdate.currentPlayerIndex) {
+                gameToUpdate.currentPlayerIndex--;
+            }
+        } else {
+            gameToUpdate.currentPlayerIndex = 0;
+        }
     }
 
     private assignStartingPointToPlayer(game: FullGame, player: Player): void {
@@ -373,8 +409,7 @@ export class GameStoreService {
         const updatedGame = Object.assign({}, existingGame, Object.fromEntries(updateEntries));
         this.games.set(game.id, updatedGame);
 
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game: updatedGame });
+        this.emitAvailableGamesAndState(updatedGame);
     }
 
     @OnEvent(DomainEvents.PlayerKick, { async: true })
@@ -389,8 +424,7 @@ export class GameStoreService {
         this.games.set(payload.gameId, game);
         this.eventEmitter.emit(DomainEvents.AvatarReleased, { gameId: payload.gameId, avatarIndex: kickedPlayer.avatarIndex });
 
-        this.socketEmitService.emitAvailableGamesUpdate();
-        this.socketEmitService.emitUpdateGame({ game });
+        this.emitAvailableGamesAndState(game);
         this.socketEmitService.emitLobbyNotification(
             payload.gameId,
             {

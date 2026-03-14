@@ -3,7 +3,7 @@ import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
-import { InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { InternalGiveUpPayload, InternalSetDebugModePayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -16,6 +16,8 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+
+// AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
 interface PathQueueNode {
     cost: number;
@@ -51,23 +53,61 @@ export class GameLogicService {
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
 
-        timer.phase$.subscribe(async (phase) => {
-            const currentGame = await this.gameStoreService.getGame(data.gameId);
-            if (phase === TurnState.Starting) {
-                const newMoves = this.computeReachableTiles(game, game.players[game.currentPlayerIndex]);
-                this.socketEmitService.emitTurnStarting(data.gameId, { playerInTurnId: game.turnOrder[game.currentPlayerIndex], moves: newMoves });
-            } else if (phase === TurnState.Active) {
-                this.socketEmitService.emitTurnStarted(data.gameId);
-            } else if (phase === TurnState.Ended) {
-                this.socketEmitService.emitTurnEnded(data.gameId);
-                currentGame.currentPlayerIndex = (currentGame.currentPlayerIndex + 1) % currentGame.players.length;
-                game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.length;
-                this.startTurn(game);
-                await this.gameStoreService.updateGame(currentGame);
-                this.socketEmitService.emitUpdateGame({ game });
-            }
-        });
+        timer.phase$.subscribe((phase) => this.handleTurnPhase(phase, data.gameId));
         this.startTurn(game);
+    }
+
+    private async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
+        let currentGame: Game;
+        try {
+            currentGame = await this.gameStoreService.getGame(gameId);
+        } catch {
+            this.cleanupGame(gameId);
+            return;
+        }
+
+        switch (phase) {
+            case TurnState.Starting:
+                this.startingTurnPhase(currentGame);
+                break;
+            case TurnState.Active:
+                this.activeTurnPhase(currentGame);
+                break;
+            case TurnState.Ended:
+                await this.endingTurnPhase(currentGame);
+                break;
+        }
+    }
+
+    private startingTurnPhase(game: Game): void {
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const currentPlayer = this.findPlayerById(currentPlayerId, game);
+        if (!currentPlayer) return;
+
+        const newMoves = this.computeReachableTiles(game, currentPlayer);
+        this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId, moves: newMoves });
+    }
+
+    private activeTurnPhase(game: Game): void {
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (!currentTurnPlayerId) return;
+
+        this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId });
+    }
+
+    private async endingTurnPhase(game: Game): Promise<void> {
+        this.socketEmitService.emitTurnEnded(game.id);
+        if (game.turnOrder.length === 0) {
+            this.cleanupGame(game.id);
+            return;
+        }
+        game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
+        if (!this.resetCurrentTurnResources(game)) {
+            return;
+        }
+        await this.gameStoreService.updateGame(game);
+        this.socketEmitService.emitUpdateGame({ game });
+        this.turnManagers.get(game.id)?.startTurn();
     }
 
     @OnEvent(DomainEvents.PlayerMove, { async: true })
@@ -114,6 +154,7 @@ export class GameLogicService {
         this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players, moves: newMoves });
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+            this.cleanupGame(data.gameId);
             this.socketEmitService.emitGameOver(data.gameId, { winnerPlayerId: attacker.id });
         }
     }
@@ -125,7 +166,14 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.GiveUp, { async: true })
-    public async giveUp(data: GameInteractionPayloadDto): Promise<void> {
+    public async giveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.alreadyRemoved) {
+            if (data.wasCurrentPlayer) {
+                this.turnManagers.get(data.gameId)?.endTurn();
+            }
+            return;
+        }
+
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
         if (!socketId) return;
 
@@ -136,7 +184,8 @@ export class GameLogicService {
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
-        if (game.players.length === 1) {
+        if (game.turnOrder.length <= 1) {
+            this.cleanupGame(data.gameId);
             this.socketEmitService.emitGameCancelled(data.gameId);
             return;
         }
@@ -144,13 +193,7 @@ export class GameLogicService {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
 
         if (wasCurrentPlayer) {
-            game.currentPlayerIndex = (game.currentPlayerIndex - 1 + game.turnOrder.length) % game.turnOrder.length;
             this.turnManagers.get(data.gameId)?.endTurn();
-            return;
-        }
-
-        if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < game.currentPlayerIndex) {
-            game.currentPlayerIndex--;
         }
     }
 
@@ -166,6 +209,11 @@ export class GameLogicService {
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
         });
+    }
+
+    private cleanupGame(gameId: string): void {
+        this.turnManagers.get(gameId)?.destroy();
+        this.turnManagers.delete(gameId);
     }
 
     private findPlayerById(playerId: string, game: Game): Player | null {
@@ -188,15 +236,21 @@ export class GameLogicService {
     }
 
     private startTurn(game: Game): void {
+        if (!this.resetCurrentTurnResources(game)) return;
+
+        this.turnManagers.get(game.id)?.startTurn();
+    }
+
+    private resetCurrentTurnResources(game: Game): boolean {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
         const currentPlayer = this.findPlayerById(currentPlayerId, game);
 
-        if (!currentPlayer) return;
+        if (!currentPlayer) return false;
 
         currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
         currentPlayer.state.remainingActions = 1;
 
-        this.turnManagers.get(game.id).startTurn();
+        return true;
     }
 
     private endTurn(game: Game, playerId: string): void {

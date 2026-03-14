@@ -23,6 +23,7 @@ export interface PlayerState {
     numberOfBattlesWon: number;
     position?: Coordinate;
     startingPoint?: Coordinate;
+    hasLeftGame?: boolean;
 }
 
 export interface Player extends PlayerInfo {
