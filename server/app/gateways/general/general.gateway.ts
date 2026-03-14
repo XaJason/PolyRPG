@@ -85,7 +85,15 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
     public handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
-        socket.join(buildRoomName(SocketRooms.ChatRoom, data.gameId));
+        const targetRoom = buildRoomName(SocketRooms.ChatRoom, data.gameId);
+
+        for (const room of Array.from(socket.rooms)) {
+            if (room !== targetRoom && room.startsWith(SocketRooms.ChatRoom)) {
+                socket.leave(room);
+            }
+        }
+
+        socket.join(targetRoom);
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)
