@@ -20,9 +20,6 @@ export class GameTileAreaComponent {
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
-    public readonly debugMode = input<boolean>();
-    public readonly currentPlayerId = input<string>();
-    public readonly selfPlayer = input<Player | null | undefined>();
 
     protected readonly startingPointIconUrl = this.getObjectTextureUrl(MapObjectType.StartPoint);
 
@@ -42,7 +39,7 @@ export class GameTileAreaComponent {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return new Map(
             (this.players() ?? [])
-                .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position)
+                .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
                     const key = player.state.position.y * columns + player.state.position.x;
                     return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
@@ -71,29 +68,8 @@ export class GameTileAreaComponent {
     protected handleRightClick(event: MouseEvent, x: number, y: number): void {
         event.preventDefault();
 
-        const game = this.gameService.getGame()();
-        const selfPlayer = this.selfPlayer();
-        if (!game || !selfPlayer) return;
-
-        if (!this.debugMode()) return;
-        if (this.currentPlayerId() !== selfPlayer.id) return;
-        if (this.isOutOfBounds({ x, y }, game.gameMap)) return;
-        if (this.isTileOccupied({ x, y })) return;
-
-        this.gameService.teleport({
-            gameId: game.id,
-            playerId: selfPlayer.id,
-            destination: { x, y },
-        });
-    }
-
-    private isOutOfBounds(position: Coordinate, map: GameMap): boolean {
-        const rows = map.tiles.length;
-        const cols = map.tiles[0]?.length ?? 0;
-        return position.x < 0 || position.y < 0 || position.x >= rows || position.y >= cols;
-    }
-
-    private isTileOccupied(position: Coordinate): boolean {
-        return (this.players() ?? []).some((player) => player.state.position?.x === position.x && player.state.position?.y === position.y);
+        if (this.gameService.isDebugMode()) {
+            this.gameService.attemptPlayerTeleport({ x, y });
+        }
     }
 }

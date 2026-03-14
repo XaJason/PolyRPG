@@ -34,13 +34,7 @@
     <div id="map-area">
         <div id="map-view-container">
             <div class="card" id="map-view">
-                <app-game-tile-area
-                    [map]="game()?.gameMap"
-                    [players]="game()?.players"
-                    [debugMode]="game()?.debugMode"
-                    [currentPlayerId]="game()?.turnOrder?.at(game()?.currentPlayerIndex ?? 0)"
-                    [selfPlayer]="selfPlayer()"
-                ></app-game-tile-area>
+                <app-game-tile-area [map]="game()?.gameMap" [players]="game()?.players"></app-game-tile-area>
             </div>
         </div>
         <div id="game-buttons">

@@ -3,9 +3,11 @@ import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angul
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
-import { SOCKET_ID_HEADER } from '@common/constants';
+import { SOCKET_ID_HEADER, TILE_MOVEMENT_COST } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { GameMap } from '@common/interface/game-map.interface';
 import { CreateGameRequest, Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
@@ -207,6 +209,11 @@ export class GameService {
         });
     }
 
+    public isDebugMode(): boolean {
+        const game = this.game();
+        return game?.debugMode ?? false;
+    }
+
     public attemptDebugModeToggle(): void {
         const game = this.game();
         const self = this.playerService.getPlayer();
@@ -217,5 +224,46 @@ export class GameService {
             gameId: game.id,
             debugMode: !game.debugMode,
         });
+    }
+
+    public attemptPlayerTeleport(position: Coordinate): void {
+        const game = this.game();
+        const selfPlayer = this.playerService.getPlayer();
+
+        if (!game || !selfPlayer) return;
+        if (!this.isDebugMode()) return;
+        if (this.currentTurnPlayerId() !== selfPlayer.id) return;
+        if (!this.isFreeTerrainTile(position)) return;
+
+        this.teleport({
+            gameId: game.id,
+            playerId: selfPlayer.id,
+            destination: position,
+        });
+    }
+
+    private isFreeTerrainTile(position: Coordinate): boolean {
+        const map = this.game()?.gameMap;
+        if (!map) return false;
+
+        if (this.isOutOfBounds(position, map)) return false;
+
+        const tile = map.tiles[position.x][position.y];
+        if (!tile || tile.object) return false;
+        if (TILE_MOVEMENT_COST[tile.terrainType] === -1) return false;
+
+        return !this.isTileOccupied(position);
+    }
+
+    private isOutOfBounds(position: Coordinate, map: GameMap): boolean {
+        const rows = map.tiles.length;
+        const cols = map.tiles[0]?.length ?? 0;
+        return position.x < 0 || position.y < 0 || position.x >= rows || position.y >= cols;
+    }
+
+    private isTileOccupied(position: Coordinate): boolean {
+        return (this.game()?.players ?? []).some(
+            (player) => player.state.position?.x === position.x && player.state.position?.y === position.y && !player.state.hasLeftGame,
+        );
     }
 }
