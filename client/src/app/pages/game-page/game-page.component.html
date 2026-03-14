@@ -8,7 +8,7 @@
                         <div class="title">PARTIE</div>
                         <span class="row info-pills">
                             <app-info-pill matIcon="grid_on" [text]="game()?.gameMap?.mapSize ?? '?'"></app-info-pill>
-                            <app-info-pill matIcon="person" [text]="`${game()?.players?.length}/${game()?.maxPlayers}`"></app-info-pill>
+                            <app-info-pill matIcon="person" [text]="`${currentPlayerCount()}/${game()?.maxPlayers}`"></app-info-pill>
                         </span>
                     </span>
                     <div class="content" id="player-turn">

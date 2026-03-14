@@ -59,12 +59,15 @@ export class GamePageComponent implements OnInit {
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
 
     protected readonly displayedTurnPlayerName = computed(() => {
-        return this.gameService.getCurrentTurnPlayer()()?.name ?? '?';
+        return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
 
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
+
+    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
+
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
     public ngOnInit(): void {

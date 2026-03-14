@@ -53,12 +53,16 @@ export class GameService {
 
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
-    private readonly currentTurnPlayer = computed(() => {
+    public readonly currentTurnPlayer = computed(() => {
         const game = this.game();
         const playerId = this.currentTurnPlayerId();
         if (!game || !playerId) return null;
 
         return game.players.find((p) => p.id === playerId) ?? null;
+    });
+    public readonly currentPlayerCount = computed(() => {
+        const game = this.game();
+        return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
     });
 
     private readonly countdownValue = signal<number>(0);
@@ -150,10 +154,6 @@ export class GameService {
 
     public getCurrentTurnPlayerId(): Signal<string | null> {
         return this.currentTurnPlayerId.asReadonly();
-    }
-
-    public getCurrentTurnPlayer(): Signal<Player | null> {
-        return this.currentTurnPlayer;
     }
 
     public getCountdown(): Signal<number> {
