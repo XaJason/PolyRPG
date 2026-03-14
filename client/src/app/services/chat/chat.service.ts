@@ -1,29 +1,23 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SELF_MESSAGE_LABEL } from '@app/constants/socket.constants';
 import { ChatMessage } from '@app/interfaces/chat-message.interface';
-import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ReceiveMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
 
 @Injectable({
-    providedIn: null,
+    providedIn: 'root',
 })
 export class ChatService {
     private readonly socketService = inject(SocketService);
-    private readonly playerService = inject(PlayerService);
-    private readonly gameId = inject(GAME_ID);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
+    private gameId: string | null = null;
 
     public readonly messages = signal<ChatMessage[]>([]);
 
     public constructor() {
-        const playerId = this.playerService.getPlayer()?.id;
-
         this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);
         this.messageReceived$.pipe(takeUntilDestroyed()).subscribe((message: ReceiveMessagePayload) => {
             const chatMessage: ChatMessage = {
@@ -34,16 +28,29 @@ export class ChatService {
             };
             this.messages.update((msgs) => [...msgs, chatMessage]);
         });
-        if (playerId) {
-            this.socketService.joinOnConnect(SocketEvents.JoinGameRoom, { gameId: this.gameId, playerId }, this.destroyRef);
-        }
-        this.socketService.joinOnConnect(SocketEvents.JoinChatRoom, { gameId: this.gameId }, this.destroyRef);
-        this.destroyRef.onDestroy(() => {
-            this.socketService.unSubscribe(SocketEvents.MessageReceived);
+
+        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+            if (connected) this.joinCurrentRooms();
         });
     }
 
+    public initialize(gameId: string): void {
+        if (this.gameId !== gameId) {
+            this.gameId = gameId;
+            this.messages.set([]);
+        }
+
+        this.joinCurrentRooms();
+    }
+
+    public reset(): void {
+        this.gameId = null;
+        this.messages.set([]);
+    }
+
     public sendMessage(message: string): void {
+        if (!this.gameId) return;
+
         this.socketService.emit(SocketEvents.SendMessage, { gameId: this.gameId, message });
         const myMessage: ChatMessage = {
             user: SELF_MESSAGE_LABEL,
@@ -57,5 +64,11 @@ export class ChatService {
     private formatTimestamp(isoString: string): string {
         const date = new Date(isoString);
         return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    private joinCurrentRooms(): void {
+        if (!this.gameId) return;
+
+        this.socketService.join(SocketEvents.JoinChatRoom, { gameId: this.gameId });
     }
 }
