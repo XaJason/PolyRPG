@@ -246,7 +246,7 @@ export class GameService {
         const map = this.game()?.gameMap;
         if (!map) return false;
 
-        if (this.isOutOfBounds(position, map)) return false;
+        if (GameService.isOutOfBounds(position, map)) return false;
 
         const tile = map.tiles[position.x][position.y];
         if (!tile || tile.object) return false;
@@ -255,15 +255,19 @@ export class GameService {
         return !this.isTileOccupied(position);
     }
 
-    private isOutOfBounds(position: Coordinate, map: GameMap): boolean {
+    private isTileOccupied(position: Coordinate): boolean {
+        return (this.game()?.players ?? []).some((player) => {
+            return GameService.isPlayerAtPosition(player, position) && !player.state.hasLeftGame;
+        });
+    }
+
+    private static isOutOfBounds(position: Coordinate, map: GameMap): boolean {
         const rows = map.tiles.length;
         const cols = map.tiles[0]?.length ?? 0;
         return position.x < 0 || position.y < 0 || position.x >= rows || position.y >= cols;
     }
 
-    private isTileOccupied(position: Coordinate): boolean {
-        return (this.game()?.players ?? []).some(
-            (player) => player.state.position?.x === position.x && player.state.position?.y === position.y && !player.state.hasLeftGame,
-        );
+    private static isPlayerAtPosition(player: Player, position: Coordinate) {
+        return player.state.position?.x === position.x && player.state.position?.y === position.y;
     }
 }
