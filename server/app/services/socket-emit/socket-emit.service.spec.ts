@@ -1,14 +1,21 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies that SocketEmitService targets the correct rooms and emits the
+ * correct events and payloads for each method. GeneralGateway is mocked to
+ * provide a controlled Server instance. A shared expectRoomEmission helper
+ * centralizes room/event/payload assertions across all describe blocks.
  *
  * EDGE CASES:
- * - emitClosedGameRoom: Socket may not exist in server.sockets.sockets
- * - All emit methods: Verify correct room targeting and event payloads with various IDs
- * - buildRoomName integration: Ensure proper room name construction with buildRoomName()
- * - Multiple avatar indexes
+ * - emitClosedGameRoom with a missing socket: the method must still emit and
+ *   remove rooms even when the socket ID is not found in server.sockets.sockets
+ *   — i.e. absence of the socket must not abort the cleanup.
+ * - emitReceivedMessage with undefined senderSocketId: the guard must suppress
+ *   emission entirely rather than broadcasting to all room members or calling
+ *   .except(undefined), which would produce incorrect behavior.
+ *
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';

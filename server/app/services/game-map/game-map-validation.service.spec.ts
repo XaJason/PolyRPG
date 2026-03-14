@@ -1,17 +1,29 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies GameMapValidationService validation rules in isolation.
+ * The service is instantiated directly (no DI) since it has no dependencies.
+ * Each describe block targets a single validation method; the top-level
+ * validateGameMap tests confirm that errors from individual rules are
+ * correctly aggregated, including when multiple rules fail simultaneously.
  *
- * EDGE CASES
- * - Empty or whitespace-only description: they are considered invalid as they're visually identical to no description
- * - Exact boundary surface ratio: confirms the comparison operator is correct
- * - Map full of walls: since there are no land tiles, all land tiles are accessible which means the traversal algorithm should not fail
- * - Out of bounds coordinates: no coordinate should be outside the map
- * - Floating point coordinates: no coordinate should be a floating point number
- * - start points not on terrain: no start point should be on a wall or a door
- * - Duplicate start points: no start point should be duplicated
+ * EDGE CASES:
+ * - Whitespace-only description: visually indistinguishable from empty but
+ *   is a non-empty string — must be explicitly rejected, not caught by a
+ *   simple falsy check.
+ * - Exact boundary surface ratio (50% land): confirms the comparison uses
+ *   strict less-than rather than less-than-or-equal.
+ * - Map full of walls for connectivity: no land tile means the BFS/DFS never
+ *   visits any node — must return true (vacuously connected) rather than
+ *   crashing or returning false.
+ * - Floating point coordinates: a coordinate like (0.42, 0.91) is within the
+ *   grid's numeric range yet must be rejected since tile indices are integers.
+ * - Duplicate start points: the count appears valid but deduplication must
+ *   cause the check to fail, confirming uniqueness is enforced separately
+ *   from the raw count.
+ *
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';

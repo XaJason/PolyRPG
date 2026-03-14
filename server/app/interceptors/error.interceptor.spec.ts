@@ -1,12 +1,20 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies that ErrorInterceptor correctly catches stream errors, maps them
+ * to HttpExceptions with the appropriate status code, and controls logging.
+ * ErrorHandler utilities are spied on to isolate the interceptor's own branching
+ * logic from the mapping logic tested elsewhere.
  *
  * EDGE CASES:
- * - Handling of different error types
- * - Masking of internal error messages
+ * - Internal error message masking: when error type is Internal, the original
+ *   message must be replaced with the generic INTERNAL_ERROR_MESSAGE constant
+ *   to avoid leaking implementation details to the client.
+ * - Plain Error (non-ErrorSchema) input: triggers a distinct code path where
+ *   getErrorObject converts it to an ErrorSchema — and unlike ErrorSchema errors,
+ *   this case must always produce a logger call.
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from '@app/interceptors/error.interceptor';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import * as errorHandler from '@app/utils/error-handler.utils';
