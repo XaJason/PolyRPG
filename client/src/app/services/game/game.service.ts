@@ -264,7 +264,9 @@ export class GameService {
     private static isOutOfBounds(position: Coordinate, map: GameMap): boolean {
         const rows = map.tiles.length;
         const cols = map.tiles[0]?.length ?? 0;
-        return position.x < 0 || position.y < 0 || position.x >= rows || position.y >= cols;
+        const outOfHorizontalBounds = position.x < 0 || position.x >= rows;
+        const outOfVerticalBounds = position.y < 0 || position.y >= cols;
+        return outOfHorizontalBounds || outOfVerticalBounds;
     }
 
     private static isPlayerAtPosition(player: Player, position: Coordinate) {
