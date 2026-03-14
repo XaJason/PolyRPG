@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
@@ -27,6 +27,8 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { TURN_STARTING_POPUP_MESSAGE } from '@app/constants/game.constants';
 
 @Injectable({
     providedIn: 'root',
@@ -37,6 +39,7 @@ export class GameService {
     private readonly playerService = inject(PlayerService);
     private readonly gameId = inject(GAME_ID, { optional: true });
     private readonly destroyRef = inject(DestroyRef);
+    private readonly popupMessageService = inject(PopupMessageService);
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
     public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
@@ -49,6 +52,14 @@ export class GameService {
     public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
 
     private readonly game = signal<Game | null>(null);
+    private readonly currentTurnPlayerId = signal<string | null>(null);
+    private readonly currentTurnPlayer = computed(() => {
+        const game = this.game();
+        const playerId = this.currentTurnPlayerId();
+        if (!game || !playerId) return null;
+
+        return game.players.find((p) => p.id === playerId) ?? null;
+    });
 
     private readonly countdownValue = signal<number>(0);
 
@@ -87,12 +98,17 @@ export class GameService {
             this.onGameStateChanged$.next(data);
         });
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
-        this.socketService.bindToSubject(SocketEvents.TurnStarting, this.onTurnStarting$);
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
         });
+        this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
+            this.currentTurnPlayerId.set(data.playerInTurnId);
+            this.onTurnStarting$.next(data);
+            this.popupMessageService.showPopup(TURN_STARTING_POPUP_MESSAGE.replace('%s', this.currentTurnPlayer()?.name ?? '`?`'));
+        });
         this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
+            this.currentTurnPlayerId.set(data.currentTurnPlayerId);
             this.onTurnStarted$.next(data);
         });
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
@@ -130,6 +146,14 @@ export class GameService {
 
     public getGame(): Signal<Game | null> {
         return this.game.asReadonly();
+    }
+
+    public getCurrentTurnPlayerId(): Signal<string | null> {
+        return this.currentTurnPlayerId.asReadonly();
+    }
+
+    public getCurrentTurnPlayer(): Signal<Player | null> {
+        return this.currentTurnPlayer;
     }
 
     public getCountdown(): Signal<number> {

@@ -16,7 +16,6 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
-import { TurnStartedPayload, TurnStartingPayload } from '@common/interface/socket-emit-payloads.interface';
 
 const AVATAR_ICON_SIZE = 96;
 
@@ -54,25 +53,18 @@ export class GamePageComponent implements OnInit {
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
 
-    protected readonly currentTurnPlayerId = signal<string | null>(null);
+    protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
     private readonly selfPlayer$ = this.playerService.player$;
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
 
     protected readonly displayedTurnPlayerName = computed(() => {
-        const game = this.game();
-        if (!game) return '?';
-
-        const playerByEvent = game.players.find((player) => player.id === this.currentTurnPlayerId());
-        if (playerByEvent) return playerByEvent.name;
-
-        return game.players.at(game.currentPlayerIndex)?.name ?? '?';
+        return this.gameService.getCurrentTurnPlayer()()?.name ?? '?';
     });
 
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
-
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
     public ngOnInit(): void {
@@ -81,13 +73,11 @@ export class GamePageComponent implements OnInit {
             return;
         }
 
-        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload: TurnStartingPayload) => {
-            this.currentTurnPlayerId.set(payload.playerInTurnId);
+        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
         });
 
-        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload: TurnStartedPayload) => {
-            this.currentTurnPlayerId.set(payload.currentTurnPlayerId);
+        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
         });
     }
