@@ -1,5 +1,5 @@
-import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
@@ -17,6 +17,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
+const DEBUG_MODE_TOGGLE_KEY = 'm';
 
 @Component({
     selector: 'app-game-page',
@@ -40,6 +41,7 @@ export class GamePageComponent implements OnInit {
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly document = inject(DOCUMENT);
 
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
@@ -54,11 +56,20 @@ export class GamePageComponent implements OnInit {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
 
+    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
+
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
 
-    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
+    protected readonly canEndTurn = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+        if (!game || !self) return false;
+
+        if (game.debugMode && self.isHost) return true;
+        return this.isSelfInTurn();
+    });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
@@ -86,18 +97,31 @@ export class GamePageComponent implements OnInit {
         return game.players.find((player) => player.id === playerId) ?? null;
     }
 
-    protected onEndTurnClick(): void {
-        const game = this.game();
-        const self = this.selfPlayer();
-        const canEndTurn = !!game && !!self && this.isSelfInTurn();
-
-        if (!canEndTurn) {
+    @HostListener('window:keydown', ['$event'])
+    public onKeyDown(event: KeyboardEvent): void {
+        const focusedElement = this.document.activeElement;
+        if (focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA')) {
             return;
         }
 
+        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
+
+        this.gameService.attemptDebugModeToggle();
+    }
+
+    protected onEndTurnClick(): void {
+        const game = this.game();
+        if (!game) return;
+
+        const canEndTurn = this.canEndTurn();
+        if (!canEndTurn) return;
+
+        const playerId = game.turnOrder.at(game.currentPlayerIndex);
+        if (!playerId) return;
+
         this.gameService.endTurn({
             gameId: game.id,
-            playerId: self.id,
+            playerId,
         });
     }
 }

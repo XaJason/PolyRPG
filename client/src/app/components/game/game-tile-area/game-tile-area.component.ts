@@ -1,6 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
+import { GameService } from '@app/services/game/game.service';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -14,6 +15,8 @@ import { Player } from '@common/interface/player.interface';
     styleUrl: './game-tile-area.component.scss',
 })
 export class GameTileAreaComponent {
+    private readonly gameService = inject(GameService);
+
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
@@ -36,7 +39,7 @@ export class GameTileAreaComponent {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return new Map(
             (this.players() ?? [])
-                .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position)
+                .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
                     const key = player.state.position.y * columns + player.state.position.x;
                     return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
@@ -60,5 +63,13 @@ export class GameTileAreaComponent {
     protected getPlayerIconAt(x: number, y: number): string | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return this.playerIconKeys().get(y * columns + x) ?? null;
+    }
+
+    protected handleRightClick(event: MouseEvent, x: number, y: number): void {
+        event.preventDefault();
+
+        if (this.gameService.isDebugMode()) {
+            this.gameService.attemptPlayerTeleport({ x, y });
+        }
     }
 }

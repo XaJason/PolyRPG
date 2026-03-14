@@ -6,9 +6,16 @@
             </button>
             <span class="title">{{ title() }}</span>
         </span>
-        <span id="countdown">
-            <mat-icon>timer</mat-icon>
-            <span>{{ count() }}</span>
+        <span class="inline-button-group">
+            @if (isDebugMode()) {
+            <span id="debug">
+                <span>DEBUG</span>
+            </span>
+            }
+            <span id="countdown">
+                <mat-icon>timer</mat-icon>
+                <span>{{ count() }}</span>
+            </span>
         </span>
     </nav>
 </header>

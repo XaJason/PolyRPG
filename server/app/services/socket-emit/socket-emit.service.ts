@@ -15,6 +15,7 @@ import {
     PlayerJoinedPayload,
     PlayerLeftPayload,
     PlayerMovedPayload,
+    PlayerTeleportedPayload,
     ReceiveMessagePayload,
     TakenAvatarsPayload,
     TurnStartedPayload,
@@ -121,6 +122,10 @@ export class SocketEmitService {
 
     public emitTurnEnded(gameId: string): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnEnded);
+    }
+
+    public emitPlayerTeleported(gameId: string, data: PlayerTeleportedPayload): void {
+        this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.PlayerTeleported, data);
     }
 
     public emitPlayerLeft(gameId: string, data: PlayerLeftPayload): void {

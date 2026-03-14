@@ -3,14 +3,17 @@ import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angul
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
-import { SOCKET_ID_HEADER } from '@common/constants';
+import { SOCKET_ID_HEADER, TILE_MOVEMENT_COST } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
+import { GameMap } from '@common/interface/game-map.interface';
 import { CreateGameRequest, Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ClosedGameRoomPayload,
     CountdownInfoPayload,
+    DebugInfoPayload,
     EndTurnPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -21,8 +24,11 @@ import {
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    PlayerTeleportedPayload,
+    SetDebugModePayload,
     StartGamePayload,
     TurnStartedPayload,
+    TeleportPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
@@ -82,6 +88,8 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
             this.socketService.unSubscribe(SocketEvents.TurnStarted);
+            this.socketService.unSubscribe(SocketEvents.DebugInfo);
+            this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
         });
     }
 
@@ -114,6 +122,20 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
         });
+        this.socketService.subscribe(SocketEvents.DebugInfo, (data: DebugInfoPayload) => this.updateDebugMode(data.isDebugActive));
+        this.socketService.subscribe(SocketEvents.PlayerTeleported, (data: PlayerTeleportedPayload) => this.updateGamePlayers(data.players));
+    }
+
+    private updateDebugMode(isDebugMode: boolean): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, debugMode: isDebugMode });
+    }
+
+    private updateGamePlayers(players: Player[]): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, players });
     }
 
     public kickPlayer(payload: PlayerKickPayload): void {
@@ -136,9 +158,13 @@ export class GameService {
         this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
-    // public toggleDebug(payload: ): void {
-    //     this.socketService.emit(SocketEvents.SetDebugMode, payload); // TODO: Nils will update it when working on the debug mode
-    // }
+    public toggleDebugMode(payload: SetDebugModePayload): void {
+        this.socketService.emit(SocketEvents.SetDebugMode, payload);
+    }
+
+    public teleport(payload: TeleportPayload): void {
+        this.socketService.emit(SocketEvents.Teleport, payload);
+    }
 
     public getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
@@ -181,5 +207,69 @@ export class GameService {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}/player/${playerId}`, {
             headers,
         });
+    }
+
+    public isDebugMode(): boolean {
+        const game = this.game();
+        return game?.debugMode ?? false;
+    }
+
+    public attemptDebugModeToggle(): void {
+        const game = this.game();
+        const self = this.playerService.getPlayer();
+        if (!game || !self) return;
+        if (!self.isHost) return;
+
+        this.toggleDebugMode({
+            gameId: game.id,
+            debugMode: !game.debugMode,
+        });
+    }
+
+    public attemptPlayerTeleport(position: Coordinate): void {
+        const game = this.game();
+        const selfPlayer = this.playerService.getPlayer();
+
+        if (!game || !selfPlayer) return;
+        if (!this.isDebugMode()) return;
+        if (this.currentTurnPlayerId() !== selfPlayer.id) return;
+        if (!this.isFreeTerrainTile(position)) return;
+
+        this.teleport({
+            gameId: game.id,
+            playerId: selfPlayer.id,
+            destination: position,
+        });
+    }
+
+    private isFreeTerrainTile(position: Coordinate): boolean {
+        const map = this.game()?.gameMap;
+        if (!map) return false;
+
+        if (GameService.isOutOfBounds(position, map)) return false;
+
+        const tile = map.tiles[position.x][position.y];
+        if (!tile || tile.object) return false;
+        if (TILE_MOVEMENT_COST[tile.terrainType] === -1) return false;
+
+        return !this.isTileOccupied(position);
+    }
+
+    private isTileOccupied(position: Coordinate): boolean {
+        return (this.game()?.players ?? []).some((player) => {
+            return GameService.isPlayerAtPosition(player, position) && !player.state.hasLeftGame;
+        });
+    }
+
+    private static isOutOfBounds(position: Coordinate, map: GameMap): boolean {
+        const rows = map.tiles.length;
+        const cols = map.tiles[0]?.length ?? 0;
+        const outOfHorizontalBounds = position.x < 0 || position.x >= rows;
+        const outOfVerticalBounds = position.y < 0 || position.y >= cols;
+        return outOfHorizontalBounds || outOfVerticalBounds;
+    }
+
+    private static isPlayerAtPosition(player: Player, position: Coordinate) {
+        return player.state.position?.x === position.x && player.state.position?.y === position.y;
     }
 }

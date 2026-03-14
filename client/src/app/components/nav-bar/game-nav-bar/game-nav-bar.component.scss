@@ -41,3 +41,18 @@ header.scrollable {
         text-align: center;
     }
 }
+
+#debug {
+    display: flex;
+    align-items: center;
+    padding: 0 constants.$space-sm 0 constants.$space-sm;
+    background-color: colors.$stats-cube-background-color;
+    border: constants.$border-thickness dashed colors.$error-color;
+    border-radius: constants.$radius-sm;
+
+    span {
+        font-size: constants.$font-size-md;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+    }
+}
