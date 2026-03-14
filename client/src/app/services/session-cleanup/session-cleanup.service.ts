@@ -16,6 +16,7 @@ export class SessionCleanupService {
     public cleanupAndGoToJoinGame(): void {
         this.playerService.reset();
         this.lobbyService.reset();
+        this.socketService.disconnect();
         this.socketService.connect();
         this.navigationService.goToJoinGame();
     }
@@ -23,6 +24,7 @@ export class SessionCleanupService {
     public cleanupAndGoHome(): void {
         this.playerService.reset();
         this.lobbyService.reset();
+        this.socketService.disconnect();
         this.socketService.connect();
         this.navigationService.goHome();
     }
