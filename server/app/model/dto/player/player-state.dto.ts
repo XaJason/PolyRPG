@@ -1,9 +1,9 @@
+import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
+import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { PlayerState } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
-import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 
 export class PlayerStateDto implements PlayerState {
     @ApiProperty()
@@ -42,4 +42,9 @@ export class PlayerStateDto implements PlayerState {
     @Type(() => CoordinateDto)
     @Expose()
     public startingPoint?: CoordinateDto;
+
+    @ApiProperty()
+    @IsOptional()
+    @Expose()
+    public hasLeftGame?: boolean;
 }

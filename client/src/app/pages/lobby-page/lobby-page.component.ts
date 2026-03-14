@@ -10,11 +10,11 @@ import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE } from '@app/constants/l
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
@@ -31,7 +31,6 @@ import { Observable } from 'rxjs';
             deps: [ActivatedRoute],
         },
         ChatService,
-        LobbyLeaveService,
     ],
 })
 export class LobbyPageComponent implements OnInit {
@@ -41,11 +40,11 @@ export class LobbyPageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly popupMessageService = inject(PopupMessageService);
-    private readonly lobbyLeaveService = inject(LobbyLeaveService);
+    private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
         icon: 'home',
-        action: () => this.lobbyLeaveService.leaveToHome(),
+        action: () => this.sessionLeaveService.leaveToHome(),
     };
 
     protected readonly lobby$: Observable<GameInfo | null> = this.lobbyService.lobby$;
@@ -77,7 +76,7 @@ export class LobbyPageComponent implements OnInit {
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
             const currentPlayerId = this.playerService.getPlayer()?.id;
             if (currentPlayerId && !game.players.some((player) => player.id === currentPlayerId)) {
-                this.lobbyLeaveService.leaveToHome(PLAYER_KICKED_MESSAGE);
+                this.sessionLeaveService.leaveToHome(PLAYER_KICKED_MESSAGE);
                 return;
             }
             this.lobbyService.updateLobby(game);
@@ -88,14 +87,14 @@ export class LobbyPageComponent implements OnInit {
         });
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
-            this.lobbyLeaveService.leaveToHome(reason);
+            this.sessionLeaveService.leaveToHome(reason);
         });
 
         this.gameService.onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             const lobbyId = this.lobbyService.getLobbyId();
             if (!lobbyId) {
                 this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
-                this.lobbyLeaveService.leaveToHome();
+                this.sessionLeaveService.leaveToHome();
                 return;
             }
 

@@ -751,7 +751,14 @@ describe('GameStoreService', () => {
         });
 
         it('should not close room when host disconnects from a started game', async () => {
-            const game = { ...MOCK_FULL_GAME, isStarted: true, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
+            const game = {
+                ...MOCK_FULL_GAME,
+                isStarted: true,
+                players: [
+                    { ...GameTestHelper.mockHostPlayer, state: { ...GameTestHelper.mockHostPlayer.state } },
+                    { ...GameTestHelper.mockPlayer, state: { ...GameTestHelper.mockPlayer.state } },
+                ],
+            };
             addGameToService(game);
             const playerId = GameTestHelper.mockHostPlayer.id;
             playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId });
@@ -763,8 +770,8 @@ describe('GameStoreService', () => {
         });
 
         it('should close game and notify last remaining player when all others left a started game', async () => {
-            const lastPlayer = { ...GameTestHelper.mockHostPlayer };
-            const leavingPlayer = { ...GameTestHelper.mockPlayer };
+            const lastPlayer = { ...GameTestHelper.mockHostPlayer, state: { ...GameTestHelper.mockHostPlayer.state } };
+            const leavingPlayer = { ...GameTestHelper.mockPlayer, state: { ...GameTestHelper.mockPlayer.state } };
             const game = { ...MOCK_FULL_GAME, isStarted: true, players: [lastPlayer, leavingPlayer] };
             addGameToService(game);
             playerService.getPlayerAndGameFromSocketId = jest.fn().mockReturnValue({ gameId: game.id, playerId: leavingPlayer.id });

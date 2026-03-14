@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
@@ -22,6 +22,7 @@ import {
     PlayerKickPayload,
     PlayerMovePayload,
     StartGamePayload,
+    TurnStartedPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
@@ -45,9 +46,21 @@ export class GameService {
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
     public readonly onGameStarted$ = new Subject<void>();
     public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
-    public readonly onTurnStarted$ = new Subject<void>();
+    public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
 
     private readonly game = signal<Game | null>(null);
+    private readonly currentTurnPlayerId = signal<string | null>(null);
+    public readonly currentTurnPlayer = computed(() => {
+        const game = this.game();
+        const playerId = this.currentTurnPlayerId();
+        if (!game || !playerId) return null;
+
+        return game.players.find((p) => p.id === playerId) ?? null;
+    });
+    public readonly currentPlayerCount = computed(() => {
+        const game = this.game();
+        return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
+    });
 
     private readonly countdownValue = signal<number>(0);
 
@@ -77,17 +90,26 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
+            const modifiedGame = data.game;
+
+            // The original turn order is kept, because the server will update it when players leave,
+            // but the client must have the one from the beginning to properly display the players in the correct order
+            modifiedGame.turnOrder = this.game()?.turnOrder ?? modifiedGame.turnOrder;
             this.game.set(data.game);
             this.onGameStateChanged$.next(data);
         });
         this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
-        this.socketService.bindToSubject(SocketEvents.TurnStarting, this.onTurnStarting$);
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
         });
-        this.socketService.subscribe(SocketEvents.TurnStarted, () => {
-            this.onTurnStarted$.next();
+        this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
+            this.currentTurnPlayerId.set(data.playerInTurnId);
+            this.onTurnStarting$.next(data);
+        });
+        this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
+            this.currentTurnPlayerId.set(data.currentTurnPlayerId);
+            this.onTurnStarted$.next(data);
         });
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
@@ -124,6 +146,10 @@ export class GameService {
 
     public getGame(): Signal<Game | null> {
         return this.game.asReadonly();
+    }
+
+    public getCurrentTurnPlayerId(): Signal<string | null> {
+        return this.currentTurnPlayerId.asReadonly();
     }
 
     public getCountdown(): Signal<number> {

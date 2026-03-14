@@ -7,7 +7,7 @@ import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/soc
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
-import { InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { InternalGiveUpPayload, InternalSetDebugModePayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -85,7 +85,15 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.JoinChatRoom)
     public handleJoinChatRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinChatRoomPayloadDto): void {
-        socket.join(buildRoomName(SocketRooms.ChatRoom, data.gameId));
+        const targetRoom = buildRoomName(SocketRooms.ChatRoom, data.gameId);
+
+        for (const room of Array.from(socket.rooms)) {
+            if (room !== targetRoom && room.startsWith(SocketRooms.ChatRoom)) {
+                socket.leave(room);
+            }
+        }
+
+        socket.join(targetRoom);
     }
 
     @SubscribeMessage(SocketEvents.AvatarTaken)
@@ -162,7 +170,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         this.eventEmitter.emit(DomainEvents.GiveUp, {
             gameId: data.gameId,
             playerId: data.playerId,
-        } as GameInteractionPayloadDto);
+        } as InternalGiveUpPayload);
     }
 
     @SubscribeMessage(SocketEvents.SetDebugMode)

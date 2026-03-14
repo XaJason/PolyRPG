@@ -32,6 +32,11 @@
         mat-icon {
             vertical-align: text-bottom;
         }
+
+        &.left-game {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
     }
 
     #player-battles-won {

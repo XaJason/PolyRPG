@@ -1,8 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { GameService } from '@app/services/game/game.service';
 import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
@@ -13,20 +11,21 @@ const AVATAR_ICON_SIZE = 96;
     templateUrl: './player-game-info-card.component.html',
     styleUrl: './player-game-info-card.component.scss',
 })
-export class PlayerGameInfoCardComponent implements OnInit {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly gameService = inject(GameService);
-
-    public readonly player = input.required<Player>();
+export class PlayerGameInfoCardComponent {
+    public readonly player = input.required<Player | null>();
+    public readonly currentPlayerId = input.required<string | null>();
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
-    protected isCurrentPlayer = signal(false);
+    protected readonly isHost = computed(() => {
+        return this.player()?.isHost ?? false;
+    });
 
-    public ngOnInit() {
-        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((game) => {
-            const isCurPlayer = game.game.currentPlayerIndex === game.game.players.indexOf(this.player());
-            this.isCurrentPlayer.set(isCurPlayer);
-        });
-    }
+    protected readonly isCurrentPlayer = computed(() => {
+        return this.player()?.id === this.currentPlayerId();
+    });
+
+    protected readonly hasLeftGame = computed(() => {
+        return this.player()?.state.hasLeftGame ?? false;
+    });
 }

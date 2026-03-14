@@ -12,9 +12,9 @@ import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/play
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
 
 const AVATAR_ICON_SIZE = 96;
@@ -40,7 +40,7 @@ const AVATAR_ICON_SIZE = 96;
             deps: [ActivatedRoute],
         },
         ChatService,
-        LobbyLeaveService,
+        SessionLeaveService,
     ],
 })
 export class GamePageComponent implements OnInit {
@@ -53,29 +53,20 @@ export class GamePageComponent implements OnInit {
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
 
-    private readonly currentTurnPlayerId = signal<string | null>(null);
+    protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
     private readonly selfPlayer$ = this.playerService.player$;
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
 
     protected readonly displayedTurnPlayerName = computed(() => {
-        const game = this.game();
-        if (!game) return '?';
-
-        const playerByEvent = game.players.find((player) => player.id === this.currentTurnPlayerId());
-        if (playerByEvent) return playerByEvent.name;
-
-        return game.players.at(game.currentPlayerIndex)?.name ?? '?';
+        return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
 
     protected readonly isSelfInTurn = computed(() => {
-        const game = this.game();
-        const self = this.selfPlayer();
-
-        if (!game || !self) return false;
-        const currentPlayerId = game.turnOrder.at(game.currentPlayerIndex);
-        return currentPlayerId === self.id;
+        return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
+
+    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
@@ -85,14 +76,20 @@ export class GamePageComponent implements OnInit {
             return;
         }
 
-        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            this.currentTurnPlayerId.set(payload.playerInTurnId);
+        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
         });
 
         this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
         });
+    }
+
+    protected getPlayerFromId(playerId: string) {
+        const game = this.game();
+        if (!game) return null;
+
+        return game.players.find((player) => player.id === playerId) ?? null;
     }
 
     protected onEndTurnClick(): void {

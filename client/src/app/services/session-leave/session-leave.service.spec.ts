@@ -1,22 +1,23 @@
-//AI-DECLARATION : Test where 100% made by AI, since it's not evaluated
-
 import { TestBed } from '@angular/core/testing';
-import { LobbyLeaveService } from '@app/services/lobby-leave/lobby-leave.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { EMPTY } from 'rxjs';
 
-describe('LobbyLeaveService', () => {
-    let service: LobbyLeaveService;
+describe('SessionLeaveService', () => {
+    let service: SessionLeaveService;
 
-    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'disconnect'>>;
+    let socketServiceSpy: jasmine.SpyObj<Pick<SocketService, 'disconnect' | 'isConnected$'>>;
     let popupMessageServiceSpy: jasmine.SpyObj<Pick<PopupMessageService, 'showPopup'>>;
     let sessionCleanupServiceSpy: jasmine.SpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>;
 
     beforeEach(() => {
         jasmine.clock().install();
 
-        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'disconnect'>>('SocketService', ['disconnect']);
+        socketServiceSpy = jasmine.createSpyObj<Pick<SocketService, 'disconnect' | 'isConnected$'>>('SocketService', ['disconnect'], {
+            isConnected$: EMPTY,
+        });
         popupMessageServiceSpy = jasmine.createSpyObj<Pick<PopupMessageService, 'showPopup'>>('PopupMessageService', ['showPopup']);
         sessionCleanupServiceSpy = jasmine.createSpyObj<Pick<SessionCleanupService, 'cleanupAndGoToJoinGame' | 'cleanupAndGoHome'>>(
             'SessionCleanupService',
@@ -25,14 +26,14 @@ describe('LobbyLeaveService', () => {
 
         TestBed.configureTestingModule({
             providers: [
-                LobbyLeaveService,
+                SessionLeaveService,
                 { provide: SocketService, useValue: socketServiceSpy },
                 { provide: PopupMessageService, useValue: popupMessageServiceSpy },
                 { provide: SessionCleanupService, useValue: sessionCleanupServiceSpy },
             ],
         });
 
-        service = TestBed.inject(LobbyLeaveService);
+        service = TestBed.inject(SessionLeaveService);
     });
 
     afterEach(() => {

@@ -119,6 +119,10 @@ export interface TurnStartingPayload {
     moves: Coordinate[];
 }
 
+export interface TurnStartedPayload {
+    currentTurnPlayerId: string;
+}
+
 export interface PlayerLeftPayload {
     leavingPlayerId: string;
 }
