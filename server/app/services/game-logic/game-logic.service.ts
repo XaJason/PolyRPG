@@ -20,7 +20,6 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapObject } from '@common/interface/tile.interface';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
@@ -339,7 +338,6 @@ export class GameLogicService {
 
     private isImpassableObject(mapObject?: MapObject): boolean {
         if (!mapObject) return false;
-        if (mapObject.type === MapObjectType.StartPoint) return false;
         return true;
     }
 
@@ -376,7 +374,9 @@ export class GameLogicService {
     }
 
     private isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
-        return neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols;
+        const isOutOfHorizontalBounds = neighbor.x < 0 || neighbor.x >= rows;
+        const isOutOfVerticalBounds = neighbor.y < 0 || neighbor.y >= cols;
+        return isOutOfHorizontalBounds || isOutOfVerticalBounds;
     }
 
     private isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
