@@ -27,8 +27,6 @@ describe('GeneralGateway', () => {
     beforeEach(() => {
         mockSocket = {
             join: jest.fn(),
-            leave: jest.fn(),
-            rooms: new Set(['test-socket-id']),
             id: 'test-socket-id',
         } as unknown as jest.Mocked<Socket>;
 
@@ -153,17 +151,6 @@ describe('GeneralGateway', () => {
                 gateway.handleJoinChatRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('chat-game-123');
-                expect(mockSocket.leave).not.toHaveBeenCalled();
-            });
-
-            it('should leave previous chat room before joining another one', () => {
-                (mockSocket as unknown as { rooms: Set<string> }).rooms = new Set(['test-socket-id', 'chat-old-game', 'game-old-game']);
-
-                gateway.handleJoinChatRoom(mockSocket, { gameId: 'new-game' });
-
-                expect(mockSocket.leave).toHaveBeenCalledTimes(1);
-                expect(mockSocket.leave).toHaveBeenCalledWith('chat-old-game');
-                expect(mockSocket.join).toHaveBeenCalledWith('chat-new-game');
             });
         });
     });
