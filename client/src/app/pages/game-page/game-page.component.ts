@@ -47,6 +47,7 @@ export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
+    private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private gameOverRedirectTimeoutId?: ReturnType<typeof setTimeout>;
@@ -84,7 +85,7 @@ export class GamePageComponent implements OnInit {
         if (game.debugMode && self.isHost) return true;
         return this.isSelfInTurn();
     });
-    
+
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
         return this.isSelfInTurn() && !!self && self.state.remainingActions > 0 && this.hasAttackableAdjacentEnemy();
@@ -130,7 +131,7 @@ export class GamePageComponent implements OnInit {
             const reason = buildGameOverReasonMessage(winnerName);
 
             this.gameOverRedirectTimeoutId = setTimeout(() => {
-                this.lobbyLeaveService.leaveToHome(reason);
+                this.sessionLeaveService.leaveToHome(reason);
             }, GAME_OVER_REDIRECT_DELAY_MS);
         });
 

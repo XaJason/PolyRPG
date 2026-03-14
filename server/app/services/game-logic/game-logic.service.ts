@@ -299,7 +299,7 @@ export class GameLogicService {
         this.turnManagers.get(game.id)?.startTurn();
     }
 
-    private resetCurrentTurnResources(game: Game): boolean {
+    private async resetCurrentTurnResources(game: Game): Promise<boolean> {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
         const currentPlayer = this.findPlayerById(currentPlayerId, game);
 

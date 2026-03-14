@@ -112,31 +112,47 @@ export class GameService {
     }
 
     private setupGameStateSubscriptions(): void {
+        this.setupGameStateChangedSubscription();
+        this.setupTurnStartingSubscription();
+        this.setupGameStartedSubscription();
+        this.setupTurnStartedSubscription();
+        this.setupCountdownInfoSubscription();
+        this.setupPlayerMovedSubscription();
+        this.setupPlayerAttackedSubscription();
+        this.setupGameOverSubscription();
+    }
+
+    private setupGameStateChangedSubscription(): void {
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
             const modifiedGame = data.game;
-
-            // The original turn order is kept, because the server will update it when players leave,
-            // but the client must have the one from the beginning to properly display the players in the correct order
             modifiedGame.turnOrder = this.game()?.turnOrder ?? modifiedGame.turnOrder;
             this.game.set(data.game);
             this.onGameStateChanged$.next(data);
         });
+    }
+
+    private setupTurnStartingSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
             this.availableMoves.set(data.moves);
             this.onTurnStarting$.next(data);
         });
+    }
+
+    private setupGameStartedSubscription(): void {
         this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
         });
-        this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
-            this.currentTurnPlayerId.set(data.playerInTurnId);
-            this.onTurnStarting$.next(data);
-        });
+    }
+
+    private setupTurnStartedSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
             this.currentTurnPlayerId.set(data.currentTurnPlayerId);
             this.onTurnStarted$.next(data);
         });
+    }
+
+    private setupCountdownInfoSubscription(): void {
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
         });
@@ -154,14 +170,23 @@ export class GameService {
         const currentGame = this.game();
         if (!currentGame) return;
         this.game.set({ ...currentGame, players });
+    }
+
+    private setupPlayerMovedSubscription(): void {
         this.socketService.subscribe(SocketEvents.PlayerMoved, (data: PlayerMovedPayload) => {
             this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });
+    }
+
+    private setupPlayerAttackedSubscription(): void {
         this.socketService.subscribe(SocketEvents.PlayerAttacked, (data: PlayerAttackedPayload) => {
             this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });
+    }
+
+    private setupGameOverSubscription(): void {
         this.socketService.bindToSubject(SocketEvents.GameOver, this.onGameOver$);
     }
 
@@ -204,8 +229,8 @@ export class GameService {
     public getCurrentTurnPlayerId(): Signal<string | null> {
         return this.currentTurnPlayerId.asReadonly();
     }
-    
-    public getAvailableMoves(): Signal<Coordinate[] | null> {
+
+    public getAvailableMoves(): Signal<Coordinate[] | undefined> {
         return this.availableMoves.asReadonly();
     }
 
