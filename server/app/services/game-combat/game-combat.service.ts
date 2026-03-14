@@ -10,6 +10,7 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { PlayerService } from '@app/services/player/player.service';
 
 interface PathQueueNode {
     cost: number;
@@ -33,6 +34,7 @@ export class GameCombatService {
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly playerService: PlayerService,
     ) {}
 
     @OnEvent(DomainEvents.PlayerAttack, { async: true })
@@ -57,7 +59,9 @@ export class GameCombatService {
         await this.gameStoreService.updateGame(game);
 
         const newMoves = this.computeReachableTiles(game, attacker);
-        this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players, moves: newMoves });
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
+        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players });
 
         if (this.isInTurn(targetPlayer.id, game)) {
             this.eventEmitter.emit(DomainEvents.EndTurn, {

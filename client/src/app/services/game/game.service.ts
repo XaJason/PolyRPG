@@ -33,6 +33,7 @@ import {
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     SetDebugModePayload,
+    MovesPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -120,6 +121,7 @@ export class GameService {
         this.setupPlayerMovedSubscription();
         this.setupPlayerAttackedSubscription();
         this.setupGameOverSubscription();
+        this.setupMovesSubscription();
     }
 
     private setupGameStateChangedSubscription(): void {
@@ -133,7 +135,6 @@ export class GameService {
 
     private setupTurnStartingSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
-            this.availableMoves.set(data.moves);
             this.onTurnStarting$.next(data);
         });
     }
@@ -174,14 +175,18 @@ export class GameService {
 
     private setupPlayerMovedSubscription(): void {
         this.socketService.subscribe(SocketEvents.PlayerMoved, (data: PlayerMovedPayload) => {
-            this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
+        });
+    }
+
+    private setupMovesSubscription(): void {
+        this.socketService.subscribe(SocketEvents.Moves, (data: MovesPayload) => {
+            this.availableMoves.set(data.moves);
         });
     }
 
     private setupPlayerAttackedSubscription(): void {
         this.socketService.subscribe(SocketEvents.PlayerAttacked, (data: PlayerAttackedPayload) => {
-            this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });
     }

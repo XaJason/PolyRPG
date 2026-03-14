@@ -253,7 +253,18 @@ export class GamePageComponent implements OnInit {
         };
     }
 
-    private handleMovementInput(direction: Direction): void {
+    private isInputFocused(): boolean {
+        const focusedElement = this.document.activeElement;
+        return !!focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA');
+    }
+
+    @HostListener('window:keydown', ['$event'])
+    protected onKeyDown(event: KeyboardEvent): void {
+        if (!this.isInputFocused()) return;
+
+        const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
+        if (direction === null) return;
+
         if (!this.isSelfInTurn()) return;
 
         const game = this.game();
@@ -268,16 +279,12 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    @HostListener('window:keydown', ['$event'])
-    protected onKeyDown(event: KeyboardEvent): void {
-        const focusedElement = this.document.activeElement;
-        if (focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA')) {
-            return;
-        }
+    @HostListener('window:keyup', ['$event'])
+    protected onKeyUp(event: KeyboardEvent): void {
+        if (!this.isInputFocused()) return;
 
-        if (event.key.toLowerCase() === DEBUG_MODE_TOGGLE_KEY) this.gameService.attemptDebugModeToggle();
+        if (event.key.toLowerCase() != DEBUG_MODE_TOGGLE_KEY) return;
 
-        const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
-        if (direction != null) this.handleMovementInput(direction);
+        this.gameService.attemptDebugModeToggle();
     }
 }

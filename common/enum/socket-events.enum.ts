@@ -53,4 +53,5 @@ export enum SocketEvents {
     DebugInfo = 'debugInfo',
     GameOver = 'gameOver',
     GameCancelled = 'gameCancelled',
+    Moves = 'moves',
 }

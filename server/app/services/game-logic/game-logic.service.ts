@@ -90,7 +90,9 @@ export class GameLogicService {
         if (!currentPlayer) return;
 
         const newMoves = this.computeReachableTiles(game, currentPlayer);
-        this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId, moves: newMoves });
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentPlayerId);
+        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId });
     }
 
     private activeTurnPhase(game: Game): void {
@@ -102,6 +104,11 @@ export class GameLogicService {
 
     private async endingTurnPhase(game: Game): Promise<void> {
         this.socketEmitService.emitTurnEnded(game.id);
+
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentTurnPlayerId);
+        this.socketEmitService.emitMoves(socketId, { moves: [] });
+
         if (game.turnOrder.length === 0) {
             this.cleanupGame(game.id);
             return;
@@ -131,7 +138,9 @@ export class GameLogicService {
         player.state.position = newPos;
         player.state.remainingMoves--;
         const newMoves = this.computeReachableTiles(game, player);
-        this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players, moves: newMoves });
+        this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, data.playerId);
+        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         if (player.state.remainingMoves === 0) {
             this.endTurn(game, data.playerId);
         }
@@ -161,7 +170,7 @@ export class GameLogicService {
         await Promise.all([this.updatePlayer(attacker, game), this.updatePlayer(targetPlayer, game)]);
 
         const newMoves = this.computeReachableTiles(game, attacker);
-        this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players, moves: newMoves });
+        this.socketEmitService.emitPlayerAttacked(data.gameId, { players: game.players });
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
             this.cleanupGame(data.gameId);
