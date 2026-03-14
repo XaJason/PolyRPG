@@ -8,7 +8,12 @@ import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-int
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
-import { InternalGiveUpPayload, InternalSetDebugModePayload, InternalTeleportPayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    InternalGiveUpPayload,
+    InternalSetDebugModePayload,
+    InternalTeleportPayload,
+    MessageSentPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';

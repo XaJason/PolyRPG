@@ -54,6 +54,8 @@ export class GamePageComponent implements OnInit {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
 
+    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
+
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
