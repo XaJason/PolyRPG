@@ -776,8 +776,8 @@ describe('GameStoreService', () => {
                 isStarted: true,
                 debugMode: true,
                 players: [
-                    { ...GameTestHelper.mockHostPlayer, isHost: true },
-                    { ...GameTestHelper.mockPlayer, isHost: false },
+                    { ...GameTestHelper.mockHostPlayer, isHost: true, state: { ...GameTestHelper.mockHostPlayer.state } },
+                    { ...GameTestHelper.mockPlayer, isHost: false, state: { ...GameTestHelper.mockPlayer.state } },
                 ],
                 turnOrder: [GameTestHelper.mockHostPlayer.id, GameTestHelper.mockPlayer.id],
             };
