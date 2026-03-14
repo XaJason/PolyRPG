@@ -344,11 +344,18 @@ export class GameLogicService {
     }
 
     private isTileOccupied(position: Coordinate, players: Player[], excludePlayerId?: string): boolean {
-        return players.some((player) => player.id !== excludePlayerId && !player.state.hasLeftGame && this.isPlayerAtPosition(player, position));
+        return players.some((player) => {
+            const isExcluded = player.id === excludePlayerId;
+            const hasLeft = player.state.hasLeftGame;
+
+            return !isExcluded && !hasLeft && this.isPlayerAtPosition(player, position);
+        });
     }
 
     private isPlayerAtPosition(player: Player, position: Coordinate): boolean {
-        return player.state.position?.x === position.x && player.state.position?.y === position.y;
+        const playerPosition = player.state.position;
+
+        return playerPosition?.x === position.x && playerPosition?.y === position.y;
     }
 
     private assignStartingPositions(game: Game): void {
