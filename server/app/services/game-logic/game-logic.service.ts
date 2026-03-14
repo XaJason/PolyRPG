@@ -21,6 +21,7 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { MapObject } from '@common/interface/tile.interface';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -329,28 +330,25 @@ export class GameLogicService {
         const tile = tiles[position.x][position.y];
         if (!tile) return false;
         if (this.isImpassableObject(tile.object)) return false;
-        if (this.isImpassableTerrain(position, game)) return false;
+        if (this.isImpassableTerrain(tile.terrainType)) return false;
 
-        return !this.isTileOccupied(position, game);
+        return !this.isTileOccupied(position, game.players);
     }
 
-    private isImpassableTerrain(position: Coordinate, game: Game): boolean {
-        return TILE_MOVEMENT_COST[game.gameMap.tiles[position.x][position.y].terrainType] === -1;
+    private isImpassableTerrain(terrain: MapTerrainType): boolean {
+        return TILE_MOVEMENT_COST[terrain] === -1;
     }
 
     private isImpassableObject(mapObject?: MapObject): boolean {
-        if (!mapObject) return false;
-        return true;
+        return !!mapObject;
     }
 
-    private isTileOccupied(position: Coordinate, game: Game, excludePlayerId?: string): boolean {
-        return game.players.some(
-            (player) =>
-                player.id !== excludePlayerId &&
-                !player.state.hasLeftGame &&
-                player.state.position?.x === position.x &&
-                player.state.position?.y === position.y,
-        );
+    private isTileOccupied(position: Coordinate, players: Player[], excludePlayerId?: string): boolean {
+        return players.some((player) => player.id !== excludePlayerId && !player.state.hasLeftGame && this.isPlayerAtPosition(player, position));
+    }
+
+    private isPlayerAtPosition(player: Player, position: Coordinate): boolean {
+        return player.state.position?.x === position.x && player.state.position?.y === position.y;
     }
 
     private assignStartingPositions(game: Game): void {
@@ -382,8 +380,9 @@ export class GameLogicService {
     }
 
     private isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
-        if (this.isImpassableTerrain(neighbor, game)) return true;
-        return this.isTileOccupied(neighbor, game, player.id);
+        const tile = game.gameMap.tiles[neighbor.x][neighbor.y];
+        if (this.isImpassableTerrain(tile.terrainType)) return true;
+        return this.isTileOccupied(neighbor, game.players, player.id);
     }
 
     private getNeighborCost(neighbor: Coordinate, game: Game): number {
