@@ -320,11 +320,13 @@ export class GameLogicService {
     }
 
     private isFreeTerrainTile(position: Coordinate, game: Game): boolean {
-        const rows = game.gameMap.tiles.length;
-        const cols = game.gameMap.tiles[0].length;
+        const tiles = game.gameMap.tiles;
+
+        const rows = tiles.length;
+        const cols = tiles[0].length;
         if (this.isOutOfBounds(position, rows, cols)) return false;
 
-        const tile = game.gameMap.tiles[position.x][position.y];
+        const tile = tiles[position.x][position.y];
         if (!tile) return false;
         if (this.isImpassableObject(tile.object)) return false;
         if (this.isImpassableTerrain(position, game)) return false;
