@@ -19,8 +19,11 @@
                 <div class="card column">
                     <div class="title">JOUEURS</div>
                     <div class="content grid">
-                        @for (player of game()?.players; track player.id) {
-                        <app-player-game-info-card [player]="player"></app-player-game-info-card>
+                        @for (id of game()?.turnOrder; track id) {
+                        <app-player-game-info-card
+                            [player]="getPlayerFromId(id)"
+                            [currentPlayerId]="currentTurnPlayerId()"
+                        ></app-player-game-info-card>
                         }
                     </div>
                 </div>

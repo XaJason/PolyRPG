@@ -16,6 +16,7 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GAME_ID } from '@app/tokens';
+import { TurnStartedPayload, TurnStartingPayload } from '@common/interface/socket-emit-payloads.interface';
 
 const AVATAR_ICON_SIZE = 96;
 
@@ -53,7 +54,7 @@ export class GamePageComponent implements OnInit {
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
 
-    private readonly currentTurnPlayerId = signal<string | null>(null);
+    protected readonly currentTurnPlayerId = signal<string | null>(null);
 
     private readonly selfPlayer$ = this.playerService.player$;
     protected readonly selfPlayer = toSignal(this.selfPlayer$);
@@ -85,14 +86,22 @@ export class GamePageComponent implements OnInit {
             return;
         }
 
-        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload: TurnStartingPayload) => {
             this.currentTurnPlayerId.set(payload.playerInTurnId);
             this.isPreTurnNotificationVisible.set(true);
         });
 
-        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload: TurnStartedPayload) => {
+            this.currentTurnPlayerId.set(payload.currentTurnPlayerId);
             this.isPreTurnNotificationVisible.set(false);
         });
+    }
+
+    protected getPlayerFromId(playerId: string) {
+        const game = this.game();
+        if (!game) return null;
+
+        return game.players.find((player) => player.id === playerId) ?? null;
     }
 
     protected onEndTurnClick(): void {

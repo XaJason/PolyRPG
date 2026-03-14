@@ -22,6 +22,7 @@ import {
     PlayerKickPayload,
     PlayerMovePayload,
     StartGamePayload,
+    TurnStartedPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
@@ -45,7 +46,7 @@ export class GameService {
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
     public readonly onGameStarted$ = new Subject<void>();
     public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
-    public readonly onTurnStarted$ = new Subject<void>();
+    public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
 
     private readonly game = signal<Game | null>(null);
 
@@ -77,6 +78,11 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
+            const modifiedGame = data.game;
+
+            // The original turn order is kept, because the server will update it when players leave,
+            // but the client must have the one from the beginning to properly display the players in the correct order
+            modifiedGame.turnOrder = this.game()?.turnOrder ?? modifiedGame.turnOrder;
             this.game.set(data.game);
             this.onGameStateChanged$.next(data);
         });
@@ -86,8 +92,8 @@ export class GameService {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
         });
-        this.socketService.subscribe(SocketEvents.TurnStarted, () => {
-            this.onTurnStarted$.next();
+        this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
+            this.onTurnStarted$.next(data);
         });
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
