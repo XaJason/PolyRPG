@@ -1,12 +1,18 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies that error-handler utilities correctly classify thrown values and
+ * map error types to HTTP status codes. Both functions are pure with no
+ * dependencies and are tested directly without any mocking.
  *
- * EDGE CASES
- * - Passing unknown error types to getErrorObject
- * - Passing unknown error types to getErrorResponseCode
+ * EDGE CASES:
+ * - getErrorObject with an unrecognized object shape: must return an Internal
+ *   error with no message field rather than crashing or leaking the raw value.
+ * - getErrorResponseCode with an unknown ErrorType string: must fall back to
+ *   INTERNAL_SERVER_ERROR rather than returning undefined or throwing.
+ *
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { BadRequestException, HttpStatus } from '@nestjs/common';

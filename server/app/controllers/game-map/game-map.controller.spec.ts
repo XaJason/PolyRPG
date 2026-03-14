@@ -1,13 +1,21 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies that GameMapController correctly delegates to GameMapService,
+ * and properly handles the cases where it introduces its own logic.
+ * GameMapService is fully stubbed via Sinon to isolate the controller layer.
+ * Each test asserts both the return value and the exact arguments passed to the stub.
  *
  * EDGE CASES:
- * - Handling of all controller methods
- * - Valid and invalid inputs
- * - Service layer exceptions
+ * - getGameMap: service returns null — the controller is the one that throws a
+ *   NotFound error here, making this the only endpoint with controller-owned logic.
+ * - getAllGameMaps: routes to a different service method (getGameMapsByFilter vs
+ *   getAllGameMaps) when query parameters are provided — tests the branching condition.
+ * - getGameMapPreviewImage: service returns null — the controller passes it through
+ *   silently, contrasting with getGameMap's null handling above.
+ *
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { GameMapController } from '@app/controllers/game-map/game-map.controller';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
