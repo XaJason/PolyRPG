@@ -1,12 +1,17 @@
 /**
  * TEST STRATEGY
- * Stateless logic verification
+ * Verifies that GameController correctly delegates to GameStoreService
+ * without introducing logic of its own. GameStoreService is fully stubbed
+ * via Sinon to isolate the controller layer. Each test asserts both the
+ * return value forwarding and the exact arguments passed to the stub.
  *
  * EDGE CASES:
- * - Handling of all controller methods
- * - Valid and invalid inputs
+ * - getAllGames: empty array response — ensures the controller does not
+ *   substitute a fallback value when the service returns no games.
+ *
+ * AI USAGE DECLARATION:
+ * - Header comments
  */
-
 import { GameController } from '@app/controllers/game/game.controller';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
@@ -114,7 +119,7 @@ describe('GameController', () => {
     });
 
     describe('removePlayerFromGame', () => {
-        it('should remove player only for requester socket id', async () => {
+        it('should remove player from game', async () => {
             gameStoreService.removePlayerFromGame.resolves();
 
             await controller.removePlayerFromGame('game-id', 'player-id', 'socket-id');
