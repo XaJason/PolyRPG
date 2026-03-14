@@ -439,7 +439,7 @@ export class GameLogicService {
         return reachableTiles;
     }
 
-    private getCost(game: Game, coordinate: Coordinate) {
+    private getCost(game: Game, coordinate: Coordinate): number {
         return TILE_MOVEMENT_COST[game.gameMap.tiles[coordinate.x][coordinate.y].terrainType];
     }
 }

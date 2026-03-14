@@ -35,7 +35,7 @@
             </div>
         </div>
         <div id="game-buttons">
-            <button class="large-icon-button">
+            <button class="large-icon-button" [disabled]="!canExecuteAction()" (click)="onExecuteActionClick()">
                 <mat-icon>left_click</mat-icon>
                 <span>Exécuter action</span>
             </button>

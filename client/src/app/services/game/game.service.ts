@@ -20,19 +20,19 @@ import {
     GiveUpPayload,
     LobbyNotificationPayload,
     PlayerAttackPayload,
+    PlayerAttackedPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
-    PlayerTeleportedPayload,
-    SetDebugModePayload,
     StartGamePayload,
     TurnStartedPayload,
     TeleportPayload,
     TurnStartingPayload,
     PlayerMovedPayload,
+    PlayerTeleportedPayload,
+    SetDebugModePayload,
 } from '@common/interface/socket-emit-payloads.interface';
-import { Coordinate } from '@common/interface/coordinate.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
 
@@ -94,6 +94,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
             this.socketService.unSubscribe(SocketEvents.TurnStarted);
             this.socketService.unSubscribe(SocketEvents.PlayerMoved);
+            this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
         });
@@ -103,6 +104,11 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.PlayerJoined, this.onPlayerJoined$);
         this.socketService.bindToSubject(SocketEvents.PlayerDisconnected, this.onPlayerDisconnected$);
         this.socketService.bindToSubject(SocketEvents.ClosedGameRoom, this.onClosedGame$);
+        this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
+        this.setupGameStateSubscriptions();
+    }
+
+    private setupGameStateSubscriptions(): void {
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
             const modifiedGame = data.game;
 
@@ -112,7 +118,6 @@ export class GameService {
             this.game.set(data.game);
             this.onGameStateChanged$.next(data);
         });
-        this.socketService.bindToSubject(SocketEvents.LobbyNotification, this.onLobbyNotification$);
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
             this.availableMoves.set(data.moves);
             this.onTurnStarting$.next(data);
@@ -147,6 +152,10 @@ export class GameService {
         if (!currentGame) return;
         this.game.set({ ...currentGame, players });
         this.socketService.subscribe(SocketEvents.PlayerMoved, (data: PlayerMovedPayload) => {
+            this.availableMoves.set(data.moves);
+            this.game.update((current) => (current ? { ...current, players: data.players } : null));
+        });
+        this.socketService.subscribe(SocketEvents.PlayerAttacked, (data: PlayerAttackedPayload) => {
             this.availableMoves.set(data.moves);
             this.game.update((current) => (current ? { ...current, players: data.players } : null));
         });

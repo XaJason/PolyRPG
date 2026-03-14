@@ -15,9 +15,14 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { Player } from '@common/interface/player.interface';
+import { MOVEMENTS } from '@common/constants';
+import { Direction } from '@common/enum/direction.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 
 const AVATAR_ICON_SIZE = 96;
 const DEBUG_MODE_TOGGLE_KEY = 'm';
+const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 
 @Component({
     selector: 'app-game-page',
@@ -75,6 +80,11 @@ export class GamePageComponent implements OnInit {
         if (game.debugMode && self.isHost) return true;
         return this.isSelfInTurn();
     });
+    
+    protected readonly canExecuteAction = computed(() => {
+        const self = this.selfPlayer();
+        return this.isSelfInTurn() && !!self && self.state.remainingActions > 0 && this.getAttackDirectionToAdjacentEnemy() !== null;
+    });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
@@ -102,19 +112,66 @@ export class GamePageComponent implements OnInit {
         return game.players.find((player) => player.id === playerId) ?? null;
     }
 
-    @HostListener('window:keydown', ['$event'])
-    public onKeyDown(event: KeyboardEvent): void {
-        const focusedElement = this.document.activeElement;
-        if (focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA')) {
+    protected onEndTurnClick(): void {
+        this.gameService.endTurn({
+            gameId: game.id,
+            playerId: self.id,
+        });
+    }
+
+    protected onExecuteActionClick(): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const direction = this.getAttackDirectionToAdjacentEnemy();
+
+        if (!game || !self || !this.isSelfInTurn() || self.state.remainingActions <= 0 || direction === null) {
             return;
         }
 
-        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
-
-        this.gameService.attemptDebugModeToggle();
+        this.gameService.playerAttack({
+            gameId: game.id,
+            playerId: self.id,
+            direction,
+        });
     }
 
-    protected onEndTurnClick(): void {
+    private getAttackDirectionToAdjacentEnemy(): Direction | null {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const selfPosition = self?.state.position;
+        if (!game || !self || !selfPosition) {
+            return null;
+        }
+
+        for (const direction of ATTACK_DIRECTIONS) {
+            const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
+            const targetPlayer = game.players.find(
+                (player) =>
+                    player.id !== self.id &&
+                    !!player.state.position &&
+                    player.state.position.x === targetCoordinate.x &&
+                    player.state.position.y === targetCoordinate.y,
+            );
+
+            if (targetPlayer) {
+                return direction;
+            }
+        }
+
+        return null;
+    }
+
+    private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
+        const movement = MOVEMENTS[direction];
+        return {
+            x: position.x + movement.x,
+            y: position.y + movement.y,
+        };
+    }
+
+    private handleMovementInput(direction: Direction): void {
+        if (!this.isSelfInTurn()) return;
+
         const game = this.game();
         if (!game) return;
 
@@ -128,5 +185,18 @@ export class GamePageComponent implements OnInit {
             gameId: game.id,
             playerId,
         });
+    }
+
+    @HostListener('window:keydown', ['$event'])
+    protected onKeyDown(event: KeyboardEvent): void {
+        const focusedElement = this.document.activeElement;
+        if (focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA')) {
+            return;
+        }
+
+        if (event.key.toLowerCase() === DEBUG_MODE_TOGGLE_KEY) this.gameService.attemptDebugModeToggle();
+
+        const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
+        if (direction != null) this.handleMovementInput(direction);
     }
 }
