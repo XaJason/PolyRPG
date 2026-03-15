@@ -1,26 +1,20 @@
 /**
  * TESTING STRATEGY (SPRINT 2)
  * Verifies PlayerCreationPageComponent in Joiner mode only (gameId present in
- * query params), covering the "Joindre une partie" user story.
+ * query params).
  * All seven injected services are replaced with Jasmine spies so no real HTTP,
  * WebSocket, or navigation calls are made. DestroyRef is mocked to satisfy
  * Angular's DI and keep takeUntilDestroyed subscriptions alive for the duration
  * of each test without triggering real lifecycle teardown.
  *
  * EDGE CASES:
- * - Avatar taken but currently selected: must remain selectable so the player
- *   does not get locked out of their own avatar when the socket echoes back.
- * - Avatar release on destroy when already joined: avatar must NOT be released
- *   if the player successfully joined, to avoid freeing a legitimately held slot.
  * - Avatar release when none selected (avatarIndex < MIN_AVATAR_ID): must be
  *   skipped to avoid releasing an invalid index on early page exit.
- * - Locked game notification: onClosedGame$ emission must trigger a popup
- *   regardless of the reason string content.
- * - Player absent from game response: server may return a game whose player list
- *   no longer contains the joiner; component must show a popup and redirect home
- *   instead of crashing on undefined.
+ * - Player absent from game response: the server may return a game whose player
+ *   list no longer contains the joiner (e.g. race condition); the component must
+ *   show a popup and redirect home instead of crashing on undefined.
  * - API error with unknown ErrorType: must display the fallback message rather
- *   than undefined when the server returns an unrecognised error type.
+ *   than undefined when the server returns an unrecognised error code.
  *
  * AI USAGE DECLARATION:
  * - Header comments
@@ -54,7 +48,7 @@ import { PlayerCreationPageComponent } from './player-creation-page.component';
 const makePlayer = (id: string): Player => ({ id }) as Player;
 const makeGame = (players: Player[] = []): GameInfo => ({ id: 'game-1', players }) as GameInfo;
 
-describe('PlayerCreationPageComponent — Joindre une partie', () => {
+describe('PlayerCreationPageComponent', () => {
     let component: PlayerCreationPageComponent;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let gameServiceSpy: jasmine.SpyObj<GameService>;

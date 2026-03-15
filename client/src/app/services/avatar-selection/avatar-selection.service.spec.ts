@@ -1,6 +1,6 @@
 /**
  * TESTING STRATEGY (SPRINT 2)
- * Verifies AvatarSelectionService class logic in isolation: socket room joining,
+ * Verifies AvatarSelectionService logic in isolation: socket room joining,
  * real-time takenAvatars state management, avatar take/release flow, and cleanup.
  * SocketService is replaced with a Jasmine spy so no real WebSocket connections
  * are made. DestroyRef is mocked to satisfy Angular's DI without triggering
@@ -10,18 +10,16 @@
  *
  * EDGE CASES:
  * - connect() called twice: must call disconnect() first to prevent duplicate
- *   subscriptions accumulating across reconnections.
+ *   subscription handlers from accumulating across reconnections.
  * - joinLobbyRoom when already connected: must emit JoinGameLobbyRoom immediately
  *   in addition to subscribing to future reconnections.
  * - joinLobbyRoom when not connected: must NOT emit immediately, only on the next
  *   isConnected$ true emission.
- * - subscribeAvatarTaken duplicate: must not add the same avatarIndex twice to
- *   the taken list.
- * - subscribeAvatarReleased absent entry: must not modify the list when the
- *   avatar being released is not currently in it.
- * - takeAvatar / releaseAvatar before connect: must be no-ops since gameId is null.
- * - disconnect() unsubscribes: internal subscription handlers must no longer fire
- *   after disconnect is called.
+ * - AvatarTaken duplicate: must not add the same avatarIndex twice to the taken list.
+ * - AvatarReleased absent entry: must not modify the list when the released avatar
+ *   is not currently in it.
+ * - takeAvatar / releaseAvatar before connect or after disconnect: must be no-ops
+ *   since gameId is null.
  *
  * AI USAGE DECLARATION:
  * - Header comments
@@ -121,6 +119,16 @@ describe('AvatarSelectionService', () => {
 
             service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1] });
             expect(emitCount).toBe(1); // only one handler should fire
+        });
+
+        it('should use the new gameId after reconnecting with a different gameId', () => {
+            service.connect('game-1');
+            service.connect('game-2');
+            service.takeAvatar(3);
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvents.AvatarTaken, {
+                gameId: 'game-2',
+                avatarIndex: 3,
+            });
         });
     });
 
@@ -312,6 +320,14 @@ describe('AvatarSelectionService', () => {
                 service.disconnect();
                 service.disconnect();
             }).not.toThrow();
+        });
+
+        it('should not emit JoinGameLobbyRoom on isConnected$ after disconnect', () => {
+            service.connect('game-1');
+            service.disconnect();
+            socketServiceSpy.emit.calls.reset();
+            isConnected$.next(true);
+            expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
     });
 });

@@ -1,20 +1,19 @@
 /**
  * TESTING STRATEGY (SPRINT 2)
- * Verifies the GamesService class logic in isolation: constructor-time socket
- * setup and HTTP game fetching.
+ * Verifies GamesService logic in isolation: constructor-time socket setup
+ * and HTTP game fetching.
  * SocketService is replaced with a Jasmine spy so no real WebSocket connections
  * are made. DestroyRef is mocked to satisfy Angular's DI without triggering
  * real lifecycle teardown. HTTP calls are intercepted via HttpTestingController
  * so no real network requests are made.
  *
  * EDGE CASES:
- * - getAllGames null/empty response: the server may return an empty array;
- *   the observable must emit [] without error so callers can safely iterate.
- * - getAllGames HTTP error: a 500 response must propagate as an error to the
- *   subscriber rather than being silently swallowed.
- * - onAvailableGamesUpdated$ emission: the subject must emit synchronously
- *   when next() is called, confirming it was correctly bound to the socket
- *   event in the constructor.
+ * - getAllGames — empty response: the server may return an empty array;
+ *   the observable must emit [] without error so callers can safely iterate
+ *   without a null-check.
+ * - getAllGames — HTTP 500: a server error must propagate to the subscriber
+ *   rather than being silently swallowed, so the caller can handle it (e.g.
+ *   show a popup and redirect home, as JoinPageComponent does).
  *
  * AI USAGE DECLARATION:
  * - Header comments

@@ -118,25 +118,7 @@
             ],
             "scripts": [],
             "codeCoverageExclude": [
-              "src/environments/**/*.ts",
-              "src/main.ts",
-              "src/polyfills.ts",
-              "src/test.ts",
-              "src/app/components/**/*.ts",
-              "src/app/classes/editor/**/*.ts",
-              "src/app/enums/**/*.ts",
-              "src/app/interfaces/**/*.ts",
-              "src/app/resolvers/**/*.ts",
-              "src/app/utils/**/*.ts",
-              "src/app/pages/app/**/*.ts",
-              "src/app/pages/lobby-page/**/*.ts",
-              "src/app/pages/main-page/**/*.ts",
-              "src/app/pages/new-game-page/**/*.ts",
-              "src/app/pages/player-creation-page/**/*.ts",
-              "src/app/services/logger.service.ts",
-              "src/app/services/navigation.service.ts",
-              "src/app/services/popup-message.service.ts",
-              "src/app/services/socket.service.ts"
+              "!(src/app/pages/join-page/join-page.component.ts|src/app/pages/lobby-page/lobby-page.component.ts|src/app/pages/player-creation-page/player-creation-page.component.ts|src/app/services/avatar-selection/avatar-selection.service.ts|src/app/services/games/games.service.ts|src/app/services/session-leave/session-leave.service.ts)"
             ]
           }
         },

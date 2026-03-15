@@ -1,6 +1,6 @@
 /**
  * TESTING STRATEGY (SPRINT 2)
- * Verifies the JoinPageComponent class logic in isolation: game loading, filtering,
+ * Verifies JoinPageComponent class logic in isolation: game loading and filtering,
  * image fetching, navigation, and hover state management.
  * All four injected services (GamesService, GameMapService, NavigationService,
  * PopupMessageService) are replaced with Jasmine spies so no real HTTP or
@@ -8,16 +8,18 @@
  * overrideComponent to keep this a pure unit test with no template dependencies.
  *
  * EDGE CASES:
- * - loadGames null response: the API may return null instead of an empty array;
+ * - loadGames — null response: the API may return null instead of an empty array;
  *   the component must clear both `games` and `availableGames` rather than
  *   crashing on a downstream `.filter()` call.
- * - fetchGameImages falsy previewImage: a successful response with an empty
- *   previewImage string must not populate availableGames, so getImageUrl falls
+ * - fetchGameImages — falsy previewImage: a successful response with an empty
+ *   previewImage must not populate availableGames, ensuring getImageUrl falls
  *   back to '' rather than caching an unusable entry.
- * - fetchGameImages error per game: an image fetch failure for one game must
- *   store '' for that game and must not prevent other games from being fetched.
- * - onAvailableGamesUpdated$ subscription: each emission must trigger a full
- *   reload, confirming the subscription was set up in ngOnInit and is active.
+ * - fetchGameImages — per-game error: an image fetch failure for one game must
+ *   store '' for that entry without preventing the remaining games from being
+ *   fetched independently.
+ * - isJoinableGame — capacity boundary: a game with exactly one slot remaining
+ *   must be included, while a game at max capacity must be excluded, verifying
+ *   the filter uses strict inequality.
  *
  * AI USAGE DECLARATION:
  * - Header comments
