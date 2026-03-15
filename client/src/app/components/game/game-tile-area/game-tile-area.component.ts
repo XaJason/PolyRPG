@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
-import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
+import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -35,14 +35,14 @@ export class GameTileAreaComponent {
         );
     });
 
-    private readonly playerIconKeys = computed(() => {
+    private readonly playerKeys = computed(() => {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         return new Map(
             (this.players() ?? [])
                 .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
                     const key = player.state.position.y * columns + player.state.position.x;
-                    return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
+                    return [key, player];
                 }),
         );
     });
@@ -52,7 +52,7 @@ export class GameTileAreaComponent {
     }
 
     public getObjectTextureUrl(objectType: MapObjectType): string {
-        return GAME_OBJECT_TILES.find((objectTile) => objectTile.type === objectType)?.textureUrl ?? '';
+        return OBJECT_TILES_INFO[objectType]?.textureUrl ?? '';
     }
 
     protected isStartingPointAt(x: number, y: number): boolean {
@@ -62,7 +62,8 @@ export class GameTileAreaComponent {
 
     protected getPlayerIconAt(x: number, y: number): string | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
-        return this.playerIconKeys().get(y * columns + x) ?? null;
+        const player = this.playerKeys().get(y * columns + x);
+        return player ? `assets/avatars/cropped/avatar${player.avatarIndex}.png` : null;
     }
 
     protected handleRightClick(event: MouseEvent, x: number, y: number): void {
