@@ -37,6 +37,7 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 
 @Injectable({
     providedIn: 'root',
@@ -67,8 +68,9 @@ export class GameService {
         const playerId = this.currentTurnPlayerId();
         if (!game || !playerId) return null;
 
-        return game.players.find((p) => p.id === playerId) ?? null;
+        return findPlayerById(playerId, game);
     });
+
     public readonly currentPlayerCount = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;

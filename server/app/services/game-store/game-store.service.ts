@@ -1,4 +1,17 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
+import {
+    buildPlayerKickedLobbyMessage,
+    GAME_CLOSED_MESSAGE,
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
+    LAST_PLAYER_STANDING_MESSAGE,
+    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
+} from '@app/constants/game-store.errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/player-errors.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
@@ -11,20 +24,7 @@ import {
     PlayerSocketDisconnectedPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import {
-    buildPlayerKickedLobbyMessage,
-    GAME_CLOSED_MESSAGE,
-    GAME_IS_FULL_MESSAGE,
-    GAME_IS_STARTED_MESSAGE,
-    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
-    GAME_NOT_FOUND_MESSAGE,
-    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
-    LAST_PLAYER_STANDING_MESSAGE,
-    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
-} from '@app/services/game/game-store.errors.constants';
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
@@ -38,6 +38,7 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 
 // TODO: REFACTOR THIS INTO SEPARATE SERVICES!
 /* eslint-disable max-lines */
@@ -81,7 +82,6 @@ export class GameStoreService {
         if (!game) {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
-
         return game;
     }
 
@@ -222,7 +222,7 @@ export class GameStoreService {
         }
 
         const game = await this.getFullGame(gameId);
-        const requesterPlayer = game.players.find((player) => player.id === requester.playerId);
+        const requesterPlayer = findPlayerById(requester.playerId, game);
 
         const canRemoveTargetPlayer = requester.playerId === playerId || requesterPlayer?.isHost;
         if (!canRemoveTargetPlayer) {
@@ -274,7 +274,8 @@ export class GameStoreService {
             this.playerService.removePlayerSocket(payload.socketId);
             return;
         }
-        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
+
+        const disconnectedPlayer = findPlayerById(playerInfo.playerId, game);
 
         if (disconnectedPlayer?.isHost && !game.isStarted) {
             this.handleHostDisconnected(playerInfo.gameId, playerInfo.playerId, game.players);
@@ -297,7 +298,7 @@ export class GameStoreService {
     // AI Declaration: The state bugs related to a player leaving were partially fixed by AI
     private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
         const game = await this.getFullGame(gameId);
-        const leavingPlayer = game.players.find((player) => player.id === playerId);
+        const leavingPlayer = findPlayerById(playerId, game);
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
 
@@ -346,7 +347,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
-        const leavingPlayer = gameToUpdate.players.find((player) => player.id === playerId);
+        const leavingPlayer = findPlayerById(playerId, gameToUpdate);
         if (!leavingPlayer) {
             return Promise.reject({ type: ErrorType.NotFound, message: PLAYER_NOT_FOUND_IN_GAME_MESSAGE } as ErrorSchema);
         }

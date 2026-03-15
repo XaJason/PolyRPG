@@ -17,7 +17,7 @@ import { GameCombatService } from './services/game-combat/game-combat.service';
 import { GameLogicService } from './services/game-logic/game-logic.service';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
-import { GameStoreService } from './services/game/game-store.service';
+import { GameStoreService } from './services/game-store/game-store.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';

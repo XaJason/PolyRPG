@@ -2,6 +2,10 @@ import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface'
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { TILE_MOVEMENT_COST } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+
+export const AVATAR_ICON_SIZE = 96;
+export const DEBUG_MODE_TOGGLE_KEY = 'm';
+export const GAME_OVER_REDIRECT_DELAY_MS = 2000;
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {

@@ -23,6 +23,7 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { BAD_MAP_ID_FORMAT_MESSAGE, DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import { GameMap } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
@@ -30,11 +31,6 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import {
-    BAD_MAP_ID_FORMAT_MESSAGE,
-    DUPLICATE_GAME_MAP_NAME_MESSAGE,
-    GAME_MAP_NOT_FOUND_MESSAGE,
-} from '@app/services/game-map/game-map-errors.constants';
 import { getInvalidMapSizeMessage } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import {
