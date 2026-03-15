@@ -42,6 +42,7 @@
         "websocket",
         "game-page",
         "games-service",
-        "character-creation-page"
+        "character-creation-page",
+        "avatar-selection"
     ]
 }
