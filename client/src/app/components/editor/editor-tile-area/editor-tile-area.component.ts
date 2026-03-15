@@ -128,7 +128,8 @@ export class EditorTileAreaComponent implements AfterViewInit {
         this.updateCanvasMetrics();
         this.drawCanvas(this.editorService.getGameMap());
 
-        this.editorService.gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.drawCanvas(gameMap));
+        const gameMap$ = this.editorService.gameMap$;
+        gameMap$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((gameMap: GameMap) => this.drawCanvas(gameMap));
     }
 
     private onResize(): void {

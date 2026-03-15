@@ -116,34 +116,27 @@ export class GamePageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
-
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
-        this.setupTurnSubscriptions();
-        this.setupGameOverHandling();
-        this.registerDestroyCleanup();
-    }
-
-    private setupTurnSubscriptions(): void {
-        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const onTurnStarting$ = this.gameService.onTurnStarting$;
+        onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
             this.isActionTargetSelectionActive.set(false);
         });
-
-        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const onTurnStarted$ = this.gameService.onTurnStarted$;
+        onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
         });
+        this.setupGameOverHandlers();
     }
 
-    private setupGameOverHandling(): void {
+    private setupGameOverHandlers(): void {
         this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-
             const winnerName = this.game()?.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
             const reason = buildGameOverReasonMessage(winnerName);
-
             this.gameOverRedirectTimeoutId = setTimeout(() => {
                 this.sessionLeaveService.leaveToHome(reason);
             }, GAME_OVER_REDIRECT_DELAY_MS);
