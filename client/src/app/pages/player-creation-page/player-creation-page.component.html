@@ -88,7 +88,7 @@
 
         <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
             <mat-icon>play_arrow</mat-icon>
-            <span>Rejoindre</span>
+            <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
         </button>
     </div>
 </div>
