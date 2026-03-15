@@ -1,3 +1,7 @@
+@use 'colors';
+@use 'constants';
+@use 'mixins';
+
 // AI Declaration: These styles were created with the help of AI.
 
 :host {
@@ -13,6 +17,10 @@
     width: min(100cqw, 100cqh);
     height: min(100cqw, 100cqh);
 
+    &.action-mode-active .tile-cell {
+        cursor: crosshair;
+    }
+
     .tile-row {
         display: flex;
         flex-direction: row;
@@ -20,6 +28,11 @@
         .tile-cell {
             position: relative;
             min-width: 0;
+
+            &.tile-action-target {
+                outline: 2px solid rgba(255, 212, 0, 0.85);
+                outline-offset: -2px;
+            }
 
             .tile-base {
                 display: block;
@@ -38,5 +51,45 @@
                 pointer-events: none;
             }
         }
+    }
+}
+
+.tile-possible-move {
+    position: relative;
+
+    &::before {
+        $dot-ratio: 50%;
+        content: '';
+        position: absolute;
+        top: $dot-ratio;
+        left: $dot-ratio;
+        width: $dot-ratio;
+        height: $dot-ratio;
+        display: block;
+        transform: translate(-$dot-ratio, -$dot-ratio);
+        box-sizing: border-box;
+        border-radius: 50%;
+        background-color: colors.$stats-cube-background-color;
+        @include mixins.border(colors.$stats-cube-background-color);
+    }
+}
+
+.tile-action-target-overlay {
+    box-sizing: border-box;
+    border: constants.$space-xs solid colors.$stats-cube-bonus-background-color;
+}
+
+.breathing-tile {
+    animation: breathing-tile 1.5s ease-in-out infinite;
+}
+
+@keyframes breathing-tile {
+    0%,
+    100% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 0.8;
     }
 }

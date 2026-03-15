@@ -20,7 +20,11 @@
                     <div class="title">JOUEURS</div>
                     <div class="content grid">
                         @for (id of game()?.turnOrder; track id) { @if (getPlayerFromId(id); as player) {
-                        <app-player-game-info-card [player]="player" [currentPlayerId]="currentTurnPlayerId()"></app-player-game-info-card>
+                        <app-player-game-info-card
+                            [player]="player"
+                            [currentPlayerId]="currentTurnPlayerId()"
+                            [isCurrentTurnPlayable]="!isPreTurnNotificationVisible()"
+                        ></app-player-game-info-card>
                         } }
                     </div>
                 </div>
@@ -29,13 +33,33 @@
     </div>
 
     <div id="map-area">
+        @if (isActionTargetSelectionActive()) {
+        <div class="action-help-overlay">
+            <div class="card column action-help-card">
+                <div class="title">EXÉCUTION D'ACTION</div>
+                <div class="content">Cliquer sur le joueur ou l'objet adjacent à cibler.</div>
+            </div>
+        </div>
+        }
         <div id="map-view-container">
             <div class="card" id="map-view">
-                <app-game-tile-area [map]="game()?.gameMap" [players]="game()?.players"></app-game-tile-area>
+                <app-game-tile-area
+                    [map]="game()?.gameMap"
+                    [players]="game()?.players"
+                    [possibleMoves]="availableMoves()"
+                    [isActionModeActive]="isActionTargetSelectionActive()"
+                    [actionTargetTiles]="actionTargetTiles()"
+                    (tileClick)="onActionTargetTileClick($event)"
+                ></app-game-tile-area>
             </div>
         </div>
         <div id="game-buttons">
-            <button class="large-icon-button">
+            <button
+                class="large-icon-button"
+                [class.action-mode-active]="isActionTargetSelectionActive()"
+                [disabled]="!canExecuteAction()"
+                (click)="onExecuteActionClick()"
+            >
                 <mat-icon>left_click</mat-icon>
                 <span>Exécuter action</span>
             </button>

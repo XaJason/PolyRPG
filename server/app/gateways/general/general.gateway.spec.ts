@@ -147,19 +147,19 @@ describe('GeneralGateway', () => {
         });
 
         describe('handleJoinChatRoom', () => {
-            it('should join socket to ChatRoom with correct game ID', () => {
+            it('should join socket to ChatRoom with correct game ID', async () => {
                 const data = gameIdPayload;
 
-                gateway.handleJoinChatRoom(mockSocket, data);
+                await gateway.handleJoinChatRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('chat-game-123');
                 expect(mockSocket.leave).not.toHaveBeenCalled();
             });
 
-            it('should leave previous chat room before joining another one', () => {
+            it('should leave previous chat room before joining another one', async () => {
                 (mockSocket as unknown as { rooms: Set<string> }).rooms = new Set(['test-socket-id', 'chat-old-game', 'game-old-game']);
 
-                gateway.handleJoinChatRoom(mockSocket, { gameId: 'new-game' });
+                await gateway.handleJoinChatRoom(mockSocket, { gameId: 'new-game' });
 
                 expect(mockSocket.leave).toHaveBeenCalledTimes(1);
                 expect(mockSocket.leave).toHaveBeenCalledWith('chat-old-game');

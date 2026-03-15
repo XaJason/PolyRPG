@@ -10,6 +10,10 @@ import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
+import { GameCombatReachabilityService } from './services/game-combat/game-combat-reachability.service';
+import { GameCombatRespawnService } from './services/game-combat/game-combat-respawn.service';
+import { GameCombatTargetingService } from './services/game-combat/game-combat-targeting.service';
+import { GameCombatService } from './services/game-combat/game-combat.service';
 import { GameLogicService } from './services/game-logic/game-logic.service';
 import { GameMapValidationService } from './services/game-map/game-map-validation.service';
 import { GameMapService } from './services/game-map/game-map.service';
@@ -50,6 +54,10 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameMapValidationService,
         GameStoreService,
         GameLogicService,
+        GameCombatService,
+        GameCombatTargetingService,
+        GameCombatRespawnService,
+        GameCombatReachabilityService,
         PlayerService,
         AvatarSelectionService,
         ChatMessageService,

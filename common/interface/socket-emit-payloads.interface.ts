@@ -112,22 +112,22 @@ export interface GameStartedPayload {
 
 export interface PlayerMovedPayload {
     players: Player[];
-    moves: Coordinate[];
 }
 
 export interface PlayerAttackedPayload {
     players: Player[];
-    moves: Coordinate[];
 }
 
 export interface PlayerTeleportedPayload {
     players: Player[];
-    moves: Coordinate[];
     teleportedPlayerId: string;
 }
 
 export interface TurnStartingPayload {
     playerInTurnId: string;
+}
+
+export interface MovesPayload {
     moves: Coordinate[];
 }
 

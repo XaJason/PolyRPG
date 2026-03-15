@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
@@ -113,7 +114,7 @@ export class PlayerService {
         return messages;
     }
 
-    @OnEvent(DomainEvents.PlayerJoinedGameRoom)
+    @OnEvent(DomainEvents.PlayerJoinedGameRoom, ON_EVENT_OPTIONS)
     public handlePlayerJoinedGameRoom(payload: PlayerJoinedGameRoomPayload): void {
         this.registerPlayerSocket(payload);
     }

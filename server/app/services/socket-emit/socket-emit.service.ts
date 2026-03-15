@@ -20,6 +20,7 @@ import {
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
+    MovesPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -114,6 +115,10 @@ export class SocketEmitService {
 
     public emitTurnStarting(gameId: string, data: TurnStartingPayload): void {
         this.generalGateway.getServer().to(buildRoomName(SocketRooms.GameRoom, gameId)).emit(SocketEvents.TurnStarting, data);
+    }
+
+    public emitMoves(socketId: string, data: MovesPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.Moves, data);
     }
 
     public emitTurnStarted(gameId: string, data: TurnStartedPayload): void {
