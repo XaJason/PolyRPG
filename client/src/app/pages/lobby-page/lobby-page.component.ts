@@ -63,10 +63,9 @@ export class LobbyPageComponent implements OnInit {
         if (!this.playerService.getPlayer() || !lobbyId) {
             return this.navigationService.goToJoinGame();
         }
-
         this.chatService.initialize(lobbyId);
-
-        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
+        const onGameStateChanged$ = this.gameService.onGameStateChanged$;
+        onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ game }) => {
             const currentPlayerId = this.playerService.getPlayer()?.id;
             if (currentPlayerId && !game.players.some((player) => player.id === currentPlayerId)) {
                 this.sessionLeaveService.leaveToHome(PLAYER_KICKED_MESSAGE);
@@ -74,24 +73,26 @@ export class LobbyPageComponent implements OnInit {
             }
             this.lobbyService.updateLobby(game);
         });
-
-        this.gameService.onLobbyNotification$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
+        const onLobbyNotification$ = this.gameService.onLobbyNotification$;
+        onLobbyNotification$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
             this.popupMessageService.showPopup(message);
         });
-
-        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
+        const onClosedGame$ = this.gameService.onClosedGame$;
+        onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
             this.sessionLeaveService.leaveToHome(reason);
         });
+        const onGameStarted$ = this.gameService.onGameStarted$;
+        onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.handleGameStarted(lobbyId));
+    }
 
-        this.gameService.onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            if (!lobbyId) {
-                this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
-                this.sessionLeaveService.leaveToHome();
-                return;
-            }
+    private handleGameStarted(lobbyId: string | null): void {
+        if (!lobbyId) {
+            this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
+            this.sessionLeaveService.leaveToHome();
+            return;
+        }
 
-            this.navigationService.goToGame(lobbyId);
-        });
+        this.navigationService.goToGame(lobbyId);
     }
 
     protected startGame(gameId: string): void {
