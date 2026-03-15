@@ -41,6 +41,7 @@
         "linter",
         "websocket",
         "game-page",
-        "games-service"
+        "games-service",
+        "character-creation-page"
     ]
 }
