@@ -1,5 +1,5 @@
 /**
- * TESTING STRATEGY
+ * TESTING STRATEGY (SPRINT 2)
  * Verifies the JoinPageComponent class logic in isolation: game loading, filtering,
  * image fetching, navigation, and hover state management.
  * All four injected services (GamesService, GameMapService, NavigationService,
