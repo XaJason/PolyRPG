@@ -1,3 +1,4 @@
+import { isOutOfBounds } from '@app/utils/location-helper.util';
 import { MOVEMENTS, TILE_MOVEMENT_COST } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -16,7 +17,7 @@ interface BFSState {
 
 @Injectable()
 export class GameCombatReachabilityService {
-    public computeReachableTiles(game: Game, player: Player): Coordinate[] {
+    public static computeReachableTiles(game: Game, player: Player): Coordinate[] {
         const start = player.state.position;
         const tiles = game.gameMap.tiles;
         const bfsState: BFSState = {
@@ -40,14 +41,14 @@ export class GameCombatReachabilityService {
         return reachableTiles;
     }
 
-    private processNeighbors(node: PathQueueNode, game: Game, player: Player, bfsState: BFSState): void {
+    private static processNeighbors(node: PathQueueNode, game: Game, player: Player, bfsState: BFSState): void {
         const { cost, position } = node;
         const rows = game.gameMap.tiles.length;
         const cols = game.gameMap.tiles[0].length;
 
         for (const direction of Object.values(MOVEMENTS)) {
             const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
-            if (this.isOutOfBounds(neighbor, rows, cols)) continue;
+            if (isOutOfBounds(neighbor, rows, cols)) continue;
             if (this.isTileBlocked(neighbor, game, player)) continue;
 
             const newCost = cost + this.getCost(game, neighbor);
@@ -58,13 +59,13 @@ export class GameCombatReachabilityService {
         }
     }
 
-    private initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
+    private static initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
         const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
         costMap[start.x][start.y] = 0;
         return costMap;
     }
 
-    private isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
+    private static isTileBlocked(neighbor: Coordinate, game: Game, player: Player): boolean {
         const terrainCost = this.getCost(game, neighbor);
         if (terrainCost === -1) return true;
 
@@ -76,11 +77,7 @@ export class GameCombatReachabilityService {
         );
     }
 
-    private isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
-        return neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols;
-    }
-
-    private getCost(game: Game, coordinate: Coordinate): number {
+    private static getCost(game: Game, coordinate: Coordinate): number {
         return TILE_MOVEMENT_COST[game.gameMap.tiles[coordinate.x][coordinate.y].terrainType];
     }
 }

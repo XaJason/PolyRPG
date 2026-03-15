@@ -1,3 +1,4 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
@@ -33,10 +34,10 @@ export class GameCombatService {
         private readonly playerService: PlayerService,
     ) {}
 
-    @OnEvent(DomainEvents.PlayerAttack, { async: true })
+    @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     public async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
-        const attacker = this.gameCombatTargetingService.findPlayerById(data.playerId, game);
+        const attacker = GameCombatTargetingService.findPlayerById(data.playerId, game);
 
         if (this.shouldAbortAttack(attacker, data.playerId, game)) return;
 
@@ -70,7 +71,7 @@ export class GameCombatService {
     }
 
     private emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): void {
-        const newMoves = this.gameCombatReachabilityService.computeReachableTiles(game, attacker);
+        const newMoves = GameCombatReachabilityService.computeReachableTiles(game, attacker);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
         if (socketId) {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });

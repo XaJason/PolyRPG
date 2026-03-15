@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameCombatTargetingService {
-    public findPlayerById(playerId: string, game: Game): Player | null {
+    public static findPlayerById(playerId: string, game: Game): Player | null {
         return game.players.find((player) => player.id === playerId) || null;
     }
 

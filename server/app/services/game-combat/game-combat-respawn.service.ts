@@ -1,3 +1,4 @@
+import { isOutOfBounds } from '@app/utils/location-helper.util';
 import { MOVEMENTS, TILE_MOVEMENT_COST } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -49,7 +50,7 @@ export class GameCombatRespawnService {
 
         for (const direction of Object.values(MOVEMENTS)) {
             const neighbor: Coordinate = { x: current.x + direction.x, y: current.y + direction.y };
-            if (this.isOutOfBounds(neighbor, rows, cols)) continue;
+            if (isOutOfBounds(neighbor, rows, cols)) continue;
 
             const key = `${neighbor.x},${neighbor.y}`;
             if (state.visited.has(key)) continue;
@@ -70,10 +71,6 @@ export class GameCombatRespawnService {
         return !game.players.some(
             (player) => player.id !== ignoredPlayerId && player.state.position?.x === coordinate.x && player.state.position?.y === coordinate.y,
         );
-    }
-
-    private isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
-        return neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols;
     }
 
     private getCost(game: Game, coordinate: Coordinate): number {

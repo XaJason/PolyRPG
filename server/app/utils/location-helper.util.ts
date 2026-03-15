@@ -19,3 +19,7 @@ export function getStartingPositions(map: GameMap) {
     }
     return startingPositions;
 }
+
+export function isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
+    return neighbor.x < 0 || neighbor.x >= rows || neighbor.y < 0 || neighbor.y >= cols;
+}
