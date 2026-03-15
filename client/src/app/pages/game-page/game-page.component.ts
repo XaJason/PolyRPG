@@ -9,6 +9,7 @@ import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-n
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -18,7 +19,6 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
@@ -118,7 +118,12 @@ export class GamePageComponent implements OnInit {
         }
 
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
+        this.setupTurnSubscriptions();
+        this.setupGameOverHandling();
+        this.registerDestroyCleanup();
+    }
 
+    private setupTurnSubscriptions(): void {
         this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
             this.isActionTargetSelectionActive.set(false);
@@ -128,7 +133,9 @@ export class GamePageComponent implements OnInit {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
         });
+    }
 
+    private setupGameOverHandling(): void {
         this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
@@ -141,7 +148,9 @@ export class GamePageComponent implements OnInit {
                 this.sessionLeaveService.leaveToHome(reason);
             }, GAME_OVER_REDIRECT_DELAY_MS);
         });
+    }
 
+    private registerDestroyCleanup(): void {
         this.destroyRef.onDestroy(() => {
             if (this.gameOverRedirectTimeoutId) {
                 clearTimeout(this.gameOverRedirectTimeoutId);
@@ -265,7 +274,11 @@ export class GamePageComponent implements OnInit {
 
     private isTextInputFocused(): boolean {
         const focusedElement = this.document.activeElement;
-        return !!focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA');
+        if (!focusedElement) {
+            return false;
+        }
+
+        return focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA';
     }
 
     @HostListener('window:keyup', ['$event'])
