@@ -1,13 +1,40 @@
-import { ObjectTile } from '@app/interfaces/core/tiles.interface';
+import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
+import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
+import { TILE_MOVEMENT_COST } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
-export const GAME_OBJECT_TILES: ObjectTile[] = [
-    {
+export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
+    [MapTerrainType.Ground]: {
+        textureUrl: 'assets/tiles/grass.png',
+        name: 'Gazon',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.Ground],
+        effect: 'Aucun effet.',
+    },
+    [MapTerrainType.Ice]: {
+        textureUrl: 'assets/tiles/ice.png',
+        name: 'Glace',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.Ice],
+        effect: 'Mouvement facile.',
+    },
+    [MapTerrainType.Water]: {
+        textureUrl: 'assets/tiles/water.png',
+        name: 'Eau',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.Water],
+        effect: 'Mouvement difficile.',
+    },
+    [MapTerrainType.Wall]: {
+        textureUrl: 'assets/tiles/brick.png',
+        name: 'Mur',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.Wall],
+        effect: 'Infranchissable.',
+    },
+};
+
+export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
+    [MapObjectType.StartPoint]: {
         textureUrl: 'assets/tiles/start.png',
         name: 'Point de départ',
-        description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
-        maxInstances: 1,
-        tileSize: 1,
-        type: MapObjectType.StartPoint,
+        effect: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
     },
-];
+};

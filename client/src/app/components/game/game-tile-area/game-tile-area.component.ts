@@ -1,6 +1,9 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
+import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
+import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
+import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
-import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
+import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -8,14 +11,20 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 
+const TILE_INFO_MODEL_MARGIN_PX = 16;
+const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
+
+// AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
 @Component({
     selector: 'app-game-tile-area',
-    imports: [],
+    imports: [DialogModule],
     templateUrl: './game-tile-area.component.html',
     styleUrl: './game-tile-area.component.scss',
 })
-export class GameTileAreaComponent {
+export class GameTileAreaComponent implements OnDestroy {
     private readonly gameService = inject(GameService);
+    private readonly overlay = inject(Overlay);
+    private readonly dialog = inject(Dialog);
 
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
@@ -23,6 +32,8 @@ export class GameTileAreaComponent {
     public readonly isActionModeActive = input<boolean>(false);
     public readonly actionTargetTiles = input<Coordinate[]>([]);
     public readonly tileClick = output<Coordinate>();
+
+    private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
 
     protected readonly startingPointIconUrl = this.getObjectTextureUrl(MapObjectType.StartPoint);
     private readonly columnCount = computed(() => this.map()?.tiles[0]?.length ?? 0);
@@ -39,7 +50,7 @@ export class GameTileAreaComponent {
         );
     });
 
-    private readonly playerIconKeys = computed(() => {
+    private readonly playerKeys = computed(() => {
         const columns = this.columnCount();
         return new Map(
             (this.players() ?? [])
@@ -47,7 +58,7 @@ export class GameTileAreaComponent {
                 .map((player) => {
                     const position = player.state.position;
                     const key = this.coordinateKey(position.x, position.y, columns);
-                    return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
+                    return [key, player];
                 }),
         );
     });
@@ -72,12 +83,16 @@ export class GameTileAreaComponent {
         return this.actionTargetKeys().has(this.coordinateKey(x, y, columns));
     }
 
+    public ngOnDestroy(): void {
+        this.tileInfoDialogRef?.close();
+    }
+
     public getTerrainTextureUrl(terrainType: MapTerrainType): string {
         return EDITOR_TERRAIN_TILES.find((terrainTile) => terrainTile.type === terrainType)?.textureUrl ?? '';
     }
 
     public getObjectTextureUrl(objectType: MapObjectType): string {
-        return GAME_OBJECT_TILES.find((objectTile) => objectTile.type === objectType)?.textureUrl ?? '';
+        return OBJECT_TILES_INFO[objectType]?.textureUrl ?? '';
     }
 
     protected isStartingPointAt(x: number, y: number): boolean {
@@ -86,8 +101,9 @@ export class GameTileAreaComponent {
     }
 
     protected getPlayerIconAt(x: number, y: number): string | null {
-        const columns = this.columnCount();
-        return this.playerIconKeys().get(this.coordinateKey(x, y, columns)) ?? null;
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        const player = this.playerKeys().get(this.coordinateKey(x, y, columns));
+        return player ? `assets/avatars/cropped/avatar${player.avatarIndex}.png` : null;
     }
 
     private coordinateKey(x: number, y: number, columns: number): number {
@@ -96,10 +112,62 @@ export class GameTileAreaComponent {
 
     protected handleRightClick(event: MouseEvent, x: number, y: number): void {
         event.preventDefault();
+        const tileElement = event.currentTarget as HTMLElement | null;
+        if (!tileElement) return;
 
         if (this.gameService.isDebugMode()) {
             this.gameService.attemptPlayerTeleport({ x, y });
+            return;
         }
+
+        this.showTileInfoModal(x, y, tileElement);
+    }
+
+    private showTileInfoModal(x: number, y: number, tileElement: HTMLElement): void {
+        const positionStrategy = this.createTileInfoPositionStrategy(tileElement);
+
+        this.tileInfoDialogRef?.close();
+        this.tileInfoDialogRef = this.dialog.open(TileInfoModalComponent, {
+            data: { x, y } as Coordinate,
+            hasBackdrop: false,
+            panelClass: TILE_INFO_MODAL_PANEL_CLASS,
+            positionStrategy,
+        });
+
+        this.tileInfoDialogRef.closed.subscribe(() => {
+            this.tileInfoDialogRef = undefined;
+        });
+    }
+
+    @HostListener('document:pointerdown', ['$event'])
+    protected onDocumentPointerDown(event: PointerEvent): void {
+        if (!this.tileInfoDialogRef) return;
+
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest(`.${TILE_INFO_MODAL_PANEL_CLASS}`)) return;
+
+        this.tileInfoDialogRef.close();
+    }
+
+    private createTileInfoPositionStrategy(tileElement: HTMLElement): FlexibleConnectedPositionStrategy {
+        // Note: This is how CDK Overlay is configured. The chained calls are unavoidable.
+        return this.overlay
+            .position()
+            .flexibleConnectedTo(tileElement)
+            .withPositions(this.getTileInfoPositions())
+            .withViewportMargin(TILE_INFO_MODEL_MARGIN_PX)
+            .withPush(true);
+    }
+
+    private getTileInfoPositions(): ConnectedPosition[] {
+        return [
+            { originX: 'center', originY: 'center', overlayX: 'start', overlayY: 'top' },
+            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODEL_MARGIN_PX / 2 },
+        ];
     }
 
     protected onTileClick(x: number, y: number): void {
