@@ -51,33 +51,36 @@ export class EditorService {
     private creatingNewMap: boolean = false;
 
     public initialize(fetchedMap: GameMap): void {
-        if (this.isCreatingNewMap()) {
-            this.gameMap = {
-                ...(fetchedMap as GameMapTemplate),
-                id: '',
-                name: '',
-                description: '',
-                isVisible: true,
-            };
-        } else {
-            this.gameMap = fetchedMap;
+        this.gameMap = this.resolveInitialMap(fetchedMap);
+        this.updateGameMap(this.gameMap);
+        this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
+        this.initializeAvailableTiles();
+        this.rebuildToolBox();
+        // Store the initial map for future reinitializations
+        sessionStorage.setItem(EDITOR_STORED_MAP_KEY, JSON.stringify(this.gameMap));
+    }
+
+    private resolveInitialMap(fetchedMap: GameMap): GameMap {
+        if (!this.isCreatingNewMap()) {
+            return fetchedMap;
         }
 
-        this.updateGameMap(this.gameMap);
+        return {
+            ...(fetchedMap as GameMapTemplate),
+            id: '',
+            name: '',
+            description: '',
+            isVisible: true,
+        };
+    }
 
-        this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
-
-        this.initializeAvailableTiles();
-
+    private rebuildToolBox(): void {
         this.toolBox = new ToolBox({
             terrainTiles: this.terrainTiles,
             objectTiles: this.objectTiles,
             gameMap$: this.gameMap$,
             destroyRef: this.destroyRef,
         });
-
-        // Store the initial map for future reinitializations
-        sessionStorage.setItem(EDITOR_STORED_MAP_KEY, JSON.stringify(this.gameMap));
     }
 
     private initializeAvailableTiles(): void {

@@ -319,9 +319,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
         while (true) {
             // Skip the first coordinate if it matches the previous tile (already processed)
-            if (x0 !== start.x || y0 !== start.y) {
-                coordinates.push({ x: x0, y: y0 });
-            }
+            if (x0 !== start.x || y0 !== start.y) coordinates.push({ x: x0, y: y0 });
 
             if (x0 === x1 && y0 === y1) break;
 

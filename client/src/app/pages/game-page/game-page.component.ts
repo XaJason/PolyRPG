@@ -141,7 +141,9 @@ export class GamePageComponent implements OnInit {
                 this.sessionLeaveService.leaveToHome(reason);
             }, GAME_OVER_REDIRECT_DELAY_MS);
         });
+    }
 
+    private registerDestroyCleanup(): void {
         this.destroyRef.onDestroy(() => {
             if (this.gameOverRedirectTimeoutId) {
                 clearTimeout(this.gameOverRedirectTimeoutId);
@@ -265,7 +267,11 @@ export class GamePageComponent implements OnInit {
 
     private isTextInputFocused(): boolean {
         const focusedElement = this.document.activeElement;
-        return !!focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA');
+        if (!focusedElement) {
+            return false;
+        }
+
+        return focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA';
     }
 
     @HostListener('window:keyup', ['$event'])
