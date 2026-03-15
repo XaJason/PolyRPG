@@ -273,7 +273,8 @@ export class GameService {
     }
 
     public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
-        return this.http.post<Player>(`${this.apiUrl}/${gameId}/player`, playerInfo);
+        const url = `${this.apiUrl}/${gameId}/player`;
+        return this.http.post<Player>(url, playerInfo);
     }
 
     public removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
