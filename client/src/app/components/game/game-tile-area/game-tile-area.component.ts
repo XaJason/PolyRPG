@@ -27,6 +27,7 @@ export class GameTileAreaComponent implements OnDestroy {
     private readonly dialog = inject(Dialog);
 
     public readonly map = input<GameMap>();
+    public readonly isSelfInTurn = input<boolean>(false);
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
     public readonly isActionModeActive = input<boolean>(false);
@@ -66,7 +67,8 @@ export class GameTileAreaComponent implements OnDestroy {
 
     private readonly possibleMoveKeys = computed(() => {
         const columns = this.columnCount();
-        return new Set((this.possibleMoves() ?? []).map((move) => this.coordinateKey(move.x, move.y, columns)));
+        const possibleMoves = this.isSelfInTurn() ? this.possibleMoves() ?? [] : [];
+        return new Set(possibleMoves.map((move) => this.coordinateKey(move.x, move.y, columns)));
     });
 
     private readonly actionTargetKeys = computed(() => {
