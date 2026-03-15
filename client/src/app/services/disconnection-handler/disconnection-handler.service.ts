@@ -11,8 +11,8 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
 
 const DISCONNECT_CLEANUP_DELAY_MS = 200;
-const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason';
-const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie';
+const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason.';
+const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie.';
 
 @Injectable({
     providedIn: 'root',
@@ -72,7 +72,10 @@ export class DisconnectionHandlerService {
     }
 
     private handleClosedGame(reason: string): void {
-        if (this.hasHandledCurrentDisconnect || !this.playerService.getPlayer() || this.isOnLobbyRoute() || this.isOnPlayerCreationRoute()) {
+        const hasNoPlayer = !this.playerService.getPlayer();
+        const isOutsideRunningGameRoute = this.isOnLobbyRoute() || this.isOnPlayerCreationRoute();
+
+        if (this.hasHandledCurrentDisconnect || hasNoPlayer || isOutsideRunningGameRoute) {
             return;
         }
 
@@ -112,7 +115,7 @@ export class DisconnectionHandlerService {
     }
 
     private shouldTreatRefreshAsGiveUp(): boolean {
-        return this.isOnLobbyRoute() && !!this.playerService.getPlayer() && this.lobbyService.lobby?.isStarted === true;
+        return this.isOnLobbyRoute() && !!this.playerService.getPlayer() && !!this.lobbyService.lobby?.isStarted;
     }
 
     private clearCleanupTimeout(): void {

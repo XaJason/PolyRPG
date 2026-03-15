@@ -191,7 +191,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private isAvatarAvailable(avatarId: number): boolean {
-        return this.takenAvatars.has(avatarId) === false || this.currentStats.avatarIndex === avatarId;
+        return !this.takenAvatars.has(avatarId) || this.currentStats.avatarIndex === avatarId;
     }
 
     private pickRandom<T>(values: T[]): T {
