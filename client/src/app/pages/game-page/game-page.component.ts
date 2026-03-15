@@ -9,6 +9,7 @@ import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-n
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
+import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -18,7 +19,6 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
@@ -116,27 +116,27 @@ export class GamePageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
-
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
-
-        this.gameService.onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const onTurnStarting$ = this.gameService.onTurnStarting$;
+        onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
             this.isActionTargetSelectionActive.set(false);
         });
-
-        this.gameService.onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const onTurnStarted$ = this.gameService.onTurnStarted$;
+        onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
         });
+        this.setupGameOverHandlers();
+    }
 
+    private setupGameOverHandlers(): void {
         this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-
             const winnerName = this.game()?.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
             const reason = buildGameOverReasonMessage(winnerName);
-
             this.gameOverRedirectTimeoutId = setTimeout(() => {
                 this.sessionLeaveService.leaveToHome(reason);
             }, GAME_OVER_REDIRECT_DELAY_MS);
