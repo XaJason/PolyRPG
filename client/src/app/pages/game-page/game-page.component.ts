@@ -1,13 +1,13 @@
-import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
-import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
@@ -32,11 +32,10 @@ const GAME_OVER_REDIRECT_DELAY_MS = 2000;
         GameNavBarComponent,
         ChatComponent,
         InfoPillComponent,
-        NgOptimizedImage,
         MatIconModule,
-        PlayerStatEntryComponent,
         PlayerGameInfoCardComponent,
         GameTileAreaComponent,
+        GameStatsComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',

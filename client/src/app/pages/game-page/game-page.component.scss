@@ -48,35 +48,6 @@ app-chat {
     }
 }
 
-#player-avatar-info {
-    display: flex;
-    align-items: center;
-    gap: constants.$space-md;
-
-    img {
-        min-width: constants.$avatar-md;
-        width: constants.$avatar-md;
-        height: constants.$avatar-md;
-        object-fit: contain;
-        background-color: colors.$tile-background-color;
-        border-radius: constants.$radius-sm;
-        @include mixins.border(colors.$tile-background-color);
-    }
-
-    span {
-        font-size: constants.$font-size-md;
-        font-weight: 600;
-        word-break: break-word;
-        color: colors.$text-color;
-    }
-}
-
-#player-stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: constants.$space-sm;
-}
-
 .grid {
     @media (max-height: 530px) {
         display: grid;
