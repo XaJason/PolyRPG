@@ -24,9 +24,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
+const corsOrigins = process.env.CORS_ORIGINS;
+const gatewayCorsOrigins = corsOrigins ? corsOrigins.split(',') : ['http://localhost:4200'];
+
 @WebSocketGateway({
     cors: {
-        origin: process.env.CORS_ORIGINS?.split(',') ?? ['http://localhost:4200'],
+        origin: gatewayCorsOrigins,
     },
     namespace: '/',
     transports: ['websocket'],
@@ -227,7 +230,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     public getSocketById(socketId: string): Socket | undefined {
-        return this.server?.sockets?.sockets?.get(socketId);
+        const socketMap = this.server?.sockets?.sockets;
+        return socketMap?.get(socketId);
     }
 
     public handleDisconnect(@ConnectedSocket() socket: Socket): void {
