@@ -37,11 +37,12 @@ export class TileInfoModalComponent {
         if (!map) return undefined;
 
         const tile = map.tiles[position.x][position.y];
-        let objectType = tile.object?.type;
 
-        if (!objectType) objectType = this.getStartingPointObjectTypeAt(position);
+        const objectType = tile.object?.type ?? this.getStartingPointObjectTypeAt(position);
 
-        return objectType ? OBJECT_TILES_INFO[objectType] : undefined;
+        if (objectType == null) return undefined;
+
+        return OBJECT_TILES_INFO[objectType];
     });
 
     protected readonly player: Signal<Player | undefined> = computed(() => {
