@@ -122,6 +122,8 @@ export class GameService {
         this.setupPlayerAttackedSubscription();
         this.setupGameOverSubscription();
         this.setupMovesSubscription();
+        this.setupDebugInfoSubscription();
+        this.setupPlayerTeleportedSubscription();
     }
 
     private setupGameStateChangedSubscription(): void {
@@ -157,8 +159,18 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.CountdownInfo, (data: CountdownInfoPayload) => {
             this.countdownValue.set(data.countdown);
         });
-        this.socketService.subscribe(SocketEvents.DebugInfo, (data: DebugInfoPayload) => this.updateDebugMode(data.isDebugActive));
-        this.socketService.subscribe(SocketEvents.PlayerTeleported, (data: PlayerTeleportedPayload) => this.updateGamePlayers(data.players));
+    }
+
+    private setupDebugInfoSubscription(): void {
+        this.socketService.subscribe(SocketEvents.DebugInfo, (data: DebugInfoPayload) => {
+            this.updateDebugMode(data.isDebugActive);
+        });
+    }
+
+    private setupPlayerTeleportedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.PlayerTeleported, (data: PlayerTeleportedPayload) => {
+            this.updateGamePlayers(data.players);
+        });
     }
 
     private updateDebugMode(isDebugMode: boolean): void {

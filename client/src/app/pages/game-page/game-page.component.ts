@@ -86,7 +86,7 @@ export class GamePageComponent implements OnInit {
         const self = this.selfPlayer();
         if (!game || !self) return false;
 
-        if(this.isPreTurnNotificationVisible()) return false;
+        if (this.isPreTurnNotificationVisible()) return false;
 
         if (game.debugMode && self.isHost) return true;
         return this.isSelfInTurn();
@@ -157,18 +157,19 @@ export class GamePageComponent implements OnInit {
 
     protected onEndTurnClick(): void {
         const game = this.game();
-        const self = this.selfPlayer();
-        const canEndTurn = !!game && !!self && this.canInteractDuringTurn();
+        if (!game) return;
 
-        if (!canEndTurn) {
-            return;
-        }
+        const canEndTurn = this.canEndTurn();
+        if (!canEndTurn) return;
+
+        const playerId = game.turnOrder.at(game.currentPlayerIndex);
+        if (!playerId) return;
 
         this.isActionTargetSelectionActive.set(false);
 
         this.gameService.endTurn({
             gameId: game.id,
-            playerId: self.id,
+            playerId,
         });
     }
 
@@ -264,14 +265,14 @@ export class GamePageComponent implements OnInit {
         };
     }
 
-    private isInputFocused(): boolean {
+    private isTextInputFocused(): boolean {
         const focusedElement = this.document.activeElement;
         return !!focusedElement && (focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA');
     }
 
     @HostListener('window:keyup', ['$event'])
     protected onKeyUp(event: KeyboardEvent): void {
-        if (!this.isInputFocused()) return;
+        if (this.isTextInputFocused()) return;
 
         const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
         if (direction === null) return;
@@ -291,9 +292,9 @@ export class GamePageComponent implements OnInit {
 
     @HostListener('window:keydown', ['$event'])
     protected onKeyDown(event: KeyboardEvent): void {
-        if (!this.isInputFocused()) return;
+        if (this.isTextInputFocused()) return;
 
-        if (event.key.toLowerCase() != DEBUG_MODE_TOGGLE_KEY) return;
+        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
 
         this.gameService.attemptDebugModeToggle();
     }
