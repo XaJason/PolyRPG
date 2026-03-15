@@ -31,7 +31,8 @@ export class ChatService {
             this.messages.update((msgs) => [...msgs, chatMessage]);
         });
 
-        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+        const isConnected$ = this.socketService.isConnected$;
+        isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) this.joinCurrentRooms();
         });
     }
