@@ -274,7 +274,7 @@ export class GamePageComponent implements OnInit {
     protected onKeyUp(event: KeyboardEvent): void {
         if (this.isTextInputFocused()) return;
 
-        const direction = WASD_DIRECTIONS[event.key.toLowerCase()];
+        const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
         if (!this.canInteractDuringTurn()) return;
 
