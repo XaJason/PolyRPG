@@ -28,6 +28,14 @@ const bootstrap = async () => {
     Logger.log(`Server has started on port ${process.env.PORT}`);
     Logger.debug(`CORS allowed origins: ${process.env.CORS_ORIGINS}`);
     Logger.debug(`Log level: ${process.env.LOG_LEVEL}`);
+
+    process.on('unhandledRejection', (reason, promise) => {
+        Logger.error('Unhandled Rejection at:', promise, 'reason:', JSON.stringify(reason));
+    });
+
+    process.on('uncaughtException', (error) => {
+        Logger.error('Uncaught Exception thrown:', JSON.stringify(error));
+    });
 };
 
 const splitEnvArray = (envVar: string | undefined, defaultValue: string[]): string[] => {
