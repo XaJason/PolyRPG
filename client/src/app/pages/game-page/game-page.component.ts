@@ -94,7 +94,8 @@ export class GamePageComponent implements OnInit {
 
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
-        return this.canInteractDuringTurn() && !!self && self.state.remainingActions > 0 && this.hasAttackableAdjacentEnemy();
+        const hasRemainingActions = !!self && self?.state.remainingActions > 0;
+        return this.canInteractDuringTurn() && hasRemainingActions && this.hasAttackableAdjacentEnemy();
     });
 
     protected readonly actionTargetTiles = computed(() => {
@@ -186,15 +187,10 @@ export class GamePageComponent implements OnInit {
         const self = this.selfPlayer();
         const direction = this.getAttackDirectionToTargetTile(targetCoordinate);
 
-        const cannotAttack =
-            !this.isActionTargetSelectionActive() ||
-            !game ||
-            !self ||
-            !this.canInteractDuringTurn() ||
-            self.state.remainingActions <= 0 ||
-            direction === null;
+        const isActionReady = !!game && !!self && direction !== null;
+        const canAttack = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
 
-        if (cannotAttack) {
+        if (!canAttack) {
             return;
         }
 

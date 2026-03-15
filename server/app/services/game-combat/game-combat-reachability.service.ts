@@ -43,8 +43,9 @@ export class GameCombatReachabilityService {
 
     private static processNeighbors(node: PathQueueNode, game: Game, player: Player, bfsState: BFSState): void {
         const { cost, position } = node;
-        const rows = game.gameMap.tiles.length;
-        const cols = game.gameMap.tiles[0].length;
+        const tiles = game.gameMap.tiles;
+        const rows = tiles.length;
+        const cols = tiles[0].length;
 
         for (const direction of Object.values(MOVEMENTS)) {
             const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
@@ -78,6 +79,7 @@ export class GameCombatReachabilityService {
     }
 
     private static getCost(game: Game, coordinate: Coordinate): number {
-        return TILE_MOVEMENT_COST[game.gameMap.tiles[coordinate.x][coordinate.y].terrainType];
+        const tiles = game.gameMap.tiles;
+        return TILE_MOVEMENT_COST[tiles[coordinate.x][coordinate.y].terrainType];
     }
 }

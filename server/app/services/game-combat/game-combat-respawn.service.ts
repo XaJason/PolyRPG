@@ -45,8 +45,9 @@ export class GameCombatRespawnService {
     }
 
     private visitRespawnNeighbors(current: Coordinate, game: Game, state: RespawnSearchState): Coordinate | null {
-        const rows = game.gameMap.tiles.length;
-        const cols = game.gameMap.tiles[0].length;
+        const tiles = game.gameMap.tiles;
+        const rows = tiles.length;
+        const cols = tiles[0].length;
 
         for (const direction of Object.values(MOVEMENTS)) {
             const neighbor: Coordinate = { x: current.x + direction.x, y: current.y + direction.y };
@@ -74,6 +75,7 @@ export class GameCombatRespawnService {
     }
 
     private getCost(game: Game, coordinate: Coordinate): number {
-        return TILE_MOVEMENT_COST[game.gameMap.tiles[coordinate.x][coordinate.y].terrainType];
+        const tiles = game.gameMap.tiles;
+        return TILE_MOVEMENT_COST[tiles[coordinate.x][coordinate.y].terrainType];
     }
 }

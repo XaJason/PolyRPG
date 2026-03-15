@@ -45,7 +45,8 @@ export class GameTileAreaComponent {
             (this.players() ?? [])
                 .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
-                    const key = this.coordinateKey(player.state.position.x, player.state.position.y, columns);
+                    const position = player.state.position;
+                    const key = this.coordinateKey(position.x, position.y, columns);
                     return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
                 }),
         );

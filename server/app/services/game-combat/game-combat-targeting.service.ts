@@ -31,7 +31,7 @@ export class GameCombatTargetingService {
     }
 
     private findPlayerByPosition(position: Coordinate, game: Game): Player | null {
-        return game.players.find((player) => player.state.position.x === position.x && player.state.position.y === position.y) || null;
+        return game.players.find((player) => player.state.position.x === position.x && player.state.position.y === position.y) ?? null;
     }
 
     private isCardinalDirection(direction: Coordinate): boolean {
