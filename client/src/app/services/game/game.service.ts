@@ -20,20 +20,20 @@ import {
     GameStateChangedPayload,
     GiveUpPayload,
     LobbyNotificationPayload,
+    MovesPayload,
     PlayerAttackPayload,
     PlayerAttackedPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
-    StartGamePayload,
-    TurnStartedPayload,
-    TeleportPayload,
-    TurnStartingPayload,
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     SetDebugModePayload,
-    MovesPayload,
+    StartGamePayload,
+    TeleportPayload,
+    TurnStartedPayload,
+    TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -100,6 +100,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
+            this.socketService.unSubscribe(SocketEvents.Moves);
             this.socketService.unSubscribe(SocketEvents.GameOver);
         });
     }
