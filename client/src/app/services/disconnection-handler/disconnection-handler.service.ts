@@ -45,7 +45,8 @@ export class DisconnectionHandlerService {
             this.handleClosedGame(reason);
         });
 
-        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+        const isConnected$ = this.socketService.isConnected$;
+        isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) {
                 this.hasHandledCurrentDisconnect = false;
                 this.clearCleanupTimeout();
