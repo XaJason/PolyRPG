@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
-import { GAME_OBJECT_TILES } from '@app/constants/game.constants';
+import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -39,15 +39,14 @@ export class GameTileAreaComponent {
         );
     });
 
-    private readonly playerIconKeys = computed(() => {
-        const columns = this.columnCount();
+    private readonly playerKeys = computed(() => {
+        const columns = this.map()?.tiles[0]?.length ?? 0;
         return new Map(
             (this.players() ?? [])
                 .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
-                    const position = player.state.position;
-                    const key = this.coordinateKey(position.x, position.y, columns);
-                    return [key, `assets/avatars/cropped/avatar${player.avatarIndex}.png`];
+                    const key = this.coordinateKey(player.state.position.x, player.state.position.y, columns);
+                    return [key, player];
                 }),
         );
     });
@@ -77,7 +76,7 @@ export class GameTileAreaComponent {
     }
 
     public getObjectTextureUrl(objectType: MapObjectType): string {
-        return GAME_OBJECT_TILES.find((objectTile) => objectTile.type === objectType)?.textureUrl ?? '';
+        return OBJECT_TILES_INFO[objectType]?.textureUrl ?? '';
     }
 
     protected isStartingPointAt(x: number, y: number): boolean {
@@ -86,8 +85,9 @@ export class GameTileAreaComponent {
     }
 
     protected getPlayerIconAt(x: number, y: number): string | null {
-        const columns = this.columnCount();
-        return this.playerIconKeys().get(this.coordinateKey(x, y, columns)) ?? null;
+        const columns = this.map()?.tiles[0]?.length ?? 0;
+        const player = this.playerKeys().get(this.coordinateKey(x, y, columns));
+        return player ? `assets/avatars/cropped/avatar${player.avatarIndex}.png` : null;
     }
 
     private coordinateKey(x: number, y: number, columns: number): number {
