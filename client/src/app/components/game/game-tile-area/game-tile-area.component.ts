@@ -1,6 +1,6 @@
 import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
-import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
+import { Component, computed, HostListener, inject, input, OnDestroy } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
