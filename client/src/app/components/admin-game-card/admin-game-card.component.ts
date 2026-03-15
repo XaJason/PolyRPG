@@ -4,7 +4,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
-import { GameType } from '@common/enum/game-type.enum';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
@@ -23,8 +22,6 @@ export class AdminGameCardComponent {
 
     // AI use declaration. This management was suggested by claude
     public readonly deleteAction = output<DeleteActionData>();
-
-    protected gameType = GameType;
 
     protected isHovered = false;
     protected readonly action = DeleteAction;
