@@ -1,23 +1,24 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
-import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
 import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
+import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { MOVEMENTS } from '@common/constants';
-import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 
 @Injectable()
 export class GameCombatService {
@@ -72,18 +73,29 @@ export class GameCombatService {
         if (socketId) {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         }
-
         this.socketEmitService.emitPlayerAttacked(gameId, { players: game.players });
 
         if (isPlayerInTurn(targetPlayer.id, game)) {
-            emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
-                gameId,
-                playerId: targetPlayer.id,
-            } as GameInteractionPayloadDto);
+            this.emitInternalEndTurn(gameId, targetPlayer.id);
+        }
+
+        if (isPlayerInTurn(attacker.id, game) && newMoves.length === 0 && !hasUsableAction(game, attacker)) {
+            this.emitInternalEndTurn(gameId, attacker.id);
         }
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
             this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
         }
+    }
+
+    private emitInternalEndTurn(gameId: string, playerId: string): void {
+        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
+        if (!socketId) return;
+
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
+            gameId,
+            playerId,
+            socketId,
+        } as InternalEndTurnPayload);
     }
 }

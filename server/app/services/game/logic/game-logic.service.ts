@@ -1,30 +1,30 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
+import { START_GAME_PLAYER_JOIN_COOLDOWN_MS } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
-    InternalGiveUpPayload,
     InternalEndTurnPayload,
+    InternalGiveUpPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
-import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { RANDOMIZING_FACTOR } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { ErrorType } from '@common/enum/error-type.enum';
-import { START_GAME_PLAYER_JOIN_COOLDOWN_MS } from '@app/constants/game-logic.constants';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -123,10 +123,13 @@ export class GameLogicService {
             this.cleanupGame(game.id);
             return;
         }
-        game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
-        if (!this.resetCurrentTurnResources(game)) {
-            return;
+
+        const endingPlayer = findPlayerById(currentTurnPlayerId, game);
+        if (endingPlayer) {
+            this.resetPlayerTurnResources(endingPlayer);
         }
+
+        game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
             if (error.type === ErrorType.NotFound) return;
             this.logger.error(`Failed to update game ${game.id} during turn end: ${error.message}`);
@@ -232,9 +235,13 @@ export class GameLogicService {
 
         if (!currentPlayer) return false;
 
-        currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
-        currentPlayer.state.remainingActions = 1;
+        this.resetPlayerTurnResources(currentPlayer);
         return true;
+    }
+
+    private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>): void {
+        player.state.remainingMoves = player.stats.speed;
+        player.state.remainingActions = 1;
     }
 
     private endTurn(game: Game, playerId: string): void {

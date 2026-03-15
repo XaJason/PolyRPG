@@ -16,6 +16,8 @@ interface ReachabilityState {
 }
 
 export function computeReachableTiles(game: Game, player: Player): Coordinate[] {
+    if (player.state.remainingMoves <= 0) return [];
+
     const start = player.state.position;
     const tiles = game.gameMap.tiles;
     const state: ReachabilityState = {
@@ -44,6 +46,8 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
     const tiles = game.gameMap.tiles;
     const rows = tiles.length;
     const cols = tiles[0].length;
+
+    if (cost >= player.state.remainingMoves) return;
 
     for (const direction of Object.values(MOVEMENTS)) {
         const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
