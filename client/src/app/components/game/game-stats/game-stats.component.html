@@ -13,7 +13,7 @@
         <div id="player-stats">
             <app-player-stat-entry
                 matIcon="health_cross"
-                [text]="selfPlayer()?.state?.remainingHealth + '/' + selfPlayer()?.stats?.health"
+                [text]="selfPlayer()?.state?.remainingHealth + '/' + selfPlayer()?.stats?.health + ' pts.'"
             ></app-player-stat-entry>
             <app-player-stat-entry matIcon="speed" [text]="selfPlayer()?.stats?.speed + ' pts.'"></app-player-stat-entry>
             <app-player-stat-entry matIcon="swords" [text]="selfPlayer()?.stats?.attack + ' pts.'"></app-player-stat-entry>
