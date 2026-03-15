@@ -97,12 +97,14 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         if (!this.isJoiner || !this.gameId) return;
 
         this.avatarSelectionService.connect(this.gameId);
-        this.avatarSelectionService.takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
+        const takenAvatars$ = this.avatarSelectionService.takenAvatars$;
+        takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
             this.takenAvatars.clear();
             avatars.forEach((avatar) => this.takenAvatars.add(avatar));
         });
 
-        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+        const onClosedGame$ = this.gameService.onClosedGame$;
+        onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
             this.popupMessageService.showPopup(payload.reason);
         });
     }
@@ -205,11 +207,10 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     protected isCharacterValid(): boolean {
+        const trimmedName = this.currentStats.name.trim();
+
         return (
-            this.currentStats.avatarIndex !== null &&
-            this.currentStats.stats.style !== null &&
-            this.usernameError === '' &&
-            this.currentStats.name.trim().length > 0
+            this.currentStats.avatarIndex !== null && this.currentStats.stats.style !== null && this.usernameError === '' && trimmedName.length > 0
         );
     }
 
