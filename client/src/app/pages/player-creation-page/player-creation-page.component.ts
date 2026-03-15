@@ -208,10 +208,10 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected isCharacterValid(): boolean {
         const trimmedName = this.currentStats.name.trim();
+        const hasSelections = this.currentStats.avatarIndex !== null && this.currentStats.stats.style !== null;
+        const isNameValid = this.usernameError === '' && trimmedName.length > 0;
 
-        return (
-            this.currentStats.avatarIndex !== null && this.currentStats.stats.style !== null && this.usernameError === '' && trimmedName.length > 0
-        );
+        return hasSelections && isNameValid;
     }
 
     protected joinGame(): void {
