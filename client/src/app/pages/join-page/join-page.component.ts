@@ -65,7 +65,7 @@ export class JoinPageComponent implements OnInit {
     }
 
     private isJoinableGame(game: GameInfo): boolean {
-        return !game.isStarted && game.players.length < game.maxPlayers && game.gameMap.isVisible;
+        return !game.isStarted && game.players.length < game.maxPlayers;
     }
 
     private fetchGameImages(games: GameInfo[]): void {

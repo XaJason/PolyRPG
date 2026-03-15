@@ -34,7 +34,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
-        icon: 'home',
+        icon: 'door_open',
         action: () => this.sessionLeaveService.leaveToHome(),
     };
 

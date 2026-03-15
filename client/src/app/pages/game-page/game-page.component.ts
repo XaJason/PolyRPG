@@ -117,6 +117,11 @@ export class GamePageComponent implements OnInit {
             return;
         }
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
+        this.setupTurnSubscriptions();
+        this.setupGameOverHandlers();
+        this.registerDestroyCleanup();
+    }
+    private setupTurnSubscriptions(): void {
         const onTurnStarting$ = this.gameService.onTurnStarting$;
         onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
