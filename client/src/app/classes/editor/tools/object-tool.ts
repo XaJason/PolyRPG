@@ -13,7 +13,7 @@ export class ObjectTool extends EditorTool {
     public readonly remainingObjectsCount = this.remainingObjects.asReadonly();
 
     public constructor(
-        protected objectTile: ObjectTile,
+        private objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
         destroyRef: DestroyRef,
     ) {
