@@ -6,12 +6,14 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ReceiveMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
+import { PlayerService } from '@app/services/player/player.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ChatService {
     private readonly socketService = inject(SocketService);
+    private readonly playerService = inject(PlayerService);
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
     private gameId: string | null = null;
 
@@ -54,7 +56,7 @@ export class ChatService {
 
         this.socketService.emit(SocketEvents.SendMessage, { gameId: this.gameId, message });
         const myMessage: ChatMessage = {
-            user: SELF_MESSAGE_LABEL,
+            user: this.playerService.getPlayer()?.name ?? SELF_MESSAGE_LABEL,
             text: message,
             time: this.formatTimestamp(new Date().toISOString()),
             isMe: true,
