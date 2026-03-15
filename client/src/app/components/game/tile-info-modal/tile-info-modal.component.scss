@@ -1,0 +1,68 @@
+@use '@angular/cdk' as cdk;
+@use 'colors';
+@use 'constants';
+@use 'mixins';
+
+@include cdk.overlay();
+
+:host {
+    display: block;
+    width: min(25rem, calc(100vw - 2rem));
+    max-width: 25rem;
+}
+
+#info-modal {
+    flex-direction: column;
+}
+
+.info-section {
+    display: flex;
+    align-items: flex-start;
+    gap: constants.$space-sm;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$tile-background-color;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.info-thumbnail {
+    width: constants.$avatar-sm;
+    min-width: constants.$avatar-sm;
+    height: constants.$avatar-sm;
+    object-fit: contain;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$card-background-color;
+    @include mixins.border(colors.$card-background-color);
+}
+
+.avatar-thumbnail {
+    object-fit: cover;
+}
+
+.info-content {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-xs;
+    min-width: 0;
+    flex: 1;
+}
+
+.section-label {
+    font-size: constants.$font-size-xxs;
+    font-weight: 600;
+    letter-spacing: 0.0625rem;
+    text-transform: uppercase;
+    color: colors.$input-placeholder-color;
+}
+
+.section-title {
+    font-size: constants.$font-size-md;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.section-description {
+    font-size: constants.$font-size-sm;
+    font-weight: 500;
+    word-break: break-word;
+}
