@@ -46,6 +46,7 @@
                 <app-game-tile-area
                     [map]="game()?.gameMap"
                     [players]="game()?.players"
+                    [isSelfInTurn]="isSelfInTurn()"
                     [possibleMoves]="availableMoves()"
                     [isActionModeActive]="isActionTargetSelectionActive()"
                     [actionTargetTiles]="actionTargetTiles()"
