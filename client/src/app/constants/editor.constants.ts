@@ -11,7 +11,7 @@ export const EDITOR_MAP_SIZE_QUERY_PARAM = 'mapSize';
 
 export const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
 export const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
-export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Une erreur est survenue lors de la sauvegarde du niveau. Veuillez réessayer.';
+export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.';
 export const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
 export const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
 
