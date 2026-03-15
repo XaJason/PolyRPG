@@ -24,10 +24,14 @@
     .tile-row {
         display: flex;
         flex-direction: row;
+        flex: 1 1 0;
+        min-height: 0;
 
         .tile-cell {
             position: relative;
+            flex: 1 1 0;
             min-width: 0;
+            min-height: 0;
 
             &.tile-action-target {
                 outline: 2px solid rgba(255, 212, 0, 0.85);
