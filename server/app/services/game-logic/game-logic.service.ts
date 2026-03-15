@@ -9,6 +9,8 @@ import {
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
+import { GameCombatReachabilityService } from '@app/services/game-combat/game-combat-reachability.service';
+import { GameCombatTargetingService } from '@app/services/game-combat/game-combat-targeting.service';
 import { GameStoreService } from '@app/services/game-store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -23,8 +25,6 @@ import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { GameCombatTargetingService } from '@app/services/game-combat/game-combat-targeting.service';
-import { GameCombatReachabilityService } from '@app/services/game-combat/game-combat-reachability.service';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 

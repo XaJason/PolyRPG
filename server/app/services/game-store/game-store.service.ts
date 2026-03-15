@@ -30,6 +30,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { getStartingPositions } from '@app/utils/location-helper.util';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
@@ -38,7 +39,6 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
-import { findPlayerById } from '@app/utils/player-lookup.utils';
 
 // TODO: REFACTOR THIS INTO SEPARATE SERVICES!
 /* eslint-disable max-lines */
@@ -109,10 +109,8 @@ export class GameStoreService {
         }
 
         const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
-            if (left.stats.speed === right.stats.speed) {
-                return Math.random() < 1 / 2 ? -1 : 1;
-            }
-            return right.stats.speed - left.stats.speed;
+            const randomOrder = Math.random() < 1 / 2 ? -1 : 1;
+            return left.stats.speed === right.stats.speed ? randomOrder : right.stats.speed - left.stats.speed;
         });
         game.turnOrder = sortedPlayers.map((player) => player.id);
     }
@@ -278,7 +276,7 @@ export class GameStoreService {
         const disconnectedPlayer = findPlayerById(playerInfo.playerId, game);
 
         if (disconnectedPlayer?.isHost && !game.isStarted) {
-            this.handleHostDisconnected(playerInfo.gameId, playerInfo.playerId, game.players);
+            this.handleHostDisconnected(playerInfo.gameId, game.players);
         } else {
             await this.handleNonHostDisconnected({
                 socketId: payload.socketId,
@@ -288,7 +286,7 @@ export class GameStoreService {
         }
     }
 
-    private handleHostDisconnected(gameId: string, hostId: string, players: FullGame['players']): void {
+    private handleHostDisconnected(gameId: string, players: FullGame['players']): void {
         this.socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
         this.unregisterPlayerSockets(gameId, players);
         this.games.delete(gameId);
@@ -412,7 +410,7 @@ export class GameStoreService {
 
         const existingGame = await this.getFullGame(game.id);
 
-        if (game.isStarted === true && existingGame.players.length < 2) {
+        if (game.isStarted && existingGame.players.length < 2) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
         }
 

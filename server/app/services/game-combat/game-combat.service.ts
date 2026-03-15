@@ -1,14 +1,15 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { GameCombatReachabilityService } from '@app/services/game-combat/game-combat-reachability.service';
 import { GameCombatRespawnService } from '@app/services/game-combat/game-combat-respawn.service';
 import { GameCombatTargetingService } from '@app/services/game-combat/game-combat-targeting.service';
-import { GameStoreService } from '@app/services/game/game-store.service';
+import { GameStoreService } from '@app/services/game-store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { BATTLES_WON_VICTORY_THRESHOLD, MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
