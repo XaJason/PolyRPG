@@ -51,12 +51,13 @@ export class GameTileAreaComponent implements OnDestroy {
     });
 
     private readonly playerKeys = computed(() => {
-        const columns = this.map()?.tiles[0]?.length ?? 0;
+        const columns = this.columnCount();
         return new Map(
             (this.players() ?? [])
                 .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
-                    const key = this.coordinateKey(player.state.position.x, player.state.position.y, columns);
+                    const position = player.state.position;
+                    const key = this.coordinateKey(position.x, position.y, columns);
                     return [key, player];
                 }),
         );
