@@ -122,7 +122,8 @@ export class GameLogicService {
         if (!player || !player.state.remainingMoves || !this.isInTurn(data.playerId, game)) return;
 
         const movement = MOVEMENTS[data.direction];
-        const newPos: Coordinate = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
+        const playerPosition = player.state.position;
+        const newPos: Coordinate = { x: playerPosition.x + movement.x, y: playerPosition.y + movement.y };
 
         const reachableTiles = GameCombatReachabilityService.computeReachableTiles(game, player);
         if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return;
@@ -137,7 +138,6 @@ export class GameLogicService {
         if (player.state.remainingMoves === 0) {
             this.endTurn(game, data.playerId);
         }
-
     }
 
     @OnEvent(DomainEvents.EndTurn, ON_EVENT_OPTIONS)
