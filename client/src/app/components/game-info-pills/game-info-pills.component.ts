@@ -16,8 +16,6 @@ export class GameInfoPillsComponent {
     public readonly game = input.required<GameMapInfo>();
     public readonly gameInfo = input<GameInfo | null>(null);
 
-    protected gameType = GameType;
-
     protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {
             case GameType.Classic:
