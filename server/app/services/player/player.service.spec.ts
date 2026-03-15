@@ -12,7 +12,7 @@
  * - Authorization checks: Only hosts can kick players, cannot kick self
  */
 import { GameTestHelper } from '@app/game.test-helper';
-import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
@@ -24,8 +24,8 @@ import {
     PLAYER_AVATAR_TAKEN_MESSAGE,
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
-    UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/constants/player-errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';

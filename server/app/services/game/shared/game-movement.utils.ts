@@ -1,9 +1,14 @@
-import { GameMap } from '@common/interface/game-map.interface';
+import { MOVEMENTS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
-import { Tile } from '@common/interface/tile.interface';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { GameMap } from '@common/interface/game-map.interface';
+import { Tile } from '@common/interface/tile.interface';
 
-export function getStartingPositions(map: GameMap) {
+export function isCardinalDirection(direction: Coordinate): boolean {
+    return Object.values(MOVEMENTS).some((movement) => movement.x === direction.x && movement.y === direction.y);
+}
+
+export function getStartingPositions(map: GameMap): Coordinate[] {
     const startingPositions: Coordinate[] = [];
     const tiles: Tile[][] = map.tiles;
     for (let i = 0; i < tiles.length; i++) {
@@ -17,12 +22,13 @@ export function getStartingPositions(map: GameMap) {
             });
         }
     }
+
     return startingPositions;
 }
 
 export function isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
     const isRowOutOfBounds = neighbor.x < 0 || neighbor.x >= rows;
-    const isColumnOutOfBounds = neighbor.y < 0 || neighbor.y >= cols;
+    const isColOutOfBounds = neighbor.y < 0 || neighbor.y >= cols;
 
-    return isRowOutOfBounds || isColumnOutOfBounds;
+    return isRowOutOfBounds || isColOutOfBounds;
 }

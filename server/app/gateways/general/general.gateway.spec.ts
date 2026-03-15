@@ -105,16 +105,15 @@ describe('GeneralGateway', () => {
         });
 
         describe('handleJoinGameLobbyRoom', () => {
-            it('should join socket to GameLobbyRoom with correct game ID', () => {
+            it('should join socket to GameLobbyRoom with correct game ID', async () => {
                 const data = { ...gameIdPayload };
 
-                gateway.handleJoinGameLobbyRoom(mockSocket, data);
+                await gateway.handleJoinGameLobbyRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('lobby-game-123');
                 expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerJoinedLobbyRoom, {
                     gameId: data.gameId,
                     socketId: mockSocket.id,
-                    playerId: undefined,
                 });
             });
 
@@ -132,10 +131,10 @@ describe('GeneralGateway', () => {
         });
 
         describe('handleJoinGameRoom', () => {
-            it('should join socket to GameRoom and emit event', () => {
+            it('should join socket to GameRoom and emit event', async () => {
                 const data = { ...gameIdPayload, playerId: 'player-1' };
 
-                gateway.handleJoinGameRoom(mockSocket, data);
+                await gateway.handleJoinGameRoom(mockSocket, data);
 
                 expect(mockSocket.join).toHaveBeenCalledWith('game-game-123');
                 expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerJoinedGameRoom, {

@@ -7,8 +7,8 @@ import {
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
-    UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/constants/player-errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';

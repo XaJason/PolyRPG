@@ -48,7 +48,7 @@ export class SocketEmitService {
     }
 
     public emitUpdateGame(data: GameStateChangedPayload): void {
-        const roomName = buildRoomName(SocketRooms.GameRoom, data.game.id);
+        const roomName = buildRoomName(SocketRooms.GameLobbyRoom, data.game.id);
         this.getServer().to(roomName).emit(SocketEvents.GameStateChanged, data);
     }
 

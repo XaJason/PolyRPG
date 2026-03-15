@@ -3,7 +3,7 @@ import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { AvatarReleasedPayload, AvatarTakenPayload, PlayerJoinedLobbyRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { GameStoreService } from '@app/services/game-store/game-store.service';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Injectable } from '@nestjs/common';

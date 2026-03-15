@@ -32,7 +32,7 @@ import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { getInvalidMapSizeMessage } from '@app/services/game-map/game-map-errors.utils';
-import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import {
     DEFAULT_TILE_TYPE,
     MAP_SIZES_INFOS,
