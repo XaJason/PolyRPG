@@ -11,8 +11,10 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 
-// AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
+const TILE_INFO_MODEL_MARGIN_PX = 16;
+const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
 
+// AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
 @Component({
     selector: 'app-game-tile-area',
     imports: [DialogModule],
@@ -20,9 +22,6 @@ import { Player } from '@common/interface/player.interface';
     styleUrl: './game-tile-area.component.scss',
 })
 export class GameTileAreaComponent implements OnDestroy {
-    private static readonly tileInfoModalMarginPx = 16;
-    private static readonly tileInfoModalPanelClass = 'tile-info-modal-panel';
-
     private readonly gameService = inject(GameService);
     private readonly overlay = inject(Overlay);
 
@@ -130,7 +129,7 @@ export class GameTileAreaComponent implements OnDestroy {
         this.tileInfoDialogRef = this.dialog.open(TileInfoModalComponent, {
             data: { x, y } as Coordinate,
             hasBackdrop: false,
-            panelClass: GameTileAreaComponent.tileInfoModalPanelClass,
+            panelClass: TILE_INFO_MODAL_PANEL_CLASS,
             positionStrategy,
         });
 
@@ -145,27 +144,28 @@ export class GameTileAreaComponent implements OnDestroy {
 
         const target = event.target;
         if (!(target instanceof Element)) return;
-        if (target.closest(`.${GameTileAreaComponent.tileInfoModalPanelClass}`)) return;
+        if (target.closest(`.${TILE_INFO_MODAL_PANEL_CLASS}`)) return;
 
         this.tileInfoDialogRef.close();
     }
 
     private createTileInfoPositionStrategy(tileElement: HTMLElement): FlexibleConnectedPositionStrategy {
+        // Note: This is how CDK Overlay is configured. The chained calls are unavoidable.
         return this.overlay
             .position()
             .flexibleConnectedTo(tileElement)
             .withPositions(this.getTileInfoPositions())
-            .withViewportMargin(GameTileAreaComponent.tileInfoModalMarginPx)
+            .withViewportMargin(TILE_INFO_MODEL_MARGIN_PX)
             .withPush(true);
     }
 
     private getTileInfoPositions(): ConnectedPosition[] {
         return [
             { originX: 'center', originY: 'center', overlayX: 'start', overlayY: 'top' },
-            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: GameTileAreaComponent.tileInfoModalMarginPx / 2 },
-            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -GameTileAreaComponent.tileInfoModalMarginPx / 2 },
-            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -GameTileAreaComponent.tileInfoModalMarginPx / 2 },
-            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: GameTileAreaComponent.tileInfoModalMarginPx / 2 },
+            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODEL_MARGIN_PX / 2 },
         ];
     }
 

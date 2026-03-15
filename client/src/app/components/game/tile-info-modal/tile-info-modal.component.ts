@@ -27,8 +27,8 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const terrainType = map.tiles[position.x][position.y].terrainType;
-        return TERRAIN_TILES_INFO[terrainType];
+        const tile = map.tiles[position.x][position.y];
+        return TERRAIN_TILES_INFO[tile.terrainType];
     });
 
     protected readonly objectTileInfo: Signal<ObjectTileInfo | undefined> = computed(() => {
@@ -36,12 +36,12 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        let objectType = map.tiles[position.x][position.y].object?.type;
+        const tile = map.tiles[position.x][position.y];
+        let objectType = tile.object?.type;
 
-        if (objectType === undefined) objectType = this.getStartingPointObjectTypeAt(position);
+        if (!objectType) objectType = this.getStartingPointObjectTypeAt(position);
 
-        if (objectType === undefined) return undefined;
-        return OBJECT_TILES_INFO[objectType];
+        return objectType ? OBJECT_TILES_INFO[objectType] : undefined;
     });
 
     protected readonly player: Signal<Player | undefined> = computed(() => {
@@ -54,13 +54,17 @@ export class TileInfoModalComponent {
     });
 
     private getPlayerAtPosition(players: Player[], position: Coordinate): Player | undefined {
-        return players.find((player) => player.state.position?.x === position.x && player.state.position?.y === position.y);
+        return players.find((player) => {
+            const playerPosition = player.state.position;
+            return playerPosition?.x === position.x && playerPosition?.y === position.y;
+        });
     }
 
     private getStartingPointObjectTypeAt(position: Coordinate): MapObjectType | undefined {
-        const hasStartingPoint = (this.game()?.players ?? []).some(
-            (player) => player.state.startingPoint?.x === position.x && player.state.startingPoint?.y === position.y,
-        );
+        const hasStartingPoint = (this.game()?.players ?? []).some((player) => {
+            const startingPoint = player.state.startingPoint;
+            return startingPoint?.x === position.x && startingPoint?.y === position.y;
+        });
         return hasStartingPoint ? MapObjectType.StartPoint : undefined;
     }
 }
