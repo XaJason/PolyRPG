@@ -1,6 +1,6 @@
 import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
-import { Component, computed, HostListener, inject, input, OnDestroy } from '@angular/core';
+import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { EDITOR_TERRAIN_TILES } from '@app/constants/editor.constants';
 import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
@@ -24,16 +24,16 @@ const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
 export class GameTileAreaComponent implements OnDestroy {
     private readonly gameService = inject(GameService);
     private readonly overlay = inject(Overlay);
+    private readonly dialog = inject(Dialog);
 
     public readonly map = input<GameMap>();
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
-
-    private dialog = inject(Dialog);
-    private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
     public readonly isActionModeActive = input<boolean>(false);
     public readonly actionTargetTiles = input<Coordinate[]>([]);
     public readonly tileClick = output<Coordinate>();
+
+    private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
 
     protected readonly startingPointIconUrl = this.getObjectTextureUrl(MapObjectType.StartPoint);
     private readonly columnCount = computed(() => this.map()?.tiles[0]?.length ?? 0);
