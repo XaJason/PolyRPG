@@ -17,7 +17,8 @@ export class SessionLeaveService {
     private hasHandledLeave = false;
 
     public constructor() {
-        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+        const isConnected$ = this.socketService.isConnected$;
+        isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) {
                 this.hasHandledLeave = false;
             }
