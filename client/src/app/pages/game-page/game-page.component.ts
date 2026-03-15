@@ -248,13 +248,15 @@ export class GamePageComponent implements OnInit {
             return false;
         }
 
-        return game.players.some(
-            (player) =>
-                player.id !== self.id &&
-                !!player.state.position &&
-                player.state.position.x === targetCoordinate.x &&
-                player.state.position.y === targetCoordinate.y,
-        );
+        return game.players.some((player) => {
+            const playerPosition = player.state.position;
+            if (!playerPosition) {
+                return false;
+            }
+
+            const isEnemyAtPosition = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
+            return isEnemyAtPosition && player.id !== self.id && !player.state.hasLeftGame;
+        });
     }
 
     private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
