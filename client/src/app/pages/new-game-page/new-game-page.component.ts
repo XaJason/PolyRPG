@@ -28,7 +28,8 @@ export class NewGamePageComponent implements OnInit {
 
     public ngOnInit(): void {
         this.loadGames();
-        this.gameMapService.gameMapUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const gameMapUpdated$ = this.gameMapService.gameMapUpdated$;
+        gameMapUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
