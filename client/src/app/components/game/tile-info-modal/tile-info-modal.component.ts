@@ -38,7 +38,7 @@ export class TileInfoModalComponent {
 
         let objectType = map.tiles[position.x][position.y].object?.type;
 
-        if (!objectType) objectType = this.getStartingPointObjectTypeAt(position);
+        if (objectType === undefined) objectType = this.getStartingPointObjectTypeAt(position);
 
         if (objectType === undefined) return undefined;
         return OBJECT_TILES_INFO[objectType];
