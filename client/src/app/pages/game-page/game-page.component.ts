@@ -133,6 +133,7 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
         });
         this.setupGameOverHandlers();
+        this.registerDestroyCleanup();
     }
 
     private setupGameOverHandlers(): void {
