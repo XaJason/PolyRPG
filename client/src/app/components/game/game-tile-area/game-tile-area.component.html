@@ -14,7 +14,7 @@
             } @if (getPlayerIconAt(x, y); as playerIconUrl) {
             <img class="tile-base tile-overlay tile-player" [src]="playerIconUrl" alt="Player" />
             } @if (isPossibleMoveAt(x, y)) {
-            <div class="tile-base tile-overlay tile-possible-move"></div>
+            <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
             } @if (isActionModeActive() && isActionTargetAt(x, y)) {
             <div class="tile-base tile-overlay tile-action-target-overlay"></div>
             }
