@@ -146,12 +146,30 @@ app-chat {
 #map-area {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
+    position: relative;
     width: 100%;
     flex-grow: 1;
     min-width: 0;
     min-height: 0;
     gap: constants.$space-sm;
     overflow: hidden;
+
+    // AI Declaration: The styling for the floating element and positioning was done by AI (following two CSS classes).
+    .action-help-overlay {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: max-content;
+        max-width: calc(100% - 2 * constants.$space-sm);
+        transform: translateX(-50%);
+    }
+
+    .action-help-card {
+        width: fit-content;
+        min-height: 0;
+        height: fit-content;
+    }
 
     #map-view-container {
         display: flex;
@@ -185,19 +203,6 @@ app-chat {
         .action-mode-active {
             background-color: color.adjust(colors.$button-background-color, $lightness: 8%);
             box-shadow: 0 0 0 2px color.change(colors.$text-color, $alpha: 0.28);
-        }
-    }
-
-    #action-help-message {
-        display: flex;
-        justify-content: center;
-        padding: constants.$space-sm;
-
-        span {
-            font-size: constants.$font-size-sm;
-            font-weight: 600;
-            text-align: center;
-            color: colors.$text-color;
         }
     }
 }

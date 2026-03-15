@@ -33,6 +33,14 @@
     </div>
 
     <div id="map-area">
+        @if (isActionTargetSelectionActive()) {
+        <div class="action-help-overlay">
+            <div class="card column action-help-card">
+                <div class="title">EXÉCUTION D'ACTION</div>
+                <div class="content">Cliquer sur le joueur ou l'objet adjacent à cibler.</div>
+            </div>
+        </div>
+        }
         <div id="map-view-container">
             <div class="card" id="map-view">
                 <app-game-tile-area
@@ -60,11 +68,6 @@
                 <span>Terminer tour</span>
             </button>
         </div>
-        @if (isActionTargetSelectionActive()) {
-        <div class="card" id="action-help-message">
-            <span> Mode Exécuter action actif. Cliquez sur la personne ou l'objet adjacent à cibler. </span>
-        </div>
-        }
     </div>
 
     <div class="sidebar">
