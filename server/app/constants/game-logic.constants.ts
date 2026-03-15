@@ -1,0 +1,2 @@
+export const BATTLES_WON_VICTORY_THRESHOLD = 3;
+export const PLAYER_ACTIONS_PER_TURN = 1;

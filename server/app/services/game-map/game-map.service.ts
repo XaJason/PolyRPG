@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
+import { DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import { GameMap, GameMapDocument } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
@@ -10,7 +11,6 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { FullGameMap } from '@app/model/schema/full-game-map.interface';
-import { DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { escapeRegExp, toDto, toDtos, validateDto } from '@app/utils/dto-utils';

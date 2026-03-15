@@ -2,27 +2,27 @@ import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import {
-    InternalGiveUpPayload,
     InternalEndTurnPayload,
+    InternalGiveUpPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
-import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
-import { GameStoreService } from '@app/services/game/game-store.service';
+import { GameStoreService } from '@app/services/game-store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
 import { getStartingPositions, isOutOfBounds } from '@app/utils/location-helper.util';
 import { MOVEMENTS, RANDOMIZING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { MapObject } from '@common/interface/tile.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MapObject } from '@common/interface/tile.interface';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameCombatTargetingService } from '@app/services/game-combat/game-combat-targeting.service';
 import { GameCombatReachabilityService } from '@app/services/game-combat/game-combat-reachability.service';
 
@@ -122,7 +122,7 @@ export class GameLogicService {
         if (!player || !player.state.remainingMoves || !this.isInTurn(data.playerId, game)) return;
 
         const movement = MOVEMENTS[data.direction];
-        const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
+        const newPos: Coordinate = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
 
         const reachableTiles = GameCombatReachabilityService.computeReachableTiles(game, player);
         if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return;
@@ -137,6 +137,7 @@ export class GameLogicService {
         if (player.state.remainingMoves === 0) {
             this.endTurn(game, data.playerId);
         }
+
     }
 
     @OnEvent(DomainEvents.EndTurn, ON_EVENT_OPTIONS)
@@ -234,15 +235,16 @@ export class GameLogicService {
         });
     }
 
+    private cleanupGame(gameId: string): void {
+        this.turnManagers.get(gameId)?.destroy();
+        this.turnManagers.delete(gameId);
+    }
+
     private async updatePlayer(player: Player, game: Game): Promise<void> {
         game.players = game.players.map((p) => (p.id === player.id ? player : p));
         await this.gameStoreService.updateGame(game);
     }
 
-    private cleanupGame(gameId: string): void {
-        this.turnManagers.get(gameId)?.destroy();
-        this.turnManagers.delete(gameId);
-    }
     private async resetCurrentTurnResources(game: Game): Promise<boolean> {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
         const currentPlayer = GameCombatTargetingService.findPlayerById(currentPlayerId, game);

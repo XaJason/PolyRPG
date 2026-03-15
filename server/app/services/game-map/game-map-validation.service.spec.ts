@@ -28,8 +28,8 @@ import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constant
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
+import { ERROR_DESCRIPTION_INVALID, ERROR_MAP_NOT_CONNECTED } from '@app/constants/game-map-validation-messages.constants';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
-import { ERROR_DESCRIPTION_INVALID, ERROR_MAP_NOT_CONNECTED } from '@app/services/game-map/game-map-validation-messages.constants';
 import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
 import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
 import { MAP_SIZES_INFOS } from '@common/constants';

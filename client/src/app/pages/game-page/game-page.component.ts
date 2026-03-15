@@ -10,6 +10,7 @@ import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-ca
 import { PlayerStatEntryComponent } from '@app/components/player-stat-entry/player-stat-entry.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
+import { AVATAR_ICON_SIZE, DEBUG_MODE_TOGGLE_KEY, GAME_OVER_REDIRECT_DELAY_MS } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
@@ -20,11 +21,8 @@ import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import { Player } from '@common/interface/player.interface';
-
-const AVATAR_ICON_SIZE = 96;
-const DEBUG_MODE_TOGGLE_KEY = 'm';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
-const GAME_OVER_REDIRECT_DELAY_MS = 2000;
 
 @Component({
     selector: 'app-game-page',
@@ -150,10 +148,8 @@ export class GamePageComponent implements OnInit {
     }
 
     protected getPlayerFromId(playerId: string): Player | null {
-        const game = this.game();
-        if (!game) return null;
-
-        return game.players.find((player) => player.id === playerId) ?? null;
+        const currentGame = this.game();
+        return currentGame ? findPlayerById(playerId, currentGame) : null;
     }
 
     protected onEndTurnClick(): void {
