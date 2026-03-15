@@ -24,7 +24,7 @@ export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
         effect: 'Mouvement difficile.',
     },
     [MapTerrainType.Wall]: {
-        textureUrl: 'assets/tiles/wall.png',
+        textureUrl: 'assets/tiles/brick.png',
         name: 'Mur',
         cost: TILE_MOVEMENT_COST[MapTerrainType.Wall],
         effect: 'Infranchissable.',
