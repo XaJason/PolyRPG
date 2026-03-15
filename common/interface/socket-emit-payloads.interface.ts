@@ -120,7 +120,6 @@ export interface PlayerAttackedPayload {
 
 export interface PlayerTeleportedPayload {
     players: Player[];
-    moves: Coordinate[];
     teleportedPlayerId: string;
 }
 
