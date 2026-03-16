@@ -458,6 +458,34 @@ describe('PlayerCreationPageComponent', () => {
             });
             expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
         });
+
+        it('should call leaveToHome for a started game even when hasCreatedOrJoined is true', () => {
+            component['hasCreatedOrJoined'] = true;
+            onGameStateChanged$.next({ game: { isStarted: true, players: [], maxPlayers: FULL_GAME_MAX_PLAYERS } });
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(GAME_STARTED_KICK_MESSAGE);
+        });
+
+        it('should call leaveToHome for a started game even when isJoining is true', () => {
+            component['isJoining'].set(true);
+            onGameStateChanged$.next({ game: { isStarted: true, players: [], maxPlayers: FULL_GAME_MAX_PLAYERS } });
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(GAME_STARTED_KICK_MESSAGE);
+        });
+
+        it('should not change isLocked when the same lock state is emitted twice consecutively', () => {
+            const lockedState = {
+                game: {
+                    isStarted: false,
+                    players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')],
+                    maxPlayers: FULL_GAME_MAX_PLAYERS,
+                },
+            };
+            onGameStateChanged$.next(lockedState);
+            expect(component['isLocked']()).toBeTrue();
+
+            onGameStateChanged$.next(lockedState);
+            expect(component['isLocked']()).toBeTrue();
+            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+        });
     });
 
     // ── Join and redirect ─────────────────────────────────────────────────
@@ -532,6 +560,21 @@ describe('PlayerCreationPageComponent', () => {
             component['joinGame']();
             expect(navigationServiceSpy.goToLobby).not.toHaveBeenCalled();
         });
+
+        it('sets isJoining to true immediately when joinGame is called', () => {
+            const pending$ = new Subject<Player>();
+            gameServiceSpy.addPlayerToGame.and.returnValue(pending$);
+            component['joinGame']();
+            expect(component['isJoining']()).toBeTrue();
+            pending$.complete();
+        });
+
+        it('leaves isJoining true after an API error to enable the retry modal', () => {
+            const err = new HttpErrorResponse({ error: { type: ErrorType.Conflict }, status: HttpStatus.Conflict });
+            gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
+            component['joinGame']();
+            expect(component['isJoining']()).toBeTrue();
+        });
     });
 
     // ── Exit and avatar release ───────────────────────────────────────────
@@ -560,6 +603,29 @@ describe('PlayerCreationPageComponent', () => {
             component['hasCreatedOrJoined'] = false;
             component.ngOnDestroy();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
+        });
+    });
+
+    // ── showRetryJoinModal ────────────────────────────────────────────────
+    describe('showRetryJoinModal', () => {
+        it('is false by default', () => {
+            expect(component['showRetryJoinModal']()).toBeFalse();
+        });
+
+        it('is false when only isJoining is true', () => {
+            component['isJoining'].set(true);
+            expect(component['showRetryJoinModal']()).toBeFalse();
+        });
+
+        it('is false when only isLocked is true', () => {
+            component['isLocked'].set(true);
+            expect(component['showRetryJoinModal']()).toBeFalse();
+        });
+
+        it('is true when both isJoining and isLocked are true', () => {
+            component['isJoining'].set(true);
+            component['isLocked'].set(true);
+            expect(component['showRetryJoinModal']()).toBeTrue();
         });
     });
 });
