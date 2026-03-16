@@ -480,6 +480,13 @@ describe('GameStoreService', () => {
 
             expect(updateGameCall).toBeLessThan(availableGamesCall);
         });
+
+        it('should emit signal if it is a new game', () => {
+            const game = { ...MOCK_FULL_GAME, id: 'new-game-id' };
+            service.updateGameState(game.id, game);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game });
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalled();
+        });
     });
 
     describe('updateGame', () => {
