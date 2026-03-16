@@ -198,7 +198,7 @@ export class GameLogicService {
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
             await this.gameStoreService.updateGame(game);
-            this.turnManagers.get(data.gameId).endTurn();
+            this.turnManagers.get(data.gameId)?.endTurn();
             return;
         }
 
