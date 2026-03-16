@@ -34,11 +34,6 @@ const MOCK_AVATAR_INDEX_1 = 2;
 const MOCK_AVATAR_INDEX_2 = 5;
 const SWALLOW_ERROR: (err: unknown) => void = () => undefined;
 
-const VALID_AVATAR_INDEX_1 = 1;
-const VALID_AVATAR_INDEX_2 = 2;
-const VALID_AVATAR_INDEX_3 = 3;
-const EXPECTED_CALLS = 3;
-
 describe('AvatarSelectionService', () => {
     let service: AvatarSelectionService;
     let gameStoreService: jest.Mocked<GameStoreService>;
