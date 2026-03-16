@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, output, viewChild, WritableSignal } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { IMPOSSIBLE_PLACEMENT_MESSAGE, TEXTURE_LOAD_ERROR_MESSAGE } from '@app/constants/editor.constants';
 import { ToolResult } from '@app/enums/editor/tool-result.enum';
 import { MouseButton } from '@app/enums/mouse-button.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor/editor.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { loadImage } from '@app/utils/image.utils';
 import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -22,13 +24,12 @@ import { fromEvent } from 'rxjs';
 })
 export class EditorTileAreaComponent implements AfterViewInit {
     public readonly hoverInfoDestination = input<WritableSignal<string> | undefined>();
-    public tilePlacementResult = output<ToolResult>();
-    public texturesLoadError = output<void>();
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
     private document = inject(DOCUMENT);
     private editorService = inject(EditorService);
+    private popupMessageService = inject(PopupMessageService);
 
     public readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
     private context: CanvasRenderingContext2D | null = null;
@@ -60,7 +61,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         this.loadTextures()
             .then(() => this.onTexturesLoaded())
             .catch(() => {
-                this.texturesLoadError.emit();
+                this.onTexturesLoadError();
             });
 
         fromEvent(window, 'resize')
@@ -208,7 +209,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
         const point = this.getMapCoordinate(event);
         const mouseButtonState = this.getMouseButtons(event);
-        this.tilePlacementResult.emit(this.editorService.handleDrag(point, mouseButtonState, true));
+        this.onTilePlacementResult(this.editorService.handleDrag(point, mouseButtonState, true));
         this.previousTile = point;
         this.previousHoveredOverTile = null;
     }
@@ -225,7 +226,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         const tilesToProcess = this.getLineCoordinates(this.previousTile, exitPoint);
         const mouseButtonState = this.getMouseButtons(event);
         tilesToProcess.forEach((tile) => {
-            this.tilePlacementResult.emit(this.editorService.handleDrag(tile, mouseButtonState, true));
+            this.onTilePlacementResult(this.editorService.handleDrag(tile, mouseButtonState, true));
         });
 
         this.previousTile = null;
@@ -288,7 +289,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     private processAndEmitTilePlacement(tile: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): void {
         const result = this.editorService.handleDrag(tile, mouseButtonState, isDragging);
-        this.tilePlacementResult.emit(result);
+        this.onTilePlacementResult(result);
     }
 
     private getMouseButtons(event: MouseEvent): MouseButtonState {
@@ -299,6 +300,18 @@ export class EditorTileAreaComponent implements AfterViewInit {
             isShiftDown: event.shiftKey,
         };
         /* eslint-enable no-bitwise */
+    }
+
+    protected onTilePlacementResult(result: ToolResult): void {
+        if (result === ToolResult.Impossible) {
+            this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
+        } else {
+            this.popupMessageService.dismissPopup();
+        }
+    }
+
+    protected onTexturesLoadError(): void {
+        this.popupMessageService.showPopup(TEXTURE_LOAD_ERROR_MESSAGE);
     }
 
     // AI Declaration: Function generated with Google Antigravity Agent (Gemini 3 Pro High)

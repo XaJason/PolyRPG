@@ -4,10 +4,10 @@
             <div class="card column">
                 <div class="title">TUILES</div>
                 <div class="content grid">
-                    @for (tile of terrainTiles(); track tile.type) { @if (tile.type !== defaultMapTerrainType()) {
+                    @for (tile of terrainTiles; track tile.type) { @if (tile.type !== defaultMapTerrainType) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isTerrainToolActive()(tile.type)?.() ?? false"
+                        [isActive]="isTerrainToolActive(tile.type)?.() ?? false"
                         [remainingCount]="undefined"
                         (toolClicked)="onTerrainToolSelected(tile.type)"
                     />
@@ -17,11 +17,11 @@
             <div class="card column">
                 <div class="title">OBJETS</div>
                 <div class="content grid">
-                    @for (tile of objectTiles(); track tile.type) {
+                    @for (tile of objectTiles; track tile.type) {
                     <app-editor-tool-button
                         [tile]="tile"
-                        [isActive]="isObjectToolActive()(tile.type)?.() ?? false"
-                        [remainingCount]="getObjectToolRemainingCount()(tile.type)?.()"
+                        [isActive]="isObjectToolActive(tile.type)?.() ?? false"
+                        [remainingCount]="getObjectToolRemainingCount(tile.type)?.()"
                         (toolClicked)="onObjectToolSelected(tile.type)"
                     />
                     }

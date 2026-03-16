@@ -4,26 +4,11 @@
         [mapNameInput]="mapNameInput"
         [mapDescriptionInput]="mapDescriptionInput"
         [hoveredTileInfo]="hoveredTileInfo"
-        [nameInputMaxLength]="nameInputMaxLength"
-        [descriptionInputMaxLength]="descriptionInputMaxLength"
     ></app-editor-level-info-sidebar>
     <div id="map-area">
         <div class="card">
-            <app-editor-tile-area
-                (tilePlacementResult)="onTilePlacementResult($event)"
-                (texturesLoadError)="onTexturesLoadError()"
-                [hoverInfoDestination]="hoveredTileInfo"
-            />
+            <app-editor-tile-area [hoverInfoDestination]="hoveredTileInfo" />
         </div>
     </div>
-    <app-editor-tools-sidebar
-        [terrainTiles]="terrainTiles"
-        [objectTiles]="objectTiles"
-        [defaultMapTerrainType]="defaultMapTerrainType"
-        [isTerrainToolActive]="isTerrainToolActive.bind(this)"
-        [isObjectToolActive]="isObjectToolActive.bind(this)"
-        [getObjectToolRemainingCount]="getObjectToolRemainingCount.bind(this)"
-        (terrainToolSelected)="setActiveTerrainTool($event)"
-        (objectToolSelected)="setActiveObjectTool($event)"
-    ></app-editor-tools-sidebar>
+    <app-editor-tools-sidebar></app-editor-tools-sidebar>
 </div>
