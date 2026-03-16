@@ -23,6 +23,9 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
+const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
+const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
+const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
 
 @Component({
     selector: 'app-game-page',
@@ -53,8 +56,15 @@ export class GamePageComponent implements OnInit {
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
+    protected readonly isGameReady = signal(false);
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
+
+    protected readonly playerTurnText = computed(() => {
+        if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
+        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
+        return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
+    });
 
     protected readonly selfPlayer = computed(() => {
         const game = this.game();
@@ -119,6 +129,9 @@ export class GamePageComponent implements OnInit {
         this.registerDestroyCleanup();
     }
     private setupTurnSubscriptions(): void {
+        this.gameService.onGameReady$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.isGameReady.set(true);
+        });
         const onTurnStarting$ = this.gameService.onTurnStarting$;
         onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);

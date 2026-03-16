@@ -12,8 +12,7 @@
                         </span>
                     </span>
                     <div class="content" id="player-turn">
-                        @if (isPreTurnNotificationVisible()) { Le tour de {{ displayedTurnPlayerName() }} commence dans {{ countdown() }} s... } @else
-                        { C'est au tour de {{ displayedTurnPlayerName() }}! }
+                        {{ playerTurnText() }}
                     </div>
                 </div>
                 <div class="card column">
