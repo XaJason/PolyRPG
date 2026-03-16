@@ -42,11 +42,6 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
     };
 }
 
-export function emitAvailableGamesAndState(game: FullGame, socketEmitService: SocketEmitService): void {
-    socketEmitService.emitAvailableGamesUpdate();
-    socketEmitService.emitUpdateGame({ game });
-}
-
 export function unregisterPlayerSockets(gameId: string, players: Player[], playerService: PlayerService): void {
     for (const player of players) {
         playerService.unregisterPlayerSocket(gameId, player.id);

@@ -287,7 +287,7 @@ describe('GameStoreService', () => {
         it('emits an available-games update exactly once after creation', async () => {
             await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
         });
 
         it.each([
@@ -656,7 +656,7 @@ describe('GameStoreService', () => {
             await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
 
             expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledTimes(1);
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(1);
         });
@@ -950,7 +950,7 @@ describe('GameStoreService', () => {
                 kickedPlayerId: GameTestHelper.mockPlayer.id,
             });
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledTimes(1);
             expect(eventEmitter.emitAsync).toHaveBeenCalledTimes(1);
