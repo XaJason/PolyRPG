@@ -43,6 +43,12 @@
         "game-page",
         "games-service",
         "character-creation-page",
-        "avatar-selection"
+        "avatar-selection",
+        "game-store",
+        "gateway",
+        "coverage",
+        "player-creation-page",
+        "home-button",
+        "retry-join-modal"
     ]
 }

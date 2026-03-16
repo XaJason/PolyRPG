@@ -81,15 +81,11 @@
             "^.+\\.(t|j)s$": "ts-jest"
         },
         "collectCoverageFrom": [
-            "app/controllers/game-map/game-map.controller.ts",
             "app/gateways/general/general.gateway.ts",
-            "app/interceptors/error.interceptor.ts",
             "app/services/avatar-selection/avatar-selection.service.ts",
-            "app/services/chat-message/chat-message.service.ts",
-            "app/services/game-map/game-map-validation.service.ts",
-            "app/services/game-map/game-map.service.ts",
+            "app/services/game/store/game-store.service.ts",
+            "app/services/player/player.service.ts",
             "app/services/socket-emit/socket-emit.service.ts",
-            "app/utils/error-handler.util.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],

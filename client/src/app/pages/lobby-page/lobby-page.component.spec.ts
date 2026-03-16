@@ -1,6 +1,7 @@
 /**
- * TESTING STRATEGY
- * Verifies LobbyPageComponent class logic in isolation.
+ * TESTING STRATEGY (Sprint 2)
+ * Verifies LobbyPageComponent class logic in isolation. Tests home button
+ * action to ensure it allows the user to leave the lobby.
  * All injected services are replaced with Jasmine spies. GameService
  * observables are stubbed with Subjects so the component can subscribe
  * without real sockets. DestroyRef is not mocked — TestBed provides a
@@ -10,7 +11,6 @@
  * - Header comments
  * - Tests
  */
-
 import { TestBed } from '@angular/core/testing';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
