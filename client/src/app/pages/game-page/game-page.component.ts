@@ -15,7 +15,7 @@ import {
     DEBUG_MODE_TOGGLE_KEY,
     GAME_OVER_REDIRECT_DELAY_MS,
     PRE_TURN_DELAY_SECONDS,
-    PRE_TURN_SNACKBAR_DURATION_MS,
+    PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
@@ -150,7 +150,7 @@ export class GamePageComponent implements OnInit {
             const currentCountdown = this.countdown();
             const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
             this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
-                duration: PRE_TURN_SNACKBAR_DURATION_MS,
+                duration: PRE_TURN_NOTIFICATION_DURATION_MS,
             });
         });
         const onTurnStarted$ = this.gameService.onTurnStarted$;
