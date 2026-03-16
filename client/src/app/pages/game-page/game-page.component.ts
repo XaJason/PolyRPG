@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { Subscription, timer } from 'rxjs';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
@@ -50,7 +51,7 @@ export class GamePageComponent implements OnInit {
     private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
-    private gameOverRedirectTimeoutId?: ReturnType<typeof setTimeout>;
+    private gameOverRedirectTimeoutId?: Subscription;
 
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
@@ -153,16 +154,16 @@ export class GamePageComponent implements OnInit {
             }
             const winnerName = this.game()?.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
             const reason = buildGameOverReasonMessage(winnerName);
-            this.gameOverRedirectTimeoutId = setTimeout(() => {
+            this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
                 this.sessionLeaveService.leaveToHome(reason);
-            }, GAME_OVER_REDIRECT_DELAY_MS);
+            });
         });
     }
 
     private registerDestroyCleanup(): void {
         this.destroyRef.onDestroy(() => {
             if (this.gameOverRedirectTimeoutId) {
-                clearTimeout(this.gameOverRedirectTimeoutId);
+                this.gameOverRedirectTimeoutId.unsubscribe();
             }
         });
     }
