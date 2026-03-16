@@ -47,6 +47,7 @@
         "game-store",
         "gateway",
         "coverage",
-        "player-creation-page"
+        "player-creation-page",
+        "home-button"
     ]
 }
