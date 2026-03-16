@@ -27,6 +27,7 @@ export class GameTileAreaComponent implements OnDestroy {
     private readonly dialog = inject(Dialog);
 
     public readonly map = input<GameMap>();
+    public readonly isPreTurn = input<boolean>(false);
     public readonly isSelfInTurn = input<boolean>(false);
     public readonly possibleMoves = input<Coordinate[]>();
     public readonly players = input<Player[]>();
@@ -118,12 +119,14 @@ export class GameTileAreaComponent implements OnDestroy {
         const tileElement = event.currentTarget as HTMLElement | null;
         if (!tileElement) return;
 
-        if (this.gameService.isDebugMode()) {
-            this.gameService.attemptPlayerTeleport({ x, y });
+        if (!this.gameService.isDebugMode()) {
+            this.showTileInfoModal(x, y, tileElement);
             return;
         }
 
-        this.showTileInfoModal(x, y, tileElement);
+        if (this.isPreTurn()) return;
+
+        this.gameService.attemptPlayerTeleport({ x, y });
     }
 
     private showTileInfoModal(x: number, y: number, tileElement: HTMLElement): void {
