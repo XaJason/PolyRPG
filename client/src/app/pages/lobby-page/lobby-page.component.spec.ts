@@ -44,6 +44,7 @@ describe('LobbyPageComponent', () => {
             onLobbyNotification$: new Subject(),
             onClosedGame$: new Subject(),
             onGameStarted$: new Subject(),
+            onGameReady$: new Subject(),
         });
 
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['getLobbyId', 'updateLobby'], {

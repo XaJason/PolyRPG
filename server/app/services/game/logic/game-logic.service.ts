@@ -24,6 +24,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { START_GAME_PLAYER_JOIN_COOLDOWN_MS } from '@app/constants/game-logic.constants';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -42,11 +43,14 @@ export class GameLogicService {
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
     async startGame(data: StartGamePayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
+
         game.isStarted = true;
+
         this.assignStartingPositions(game);
         await this.gameStoreService.updateGame(game);
-        this.socketEmitService.emitGameStarted(data.gameId, { initialGame: game });
-        this.logger.log(`Game ${data.gameId} has started.`);
+
+        this.socketEmitService.emitGameStarting(data.gameId, { initialGame: game });
+
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
 
@@ -57,6 +61,10 @@ export class GameLogicService {
                 this.cleanupGame(data.gameId);
             });
         });
+
+        await new Promise<void>((resolve) => setTimeout(resolve, START_GAME_PLAYER_JOIN_COOLDOWN_MS));
+        this.socketEmitService.emitGameStarted(data.gameId);
+
         await this.startTurn(game);
     }
 
