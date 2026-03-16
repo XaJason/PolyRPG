@@ -87,7 +87,7 @@ export class GameStoreService {
 
         const hasGameStartedStateChanged = existingGame ? existingGame.isStarted !== game.isStarted : false;
         const hasPlayerCountChanged = existingGame ? existingGame.players.length !== game.players.length : false;
-        if (!hasGameStartedStateChanged && !hasPlayerCountChanged) return;
+        if (existingGame && !hasGameStartedStateChanged && !hasPlayerCountChanged) return;
 
         this.socketEmitService.emitAvailableGamesUpdate();
     }
