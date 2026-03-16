@@ -22,9 +22,17 @@
     gap: constants.$space-sm;
 }
 
+.chat-player {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: constants.$space-sm;
+    min-width: 0;
+}
+
 .chat-player-name {
+    min-width: 0;
     font-size: constants.$font-size-sm;
-    opacity: 0.8;
     text-transform: none;
     white-space: nowrap;
     overflow: hidden;

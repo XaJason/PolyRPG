@@ -2,7 +2,10 @@
     <header class="title chat-header">
         <span>CHAT</span>
         @if (playerName) {
-        <span class="chat-player-name">{{ playerName }}</span>
+        <span class="chat-player">
+            <mat-icon class="chat-player-icon" aria-hidden="true">person</mat-icon>
+            <span class="chat-player-name"> {{ playerName }}</span>
+        </span>
         }
     </header>
     <div class="content scroll-container" #messagesContainer>
