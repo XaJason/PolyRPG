@@ -147,7 +147,8 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
 
             const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
-            const countdown = this.countdown() > 0 ? this.countdown() : PRE_TURN_DELAY_SECONDS;
+            const currentCountdown = this.countdown();
+            const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
             this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
                 duration: PRE_TURN_SNACKBAR_DURATION_MS,
             });
