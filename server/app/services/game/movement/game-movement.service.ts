@@ -30,7 +30,7 @@ export class GameMovementService {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = findPlayerById(data.playerId, game);
 
-        if (!player || !player.state.remainingMoves || !isPlayerInTurn(data.playerId, game)) return null;
+        if (!player || player.state.remainingMoves < 0 || !isPlayerInTurn(data.playerId, game)) return null;
 
         const movement = MOVEMENTS[data.direction];
         const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
@@ -53,7 +53,7 @@ export class GameMovementService {
 
         return {
             game,
-            shouldEndTurn: player.state.remainingMoves === 0 && !hasUsableAction(game, player),
+            shouldEndTurn: newMoves.length === 0 && !hasUsableAction(game, player),
             playerId: data.playerId,
         };
     }
