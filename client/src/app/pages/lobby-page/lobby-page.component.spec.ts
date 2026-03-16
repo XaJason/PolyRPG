@@ -1,5 +1,5 @@
 /**
- * TESTING STRATEGY
+ * TESTING STRATEGY (Sprint 2)
  * Verifies LobbyPageComponent class logic in isolation. Tests home button
  * action to ensure it allows the user to leave the lobby.
  * All injected services are replaced with Jasmine spies. GameService

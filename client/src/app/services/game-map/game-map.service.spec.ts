@@ -1,5 +1,5 @@
 /**
- * TESTING STRATEGY
+ * TESTING STRATEGY (Sprint 2)
  * Verifies that GameMapService sends the correct HTTP method, URL, and body
  * for each API call, and that it propagates server errors to the caller.
  * HttpTestingController intercepts all requests so no real network calls are made.
