@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -42,7 +43,7 @@ export class SessionLeaveService {
 
         if (reason) {
             this.finalizeLeave(destination);
-            setTimeout(() => this.popupMessageService.showPopup(reason), POST_NAVIGATION_POPUP_DELAY_MS);
+            timer(POST_NAVIGATION_POPUP_DELAY_MS).subscribe(() => this.popupMessageService.showPopup(reason));
         } else {
             this.socketService.disconnect();
             this.finalizeLeave(destination);

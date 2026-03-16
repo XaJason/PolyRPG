@@ -1,4 +1,16 @@
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
+import {
+    buildPlayerKickedLobbyMessage,
+    GAME_CLOSED_MESSAGE,
+    GAME_IS_FULL_MESSAGE,
+    GAME_IS_STARTED_MESSAGE,
+    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
+    GAME_NOT_FOUND_MESSAGE,
+    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
+    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
+} from '@app/constants/game-store.errors.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
@@ -11,18 +23,7 @@ import {
     PlayerSocketDisconnectedPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import {
-    buildPlayerKickedLobbyMessage,
-    GAME_CLOSED_MESSAGE,
-    GAME_IS_FULL_MESSAGE,
-    GAME_IS_STARTED_MESSAGE,
-    GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE,
-    GAME_NOT_FOUND_MESSAGE,
-    GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
-    PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
-} from '@app/constants/game-store.errors.constants';
 import {
     applyPlayerDeparture,
     assignStartingPointToPlayer,
@@ -33,7 +34,6 @@ import {
     unregisterPlayerSockets,
     updateTurnOrder,
 } from '@app/services/game/store/helpers/game-store-state.helper';
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
@@ -130,6 +130,17 @@ export class GameStoreService {
         this.games.delete(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
         return Promise.resolve();
+    }
+
+    clearFinishedGame(gameId: string): void {
+        const game = this.games.get(gameId);
+        if (!game) {
+            return;
+        }
+
+        unregisterPlayerSockets(gameId, game.players, this.playerService);
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
     }
 
     async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
