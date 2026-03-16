@@ -19,7 +19,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameMapValidationService {
-    public validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
+    validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
         const messages: string[] = [];
         const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
@@ -54,7 +54,7 @@ export class GameMapValidationService {
             : null;
     }
 
-    public parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
+    parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
         const mapObjects: ExtendedMapObject[] = [];
 
         gameMap.forEach((row, y) => {
@@ -71,17 +71,17 @@ export class GameMapValidationService {
         return mapObjects;
     }
 
-    public isGameMapDescriptionValid(gameMapDescription: string): boolean {
+    isGameMapDescriptionValid(gameMapDescription: string): boolean {
         // AI Usage Declaration: Function generated with GitHub Copilot Agent (GPT-4o mini)
         return /\S/.test(gameMapDescription);
     }
 
-    public isGameMapSizeValid(mapSize: MapSize, gameMap: Tile[][]): boolean {
+    isGameMapSizeValid(mapSize: MapSize, gameMap: Tile[][]): boolean {
         const expectedSize = MAP_SIZES_INFOS[mapSize].size;
         return gameMap.length === expectedSize && gameMap.every((row) => row.length === expectedSize);
     }
 
-    public isGameMapSurfaceRatioValid(gameMap: Tile[][]): boolean {
+    isGameMapSurfaceRatioValid(gameMap: Tile[][]): boolean {
         let totalTileCount = 0;
         let landTileCount = 0;
         for (const row of gameMap) {
@@ -95,11 +95,11 @@ export class GameMapValidationService {
         return landTileCount / totalTileCount > MIN_GAME_MAP_LAND_TILE_RATIO;
     }
 
-    public isLandTile(tile: MapTerrainType): boolean {
+    isLandTile(tile: MapTerrainType): boolean {
         return tile === MapTerrainType.Ground || tile === MapTerrainType.Ice || tile === MapTerrainType.Water;
     }
 
-    public isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
+    isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
         const startPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartPointKeys = new Set<string>();
@@ -112,7 +112,7 @@ export class GameMapValidationService {
         return uniqueStartPointKeys.size === startPointsCount;
     }
 
-    public areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
+    areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
         for (const object of mapTileObjects) {
             if (object.type !== MapObjectType.StartPoint) continue;
 
@@ -124,7 +124,7 @@ export class GameMapValidationService {
         return true;
     }
 
-    public isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
+    isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
         const { x, y } = coordinate;
         const isIntegerCoordinate = Number.isInteger(x) && Number.isInteger(y);
         if (!isIntegerCoordinate) return false;
@@ -136,12 +136,12 @@ export class GameMapValidationService {
         return isColumnInBounds;
     }
 
-    public isPassableTile(tile: MapTerrainType): boolean {
+    isPassableTile(tile: MapTerrainType): boolean {
         return tile !== MapTerrainType.Wall;
     }
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
-    public isGameMapConnected(gameMap: Tile[][]): boolean {
+    isGameMapConnected(gameMap: Tile[][]): boolean {
         const [firstPassableTile, totalPassableTileCount] = this.getPassableTilesInfo(gameMap);
 
         if (!firstPassableTile) {

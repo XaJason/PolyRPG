@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { Subscription, timer } from 'rxjs';
 import { RoutePath } from '@app/enums/routes.enum';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -27,7 +28,7 @@ export class DisconnectionHandlerService {
     private readonly destroyRef = inject(DestroyRef);
 
     private hasHandledCurrentDisconnect = false;
-    private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
+    private cleanupTimeout: Subscription | null = null;
     private readonly handleBeforeUnload = (): void => {
         if (!this.shouldTreatRefreshAsGiveUp()) {
             return;
@@ -37,7 +38,7 @@ export class DisconnectionHandlerService {
         this.socketService.disconnect();
     };
 
-    public constructor() {
+    constructor() {
         this.consumeStoredRefreshGiveUpReason();
         window.addEventListener('beforeunload', this.handleBeforeUnload);
 
@@ -93,14 +94,14 @@ export class DisconnectionHandlerService {
 
         // ClosedGameRoom can be emitted right before server-forced disconnect.
         // Delay fallback cleanup slightly so reasoned leave flow can display its popup.
-        this.cleanupTimeout = setTimeout(() => {
+        this.cleanupTimeout = timer(DISCONNECT_CLEANUP_DELAY_MS).subscribe(() => {
             if (this.hasHandledCurrentDisconnect || !this.isOnLobbyRoute()) {
                 return;
             }
 
             this.hasHandledCurrentDisconnect = true;
             this.sessionCleanupService.cleanupAndGoToJoinGame();
-        }, DISCONNECT_CLEANUP_DELAY_MS);
+        });
     }
 
     private consumeStoredRefreshGiveUpReason(): void {
@@ -120,7 +121,7 @@ export class DisconnectionHandlerService {
 
     private clearCleanupTimeout(): void {
         if (this.cleanupTimeout) {
-            clearTimeout(this.cleanupTimeout);
+            this.cleanupTimeout.unsubscribe();
             this.cleanupTimeout = null;
         }
     }

@@ -9,12 +9,12 @@ export class CoordinateDto implements Coordinate {
     @IsInt({ message: 'La coordonnée x doit être un entier.' })
     @Min(0, { message: 'La coordonnée x doit être un entier positif.' })
     @Expose()
-    public x: number;
+    x: number;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'La coordonnée y ne doit pas être vide.' })
     @IsInt({ message: 'La coordonnée y doit être un entier.' })
     @Min(0, { message: 'La coordonnée y doit être un entier positif.' })
     @Expose()
-    public y: number;
+    y: number;
 }

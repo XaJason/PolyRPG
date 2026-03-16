@@ -13,9 +13,9 @@ export class SocketService implements OnDestroy {
     private readonly connectionState$ = new Subject<boolean>();
     private readonly registeredEvents = new Set<string>();
 
-    public readonly isConnected$ = this.connectionState$.asObservable();
+    readonly isConnected$ = this.connectionState$.asObservable();
 
-    public constructor() {
+    constructor() {
         this.socket = io(environment.socketUrl, {
             transports: ['websocket'],
             upgrade: false,
@@ -40,25 +40,25 @@ export class SocketService implements OnDestroy {
     }
 
     // AI-Declaration: The methods on, once, emit, join, joinOnConnect, subscribe, where made using AI
-    public on<T = unknown>(eventName: string, callback: (data: T) => void): void {
+    on<T = unknown>(eventName: string, callback: (data: T) => void): void {
         this.socket.on(eventName, callback);
     }
 
-    public once<T = unknown>(eventName: string, callback: (data: T) => void): void {
+    once<T = unknown>(eventName: string, callback: (data: T) => void): void {
         this.socket.once(eventName, callback);
     }
 
-    public emit<T = unknown>(eventName: string, data?: T): void {
+    emit<T = unknown>(eventName: string, data?: T): void {
         this.socket.emit(eventName, data);
     }
 
     // Intentionally emit even when disconnected: socket.io buffers outgoing
     // events and flushes them automatically on reconnection.
-    public join<T = unknown>(eventName: string, data?: T): void {
+    join<T = unknown>(eventName: string, data?: T): void {
         this.emit(eventName, data);
     }
 
-    public joinOnConnect<T = unknown>(eventName: string, data: T | undefined, destroyRef: DestroyRef): void {
+    joinOnConnect<T = unknown>(eventName: string, data: T | undefined, destroyRef: DestroyRef): void {
         if (this.socket.connected) {
             this.emit(eventName, data);
         }
@@ -70,39 +70,39 @@ export class SocketService implements OnDestroy {
         });
     }
 
-    public bindToSubject<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
+    bindToSubject<T = void>(eventName: SocketEvents, subject: Subject<T>): void {
         this.on<T>(eventName, (data: T) => {
             subject.next(data);
         });
         this.registeredEvents.add(eventName);
     }
 
-    public subscribe<T = void>(eventName: SocketEvents, callback: (data: T) => void): void {
+    subscribe<T = void>(eventName: SocketEvents, callback: (data: T) => void): void {
         this.on<T>(eventName, callback);
         this.registeredEvents.add(eventName);
     }
 
-    public unSubscribe(eventName: SocketEvents): void {
+    unSubscribe(eventName: SocketEvents): void {
         this.socket.off(eventName);
     }
 
-    public disconnect(): void {
+    disconnect(): void {
         this.socket.disconnect();
     }
 
-    public connect(): void {
+    connect(): void {
         this.socket.connect();
     }
 
-    public isConnected(): boolean {
+    isConnected(): boolean {
         return this.socket.connected;
     }
 
-    public getSocketId(): string {
+    getSocketId(): string {
         return this.socket.id || '';
     }
 
-    public ngOnDestroy(): void {
+    ngOnDestroy(): void {
         for (const eventName of this.registeredEvents) {
             this.socket.off(eventName);
         }

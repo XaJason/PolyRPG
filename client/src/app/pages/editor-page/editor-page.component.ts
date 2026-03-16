@@ -59,12 +59,12 @@ export class EditorPageComponent implements OnInit {
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 
-    public readonly tileArea = viewChild.required(EditorTileAreaComponent);
+    readonly tileArea = viewChild.required(EditorTileAreaComponent);
 
     protected mapNameInput: WritableSignal<string> = signal('');
     protected mapDescriptionInput: WritableSignal<string> = signal('');
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         const routeSnapshot = this.route.snapshot;
         const routeData = routeSnapshot.data;
         const data = routeData.editorData as GameMap;

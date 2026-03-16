@@ -58,7 +58,7 @@ export class LobbyPageComponent implements OnInit {
         ];
     });
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         const lobbyId = this.lobbyService.getLobbyId();
         if (!this.playerService.getPlayer() || !lobbyId) {
             return this.navigationService.goToJoinGame();

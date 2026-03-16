@@ -4,5 +4,5 @@ import { PlayerInfoDto } from './player-info.dto';
 
 export class NewPlayerInfoDto extends OmitType(PlayerInfoDto, ['id'] as const) {
     @Exclude()
-    public id: string;
+    id: string;
 }

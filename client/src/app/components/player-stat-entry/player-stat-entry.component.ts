@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
     styleUrl: './player-stat-entry.component.scss',
 })
 export class PlayerStatEntryComponent {
-    public readonly matIcon = input<string>();
-    public readonly textIcon = input<string>();
-    public readonly text = input.required<string>();
+    readonly matIcon = input<string>();
+    readonly textIcon = input<string>();
+    readonly text = input.required<string>();
 }

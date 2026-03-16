@@ -11,14 +11,14 @@ export class TurnManagerService {
     private phaseSubject = new BehaviorSubject<TurnState>(TurnState.Idle);
     private countdownSubject = new BehaviorSubject<number>(0);
 
-    public phase$ = this.phaseSubject.asObservable();
+    phase$ = this.phaseSubject.asObservable();
 
-    public constructor(
+    constructor(
         private readonly gameId: string,
         private readonly socketEmitService: SocketEmitService,
     ) {}
 
-    public startTurn(): void {
+    startTurn(): void {
         this.stopTimer();
         this.phaseSubject.next(TurnState.Starting);
         this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: PRE_TURN_DELAY_SECONDS });
@@ -36,13 +36,13 @@ export class TurnManagerService {
             });
     }
 
-    public endTurn(): void {
+    endTurn(): void {
         this.stopTimer();
         this.phaseSubject.next(TurnState.Ended);
         this.countdownSubject.next(0);
     }
 
-    public destroy(): void {
+    destroy(): void {
         this.stopTimer();
         this.phaseSubject.complete();
         this.countdownSubject.complete();

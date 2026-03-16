@@ -15,12 +15,12 @@ export class SessionCleanupService {
     private readonly navigationService = inject(NavigationService);
     private readonly socketService = inject(SocketService);
 
-    public cleanupAndGoToJoinGame(): void {
+    cleanupAndGoToJoinGame(): void {
         this.resetSession();
         this.navigationService.goToJoinGame();
     }
 
-    public cleanupAndGoHome(): void {
+    cleanupAndGoHome(): void {
         this.resetSession();
         this.navigationService.goHome();
     }

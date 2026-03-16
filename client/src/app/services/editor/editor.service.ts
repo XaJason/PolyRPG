@@ -35,7 +35,7 @@ export class EditorService {
         tiles: [],
     };
     private gameMapSubject: BehaviorSubject<GameMap> = new BehaviorSubject<GameMap>(this.gameMap);
-    public readonly gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
+    readonly gameMap$: Observable<GameMap> = this.gameMapSubject.asObservable();
 
     private terrainTiles: TerrainTile[] = EDITOR_TERRAIN_TILES;
     private objectTiles: ObjectTile[] = [];
@@ -50,7 +50,7 @@ export class EditorService {
 
     private creatingNewMap: boolean = false;
 
-    public initialize(fetchedMap: GameMap): void {
+    initialize(fetchedMap: GameMap): void {
         this.gameMap = this.resolveInitialMap(fetchedMap);
         this.updateGameMap(this.gameMap);
         this.mapConfig = MAP_SIZES_INFOS[this.gameMap.mapSize as MapSize];
@@ -89,7 +89,7 @@ export class EditorService {
         this.objectTiles.push(createEditorStartPointTile(this.mapConfig.maxStartPoints));
     }
 
-    public handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {
+    handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {
         if (mouseButtonState.isRightClickDown) return this.rightClick(point, mouseButtonState.isShiftDown);
         else if (mouseButtonState.isLeftClickDown) return this.leftClick(point, isDragging);
 
@@ -110,18 +110,18 @@ export class EditorService {
         return result;
     }
 
-    public isInputValid(): boolean {
+    isInputValid(): boolean {
         return this.gameMap.name !== '' && this.gameMap.description !== '';
     }
 
-    public updateFields(name: string, description: string): void {
+    updateFields(name: string, description: string): void {
         this.gameMap.name = name;
         this.gameMap.description = description;
 
         this.updateGameMap(this.gameMap);
     }
 
-    public saveMap(mapPreviewImage: string): Observable<Message> {
+    saveMap(mapPreviewImage: string): Observable<Message> {
         if (this.creatingNewMap) {
             return this.requestNewMap().pipe(
                 switchMap((response: GameMapCreationResponse) => {
@@ -176,7 +176,7 @@ export class EditorService {
         return this.gameMapService.updateGameMap(this.gameMap.id, updateCall);
     }
 
-    public reinitializeMap(): [string, string] {
+    reinitializeMap(): [string, string] {
         const initialMap: string | null = sessionStorage.getItem(EDITOR_STORED_MAP_KEY);
 
         if (initialMap) {
@@ -191,55 +191,55 @@ export class EditorService {
         this.gameMapSubject.next(this.gameMap);
     }
 
-    public setCreatingNewMap(state: boolean): void {
+    setCreatingNewMap(state: boolean): void {
         this.creatingNewMap = state;
     }
 
-    public isCreatingNewMap(): boolean {
+    isCreatingNewMap(): boolean {
         return this.creatingNewMap;
     }
 
-    public getTerrainTiles(): TerrainTile[] {
+    getTerrainTiles(): TerrainTile[] {
         return this.terrainTiles;
     }
 
-    public getObjectTiles(): ObjectTile[] {
+    getObjectTiles(): ObjectTile[] {
         return this.objectTiles;
     }
 
-    public getToolBox(): ToolBox {
+    getToolBox(): ToolBox {
         return this.toolBox;
     }
 
-    public getGameMap(): GameMap {
+    getGameMap(): GameMap {
         return this.gameMap;
     }
 
-    public getMapConfig(): MapSizeSetting {
+    getMapConfig(): MapSizeSetting {
         return this.mapConfig;
     }
 
-    public getTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
+    getTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
         return this.toolBox.getTerrainToolActive(type);
     }
 
-    public getObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
+    getObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
         return this.toolBox.getObjectToolActive(type);
     }
 
-    public getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
+    getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
         return this.toolBox.getObjectToolRemainingCount(type);
     }
 
-    public setActiveTerrainTool(type: MapTerrainType): void {
+    setActiveTerrainTool(type: MapTerrainType): void {
         this.toolBox.setActiveTerrainTool(type);
     }
 
-    public setActiveObjectTool(type: MapObjectType): void {
+    setActiveObjectTool(type: MapObjectType): void {
         this.toolBox.setActiveObjectTool(type);
     }
 
-    public isAnyToolActive(): boolean {
+    isAnyToolActive(): boolean {
         return this.toolBox.getActiveTool() !== null;
     }
 }

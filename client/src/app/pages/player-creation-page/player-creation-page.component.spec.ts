@@ -45,6 +45,17 @@ import { Player } from '@common/interface/player.interface';
 import { Subject, of, throwError } from 'rxjs';
 import { PlayerCreationPageComponent } from './player-creation-page.component';
 
+// ── Avatar index constants ───────────────────────────────────────────────
+const VALID_AVATAR_INDEX_1 = 1;
+const VALID_AVATAR_INDEX_2 = 2;
+const VALID_AVATAR_INDEX_3 = 3;
+const VALID_AVATAR_INDEX_4 = 4;
+const VALID_AVATAR_INDEX_5 = 5;
+const OUT_OF_BOUNDS_AVATAR_INDEX = 99;
+
+// ── Game shape constants ─────────────────────────────────────────────────
+const FULL_GAME_MAX_PLAYERS = 4;
+
 const makePlayer = (id: string): Player => ({ id }) as Player;
 const makeGame = (players: Player[] = []): GameInfo => ({ id: 'game-1', players }) as GameInfo;
 
@@ -116,32 +127,33 @@ describe('PlayerCreationPageComponent', () => {
 
     describe('Real-time avatar list updates', () => {
         it('should populate takenAvatars when the socket emits a new list', () => {
-            takenAvatars$.next([1, 2, 3]);
-            expect(component['takenAvatars'].has(1)).toBeTrue();
-            expect(component['takenAvatars'].has(2)).toBeTrue();
-            expect(component['takenAvatars'].has(3)).toBeTrue();
+            takenAvatars$.next([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_1)).toBeTrue();
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_2)).toBeTrue();
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_3)).toBeTrue();
         });
 
         it('should replace takenAvatars entirely on each new emission (avatar freed by another player)', () => {
-            takenAvatars$.next([1, 2]);
-            takenAvatars$.next([3]);
-            expect(component['takenAvatars'].has(1)).toBeFalse();
-            expect(component['takenAvatars'].has(3)).toBeTrue();
+            takenAvatars$.next([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2]);
+            takenAvatars$.next([VALID_AVATAR_INDEX_3]);
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_1)).toBeFalse();
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_2)).toBeFalse();
+            expect(component['takenAvatars'].has(VALID_AVATAR_INDEX_3)).toBeTrue();
         });
 
         it('should mark a taken avatar as unavailable', () => {
-            component['takenAvatars'].add(5);
-            expect(component['isAvatarUnavailable'](5)).toBeTrue();
+            component['takenAvatars'].add(VALID_AVATAR_INDEX_5);
+            expect(component['isAvatarUnavailable'](VALID_AVATAR_INDEX_5)).toBeTrue();
         });
 
         it('should not block the currently selected avatar even if it appears in takenAvatars', () => {
-            component['currentStats'].avatarIndex = 4;
-            component['takenAvatars'].add(4);
-            expect(component['isAvatarUnavailable'](4)).toBeFalse();
+            component['currentStats'].avatarIndex = VALID_AVATAR_INDEX_4;
+            component['takenAvatars'].add(VALID_AVATAR_INDEX_4);
+            expect(component['isAvatarUnavailable'](VALID_AVATAR_INDEX_4)).toBeFalse();
         });
 
         it('should not block an avatar that is not taken', () => {
-            expect(component['isAvatarUnavailable'](99)).toBeFalse();
+            expect(component['isAvatarUnavailable'](OUT_OF_BOUNDS_AVATAR_INDEX)).toBeFalse();
         });
     });
 
@@ -165,9 +177,9 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should not select an unavailable avatar', () => {
-            component['takenAvatars'].add(5);
+            component['takenAvatars'].add(VALID_AVATAR_INDEX_5);
             const before = component['currentStats'].avatarIndex;
-            component['selectAvatar'](5);
+            component['selectAvatar'](VALID_AVATAR_INDEX_5);
             expect(component['currentStats'].avatarIndex).toBe(before);
             expect(avatarSelectionServiceSpy.takeAvatar).not.toHaveBeenCalled();
         });
@@ -192,7 +204,7 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should show a popup when GameStateChanged emits a started game', () => {
-            onGameStateChanged$.next({ game: { isStarted: true, players: [], maxPlayers: 4 } });
+            onGameStateChanged$.next({ game: { isStarted: true, players: [], maxPlayers: FULL_GAME_MAX_PLAYERS } });
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
         });
 
@@ -201,7 +213,7 @@ describe('PlayerCreationPageComponent', () => {
                 game: {
                     isStarted: false,
                     players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')],
-                    maxPlayers: 4,
+                    maxPlayers: FULL_GAME_MAX_PLAYERS,
                 },
             });
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
@@ -209,10 +221,14 @@ describe('PlayerCreationPageComponent', () => {
 
         it('should show the popup once, and reset when the game unlocks', () => {
             const lockedState = {
-                game: { isStarted: false, players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')], maxPlayers: 4 },
+                game: {
+                    isStarted: false,
+                    players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')],
+                    maxPlayers: FULL_GAME_MAX_PLAYERS,
+                },
             };
             const unlockedState = {
-                game: { isStarted: false, players: [makePlayer('1')], maxPlayers: 4 },
+                game: { isStarted: false, players: [makePlayer('1')], maxPlayers: FULL_GAME_MAX_PLAYERS },
             };
             onGameStateChanged$.next(lockedState);
             onGameStateChanged$.next(lockedState);
@@ -226,7 +242,11 @@ describe('PlayerCreationPageComponent', () => {
         it('should NOT show a popup if the player is currently joining', () => {
             component['isJoining'] = true;
             onGameStateChanged$.next({
-                game: { isStarted: false, players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')], maxPlayers: 4 },
+                game: {
+                    isStarted: false,
+                    players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')],
+                    maxPlayers: FULL_GAME_MAX_PLAYERS,
+                },
             });
             expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
         });

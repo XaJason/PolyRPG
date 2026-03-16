@@ -11,14 +11,14 @@ import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface'
     imports: [CommonModule, MatIconModule, MatTooltipModule],
 })
 export class StatRowComponent {
-    public readonly statIcon = input.required<string>();
-    public readonly tooltip = input.required<string>();
-    public readonly cubes = input<StatSegment[]>([]);
+    readonly statIcon = input.required<string>();
+    readonly tooltip = input.required<string>();
+    readonly cubes = input<StatSegment[]>([]);
 
-    public readonly hasBonus = input(false);
-    public readonly bonusIcon = input('');
-    public readonly bonusTooltip = input<string>('');
-    public readonly bonusSelected = input(false);
+    readonly hasBonus = input(false);
+    readonly bonusIcon = input('');
+    readonly bonusTooltip = input<string>('');
+    readonly bonusSelected = input(false);
 
-    public readonly bonusClick = output<void>();
+    readonly bonusClick = output<void>();
 }

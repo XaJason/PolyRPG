@@ -5,5 +5,5 @@ export class StartGamePayloadDto {
     @Expose()
     @IsNotEmpty()
     @IsUUID()
-    public gameId: string;
+    gameId: string;
 }

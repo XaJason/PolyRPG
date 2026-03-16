@@ -19,7 +19,7 @@ export class ToolBox {
 
     private activeTool: EditorTool | null = null;
 
-    public constructor(
+    constructor(
         config: ToolBoxConfig,
         private defaultTerrain: MapTerrainType = MapTerrainType.Ground,
     ) {
@@ -42,7 +42,7 @@ export class ToolBox {
         });
     }
 
-    public placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
+    placeTile(map: GameMap, point: Coordinate, isDragging: boolean): ToolResult {
         if (!this.activeTool) return ToolResult.Unchanged;
 
         if (this.isObjectToolActive()) return this.placeObject(map, point, isDragging);
@@ -119,7 +119,7 @@ export class ToolBox {
         return !!tile.object;
     }
 
-    public removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
+    removeTile(map: GameMap, point: Coordinate, isShiftDown: boolean): ToolResult {
         return isShiftDown ? this.removeObject(map, point) : this.removeTerrain(map, point);
     }
 
@@ -171,7 +171,7 @@ export class ToolBox {
         return false;
     }
 
-    public setActiveTerrainTool(tileType: MapTerrainType) {
+    setActiveTerrainTool(tileType: MapTerrainType) {
         const tool = this.terrainTools.find((type) => type.getType() === tileType);
         if (!tool) return;
 
@@ -181,7 +181,7 @@ export class ToolBox {
         this.activeTool = tool;
     }
 
-    public setActiveObjectTool(objectType: MapObjectType) {
+    setActiveObjectTool(objectType: MapObjectType) {
         const tool = this.objectTools.find((type) => type.getType() === objectType);
         if (!tool) return;
 
@@ -191,19 +191,19 @@ export class ToolBox {
         this.activeTool = tool;
     }
 
-    public getTerrainToolActive(tileType: MapTerrainType): Signal<boolean> | undefined {
+    getTerrainToolActive(tileType: MapTerrainType): Signal<boolean> | undefined {
         return this.terrainTools.find((type) => type.getType() === tileType)?.isActive();
     }
 
-    public getObjectToolActive(objectType: MapObjectType): Signal<boolean> | undefined {
+    getObjectToolActive(objectType: MapObjectType): Signal<boolean> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.isActive();
     }
 
-    public getObjectToolRemainingCount(objectType: MapObjectType): Signal<number> | undefined {
+    getObjectToolRemainingCount(objectType: MapObjectType): Signal<number> | undefined {
         return this.objectTools.find((type) => type.getType() === objectType)?.remainingObjectsCount;
     }
 
-    public getActiveTool(): EditorTool | null {
+    getActiveTool(): EditorTool | null {
         return this.activeTool;
     }
 }

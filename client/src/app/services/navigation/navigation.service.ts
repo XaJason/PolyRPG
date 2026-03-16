@@ -10,11 +10,11 @@ import { MapSize } from '@common/enum/map-size.enum';
 export class NavigationService {
     private readonly router = inject(Router);
 
-    public goHome(): void {
+    goHome(): void {
         this.router.navigate(['/', RoutePath.Home]);
     }
 
-    public goToLobby(gameId: string): void {
+    goToLobby(gameId: string): void {
         this.router.navigate(['/', RoutePath.Lobby], {
             queryParams: {
                 gameId,
@@ -22,19 +22,19 @@ export class NavigationService {
         });
     }
 
-    public goToPlayerPage(params: { mapId?: string; gameId?: string }): void {
+    goToPlayerPage(params: { mapId?: string; gameId?: string }): void {
         this.router.navigate(['/', RoutePath.Player], { queryParams: params });
     }
 
-    public goToJoinGame(): void {
+    goToJoinGame(): void {
         this.router.navigate(['/', RoutePath.JoinGame]);
     }
 
-    public goToAdmin(): void {
+    goToAdmin(): void {
         this.router.navigate(['/', RoutePath.Admin]);
     }
 
-    public goToEdit(id: string): void {
+    goToEdit(id: string): void {
         this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
                 id,
@@ -42,7 +42,7 @@ export class NavigationService {
         });
     }
 
-    public goToCreate(gameType: GameType, mapSize: MapSize): void {
+    goToCreate(gameType: GameType, mapSize: MapSize): void {
         this.router.navigate(['/', RoutePath.Edit], {
             queryParams: {
                 gameType,
@@ -51,7 +51,7 @@ export class NavigationService {
         });
     }
 
-    public goToGame(gameId: string): void {
+    goToGame(gameId: string): void {
         this.router.navigate(['/', RoutePath.Game], { queryParams: { gameId } });
     }
 }

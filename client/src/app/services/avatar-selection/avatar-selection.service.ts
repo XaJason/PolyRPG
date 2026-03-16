@@ -19,9 +19,9 @@ export class AvatarSelectionService {
     private gameId: string | null = null;
     private subscriptions = new Subscription();
 
-    public readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
+    readonly takenAvatars$: Observable<number[]> = this.takenAvatarsSubject.asObservable();
 
-    public constructor() {
+    constructor() {
         this.destroyRef.onDestroy(() => {
             this.disconnect();
             this.takenAvatarsSubject.complete();
@@ -31,7 +31,7 @@ export class AvatarSelectionService {
         });
     }
 
-    public connect(gameId: string): void {
+    connect(gameId: string): void {
         this.disconnect();
         this.subscriptions = new Subscription();
         this.gameId = gameId;
@@ -88,27 +88,27 @@ export class AvatarSelectionService {
         );
     }
 
-    public getTakenAvatars(): number[] {
+    getTakenAvatars(): number[] {
         return this.takenAvatarsSubject.getValue();
     }
 
-    public takeAvatar(avatarIndex: number): void {
+    takeAvatar(avatarIndex: number): void {
         if (!this.gameId) return;
 
         this.socketService.emit<AvatarUpdatePayload>(SocketEvents.AvatarTaken, { gameId: this.gameId, avatarIndex });
     }
 
-    public releaseAvatar(avatarIndex: number): void {
+    releaseAvatar(avatarIndex: number): void {
         if (!this.gameId) return;
 
         this.socketService.emit<AvatarUpdatePayload>(SocketEvents.AvatarReleased, { gameId: this.gameId, avatarIndex });
     }
 
-    public isAvatarTaken(avatarIndex: number): boolean {
+    isAvatarTaken(avatarIndex: number): boolean {
         return this.takenAvatarsSubject.getValue().includes(avatarIndex);
     }
 
-    public disconnect(): void {
+    disconnect(): void {
         this.subscriptions.unsubscribe();
         this.takenAvatarsSubject.next([]);
         this.gameId = null;

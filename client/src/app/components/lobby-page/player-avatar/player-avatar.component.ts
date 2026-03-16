@@ -16,7 +16,7 @@ export class PlayerAvatarComponent {
     private readonly lobbyService = inject(LobbyService);
     private readonly gameService = inject(GameService);
 
-    public readonly player = input.required<Player>();
+    readonly player = input.required<Player>();
 
     protected readonly canKick = computed(() => this.playerService.isHost() && this.player().id !== this.playerService.getPlayer()?.id);
 

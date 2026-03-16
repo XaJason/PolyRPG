@@ -13,15 +13,15 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     imports: [MatIconModule, MatTooltipModule, GameInfoPillsComponent],
 })
 export class AdminGameCardComponent {
-    public readonly game = input.required<GameMapInfo>();
-    public readonly imageUrl = input<string>('');
-    public readonly isPendingDelete = input<boolean>(false);
+    readonly game = input.required<GameMapInfo>();
+    readonly imageUrl = input<string>('');
+    readonly isPendingDelete = input<boolean>(false);
 
-    public readonly edit = output<string>();
-    public readonly toggleVisibility = output<GameMapInfo>();
+    readonly edit = output<string>();
+    readonly toggleVisibility = output<GameMapInfo>();
 
     // AI use declaration. This management was suggested by claude
-    public readonly deleteAction = output<DeleteActionData>();
+    readonly deleteAction = output<DeleteActionData>();
 
     protected isHovered = false;
     protected readonly action = DeleteAction;

@@ -24,6 +24,8 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 
+const VALID_AVATAR_INDEX = 4;
+
 describe('SocketEmitService', () => {
     let service: SocketEmitService;
     let mockServer: jest.Mocked<Server>;
@@ -157,7 +159,7 @@ describe('SocketEmitService', () => {
 
     describe('emitTakenAvatars', () => {
         it('should emit TakenAvatars to socket', () => {
-            const payload = { takenAvatars: [0, 2, 4] };
+            const payload = { takenAvatars: [0, 2, VALID_AVATAR_INDEX] };
 
             service.emitTakenAvatars(DEFAULT_SOCKET_ID, payload);
 

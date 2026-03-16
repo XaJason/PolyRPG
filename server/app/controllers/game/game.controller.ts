@@ -24,7 +24,7 @@ import {
 @ApiTags('Game')
 @Controller('game')
 export class GameController {
-    public constructor(private readonly gameStore: GameStoreService) {}
+    constructor(private readonly gameStore: GameStoreService) {}
 
     @ApiCreatedResponse({
         description: 'Create a new game and return its ID',
@@ -38,7 +38,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/')
-    public async createGame(@Body() newGame: CreateGameDto): Promise<CreateGameResponse> {
+    async createGame(@Body() newGame: CreateGameDto): Promise<CreateGameResponse> {
         return this.gameStore.createGame(newGame.playerInfo, newGame.gameMapId);
     }
 
@@ -56,7 +56,7 @@ export class GameController {
     @UseInterceptors(NoContentInterceptor)
     @HttpCode(HttpStatus.OK)
     @Get('/')
-    public async getAllGames(): Promise<GameInfoDto[]> {
+    async getAllGames(): Promise<GameInfoDto[]> {
         return this.gameStore.getAllGames();
     }
 
@@ -72,7 +72,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.OK)
     @Get('/:id')
-    public async getGameById(@Param('id') id: string): Promise<GameInfoDto> {
+    async getGameById(@Param('id') id: string): Promise<GameInfoDto> {
         return this.gameStore.getGameInfo(id);
     }
 
@@ -89,7 +89,7 @@ export class GameController {
     @HttpCode(HttpStatus.OK)
     @UseInterceptors(CacheInterceptor)
     @Get('/:id/preview-image')
-    public async getGamePreviewImage(@Param('id') id: string): Promise<string> {
+    async getGamePreviewImage(@Param('id') id: string): Promise<string> {
         return this.gameStore.getGamePreviewImage(id);
     }
 
@@ -105,7 +105,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
-    public async deleteGame(@Param('id') id: string): Promise<void> {
+    async deleteGame(@Param('id') id: string): Promise<void> {
         return this.gameStore.deleteGame(id);
     }
 
@@ -126,7 +126,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.OK)
     @Put('/:id')
-    public async updateGame(@Param('id') id: string, @Body() game: UpdateGameDto): Promise<void> {
+    async updateGame(@Param('id') id: string, @Body() game: UpdateGameDto): Promise<void> {
         return this.gameStore.updateGame({ ...game, id });
     }
 
@@ -147,7 +147,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.CREATED)
     @Post('/:id/player')
-    public async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<Player> {
+    async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<Player> {
         return this.gameStore.addPlayerToGame(playerInfo, id);
     }
 
@@ -165,7 +165,7 @@ export class GameController {
     })
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id/player/:playerId')
-    public async removePlayerFromGame(
+    async removePlayerFromGame(
         @Param('id') id: string,
         @Param('playerId') playerId: string,
         @Headers(SOCKET_ID_HEADER) requesterSocketId: string,

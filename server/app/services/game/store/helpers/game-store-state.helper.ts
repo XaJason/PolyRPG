@@ -1,12 +1,12 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
-import { Coordinate } from '@common/interface/coordinate.interface';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 
 export interface InitialGameContext {
     gameId: string;
@@ -72,6 +72,8 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
     const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
     gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
     leavingPlayer.state.hasLeftGame = true;
+    leavingPlayer.state.position = undefined;
+    leavingPlayer.state.startingPoint = undefined;
 
     if (gameToUpdate.players.length === 0) {
         gameToUpdate.currentPlayerIndex = 0;

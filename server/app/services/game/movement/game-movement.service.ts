@@ -1,8 +1,9 @@
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { isTerrainTileFree } from '@app/services/game/shared/game.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/shared/game.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -19,13 +20,13 @@ interface MovementResult {
 
 @Injectable()
 export class GameMovementService {
-    public constructor(
+    constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
     ) {}
 
-    public async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
+    async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = findPlayerById(data.playerId, game);
 
@@ -37,8 +38,9 @@ export class GameMovementService {
         const reachableTiles = computeReachableTiles(game, player);
         if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return null;
 
+        const movementCost = getTileMovementCost(game, newPos);
         player.state.position = newPos;
-        player.state.remainingMoves--;
+        player.state.remainingMoves -= movementCost;
         const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
 
@@ -51,12 +53,12 @@ export class GameMovementService {
 
         return {
             game,
-            shouldEndTurn: player.state.remainingMoves === 0,
+            shouldEndTurn: player.state.remainingMoves === 0 && !hasUsableAction(game, player),
             playerId: data.playerId,
         };
     }
 
-    public async handleTeleport(data: InternalTeleportPayload): Promise<void> {
+    async handleTeleport(data: InternalTeleportPayload): Promise<void> {
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
         if (requesterInfo.gameId !== data.gameId) return;

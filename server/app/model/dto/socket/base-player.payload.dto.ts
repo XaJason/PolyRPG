@@ -6,5 +6,5 @@ export class BasePlayerPayloadDto extends BaseGamePayloadDto {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public playerId: string;
+    playerId: string;
 }

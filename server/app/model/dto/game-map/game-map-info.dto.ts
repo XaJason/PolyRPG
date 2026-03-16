@@ -7,29 +7,29 @@ import { ApiProperty } from '@nestjs/swagger';
 export class GameMapInfoDto implements GameMapInfo {
     @ApiProperty()
     @Expose()
-    public id: string;
+    id: string;
 
     @ApiProperty()
     @Expose()
-    public name: string;
+    name: string;
 
     @ApiProperty()
     @Expose()
-    public description: string;
+    description: string;
 
     @ApiProperty()
     @Expose()
-    public mapSize: MapSize;
+    mapSize: MapSize;
 
     @ApiProperty()
     @Expose()
-    public gameType: GameType;
+    gameType: GameType;
 
     @ApiProperty()
     @Expose()
-    public isVisible: boolean;
+    isVisible: boolean;
 
     @ApiProperty({ required: false })
     @Expose()
-    public lastModified?: Date;
+    lastModified?: Date;
 }
