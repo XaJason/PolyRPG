@@ -138,6 +138,7 @@ export class GameService {
 
     private setupTurnStartingSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
+            this.currentTurnPlayerId.set(data.playerInTurnId);
             this.onTurnStarting$.next(data);
         });
     }
