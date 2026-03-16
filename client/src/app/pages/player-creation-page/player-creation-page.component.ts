@@ -1,15 +1,17 @@
 /** AI Usage Declaration: Real-time avatar selection */
 import { NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
+import { RetryJoinModalComponent } from '@app/components/lobby-page/retry-join-modal/retry-join-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {
+    GAME_STARTED_KICK_MESSAGE,
     MAX_AVATAR_ID,
     MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_STATS,
@@ -29,18 +31,20 @@ import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { GameInfo } from '@common/interface/game.interface';
+import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { map, switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'app-player-creation-page',
-    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent, NgOptimizedImage],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent, NgOptimizedImage, RetryJoinModalComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
@@ -57,6 +61,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private lobbyService = inject(LobbyService);
     private popupMessageService = inject(PopupMessageService);
     private socketService = inject(SocketService);
+    private sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
@@ -88,8 +93,9 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         defense: 'Défense: Résistance aux attaques.',
     };
     private hasCreatedOrJoined = false;
-    private isLocked = false;
-    protected isJoining = false;
+    private isLocked = signal(false);
+    protected isJoining = signal(false);
+    protected readonly showRetryJoinModal = computed(() => this.isJoining() && this.isLocked());
 
     ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
@@ -107,22 +113,35 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
         const onClosedGame$ = this.gameService.onClosedGame$;
         onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            this.popupMessageService.showPopup(payload.reason);
+            this.sessionLeaveService.leaveToHome(payload.reason);
         });
 
-        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            if (this.hasCreatedOrJoined || this.isJoining) return;
+        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => this.handleGameStateChange(payload));
+    }
 
-            const game = payload.game;
-            const isNowLocked = game.players.length >= game.maxPlayers || game.isStarted;
+    private handleGameStateChange(payload: GameStateChangedPayload): void {
+        const game = payload.game;
 
-            if (isNowLocked && !this.isLocked) {
-                this.isLocked = true;
-                this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
-            } else if (!isNowLocked && this.isLocked) {
-                this.isLocked = false;
-            }
-        });
+        if (game.isStarted) {
+            this.sessionLeaveService.leaveToHome(GAME_STARTED_KICK_MESSAGE);
+            return;
+        }
+
+        if (this.hasCreatedOrJoined || this.isJoining()) return;
+
+        this.updateLockState(game);
+    }
+
+    private updateLockState(game: Game): void {
+        const isNowLocked = game.players.length >= game.maxPlayers || game.isStarted;
+
+        if (isNowLocked === this.isLocked()) return;
+
+        this.isLocked.set(isNowLocked);
+
+        if (isNowLocked && this.isJoining()) {
+            this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+        }
     }
 
     ngOnDestroy(): void {
@@ -233,7 +252,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected joinGame(): void {
         if (!this.isCharacterValid()) return;
-        this.isJoining = true;
+        this.isJoining.set(true);
 
         const gameIdFromUrl = this.gameId;
         const mapIdFromUrl = this.mapId;
@@ -297,7 +316,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private handleApiError(error: HttpErrorResponse): void {
-        this.isJoining = false;
         const errorType = error.error?.type as ErrorType;
         const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
         this.popupMessageService.showPopup(message);
