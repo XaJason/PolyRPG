@@ -1,6 +1,6 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { START_GAME_PLAYER_JOIN_COOLDOWN_MS } from '@app/constants/game-logic.constants';
+import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
