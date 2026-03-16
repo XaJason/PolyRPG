@@ -6,7 +6,7 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class NoContentInterceptor implements NestInterceptor {
     /* eslint-disable @typescript-eslint/no-explicit-any -- it's necessary since it's how nestjs defines the return type of the intercept */
-    public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
         return next.handle().pipe(
             map((data) => {
                 const response = context.switchToHttp().getResponse<Response>();

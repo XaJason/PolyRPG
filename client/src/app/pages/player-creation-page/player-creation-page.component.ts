@@ -91,7 +91,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private isLocked = false;
     protected isJoining = false;
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
         this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';
@@ -125,7 +125,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         });
     }
 
-    public ngOnDestroy(): void {
+    ngOnDestroy(): void {
         this.releaseSelectedAvatarIfNeeded();
         this.avatarSelectionService.disconnect();
     }

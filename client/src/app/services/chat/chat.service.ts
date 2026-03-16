@@ -18,9 +18,9 @@ export class ChatService {
     private gameId: string | null = null;
 
     private readonly messagesSignal = signal<ChatMessage[]>([]);
-    public readonly messages = this.messagesSignal.asReadonly();
+    readonly messages = this.messagesSignal.asReadonly();
 
-    public constructor() {
+    constructor() {
         this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);
         this.messageReceived$.pipe(takeUntilDestroyed()).subscribe((message: ReceiveMessagePayload) => {
             const chatMessage: ChatMessage = {
@@ -38,7 +38,7 @@ export class ChatService {
         });
     }
 
-    public initialize(gameId: string): void {
+    initialize(gameId: string): void {
         if (this.gameId !== gameId) {
             this.gameId = gameId;
             this.messagesSignal.set([]);
@@ -47,12 +47,12 @@ export class ChatService {
         this.joinCurrentRooms();
     }
 
-    public reset(): void {
+    reset(): void {
         this.gameId = null;
         this.messagesSignal.set([]);
     }
 
-    public sendMessage(message: string): void {
+    sendMessage(message: string): void {
         if (!this.gameId) return;
 
         this.socketService.emit(SocketEvents.SendMessage, { gameId: this.gameId, message });

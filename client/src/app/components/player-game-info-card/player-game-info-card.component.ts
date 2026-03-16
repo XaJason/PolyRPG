@@ -12,9 +12,9 @@ const AVATAR_ICON_SIZE = 96;
     styleUrl: './player-game-info-card.component.scss',
 })
 export class PlayerGameInfoCardComponent {
-    public readonly player = input.required<Player>();
-    public readonly currentPlayerId = input<string | null>(null);
-    public readonly isCurrentTurnPlayable = input(true);
+    readonly player = input.required<Player>();
+    readonly currentPlayerId = input<string | null>(null);
+    readonly isCurrentTurnPlayable = input(true);
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 

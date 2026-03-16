@@ -12,13 +12,13 @@ import { MAP_SIZES_INFOS } from '@common/constants';
     imports: [MatIconModule],
 })
 export class GameModalComponent {
-    public readonly isVisible = input<boolean>(false);
-    public readonly confirm = output<GameSelection>();
-    public readonly cancel = output<void>();
+    readonly isVisible = input<boolean>(false);
+    readonly confirm = output<GameSelection>();
+    readonly cancel = output<void>();
 
     protected readonly gameType = GameType;
     protected readonly mapSize = MapSize;
-    public readonly mapKeys = Object.keys(MapSize) as (keyof typeof MapSize)[];
+    readonly mapKeys = Object.keys(MapSize) as (keyof typeof MapSize)[];
     protected selectedType: GameType = GameType.Classic;
     protected selectedMapSize: MapSize = MapSize.Size10X10;
 

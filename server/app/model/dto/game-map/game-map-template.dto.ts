@@ -11,17 +11,17 @@ export class GameMapTemplateDto implements GameMapTemplate {
     @ApiProperty()
     @Expose()
     @IsEnum(MapSize, { message: `La taille de la carte doit être une valeur de ${Object.values(MapSize).join(', ')}.` })
-    public mapSize: MapSize;
+    mapSize: MapSize;
 
     @ApiProperty()
     @Expose()
     @IsEnum(GameType, { message: `Le type de jeu doit être une valeur de ${Object.values(GameType).join(', ')}.` })
-    public gameType: GameType;
+    gameType: GameType;
 
     @ApiProperty()
     @Expose()
     @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
     @ValidateNested({ each: true })
     @Type(() => TileRowDto)
-    public tiles: Tile[][];
+    tiles: Tile[][];
 }

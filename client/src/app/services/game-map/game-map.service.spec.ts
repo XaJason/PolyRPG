@@ -28,6 +28,7 @@ import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMap, GameMapCreationCall, GameMapInfo, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
+import { HttpStatus } from '@app/enums/http-status.enum';
 
 describe('GameMapService', () => {
     let service: GameMapService;
@@ -72,9 +73,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 500 error to the caller', () => {
-            service.getAllGameMaps().subscribe({ error: (err) => expect(err.status).toBe(500) });
+            service.getAllGameMaps().subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.InternalServerError) });
 
-            httpMock.expectOne(apiUrl).flush(null, { status: 500, statusText: 'Internal Server Error' });
+            httpMock.expectOne(apiUrl).flush(null, { status: HttpStatus.InternalServerError, statusText: 'Internal Server Error' });
         });
     });
 
@@ -89,9 +90,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when the game map is not found', () => {
-            service.getGameMap('missing').subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.getGameMap('missing').subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -106,9 +107,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when no preview exists', () => {
-            service.getGameMapPreview('missing').subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.getGameMapPreview('missing').subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing/preview`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing/preview`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -125,9 +126,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 400 error for an invalid map size', () => {
-            service.getTemplateGameMap(GameType.Classic, 'invalid').subscribe({ error: (err) => expect(err.status).toBe(400) });
+            service.getTemplateGameMap(GameType.Classic, 'invalid').subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.BadRequest) });
 
-            httpMock.expectOne((r) => r.url === `${apiUrl}/template`).flush(null, { status: 400, statusText: 'Bad Request' });
+            httpMock.expectOne((r) => r.url === `${apiUrl}/template`).flush(null, { status: HttpStatus.BadRequest, statusText: 'Bad Request' });
         });
     });
 
@@ -144,9 +145,9 @@ describe('GameMapService', () => {
 
         it('should propagate a 409 error when the map name already exists', () => {
             const duplicate = { name: 'Duplicate' } as GameMapCreationCall;
-            service.createGameMap(duplicate).subscribe({ error: (err) => expect(err.status).toBe(409) });
+            service.createGameMap(duplicate).subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.Conflict) });
 
-            httpMock.expectOne(apiUrl).flush(null, { status: 409, statusText: 'Conflict' });
+            httpMock.expectOne(apiUrl).flush(null, { status: HttpStatus.Conflict, statusText: 'Conflict' });
         });
     });
 
@@ -162,9 +163,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when the game map is not found', () => {
-            service.updateGameMap('missing', {} as GameMapUpdateCall).subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.updateGameMap('missing', {} as GameMapUpdateCall).subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -179,9 +180,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when the game map is not found', () => {
-            service.updateGameMapPreview('missing', 'img').subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.updateGameMapPreview('missing', 'img').subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing/preview`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing/preview`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -195,9 +196,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when the game map is not found', () => {
-            service.deleteGameMap('missing').subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.deleteGameMap('missing').subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -220,9 +221,9 @@ describe('GameMapService', () => {
         });
 
         it('should propagate a 404 error when the game map is not found', () => {
-            service.updateVisibility('missing', true).subscribe({ error: (err) => expect(err.status).toBe(404) });
+            service.updateVisibility('missing', true).subscribe({ error: (err) => expect(err.status).toBe(HttpStatus.NotFound) });
 
-            httpMock.expectOne(`${apiUrl}/missing/visibility`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/missing/visibility`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
         });
     });
 
@@ -243,7 +244,7 @@ describe('GameMapService', () => {
 
             service.fetchImages(games, previews);
 
-            httpMock.expectOne(`${apiUrl}/1/preview`).flush(null, { status: 404, statusText: 'Not Found' });
+            httpMock.expectOne(`${apiUrl}/1/preview`).flush(null, { status: HttpStatus.NotFound, statusText: 'Not Found' });
             expect(previews.get('1')).toBe(FALLBACK_PREVIEW_IMAGE);
         });
 

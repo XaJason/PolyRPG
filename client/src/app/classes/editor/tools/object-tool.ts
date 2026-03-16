@@ -10,9 +10,9 @@ import { Observable } from 'rxjs';
 
 export class ObjectTool extends EditorTool {
     private remainingObjects: WritableSignal<number> = signal(0);
-    public readonly remainingObjectsCount = this.remainingObjects.asReadonly();
+    readonly remainingObjectsCount = this.remainingObjects.asReadonly();
 
-    public constructor(
+    constructor(
         private objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
         destroyRef: DestroyRef,
@@ -22,7 +22,7 @@ export class ObjectTool extends EditorTool {
         gameMap$.pipe(takeUntilDestroyed(destroyRef)).subscribe((map: GameMap) => this.recalculateRemainingCount(map));
     }
 
-    public attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
+    attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
         if (this.remainingObjectsCount() <= 0) return ToolResult.Impossible;
         if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.Impossible;
 
@@ -67,11 +67,11 @@ export class ObjectTool extends EditorTool {
         return count;
     }
 
-    public getTileSize(): number {
+    getTileSize(): number {
         return this.objectTile.tileSize;
     }
 
-    public getType(): MapObjectType {
+    getType(): MapObjectType {
         return this.objectTile.type;
     }
 }

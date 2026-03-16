@@ -14,14 +14,14 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ChatMessageService {
-    public constructor(
+    constructor(
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
         private readonly gameStoreService: GameStoreService,
     ) {}
 
     @OnEvent(DomainEvents.MessageSent, ON_EVENT_OPTIONS)
-    public async handleMessageSent(data: MessageSentPayload): Promise<void> {
+    async handleMessageSent(data: MessageSentPayload): Promise<void> {
         data = toDto(MessageSentPayloadDto, data);
         await validateDto(data);
 

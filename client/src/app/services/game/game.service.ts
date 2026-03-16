@@ -49,21 +49,21 @@ export class GameService {
     private readonly destroyRef = inject(DestroyRef);
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
-    public readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
-    public readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
-    public readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
-    public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
-    public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
-    public readonly onGameStarted$ = new Subject<void>();
-    public readonly onGameReady$ = new Subject<void>();
-    public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
-    public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
-    public readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
-    public readonly onGameOver$ = new Subject<GameOverPayload>();
+    readonly onPlayerJoined$ = new Subject<PlayerJoinedPayload>();
+    readonly onPlayerDisconnected$ = new Subject<PlayerDisconnectedPayload>();
+    readonly onClosedGame$ = new Subject<ClosedGameRoomPayload>();
+    readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
+    readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
+    readonly onGameStarted$ = new Subject<void>();
+    readonly onGameReady$ = new Subject<void>();
+    readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
+    readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
+    readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
+    readonly onGameOver$ = new Subject<GameOverPayload>();
 
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
-    public readonly currentTurnPlayer = computed(() => {
+    readonly currentTurnPlayer = computed(() => {
         const game = this.game();
         const playerId = this.currentTurnPlayerId();
         if (!game || !playerId) return null;
@@ -71,7 +71,7 @@ export class GameService {
         return findPlayerById(playerId, game);
     });
 
-    public readonly currentPlayerCount = computed(() => {
+    readonly currentPlayerCount = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
     });
@@ -80,7 +80,7 @@ export class GameService {
 
     private readonly availableMoves = signal<Coordinate[]>([]);
 
-    public constructor() {
+    constructor() {
         const playerId = this.playerService.getPlayer()?.id;
         if (this.gameId && playerId) {
             this.socketService.joinOnConnect(SocketEvents.JoinGameLobbyRoom, { gameId: this.gameId }, this.destroyRef);
@@ -219,51 +219,51 @@ export class GameService {
         this.socketService.bindToSubject(SocketEvents.GameOver, this.onGameOver$);
     }
 
-    public kickPlayer(payload: PlayerKickPayload): void {
+    kickPlayer(payload: PlayerKickPayload): void {
         this.socketService.emit(SocketEvents.PlayerKick, payload);
     }
 
-    public playerMove(payload: PlayerMovePayload): void {
+    playerMove(payload: PlayerMovePayload): void {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
-    public playerAttack(payload: PlayerAttackPayload): void {
+    playerAttack(payload: PlayerAttackPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
 
-    public endTurn(payload: EndTurnPayload): void {
+    endTurn(payload: EndTurnPayload): void {
         this.socketService.emit(SocketEvents.EndTurn, payload);
     }
 
-    public toggleDebugMode(payload: SetDebugModePayload): void {
+    toggleDebugMode(payload: SetDebugModePayload): void {
         this.socketService.emit(SocketEvents.SetDebugMode, payload);
     }
 
-    public teleport(payload: TeleportPayload): void {
+    teleport(payload: TeleportPayload): void {
         this.socketService.emit(SocketEvents.Teleport, payload);
     }
 
-    public getGameById(gameId: string): Observable<GameInfo> {
+    getGameById(gameId: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${this.apiUrl}/${gameId}`);
     }
 
-    public getGame(): Signal<Game | null> {
+    getGame(): Signal<Game | null> {
         return this.game.asReadonly();
     }
 
-    public getCurrentTurnPlayerId(): Signal<string | null> {
+    getCurrentTurnPlayerId(): Signal<string | null> {
         return this.currentTurnPlayerId.asReadonly();
     }
 
-    public getAvailableMoves(): Signal<Coordinate[] | undefined> {
+    getAvailableMoves(): Signal<Coordinate[] | undefined> {
         return this.availableMoves.asReadonly();
     }
 
-    public getCountdown(): Signal<number> {
+    getCountdown(): Signal<number> {
         return this.countdownValue.asReadonly();
     }
 
-    public createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
+    createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
         const body: CreateGameRequest = {
             playerInfo,
             gameMapId,
@@ -271,32 +271,32 @@ export class GameService {
         return this.http.post<CreateGameResponse>(this.apiUrl, body);
     }
 
-    public deleteGame(gameId: string): Observable<void> {
+    deleteGame(gameId: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${gameId}`);
     }
 
-    public startGame(payload: StartGamePayload): void {
+    startGame(payload: StartGamePayload): void {
         this.socketService.emit(SocketEvents.StartGame, payload);
     }
 
-    public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
+    addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         const url = `${this.apiUrl}/${gameId}/player`;
         return this.http.post<Player>(url, playerInfo);
     }
 
-    public removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
+    removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
         const headers = new HttpHeaders().set(SOCKET_ID_HEADER, this.socketService.getSocketId());
         return this.http.delete<void>(`${this.apiUrl}/${gameId}/player/${playerId}`, {
             headers,
         });
     }
 
-    public isDebugMode(): boolean {
+    isDebugMode(): boolean {
         const game = this.game();
         return game?.debugMode ?? false;
     }
 
-    public attemptDebugModeToggle(): void {
+    attemptDebugModeToggle(): void {
         const game = this.game();
         const self = this.playerService.getPlayer();
         if (!game || !self) return;
@@ -308,7 +308,7 @@ export class GameService {
         });
     }
 
-    public attemptPlayerTeleport(position: Coordinate): void {
+    attemptPlayerTeleport(position: Coordinate): void {
         const game = this.game();
         const selfPlayer = this.playerService.getPlayer();
 

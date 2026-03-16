@@ -70,7 +70,12 @@ describe('Internal Events Flow Integration Tests', () => {
     const DEFAULT_SOCKET_ID = 'ojIckSD2jqNzOqIrAGz2';
     const ENABLED_LOG_LEVELS: ('log' | 'error' | 'warn' | 'debug' | 'verbose' | 'fatal')[] = ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'];
 
-    const waitForAssertion = async (assertion: () => void, timeout = 2000, interval = 10): Promise<void> => {
+    const WAIT_TIMEOUT_MS = 2000;
+    const WAIT_INTERVAL_MS = 10;
+    const EXPECTED_AVATAR_COUNT = 3;
+    const OUT_OF_BOUNDS_AVATAR_INDEX = 5;
+
+    const waitForAssertion = async (assertion: () => void, timeout = WAIT_TIMEOUT_MS, interval = WAIT_INTERVAL_MS): Promise<void> => {
         await waitForExpect(assertion, timeout, interval);
     };
 
@@ -239,8 +244,8 @@ describe('Internal Events Flow Integration Tests', () => {
                 () => {
                     expect(asyncCompleted).toBe(true);
                 },
-                2000,
-                10,
+                WAIT_TIMEOUT_MS,
+                WAIT_INTERVAL_MS,
             );
         });
     });
@@ -354,7 +359,7 @@ describe('Internal Events Flow Integration Tests', () => {
             await expect(eventEmitter.emitAsync(DomainEvents.AvatarTaken, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
                 expect(mockGame.selectedAvatars.has(1)).toBe(true);
-                expect(mockGame.selectedAvatars.size).toBe(3);
+                expect(mockGame.selectedAvatars.size).toBe(EXPECTED_AVATAR_COUNT);
             });
         });
     });
@@ -396,7 +401,7 @@ describe('Internal Events Flow Integration Tests', () => {
 
             await expect(eventEmitter.emitAsync(DomainEvents.AvatarReleased, payload)).rejects.toBeDefined();
             await waitForAssertion(() => {
-                expect(mockGame.selectedAvatars.has(5)).toBe(false);
+                expect(mockGame.selectedAvatars.has(OUT_OF_BOUNDS_AVATAR_INDEX)).toBe(false);
                 expect(mockGame.selectedAvatars.size).toBe(2);
             });
         });

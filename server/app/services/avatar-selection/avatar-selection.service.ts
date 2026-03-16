@@ -11,28 +11,28 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 @Injectable()
 export class AvatarSelectionService {
-    public constructor(
+    constructor(
         private readonly socketEmitService: SocketEmitService,
         private readonly gameStoreService: GameStoreService,
     ) {}
 
     @OnEvent(DomainEvents.PlayerJoinedLobbyRoom, ON_EVENT_OPTIONS)
-    public async handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): Promise<void> {
+    async handlePlayerJoinedLobbyRoom(payload: PlayerJoinedLobbyRoomPayload): Promise<void> {
         const avatarIndexes = await this.getSelectedAvatars(payload.gameId);
         this.socketEmitService.emitTakenAvatars(payload.socketId, { takenAvatars: avatarIndexes });
     }
 
-    public async getSelectedAvatars(gameId: string): Promise<number[]> {
+    async getSelectedAvatars(gameId: string): Promise<number[]> {
         const game = await this.gameStoreService.getFullGame(gameId);
         return Array.from(game.selectedAvatars);
     }
 
     @OnEvent(DomainEvents.AvatarTaken, ON_EVENT_OPTIONS)
-    public async handleAvatarTaken(payload: AvatarTakenPayload): Promise<void> {
+    async handleAvatarTaken(payload: AvatarTakenPayload): Promise<void> {
         await this.selectAvatar(payload.gameId, payload.avatarIndex);
     }
 
-    public async selectAvatar(gameId: string, avatarIndex: number): Promise<void> {
+    async selectAvatar(gameId: string, avatarIndex: number): Promise<void> {
         const game = await this.gameStoreService.getFullGame(gameId);
 
         if (game.selectedAvatars.has(avatarIndex)) {
@@ -48,11 +48,11 @@ export class AvatarSelectionService {
     }
 
     @OnEvent(DomainEvents.AvatarReleased, ON_EVENT_OPTIONS)
-    public async handleAvatarReleased(payload: AvatarReleasedPayload): Promise<void> {
+    async handleAvatarReleased(payload: AvatarReleasedPayload): Promise<void> {
         await this.releaseAvatar(payload.gameId, payload.avatarIndex);
     }
 
-    public async releaseAvatar(gameId: string, avatarIndex: number): Promise<void> {
+    async releaseAvatar(gameId: string, avatarIndex: number): Promise<void> {
         const game = await this.gameStoreService.getFullGame(gameId);
 
         if (!game.selectedAvatars.has(avatarIndex)) {

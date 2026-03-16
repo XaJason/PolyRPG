@@ -10,41 +10,41 @@ export class PlayerStateDto implements PlayerState {
     @IsInt({ message: 'La vie restante doit être un entier.' })
     @Min(0, { message: 'La vie restante doit être supérieure ou égale à 0.' })
     @Expose()
-    public remainingHealth: number;
+    remainingHealth: number;
 
     @ApiProperty()
     @IsInt({ message: 'Les mouvements restants doivent être un entier.' })
     @Min(0, { message: 'Les mouvements restants doivent être supérieurs ou égaux à 0.' })
     @Expose()
-    public remainingMoves: number;
+    remainingMoves: number;
 
     @ApiProperty()
     @IsInt({ message: 'Les actions restantes doivent être un entier.' })
     @Min(0, { message: 'Les actions restantes doivent être supérieures ou égales à 0.' })
     @Max(PLAYER_ACTIONS_PER_TURN, { message: `Les actions restantes ne peuvent pas dépasser ${PLAYER_ACTIONS_PER_TURN}.` })
     @Expose()
-    public remainingActions: number;
+    remainingActions: number;
 
     @ApiProperty()
     @IsInt({ message: 'Le nombre de batailles gagnées doit être un entier.' })
     @Min(0, { message: 'Le nombre de batailles gagnées doit être supérieur ou égal à 0.' })
     @Expose()
-    public numberOfBattlesWon: number;
+    numberOfBattlesWon: number;
 
     @ApiProperty()
     @IsOptional()
     @Type(() => CoordinateDto)
     @Expose()
-    public position?: CoordinateDto;
+    position?: CoordinateDto;
 
     @ApiProperty()
     @IsOptional()
     @Type(() => CoordinateDto)
     @Expose()
-    public startingPoint?: CoordinateDto;
+    startingPoint?: CoordinateDto;
 
     @ApiProperty()
     @IsOptional()
     @Expose()
-    public hasLeftGame?: boolean;
+    hasLeftGame?: boolean;
 }

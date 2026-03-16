@@ -37,7 +37,7 @@ export class DisconnectionHandlerService {
         this.socketService.disconnect();
     };
 
-    public constructor() {
+    constructor() {
         this.consumeStoredRefreshGiveUpReason();
         window.addEventListener('beforeunload', this.handleBeforeUnload);
 

@@ -19,13 +19,13 @@ interface MovementResult {
 
 @Injectable()
 export class GameMovementService {
-    public constructor(
+    constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
     ) {}
 
-    public async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
+    async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const player = findPlayerById(data.playerId, game);
 
@@ -56,7 +56,7 @@ export class GameMovementService {
         };
     }
 
-    public async handleTeleport(data: InternalTeleportPayload): Promise<void> {
+    async handleTeleport(data: InternalTeleportPayload): Promise<void> {
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
         if (requesterInfo.gameId !== data.gameId) return;

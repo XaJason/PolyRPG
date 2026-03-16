@@ -20,6 +20,11 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 
+const VALID_AVATAR_INDEX_1 = 1;
+const VALID_AVATAR_INDEX_2 = 2;
+const VALID_AVATAR_INDEX_3 = 3;
+const EXPECTED_CALLS = 3;
+
 describe('AvatarSelectionService', () => {
     let service: AvatarSelectionService;
     let socketEmitService: jest.Mocked<SocketEmitService>;
@@ -77,7 +82,7 @@ describe('AvatarSelectionService', () => {
 
     describe('handlePlayerJoinedLobbyRoom', () => {
         it('should emit taken avatars when player joins lobby', async () => {
-            const avatars = [1, 2, 3];
+            const avatars = [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3];
             const game = createGame(DEFAULT_GAME_ID, avatars);
 
             gameStoreService.getFullGame.mockResolvedValue(game);
@@ -93,7 +98,7 @@ describe('AvatarSelectionService', () => {
 
     describe('getSelectedAvatars', () => {
         it('should return selected avatars', async () => {
-            const avatars = [1, 3, 5];
+            const avatars = [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3];
             const game = createGame(DEFAULT_GAME_ID, avatars);
 
             gameStoreService.getFullGame.mockResolvedValue(game);
@@ -113,7 +118,7 @@ describe('AvatarSelectionService', () => {
 
     describe('handleAvatarTaken', () => {
         it('should select avatar', async () => {
-            const avatarIndex = 2;
+            const avatarIndex = VALID_AVATAR_INDEX_1;
             const game = createGame();
 
             gameStoreService.getFullGame.mockResolvedValue(game);
@@ -159,13 +164,13 @@ describe('AvatarSelectionService', () => {
 
             gameStoreService.getFullGame.mockResolvedValue(game);
 
-            await service.selectAvatar(gameId, 1);
-            await service.selectAvatar(gameId, 2);
-            await service.selectAvatar(gameId, 3);
+            await service.selectAvatar(gameId, VALID_AVATAR_INDEX_1);
+            await service.selectAvatar(gameId, VALID_AVATAR_INDEX_2);
+            await service.selectAvatar(gameId, VALID_AVATAR_INDEX_3);
 
-            expect(game.selectedAvatars.size).toBe(3);
-            expect(Array.from(game.selectedAvatars)).toEqual([1, 2, 3]);
-            expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(3);
+            expect(game.selectedAvatars.size).toBe(EXPECTED_CALLS);
+            expect(Array.from(game.selectedAvatars)).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
+            expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(EXPECTED_CALLS);
         });
 
         it('should propagate error when game not found', async () => {
@@ -179,7 +184,7 @@ describe('AvatarSelectionService', () => {
 
     describe('handleAvatarReleased', () => {
         it('should release avatar', async () => {
-            const avatarIndex = 2;
+            const avatarIndex = VALID_AVATAR_INDEX_1;
             const game = createGame(DEFAULT_GAME_ID, [avatarIndex]);
 
             gameStoreService.getFullGame.mockResolvedValue(game);
@@ -194,7 +199,7 @@ describe('AvatarSelectionService', () => {
 
     describe('releaseAvatar', () => {
         it('should remove avatar from selected set', async () => {
-            const avatarIndex = 1;
+            const avatarIndex = VALID_AVATAR_INDEX_1;
             const game = createGame(DEFAULT_GAME_ID, [avatarIndex]);
 
             gameStoreService.getFullGame.mockResolvedValue(game);
@@ -221,21 +226,21 @@ describe('AvatarSelectionService', () => {
 
         it('should handle multiple avatar releases in sequence', async () => {
             const gameId = 'game-123';
-            const game = createGame(gameId, [1, 2, 3]);
+            const game = createGame(gameId, [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
 
             gameStoreService.getFullGame.mockResolvedValue(game);
 
-            await service.releaseAvatar(gameId, 1);
-            await service.releaseAvatar(gameId, 2);
-            await service.releaseAvatar(gameId, 3);
+            await service.releaseAvatar(gameId, VALID_AVATAR_INDEX_1);
+            await service.releaseAvatar(gameId, VALID_AVATAR_INDEX_2);
+            await service.releaseAvatar(gameId, VALID_AVATAR_INDEX_3);
 
             expect(game.selectedAvatars.size).toBe(0);
-            expect(socketEmitService.emitAvatarReleased).toHaveBeenCalledTimes(3);
+            expect(socketEmitService.emitAvatarReleased).toHaveBeenCalledTimes(EXPECTED_CALLS);
         });
 
         it('should propagate error when game not found', async () => {
             const gameId = 'invalid-game';
-            const avatarIndex = 1;
+            const avatarIndex = VALID_AVATAR_INDEX_1;
             gameStoreService.getFullGame.mockRejectedValue(GAME_NOT_FOUND_ERROR);
 
             await expect(service.releaseAvatar(gameId, avatarIndex)).rejects.toEqual(GAME_NOT_FOUND_ERROR);

@@ -16,7 +16,7 @@ export class SessionLeaveService {
     private readonly sessionCleanupService = inject(SessionCleanupService);
     private hasHandledLeave = false;
 
-    public constructor() {
+    constructor() {
         const isConnected$ = this.socketService.isConnected$;
         isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) {
@@ -25,11 +25,11 @@ export class SessionLeaveService {
         });
     }
 
-    public leave(reason?: string): void {
+    leave(reason?: string): void {
         this.leaveWithDestination('join', reason);
     }
 
-    public leaveToHome(reason?: string): void {
+    leaveToHome(reason?: string): void {
         this.leaveWithDestination('home', reason);
     }
 

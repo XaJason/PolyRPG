@@ -6,10 +6,10 @@ export class SetDebugModePayLoadDto implements SetDebugModePayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public gameId: string;
+    gameId: string;
 
     @Expose()
     @IsBoolean()
     @IsNotEmpty()
-    public debugMode: boolean;
+    debugMode: boolean;
 }

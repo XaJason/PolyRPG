@@ -46,10 +46,4 @@ export default [
             // Angular template rules can be added here
         },
     },
-    {
-        files: ['**/*.constants.ts'],
-        rules: {
-            '@typescript-eslint/no-magic-numbers': 'off',
-        },
-    },
 ];

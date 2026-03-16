@@ -12,7 +12,7 @@ export class GameStoreCleanerService {
     private isSweepRunning = false;
     private isSweepQueued = false;
 
-    public constructor(
+    constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly playerService: PlayerService,
     ) {}
@@ -22,7 +22,7 @@ export class GameStoreCleanerService {
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
     @OnEvent(DomainEvents.PlayerJoinedAvailableGamesRoom, ON_EVENT_OPTIONS)
-    public async handleJoinAvailableGamesRoom(): Promise<void> {
+    async handleJoinAvailableGamesRoom(): Promise<void> {
         await this.requestSweep();
     }
 

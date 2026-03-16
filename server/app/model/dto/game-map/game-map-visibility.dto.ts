@@ -8,5 +8,5 @@ export class GameMapVisibilityDto implements GameMapChangeVisibilityCall {
     @IsNotEmpty()
     @IsBoolean()
     @Expose()
-    public isVisible: boolean;
+    isVisible: boolean;
 }

@@ -23,7 +23,7 @@ import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
 
-    public constructor(
+    constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly eventEmitter: EventEmitter2,
@@ -31,7 +31,7 @@ export class GameCombatService {
     ) {}
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
-    public async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
+    async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const attacker = findPlayerById(data.playerId, game);
 

@@ -7,30 +7,30 @@ export class PlayerMovePayloadDto implements PlayerMovePayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public gameId: string;
+    gameId: string;
 
     @Expose()
     @IsString()
     @IsNotEmpty()
-    public playerId: string;
+    playerId: string;
 
     @Expose()
     @IsEnum(Direction)
-    public direction: Direction;
+    direction: Direction;
 }
 
 export class PlayerAttackPayloadDto implements PlayerAttackPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public gameId: string;
+    gameId: string;
 
     @Expose()
     @IsString()
     @IsNotEmpty()
-    public playerId: string;
+    playerId: string;
 
     @Expose()
     @IsEnum(Direction)
-    public direction: Direction;
+    direction: Direction;
 }
