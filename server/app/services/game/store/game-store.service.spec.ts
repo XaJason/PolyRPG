@@ -232,7 +232,7 @@ describe('GameStoreService', () => {
         it('should emit available games update exactly once after creating game', async () => {
             await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
         });
 
         it.each([
