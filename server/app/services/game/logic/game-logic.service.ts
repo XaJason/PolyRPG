@@ -1,5 +1,4 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import { START_GAME_PLAYER_JOIN_COOLDOWN_MS } from '@app/constants/game-logic.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
@@ -70,9 +69,7 @@ export class GameLogicService {
             });
         });
 
-        await new Promise<void>((resolve) => setTimeout(resolve, START_GAME_PLAYER_JOIN_COOLDOWN_MS));
         this.socketEmitService.emitGameStarted(data.gameId);
-
         this.gameJoinService.cleanupGameJoin(data.gameId);
 
         await this.startTurn(game);
