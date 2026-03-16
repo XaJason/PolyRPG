@@ -134,13 +134,13 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     private updateLockState(game: Game): void {
         const isNowLocked = game.players.length >= game.maxPlayers || game.isStarted;
-        if (isNowLocked && !this.isLocked()) {
-            this.isLocked.set(true);
-            if (this.isJoining()) {
-                this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
-            }
-        } else if (!isNowLocked && this.isLocked()) {
-            this.isLocked.set(false);
+
+        if (isNowLocked === this.isLocked()) return;
+
+        this.isLocked.set(isNowLocked);
+
+        if (isNowLocked && this.isJoining()) {
+            this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
         }
     }
 
