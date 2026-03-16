@@ -1,0 +1,105 @@
+/* AI use declaration */
+/* The style for this component was developed with the help of Claude */
+
+@use 'colors';
+@use 'mixins';
+@use 'palette';
+@use 'constants';
+@use 'sass:color';
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: colors.$modal-overlay-bg;
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    max-width: 600px;
+    width: 90%;
+    padding: constants.$space-lg;
+    animation: slideIn 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.modal-title {
+    color: colors.$text-color;
+    font-size: constants.$font-size-xl;
+    font-weight: 600;
+    margin: 0;
+    text-align: center;
+    text-shadow: 2px 2px 4px colors.$shade-dark-30;
+}
+
+.modal-actions {
+    display: flex;
+    gap: constants.$space-md;
+    padding-top: constants.$space-sm;
+}
+
+.btn-confirm {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: constants.$radius-sm;
+    font-weight: 600;
+    font-size: constants.$font-size-sm;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &.yes {
+        background-color: colors.$tile-selected-background-color;
+        color: colors.$tile-selected-text-color;
+        @include mixins.border(colors.$tile-selected-background-color);
+
+        &:hover {
+            background-color: color.scale(colors.$tile-selected-background-color, $lightness: 20%);
+            box-shadow: 0 0 constants.$space-sm color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+            @include mixins.border(color.scale(colors.$tile-selected-background-color, $lightness: 20%));
+            transform: translateY(-2px);
+        }
+    }
+
+    &.no {
+        background-color: colors.$button-background-color;
+        color: colors.$button-text-color;
+        @include mixins.border(colors.$button-background-color);
+
+        &:hover {
+            background-color: color.scale(colors.$button-background-color, $lightness: 20%);
+            box-shadow: 0 0 constants.$space-sm color.scale(colors.$button-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+            @include mixins.border(color.scale(colors.$button-background-color, $lightness: 20%));
+            transform: translateY(-2px);
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
