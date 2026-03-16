@@ -1,4 +1,5 @@
 export enum DomainEvents {
+    PlayerJoinedAvailableGamesRoom = 'PlayerJoinedAvailableGamesRoom',
     PlayerJoinedLobbyRoom = 'PlayerJoinedLobbyRoom',
     PlayerJoinedGameRoom = 'PlayerJoinedGameRoom',
     PlayerSocketDisconnected = 'PlayerSocketDisconnected',

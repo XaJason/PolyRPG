@@ -7,8 +7,8 @@ import {
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
-    UNAUTHORIZED_REQUEST_MESSAGE,
 } from '@app/constants/player-errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
@@ -159,6 +159,10 @@ export class PlayerService {
         if (!info || info.gameId !== gameId) return null;
 
         return socketId;
+    }
+
+    public hasSocketMappingForPlayer(gameId: string, playerId: string): boolean {
+        return this.getSocketIdFromPlayerId(gameId, playerId) !== null;
     }
 
     public async kickPlayer(players: PlayerDto[], requesterSocketId: string, kickedPlayerId: string): Promise<PlayerDto> {

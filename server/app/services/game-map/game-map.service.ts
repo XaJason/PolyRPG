@@ -12,7 +12,7 @@ import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/services/game-map/game-map-errors.utils';
-import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
+import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { escapeRegExp, toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';

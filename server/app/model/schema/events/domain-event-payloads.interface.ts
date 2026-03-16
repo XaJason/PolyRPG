@@ -4,7 +4,6 @@ export interface PlayerJoinedLobbyRoomPayload {
     gameId: string;
     socketId: string;
 }
-
 export interface PlayerJoinedGameRoomPayload {
     gameId: string;
     playerId: string;

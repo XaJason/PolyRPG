@@ -33,7 +33,7 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
-import { GameStoreService } from '@app/services/game-store/game-store.service';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ConsoleLogger, Logger } from '@nestjs/common';

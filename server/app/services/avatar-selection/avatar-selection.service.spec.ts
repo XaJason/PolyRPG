@@ -15,7 +15,7 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
-import { GameStoreService } from '@app/services/game-store/game-store.service';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';

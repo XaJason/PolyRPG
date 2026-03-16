@@ -3,7 +3,7 @@ import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { GameStoreService } from '@app/services/game-store/game-store.service';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SOCKET_ID_HEADER } from '@common/constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';

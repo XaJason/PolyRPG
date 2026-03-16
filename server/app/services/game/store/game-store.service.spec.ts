@@ -13,6 +13,11 @@
  * - Plain object mapping: Tested to ensure DTO conversion strips methods
  */
 /* eslint-disable max-lines -- The game-store service has a lot of tests to do */
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { GameTestHelper } from '@app/game.test-helper';
+import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
+import { PlayerDto } from '@app/model/dto/player/player.dto';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
     buildPlayerKickedLobbyMessage,
     GAME_CLOSED_MESSAGE,
@@ -22,12 +27,8 @@ import {
     GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     LAST_PLAYER_STANDING_MESSAGE,
 } from '@app/constants/game-store.errors.constants';
-import { DomainEvents } from '@app/enum/domain-events.enum';
-import { GameTestHelper } from '@app/game.test-helper';
-import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { GameMapService } from '@app/services/game-map/game-map.service';
-import { GameStoreService } from '@app/services/game-store/game-store.service';
+import { updateTurnOrder } from '@app/services/game/store/helpers/game-store-state.helper';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
@@ -38,12 +39,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/player-errors.constants';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import * as classTransformer from 'class-transformer';
@@ -170,14 +171,14 @@ describe('GameStoreService', () => {
         });
 
         it('should update the turn order of the game', () => {
-            service['updateTurnOrder'](game);
+            updateTurnOrder(game);
 
             expect(game.turnOrder.length).toBe(game.players.length);
             expect(game.turnOrder).toEqual(expect.arrayContaining(players.map((p) => p.id)));
         });
 
         it('should base the turn order on player speed', () => {
-            service['updateTurnOrder'](game);
+            updateTurnOrder(game);
 
             const expectedTurnOrder = [...game.players].sort((a, b) => b.stats.speed - a.stats.speed).map((p) => p.id);
             expect(game.turnOrder).toEqual(expectedTurnOrder);
@@ -193,7 +194,7 @@ describe('GameStoreService', () => {
             const ITERATIONS = 20;
             for (let i = 0; i < ITERATIONS; i++) {
                 game.players = sameSpeedPlayers;
-                service['updateTurnOrder'](game);
+                updateTurnOrder(game);
                 turnOrders.add(game.turnOrder.join(','));
                 expect(game.turnOrder.length).toBe(game.players.length);
             }

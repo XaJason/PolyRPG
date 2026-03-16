@@ -1,13 +1,13 @@
-import {
-    ERROR_DESCRIPTION_INVALID,
-    ERROR_INVALID_START_POINT_PLACEMENT,
-    ERROR_MAP_NOT_CONNECTED,
-} from '@app/constants/game-map-validation-messages.constants';
 import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
-import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/game-map-validation-messages.utils';
+import {
+    ERROR_DESCRIPTION_INVALID,
+    ERROR_INVALID_START_POINT_PLACEMENT,
+    ERROR_MAP_NOT_CONNECTED,
+} from '@app/constants/game-map-validation.constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/validation/game-map-validation-messages.utils';
 import { MAP_SIZES_INFOS, MOVEMENTS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -64,7 +64,7 @@ export class GameMapValidationService {
                 mapObjects.push({
                     ...tile.object,
                     coordinate: { x, y },
-                } as ExtendedMapObject);
+                });
             });
         });
 

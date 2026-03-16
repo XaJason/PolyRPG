@@ -25,7 +25,7 @@ import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, We
 import { Server, Socket } from 'socket.io';
 
 const corsOrigins = process.env.CORS_ORIGINS;
-const gatewayCorsOrigins = corsOrigins ? corsOrigins.split(',') : ['http://localhost:4200'];
+const gatewayCorsOrigins = corsOrigins ? corsOrigins.split(',').map((origin) => origin.trim()) : ['http://localhost:4200'];
 
 @WebSocketGateway({
     cors: {
@@ -71,19 +71,20 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameMapRoom)
-    public handleJoinAdminRoom(@ConnectedSocket() socket: Socket): void {
-        socket.join(SocketRooms.GameMapRoom);
+    public async handleJoinAdminRoom(@ConnectedSocket() socket: Socket): Promise<void> {
+        await socket.join(SocketRooms.GameMapRoom);
     }
 
     @SubscribeMessage(SocketEvents.JoinAvailableGamesRoom)
-    public handleJoinAvailableGamesRoom(@ConnectedSocket() socket: Socket): void {
-        socket.join(SocketRooms.AvailableGamesRoom);
+    public async handleJoinAvailableGamesRoom(@ConnectedSocket() socket: Socket): Promise<void> {
+        await socket.join(SocketRooms.AvailableGamesRoom);
+        this.emitInternalEvent(DomainEvents.PlayerJoinedAvailableGamesRoom, {});
     }
 
     @SubscribeMessage(SocketEvents.JoinGameLobbyRoom)
-    public handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): void {
+    public async handleJoinGameLobbyRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGameLobbyPayloadDto): Promise<void> {
         this.socketToAvatarMap.delete(socket.id);
-        socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
+        await socket.join(buildRoomName(SocketRooms.GameLobbyRoom, data.gameId));
         this.emitInternalEvent(DomainEvents.PlayerJoinedLobbyRoom, {
             gameId: data.gameId,
             socketId: socket.id,
@@ -91,8 +92,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.JoinGameRoom)
-    public handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
-        socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
+    public async handleJoinGameRoom(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): Promise<void> {
+        await socket.join(buildRoomName(SocketRooms.GameRoom, data.gameId));
 
         this.emitInternalEvent(DomainEvents.PlayerJoinedGameRoom, {
             gameId: data.gameId,
@@ -199,7 +200,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.Teleport)
     public handleTeleport(@ConnectedSocket() socket: Socket, @MessageBody() data: TeleportPayloadDto): void {
-        this.eventEmitter.emit(DomainEvents.Teleport, {
+        this.emitInternalEvent(DomainEvents.Teleport, {
             gameId: data.gameId,
             playerId: data.playerId,
             destination: data.destination,
