@@ -60,14 +60,16 @@ describe('PlayerCreationPageComponent', () => {
     let destroyRefSpy: jasmine.SpyObj<DestroyRef>;
     let takenAvatars$: Subject<number[]>;
     let onClosedGame$: Subject<{ reason: string }>;
+    let onGameStateChanged$: Subject<{ game: Partial<GameInfo> }>;
 
     beforeEach(() => {
         takenAvatars$ = new Subject<number[]>();
         onClosedGame$ = new Subject<{ reason: string }>();
+        onGameStateChanged$ = new Subject<{ game: Partial<GameInfo> }>();
 
         destroyRefSpy = jasmine.createSpyObj<DestroyRef>('DestroyRef', ['onDestroy'], { destroyed: false });
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToLobby', 'goHome']);
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['addPlayerToGame', 'getGameById'], { onClosedGame$ });
+        gameServiceSpy = jasmine.createSpyObj('GameService', ['addPlayerToGame', 'getGameById'], { onClosedGame$, onGameStateChanged$ });
         avatarSelectionServiceSpy = jasmine.createSpyObj('AvatarSelectionService', ['connect', 'disconnect', 'takeAvatar', 'releaseAvatar'], {
             takenAvatars$,
         });
@@ -187,6 +189,46 @@ describe('PlayerCreationPageComponent', () => {
         it('should show a popup for any reason string emitted', () => {
             onClosedGame$.next({ reason: 'Hôte a quitté la partie' });
             expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith('Hôte a quitté la partie');
+        });
+
+        it('should show a popup when GameStateChanged emits a started game', () => {
+            onGameStateChanged$.next({ game: { isStarted: true, players: [], maxPlayers: 4 } });
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+        });
+
+        it('should show a popup when GameStateChanged emits a full game', () => {
+            onGameStateChanged$.next({
+                game: {
+                    isStarted: false,
+                    players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')],
+                    maxPlayers: 4,
+                },
+            });
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+        });
+
+        it('should show the popup once, and reset when the game unlocks', () => {
+            const lockedState = {
+                game: { isStarted: false, players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')], maxPlayers: 4 },
+            };
+            const unlockedState = {
+                game: { isStarted: false, players: [makePlayer('1')], maxPlayers: 4 },
+            };
+            onGameStateChanged$.next(lockedState);
+            onGameStateChanged$.next(lockedState);
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(1);
+
+            onGameStateChanged$.next(unlockedState);
+            onGameStateChanged$.next(lockedState);
+            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(2);
+        });
+
+        it('should NOT show a popup if the player is currently joining', () => {
+            component['isJoining'] = true;
+            onGameStateChanged$.next({
+                game: { isStarted: false, players: [makePlayer('1'), makePlayer('2'), makePlayer('3'), makePlayer('4')], maxPlayers: 4 },
+            });
+            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
         });
     });
 

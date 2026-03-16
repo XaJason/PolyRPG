@@ -88,6 +88,8 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         defense: 'Défense: Résistance aux attaques.',
     };
     private hasCreatedOrJoined = false;
+    private isLocked = false;
+    protected isJoining = false;
 
     public ngOnInit(): void {
         this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
@@ -106,6 +108,20 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         const onClosedGame$ = this.gameService.onClosedGame$;
         onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
             this.popupMessageService.showPopup(payload.reason);
+        });
+
+        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            if (this.hasCreatedOrJoined || this.isJoining) return;
+
+            const game = payload.game;
+            const isNowLocked = game.players.length >= game.maxPlayers || game.isStarted;
+
+            if (isNowLocked && !this.isLocked) {
+                this.isLocked = true;
+                this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+            } else if (!isNowLocked && this.isLocked) {
+                this.isLocked = false;
+            }
         });
     }
 
@@ -217,6 +233,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected joinGame(): void {
         if (!this.isCharacterValid()) return;
+        this.isJoining = true;
 
         const gameIdFromUrl = this.gameId;
         const mapIdFromUrl = this.mapId;
@@ -280,6 +297,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private handleApiError(error: HttpErrorResponse): void {
+        this.isJoining = false;
         const errorType = error.error?.type as ErrorType;
         const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
         this.popupMessageService.showPopup(message);
