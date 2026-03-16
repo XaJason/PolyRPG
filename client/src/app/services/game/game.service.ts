@@ -3,6 +3,7 @@ import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angul
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { SOCKET_ID_HEADER, TILE_MOVEMENT_COST } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -36,7 +37,6 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
-import { findPlayerById } from '@app/utils/player-lookup.utils';
 
 @Injectable({
     providedIn: 'root',
@@ -153,9 +153,9 @@ export class GameService {
             this.onGameStarted$.next();
 
             const playerId = this.playerService.getPlayer()?.id;
-            if (this.gameId && playerId) {
-                this.socketService.emit(SocketEvents.GameJoined, { gameId: this.gameId, playerId });
-            }
+            const gameId = data.initialGame?.id;
+
+            this.socketService.emit(SocketEvents.GameJoined, { gameId, playerId });
         });
     }
 
