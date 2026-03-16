@@ -35,7 +35,7 @@ import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, 
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { GameInfo } from '@common/interface/game.interface';
+import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 import { map, switchMap } from 'rxjs/operators';
 import { RetryJoinModalComponent } from '@app/components/lobby-page/retry-join-modal/retry-join-modal.component';
@@ -129,6 +129,10 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
         if (this.hasCreatedOrJoined || this.isJoining()) return;
 
+        this.updateLockState(game);
+    }
+
+    private updateLockState(game: Game): void {
         const isNowLocked = game.players.length >= game.maxPlayers || game.isStarted;
         if (isNowLocked && !this.isLocked()) {
             this.isLocked.set(true);
