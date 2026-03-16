@@ -4,16 +4,10 @@ import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.p
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
 import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { GameInteractionPayloadDto } from '@app/model/dto/socket/socket-game-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
-import {
-    InternalGiveUpPayload,
-    InternalSetDebugModePayload,
-    InternalTeleportPayload,
-    MessageSentPayload,
-} from '@app/model/schema/events/domain-event-payloads.interface';
+import { InternalSetDebugModePayload, InternalTeleportPayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
@@ -188,14 +182,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             playerId: data.playerId,
             socketId: socket.id,
         });
-    }
-
-    @SubscribeMessage(SocketEvents.GiveUp)
-    public handleGiveUp(@ConnectedSocket() socket: Socket, @MessageBody() data: GameInteractionPayloadDto): void {
-        this.emitInternalEvent(DomainEvents.GiveUp, {
-            gameId: data.gameId,
-            playerId: data.playerId,
-        } as InternalGiveUpPayload);
     }
 
     @SubscribeMessage(SocketEvents.Teleport)

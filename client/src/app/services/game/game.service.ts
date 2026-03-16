@@ -18,7 +18,6 @@ import {
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
-    GiveUpPayload,
     LobbyNotificationPayload,
     PlayerAttackPayload,
     PlayerAttackedPayload,
@@ -223,10 +222,6 @@ export class GameService {
 
     public endTurn(payload: EndTurnPayload): void {
         this.socketService.emit(SocketEvents.EndTurn, payload);
-    }
-
-    public giveUp(payload: GiveUpPayload): void {
-        this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
     public toggleDebugMode(payload: SetDebugModePayload): void {
