@@ -43,7 +43,7 @@ export class GameCombatService {
 
         this.applyAttackConsequences(attacker, targetPlayer, game);
         await this.gameStoreService.updateGame(game);
-        this.emitAttackUpdates(data.gameId, game, attacker, targetPlayer);
+        await this.emitAttackUpdates(data.gameId, game, attacker, targetPlayer);
     }
 
     private cannotAttack(attacker: Player | null, playerId: string, game: Game): boolean {
@@ -67,7 +67,7 @@ export class GameCombatService {
         targetPlayer.state.position = findRespawnPosition(targetPlayer, game);
     }
 
-    private emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): void {
+    private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {
         const newMoves = computeReachableTiles(game, attacker);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
         if (socketId) {
@@ -85,6 +85,7 @@ export class GameCombatService {
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
             this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
+            this.gameStoreService.clearFinishedGame(gameId);
         }
     }
 

@@ -132,6 +132,17 @@ export class GameStoreService {
         return Promise.resolve();
     }
 
+    clearFinishedGame(gameId: string): void {
+        const game = this.games.get(gameId);
+        if (!game) {
+            return;
+        }
+
+        unregisterPlayerSockets(gameId, game.players, this.playerService);
+        this.games.delete(gameId);
+        this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
     async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
