@@ -151,11 +151,7 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.GameStarting, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
-
-            const playerId = this.playerService.getPlayer()?.id;
-            const gameId = data.initialGame?.id;
-
-            this.socketService.emit(SocketEvents.GameJoined, { gameId, playerId });
+            this.emitGameJoined(data.initialGame?.id);
         });
     }
 
@@ -358,5 +354,10 @@ export class GameService {
 
     private static isPlayerAtPosition(player: Player, position: Coordinate) {
         return player.state.position?.x === position.x && player.state.position?.y === position.y;
+    }
+
+    private emitGameJoined(gameId: string): void {
+        const playerId = this.playerService.getPlayer()?.id;
+        this.socketService.emit(SocketEvents.GameJoined, { gameId, playerId });
     }
 }

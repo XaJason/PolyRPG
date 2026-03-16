@@ -53,9 +53,6 @@ export class GameLogicService {
 
         this.assignStartingPositions(game);
         await this.gameStoreService.updateGame(game);
-
-        await this.gameJoinService.initializeGameJoinTracking(data.gameId);
-        this.socketEmitService.emitGameStarting(data.gameId, { initialGame: game });
         await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
 
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
