@@ -48,6 +48,7 @@
         "gateway",
         "coverage",
         "player-creation-page",
-        "home-button"
+        "home-button",
+        "retry-join-modal"
     ]
 }
