@@ -1,8 +1,9 @@
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { isTerrainTileFree } from '@app/services/game/shared/game.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/shared/game.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -37,8 +38,9 @@ export class GameMovementService {
         const reachableTiles = computeReachableTiles(game, player);
         if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return null;
 
+        const movementCost = getTileMovementCost(game, newPos);
         player.state.position = newPos;
-        player.state.remainingMoves--;
+        player.state.remainingMoves -= movementCost;
         const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
 
@@ -51,7 +53,7 @@ export class GameMovementService {
 
         return {
             game,
-            shouldEndTurn: player.state.remainingMoves === 0,
+            shouldEndTurn: player.state.remainingMoves === 0 && !hasUsableAction(game, player),
             playerId: data.playerId,
         };
     }

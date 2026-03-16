@@ -57,15 +57,15 @@ export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
 };
 
 export const MOVEMENTS: Record<Direction, Coordinate> = {
-    [Direction.Up]:    { x: -1, y:  0 },
-    [Direction.Down]:  { x: +1, y:  0 },
-    [Direction.Left]:  { x:  0, y: -1 },
-    [Direction.Right]: { x:  0, y: +1 },
+    [Direction.Up]: { x: -1, y: 0 },
+    [Direction.Down]: { x: +1, y: 0 },
+    [Direction.Left]: { x: 0, y: -1 },
+    [Direction.Right]: { x: 0, y: +1 },
 };
 
 export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
     [MapTerrainType.Ground]: 1,
-    [MapTerrainType.Ice]:    0,
-    [MapTerrainType.Water]:  2,
-    [MapTerrainType.Wall]:   -1,
+    [MapTerrainType.Ice]: 0,
+    [MapTerrainType.Water]: 2,
+    [MapTerrainType.Wall]: -1,
 };
