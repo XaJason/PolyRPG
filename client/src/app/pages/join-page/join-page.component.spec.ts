@@ -25,6 +25,7 @@
  * - Header comments
  * - Tests
  */
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
@@ -81,7 +82,7 @@ describe('JoinPageComponent', () => {
             ],
         })
             .overrideComponent(JoinPageComponent, {
-                set: { imports: [] },
+                set: { imports: [], schemas: [NO_ERRORS_SCHEMA] },
             })
             .compileComponents();
 
