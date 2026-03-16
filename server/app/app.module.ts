@@ -17,6 +17,7 @@ import { GameLogicService } from './services/game/logic/game-logic.service';
 import { GameMovementService } from './services/game/movement/game-movement.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
@@ -56,6 +57,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameLogicService,
         GameMovementService,
         GameCombatService,
+        GameJoinService,
         PlayerService,
         AvatarSelectionService,
         ChatMessageService,
