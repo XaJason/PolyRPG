@@ -284,7 +284,7 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── removeSocketFromGameRooms (Sprint 2) ──────────────────────────────────
+    // ── removeSocketFromGameRooms ──────────────────────────────────
     describe('removeSocketFromGameRooms', () => {
         it('removes the socket from the GameRoom for the given game', () => {
             service.removeSocketFromGameRooms(DEFAULT_SOCKET_ID, DEFAULT_GAME_ID);
