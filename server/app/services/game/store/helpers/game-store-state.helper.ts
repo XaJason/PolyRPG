@@ -1,0 +1,149 @@
+import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
+import { GameMap } from '@common/interface/game-map.interface';
+import { Player } from '@common/interface/player.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
+
+export interface InitialGameContext {
+    gameId: string;
+    gameMap: GameMap;
+    previewImage: string;
+    player: Player;
+}
+
+interface StoreRuntimeDependencies {
+    games: Map<string, FullGame>;
+    playerService: PlayerService;
+    socketEmitService: SocketEmitService;
+}
+
+export interface PlayerDepartureResult {
+    shouldDisableDebugMode: boolean;
+}
+
+export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
+    const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
+    return {
+        id: gameId,
+        isStarted: false,
+        players: [player],
+        maxPlayers: gameSizeInfo.maxPlayers,
+        minPlayers: gameSizeInfo.minPlayers,
+        gameMap,
+        debugMode: false,
+        currentPlayerIndex: 0,
+        turnOrder: [],
+        previewImage,
+        selectedAvatars: new Set([player.avatarIndex]),
+    };
+}
+
+export function emitAvailableGamesAndState(game: FullGame, socketEmitService: SocketEmitService): void {
+    socketEmitService.emitAvailableGamesUpdate();
+    socketEmitService.emitUpdateGame({ game });
+}
+
+export function unregisterPlayerSockets(gameId: string, players: Player[], playerService: PlayerService): void {
+    for (const player of players) {
+        playerService.unregisterPlayerSocket(gameId, player.id);
+    }
+}
+
+export function updateTurnOrder(game: FullGame): void {
+    if (game.players.length <= 1) {
+        game.turnOrder = [];
+        return;
+    }
+
+    const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
+        const randomOrder = Math.random() < 1 / 2 ? -1 : 1;
+        const hasSameSpeed = left.stats.speed === right.stats.speed;
+        return hasSameSpeed ? randomOrder : right.stats.speed - left.stats.speed;
+    });
+
+    game.turnOrder = sortedPlayers.map((player) => player.id);
+}
+
+export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer: Player): void {
+    const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
+    gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
+    leavingPlayer.state.hasLeftGame = true;
+
+    if (gameToUpdate.players.length === 0) {
+        gameToUpdate.currentPlayerIndex = 0;
+        return;
+    }
+
+    if (leavingPlayerTurnIndex === gameToUpdate.currentPlayerIndex) {
+        gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
+        return;
+    }
+
+    if (leavingPlayerTurnIndex === -1) return;
+    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
+
+    gameToUpdate.currentPlayerIndex--;
+}
+
+export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
+    if (game.isStarted) {
+        handleInGamePlayerLeaving(game, leavingPlayer);
+    } else {
+        game.players = game.players.filter((player) => player.id !== leavingPlayer.id);
+        updateTurnOrder(game);
+    }
+
+    game.selectedAvatars.delete(leavingPlayer.avatarIndex);
+
+    const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
+    if (shouldDisableDebugMode) {
+        game.debugMode = false;
+    }
+
+    return { shouldDisableDebugMode };
+}
+
+export function assignStartingPointToPlayer(game: FullGame, player: Player): void {
+    if (player.state.startingPoint) return;
+
+    const startingPositions = getStartingPositions(game.gameMap);
+    const takenKeys = new Set(
+        game.players
+            .map((currentPlayer) => currentPlayer.state.startingPoint)
+            .filter((point): point is NonNullable<Player['state']['startingPoint']> => !!point)
+            .map((point) => `${point.x},${point.y}`),
+    );
+
+    const availablePositions = startingPositions.filter((point: Coordinate) => !takenKeys.has(`${point.x},${point.y}`));
+    if (availablePositions.length === 0) return;
+
+    const shuffledPositions = [...availablePositions].sort(() => Math.random() - RANDOMIZING_FACTOR);
+    player.state.startingPoint = shuffledPositions[0];
+}
+
+export function closeGameForLastPlayer(gameId: string, remainingPlayers: Player[], dependencies: StoreRuntimeDependencies): void {
+    const { games, playerService, socketEmitService } = dependencies;
+    const lastPlayer = remainingPlayers[0];
+    if (lastPlayer) {
+        const lastSocketId = playerService.getSocketIdFromPlayerId(gameId, lastPlayer.id);
+        if (lastSocketId) {
+            socketEmitService.emitClosedGameRoom(lastSocketId, gameId, { reason: LAST_PLAYER_STANDING_MESSAGE });
+        }
+        playerService.unregisterPlayerSocket(gameId, lastPlayer.id);
+    }
+
+    games.delete(gameId);
+    socketEmitService.emitAvailableGamesUpdate();
+}
+
+export function handleHostDisconnected(gameId: string, players: Player[], dependencies: StoreRuntimeDependencies): void {
+    const { games, playerService, socketEmitService } = dependencies;
+    socketEmitService.emitClosedGameRoomToLobby(gameId, { reason: GAME_CLOSED_MESSAGE });
+    unregisterPlayerSockets(gameId, players, playerService);
+    games.delete(gameId);
+    socketEmitService.emitAvailableGamesUpdate();
+}

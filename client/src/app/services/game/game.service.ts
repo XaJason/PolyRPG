@@ -18,7 +18,6 @@ import {
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
-    GiveUpPayload,
     LobbyNotificationPayload,
     MovesPayload,
     PlayerAttackPayload,
@@ -37,6 +36,7 @@ import {
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 
 @Injectable({
     providedIn: 'root',
@@ -67,8 +67,9 @@ export class GameService {
         const playerId = this.currentTurnPlayerId();
         if (!game || !playerId) return null;
 
-        return game.players.find((p) => p.id === playerId) ?? null;
+        return findPlayerById(playerId, game);
     });
+
     public readonly currentPlayerCount = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
@@ -223,10 +224,6 @@ export class GameService {
 
     public endTurn(payload: EndTurnPayload): void {
         this.socketService.emit(SocketEvents.EndTurn, payload);
-    }
-
-    public giveUp(payload: GiveUpPayload): void {
-        this.socketService.emit(SocketEvents.GiveUp, payload);
     }
 
     public toggleDebugMode(payload: SetDebugModePayload): void {

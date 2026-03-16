@@ -29,7 +29,7 @@ import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
-import { GameStoreService } from '@app/services/game/game-store.service';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';

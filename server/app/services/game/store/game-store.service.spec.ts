@@ -26,8 +26,9 @@ import {
     GAME_NOT_FOUND_MESSAGE,
     GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     LAST_PLAYER_STANDING_MESSAGE,
-} from '@app/services/game/game-store.errors.constants';
-import { GameStoreService } from '@app/services/game/game-store.service';
+} from '@app/constants/game-store.errors.constants';
+import { updateTurnOrder } from '@app/services/game/store/helpers/game-store-state.helper';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS } from '@common/constants';
@@ -43,7 +44,7 @@ import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/services/player/player-errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import * as classTransformer from 'class-transformer';
@@ -170,14 +171,14 @@ describe('GameStoreService', () => {
         });
 
         it('should update the turn order of the game', () => {
-            service['updateTurnOrder'](game);
+            updateTurnOrder(game);
 
             expect(game.turnOrder.length).toBe(game.players.length);
             expect(game.turnOrder).toEqual(expect.arrayContaining(players.map((p) => p.id)));
         });
 
         it('should base the turn order on player speed', () => {
-            service['updateTurnOrder'](game);
+            updateTurnOrder(game);
 
             const expectedTurnOrder = [...game.players].sort((a, b) => b.stats.speed - a.stats.speed).map((p) => p.id);
             expect(game.turnOrder).toEqual(expectedTurnOrder);
@@ -193,7 +194,7 @@ describe('GameStoreService', () => {
             const ITERATIONS = 20;
             for (let i = 0; i < ITERATIONS; i++) {
                 game.players = sameSpeedPlayers;
-                service['updateTurnOrder'](game);
+                updateTurnOrder(game);
                 turnOrders.add(game.turnOrder.join(','));
                 expect(game.turnOrder.length).toBe(game.players.length);
             }

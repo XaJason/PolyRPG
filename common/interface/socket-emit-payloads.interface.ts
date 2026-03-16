@@ -84,11 +84,6 @@ export interface EndTurnPayload {
     playerId: string;
 }
 
-export interface GiveUpPayload {
-    gameId: string;
-    playerId: string;
-}
-
 export interface TeleportPayload {
     gameId: string;
     playerId: string;

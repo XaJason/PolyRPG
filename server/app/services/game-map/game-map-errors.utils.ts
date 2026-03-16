@@ -1,5 +1,5 @@
+import { BAD_MAP_ID_FORMAT_MESSAGE } from '@app/constants/game-map-errors.constants';
 import { ErrorSchema } from '@app/model/schema/error.interface';
-import { BAD_MAP_ID_FORMAT_MESSAGE } from '@app/services/game-map/game-map-errors.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { isMongoId } from 'class-validator';
 
