@@ -2,9 +2,9 @@ import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameJoinedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { Game } from '@common/interface/game.interface';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { Game } from '@common/interface/game.interface';
 
 // AI use declaration
 // This service was made with the use of AI
@@ -33,6 +33,7 @@ export class GameJoinService {
         const context = this.gameJoinContexts.get(data.gameId);
         if (context) {
             const game = await this.gameStoreService.getGame(data.gameId);
+
             if (joins.size === game.players.length) {
                 context.resolve?.();
                 context.resolve = null;
@@ -46,7 +47,9 @@ export class GameJoinService {
 
     async waitForAllPlayersGameJoined(gameId: string, game: Game): Promise<void> {
         const joins = this.gameJoinedByGame.get(gameId);
-        if (!joins) return;
+        if (!joins) {
+            return;
+        }
 
         if (joins.size === game.players.length) {
             return Promise.resolve();
@@ -58,7 +61,6 @@ export class GameJoinService {
                 context = { gameId, resolve };
                 this.gameJoinContexts.set(gameId, context);
             }
-            context.resolve = resolve;
         });
     }
 
