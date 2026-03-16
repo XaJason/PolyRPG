@@ -115,6 +115,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         }
     }
 
+    @SubscribeMessage(SocketEvents.GameJoined)
+    handleGameJoined(@ConnectedSocket() socket: Socket, @MessageBody() data: JoinGamePayloadDto): void {
+        this.emitInternalEvent(DomainEvents.GameJoined, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+        });
+    }
+
     @SubscribeMessage(SocketEvents.AvatarTaken)
     handleAvatarTaken(@ConnectedSocket() socket: Socket, @MessageBody() data: AvatarUpdatePayloadDto): void {
         const previousSelection = this.socketToAvatarMap.get(socket.id);

@@ -21,6 +21,7 @@ export enum SocketEvents {
 
     // Game Session Room (game-{gameId})
     JoinGameRoom = 'joinGameRoom',
+    GameJoined = 'gameJoined',
     PlayerJoined = 'playerJoined',
     PlayerKick = 'playerKick',
     PlayerDisconnected = 'playerDisconnected',

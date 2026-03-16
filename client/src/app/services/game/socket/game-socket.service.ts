@@ -114,6 +114,7 @@ export class GameSocketService {
         this.socketService.subscribe(SocketEvents.GameStarting, (data: GameStartedPayload) => {
             this.gameStore.setGame(data.initialGame);
             this.onGameStarted$.next();
+            this.emitGameJoined(data.initialGame?.id);
         });
     }
 
@@ -168,5 +169,10 @@ export class GameSocketService {
 
     private setupGameOverSubscription(): void {
         this.socketService.bindToSubject(SocketEvents.GameOver, this.onGameOver$);
+    }
+
+    private emitGameJoined(gameId: string): void {
+        const playerId = this.playerService.getPlayer()?.id;
+        this.socketService.emit(SocketEvents.GameJoined, { gameId, playerId });
     }
 }
