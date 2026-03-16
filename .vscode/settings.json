@@ -46,6 +46,7 @@
         "avatar-selection",
         "game-store",
         "gateway",
-        "coverage"
+        "coverage",
+        "player-creation-page"
     ]
 }
