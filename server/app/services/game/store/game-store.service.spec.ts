@@ -284,10 +284,10 @@ describe('GameStoreService', () => {
             expect(getGamesFromService()).toHaveLength(1);
         });
 
-        it('emits an available-games update exactly once after creation', async () => {
+        it('calls emitUpdateGame exactly once after creation', async () => {
             await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(service.updateGameState).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
         });
 
         it.each([
@@ -501,23 +501,35 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game: MOCK_FULL_GAME });
         });
 
-        it('emits emitUpdateGame and emitAvailableGamesUpdate exactly once each', () => {
+        it('emits emitUpdateGame and emitAvailableGamesUpdate exactly once each when state changes', () => {
             addGameToService(MOCK_FULL_GAME);
+            const updatedGame: FullGame = { ...MOCK_FULL_GAME, isStarted: true };
 
-            service.updateGameState(MOCK_FULL_GAME.id, MOCK_FULL_GAME);
+            service.updateGameState(MOCK_FULL_GAME.id, updatedGame);
 
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
         });
 
-        it('emits emitUpdateGame before emitAvailableGamesUpdate', () => {
+        it('emits emitUpdateGame before emitAvailableGamesUpdate when state changes', () => {
             addGameToService(MOCK_FULL_GAME);
+            const updatedGame: FullGame = { ...MOCK_FULL_GAME, isStarted: true };
 
-            service.updateGameState(MOCK_FULL_GAME.id, MOCK_FULL_GAME);
+            service.updateGameState(MOCK_FULL_GAME.id, updatedGame);
 
             const updateOrder = socketEmitService.emitUpdateGame.mock.invocationCallOrder[0];
             const availableOrder = socketEmitService.emitAvailableGamesUpdate.mock.invocationCallOrder[0];
             expect(updateOrder).toBeLessThan(availableOrder);
+        });
+
+        it('does not call emitAvailableGamesUpdate when neither isStarted nor player count changes', () => {
+            addGameToService(MOCK_FULL_GAME);
+            const identicalGame: FullGame = { ...MOCK_FULL_GAME };
+
+            service.updateGameState(MOCK_FULL_GAME.id, identicalGame);
+
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(0);
         });
     });
 
@@ -652,11 +664,10 @@ describe('GameStoreService', () => {
             expect(result.name).toBe(MOCK_RESOLVED_NAME);
         });
 
-        it('emits emitPlayerJoined, emitAvailableGamesUpdate, emitUpdateGame, and emitAvatarTaken exactly once each', async () => {
+        it('emits emitPlayerJoined, emitUpdateGame, and emitAvatarTaken exactly once each', async () => {
             await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
 
             expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledTimes(1);
-            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(1);
         });
@@ -908,14 +919,14 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitPlayerDisconnected).toHaveBeenCalledWith(game.id);
         });
 
-        it('broadcasts the updated available games list after a player self-removes', async () => {
+        it('emits emitUpdateGame exactly once after a player self-removes', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
             addGameToService(game);
             playerService.getPlayerAndGameFromSocketId.mockReturnValue({ gameId: game.id, playerId: GameTestHelper.mockPlayer.id });
 
             await service.removePlayerFromGame(game.id, GameTestHelper.mockPlayer.id, MOCK_PLAYER_SOCKET_ID);
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
         });
 
         it('allows the host to remove another player and unregisters that player socket', async () => {
@@ -950,7 +961,6 @@ describe('GameStoreService', () => {
                 kickedPlayerId: GameTestHelper.mockPlayer.id,
             });
 
-            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledTimes(1);
             expect(eventEmitter.emitAsync).toHaveBeenCalledTimes(1);
