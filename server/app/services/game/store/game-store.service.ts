@@ -118,6 +118,7 @@ export class GameStoreService {
         assignStartingPointToPlayer(game, player);
 
         this.updateGameState(gameId, game);
+        this.socketEmitService.emitAvailableGamesUpdate();
 
         return { gameId, player };
     }
@@ -172,6 +173,7 @@ export class GameStoreService {
         game.selectedAvatars.add(player.avatarIndex);
         updateTurnOrder(game);
         this.updateGameState(gameId, game);
+        this.socketEmitService.emitAvailableGamesUpdate();
 
         this.socketEmitService.emitPlayerJoined(gameId, { player });
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
@@ -304,6 +306,7 @@ export class GameStoreService {
         }
 
         this.updateGameState(gameId, gameToUpdate);
+        this.socketEmitService.emitAvailableGamesUpdate();
 
         return gameToUpdate;
     }
