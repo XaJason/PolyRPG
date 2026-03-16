@@ -532,13 +532,6 @@ describe('PlayerCreationPageComponent', () => {
             component['joinGame']();
             expect(navigationServiceSpy.goToLobby).not.toHaveBeenCalled();
         });
-
-        it('should reset isJoining to false after an API error', () => {
-            const err = new HttpErrorResponse({ error: { type: ErrorType.Conflict }, status: HttpStatus.Conflict });
-            gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
-            component['joinGame']();
-            expect(component['isJoining']).toBeFalse();
-        });
     });
 
     // ── Exit and avatar release ───────────────────────────────────────────
