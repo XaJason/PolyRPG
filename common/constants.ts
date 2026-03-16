@@ -10,7 +10,7 @@ export const MIN_PLAYER_NAME_LENGTH = 3;
 export const PLAYER_NAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
 export const MAX_PLAYER_STAT_VALUE = 8;
 export const MAX_GAME_MAP_DESCRIPTION_LENGTH = 200;
-export const CHAT_MESSAGE_MAX_LENGTH = 250;
+export const CHAT_MESSAGE_MAX_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
 export const SOCKET_ID_HEADER = 'x-socket-id';
 
