@@ -173,9 +173,7 @@ export class GameLogicService {
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     async giveUp(data: InternalGiveUpPayload): Promise<void> {
         if (data.alreadyRemoved) {
-            if (data.wasCurrentPlayer) {
-                this.turnManagers.get(data.gameId)?.endTurn();
-            }
+            await this.handleAlreadyRemovedGiveUp(data);
             return;
         }
 
@@ -201,7 +199,27 @@ export class GameLogicService {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
             await this.gameStoreService.updateGame(game);
             this.turnManagers.get(data.gameId).endTurn();
+            return;
         }
+
+        this.emitCurrentTurnMoves(game);
+    }
+
+    private async handleAlreadyRemovedGiveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.wasCurrentPlayer) {
+            this.turnManagers.get(data.gameId)?.endTurn();
+            return;
+        }
+
+        let game: Game | null;
+        try {
+            game = await this.gameStoreService.getGame(data.gameId);
+        } catch {
+            game = null;
+        }
+        if (!game) return;
+
+        this.emitCurrentTurnMoves(game);
     }
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
@@ -248,6 +266,20 @@ export class GameLogicService {
         if (!isPlayerInTurn(playerId, game)) return;
 
         this.turnManagers.get(game.id)?.endTurn();
+    }
+
+    private emitCurrentTurnMoves(game: Game): void {
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (!currentTurnPlayerId) return;
+
+        const currentTurnPlayer = findPlayerById(currentTurnPlayerId, game);
+        if (!currentTurnPlayer) return;
+
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentTurnPlayerId);
+        if (!socketId) return;
+
+        const moves = computeReachableTiles(game, currentTurnPlayer);
+        this.socketEmitService.emitMoves(socketId, { moves });
     }
 
     private async startTurn(game: Game): Promise<void> {
