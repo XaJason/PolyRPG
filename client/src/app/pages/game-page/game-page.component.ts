@@ -108,7 +108,7 @@ export class GamePageComponent implements OnInit {
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.game()) {
             this.navigationService.goHome();
             return;

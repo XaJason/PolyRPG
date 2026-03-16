@@ -8,6 +8,6 @@ import { MatIconModule } from '@angular/material/icon';
     styleUrl: './info-pill.component.scss',
 })
 export class InfoPillComponent {
-    public readonly matIcon = input.required<string>();
-    public readonly text = input.required<string>();
+    readonly matIcon = input.required<string>();
+    readonly text = input.required<string>();
 }

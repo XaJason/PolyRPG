@@ -26,7 +26,7 @@ export class NewGamePageComponent implements OnInit {
     protected games: GameMapInfo[] = [];
     protected availableGames: Map<string, string> = new Map();
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         this.loadGames();
         const gameMapUpdated$ = this.gameMapService.gameMapUpdated$;
         gameMapUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {

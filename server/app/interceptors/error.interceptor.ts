@@ -12,7 +12,7 @@ export class ErrorInterceptor implements NestInterceptor {
     private readonly logger = new Logger(ErrorInterceptor.name);
 
     /* eslint-disable @typescript-eslint/no-explicit-any -- it's necessary since it's how nestjs defines the return type of the intercept */
-    public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
         return next.handle().pipe(
             catchError((error) => {
                 const request = context.switchToHttp().getRequest();

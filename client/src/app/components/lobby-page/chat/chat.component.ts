@@ -21,7 +21,7 @@ export class ChatComponent {
     private hasScrolledOnInitialRender = false;
     protected readonly chatMessageMaxLength = CHAT_MESSAGE_MAX_LENGTH;
 
-    public constructor() {
+    constructor() {
         effect(() => {
             this.messages();
             // This approach was recommended by AI to avoid a race condition between the signal's emission and the div re-rendering

@@ -9,19 +9,19 @@ export class GameInfoDto implements GameInfo {
     @ApiProperty()
     @IsUUID(undefined, { message: "L'identifiant de jeu doit être un UUID valide." })
     @Expose()
-    public id: string;
+    id: string;
 
     @ApiProperty()
     @IsBoolean({ message: 'Le statut de démarrage du jeu doit être un booléen.' })
     @Expose()
-    public isStarted: boolean;
+    isStarted: boolean;
 
     @ApiProperty()
     @IsArray({ message: 'Les joueurs doivent être un tableau.' })
     @ValidateNested({ each: true })
     @Type(() => PlayerDto)
     @Expose()
-    public players: PlayerDto[];
+    players: PlayerDto[];
 
     @ApiProperty()
     @IsInt({ message: 'Le nombre maximum de joueurs doit être un entier.' })
@@ -37,16 +37,16 @@ export class GameInfoDto implements GameInfo {
         },
     })
     @Expose()
-    public maxPlayers: number;
+    maxPlayers: number;
 
     @ApiProperty()
     @IsInt({ message: 'Le nombre minimum de joueurs doit être un entier.' })
     @Min(1, { message: 'Le nombre minimum de joueurs doit être au moins 1.' })
     @Expose()
-    public minPlayers: number;
+    minPlayers: number;
 
     @ApiProperty()
     @Type(() => GameMapDto)
     @Expose()
-    public gameMap: GameMapDto;
+    gameMap: GameMapDto;
 }

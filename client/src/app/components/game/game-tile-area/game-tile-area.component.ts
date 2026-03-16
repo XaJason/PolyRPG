@@ -26,14 +26,14 @@ export class GameTileAreaComponent implements OnDestroy {
     private readonly overlay = inject(Overlay);
     private readonly dialog = inject(Dialog);
 
-    public readonly map = input<GameMap>();
-    public readonly isPreTurn = input<boolean>(false);
-    public readonly isSelfInTurn = input<boolean>(false);
-    public readonly possibleMoves = input<Coordinate[]>();
-    public readonly players = input<Player[]>();
-    public readonly isActionModeActive = input<boolean>(false);
-    public readonly actionTargetTiles = input<Coordinate[]>([]);
-    public readonly tileClick = output<Coordinate>();
+    readonly map = input<GameMap>();
+    readonly isPreTurn = input<boolean>(false);
+    readonly isSelfInTurn = input<boolean>(false);
+    readonly possibleMoves = input<Coordinate[]>();
+    readonly players = input<Player[]>();
+    readonly isActionModeActive = input<boolean>(false);
+    readonly actionTargetTiles = input<Coordinate[]>([]);
+    readonly tileClick = output<Coordinate>();
 
     private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
 
@@ -87,15 +87,15 @@ export class GameTileAreaComponent implements OnDestroy {
         return this.actionTargetKeys().has(this.coordinateKey(x, y, columns));
     }
 
-    public ngOnDestroy(): void {
+    ngOnDestroy(): void {
         this.tileInfoDialogRef?.close();
     }
 
-    public getTerrainTextureUrl(terrainType: MapTerrainType): string {
+    getTerrainTextureUrl(terrainType: MapTerrainType): string {
         return EDITOR_TERRAIN_TILES.find((terrainTile) => terrainTile.type === terrainType)?.textureUrl ?? '';
     }
 
-    public getObjectTextureUrl(objectType: MapObjectType): string {
+    getObjectTextureUrl(objectType: MapObjectType): string {
         return OBJECT_TILES_INFO[objectType]?.textureUrl ?? '';
     }
 

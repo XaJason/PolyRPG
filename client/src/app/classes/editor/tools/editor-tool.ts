@@ -6,13 +6,13 @@ import { GameMap } from '@common/interface/game-map.interface';
 export abstract class EditorTool {
     private activeSignal: WritableSignal<boolean> = signal(false);
 
-    public abstract attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult;
+    abstract attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult;
 
-    public setActive(state: boolean): void {
+    setActive(state: boolean): void {
         this.activeSignal.set(state);
     }
 
-    public isActive(): Signal<boolean> {
+    isActive(): Signal<boolean> {
         return this.activeSignal.asReadonly();
     }
 }

@@ -13,8 +13,8 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './game-info-pills.component.scss',
 })
 export class GameInfoPillsComponent {
-    public readonly game = input.required<GameMapInfo>();
-    public readonly gameInfo = input<GameInfo | null>(null);
+    readonly game = input.required<GameMapInfo>();
+    readonly gameInfo = input<GameInfo | null>(null);
 
     protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {

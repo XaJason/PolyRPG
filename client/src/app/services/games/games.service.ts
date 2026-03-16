@@ -14,10 +14,10 @@ export class GamesService {
     private readonly socketService = inject(SocketService);
     private readonly destroyRef = inject(DestroyRef);
 
-    public readonly onAvailableGamesUpdated$ = new Subject<void>();
+    readonly onAvailableGamesUpdated$ = new Subject<void>();
     private readonly apiUrl = `${environment.serverUrl}/game`;
 
-    public constructor() {
+    constructor() {
         this.socketService.joinOnConnect(SocketEvents.JoinAvailableGamesRoom, undefined, this.destroyRef);
         this.socketService.bindToSubject(SocketEvents.AvailableGamesUpdated, this.onAvailableGamesUpdated$);
         this.destroyRef.onDestroy(() => {
@@ -25,7 +25,7 @@ export class GamesService {
         });
     }
 
-    public getAllGames(): Observable<GameInfo[]> {
+    getAllGames(): Observable<GameInfo[]> {
         return this.http.get<GameInfo[]>(this.apiUrl);
     }
 }

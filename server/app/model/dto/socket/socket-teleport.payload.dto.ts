@@ -7,16 +7,16 @@ export class TeleportPayloadDto implements TeleportPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public gameId: string;
+    gameId: string;
 
     @Expose()
     @IsUUID()
     @IsNotEmpty()
-    public playerId: string;
+    playerId: string;
 
     @Expose()
     @IsNotEmpty()
     @ValidateNested()
     @Type(() => CoordinateDto)
-    public destination: CoordinateDto;
+    destination: CoordinateDto;
 }

@@ -8,19 +8,19 @@ import { BehaviorSubject } from 'rxjs';
 export class PlayerService {
     private readonly playerSubject = new BehaviorSubject<Player | null>(null);
 
-    public setPlayer(player: Player): void {
+    setPlayer(player: Player): void {
         this.playerSubject.next(player);
     }
 
-    public getPlayer(): Player | null {
+    getPlayer(): Player | null {
         return this.playerSubject.getValue();
     }
 
-    public isHost(): boolean {
+    isHost(): boolean {
         return this.getPlayer()?.isHost ?? false;
     }
 
-    public reset(): void {
+    reset(): void {
         this.playerSubject.next(null);
     }
 }

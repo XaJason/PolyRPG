@@ -12,41 +12,41 @@ export type GameMapDocument = GameMap & Document;
 @Schema()
 export class GameMap implements FullGameMap {
     @ApiProperty()
-    public readonly id: string;
+    readonly id: string;
 
     @ApiProperty()
     @Prop({ required: true, unique: true })
-    public name: string;
+    name: string;
 
     @ApiProperty()
     @Prop({ required: true })
-    public description: string;
+    description: string;
 
     @ApiProperty()
     @Prop({ required: true, enum: MapSize })
-    public mapSize: MapSize;
+    mapSize: MapSize;
 
     @ApiProperty()
     @Prop({ required: true, enum: GameType })
-    public gameType: GameType;
+    gameType: GameType;
 
     @ApiProperty()
     @Prop({ required: true, default: false })
-    public isVisible: boolean;
+    isVisible: boolean;
 
     @Prop({ required: false })
-    public lastModified?: Date;
+    lastModified?: Date;
 
     @ApiProperty()
     @Prop({ required: true })
-    public tiles: Tile[][];
+    tiles: Tile[][];
 
     @ApiProperty()
     @Prop({ required: false, default: '' })
-    public previewImage: string;
+    previewImage: string;
 
     @ApiProperty()
-    public _id?: Types.ObjectId;
+    _id?: Types.ObjectId;
 }
 
 export const gameMapSchema = SchemaFactory.createForClass(GameMap).plugin(mongooseLeanVirtuals);

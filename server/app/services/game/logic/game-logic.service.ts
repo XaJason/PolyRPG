@@ -32,7 +32,7 @@ export class GameLogicService {
     private turnManagers = new Map<string, TurnManagerService>();
     private logger = new Logger(GameLogicService.name);
 
-    public constructor(
+    constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
@@ -40,7 +40,7 @@ export class GameLogicService {
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
-    public async startGame(data: StartGamePayloadDto): Promise<void> {
+    async startGame(data: StartGamePayloadDto): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         game.isStarted = true;
         this.assignStartingPositions(game);
@@ -129,7 +129,7 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.PlayerMove, ON_EVENT_OPTIONS)
-    public async playerMove(data: PlayerMovePayloadDto): Promise<void> {
+    async playerMove(data: PlayerMovePayloadDto): Promise<void> {
         const result = await this.gameMovementService.handlePlayerMove(data);
         if (!result) return;
         if (result.shouldEndTurn) {
@@ -138,7 +138,7 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.EndTurn, ON_EVENT_OPTIONS)
-    public async handleEndTurn(data: InternalEndTurnPayload): Promise<void> {
+    async handleEndTurn(data: InternalEndTurnPayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
 
@@ -160,7 +160,7 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
-    public async giveUp(data: InternalGiveUpPayload): Promise<void> {
+    async giveUp(data: InternalGiveUpPayload): Promise<void> {
         if (data.alreadyRemoved) {
             if (data.wasCurrentPlayer) {
                 this.turnManagers.get(data.gameId)?.endTurn();
@@ -194,12 +194,12 @@ export class GameLogicService {
     }
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
-    public async teleport(data: InternalTeleportPayload): Promise<void> {
+    async teleport(data: InternalTeleportPayload): Promise<void> {
         await this.gameMovementService.handleTeleport(data);
     }
 
     @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)
-    public async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
+    async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
         const game = await this.gameStoreService.getGame(data.gameId);
         const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!socketPlayerInfo || socketPlayerInfo.gameId !== data.gameId) return;

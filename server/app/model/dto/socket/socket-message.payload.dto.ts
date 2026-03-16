@@ -9,13 +9,13 @@ export class SendMessagePayloadDto implements SendMessagePayload {
     @IsString()
     @IsNotEmpty()
     @Transform(({ value }) => value.trim())
-    public message: string;
+    message: string;
 
     @Expose()
     @IsString()
     @IsNotEmpty()
     @IsUUID()
-    public gameId: string;
+    gameId: string;
 }
 
 export class MessageSentPayloadDto extends SendMessagePayloadDto implements MessageSentPayload {
@@ -23,5 +23,5 @@ export class MessageSentPayloadDto extends SendMessagePayloadDto implements Mess
     @IsString()
     @Length(SOCKET_ID_LENGTH, SOCKET_ID_LENGTH)
     @IsNotEmpty()
-    public socketId: string;
+    socketId: string;
 }

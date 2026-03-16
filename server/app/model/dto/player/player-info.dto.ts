@@ -9,13 +9,13 @@ export class PlayerInfoDto implements PlayerInfo {
     @ApiProperty()
     @IsUUID(undefined, { message: "L'ID du joueur doit être un UUID valide." })
     @Expose()
-    public id: string;
+    id: string;
 
     @ApiProperty()
     @IsInt({ message: "L'index de l'avatar doit être un entier." })
     @Min(0, { message: "L'index de l'avatar doit être supérieur ou égal à 0." })
     @Expose()
-    public avatarIndex: number;
+    avatarIndex: number;
 
     @ApiProperty()
     @IsString({ message: 'Le nom du joueur doit être une chaîne de caractères.' })
@@ -24,10 +24,10 @@ export class PlayerInfoDto implements PlayerInfo {
         message: `Le nom du joueur doit comporter entre ${MIN_PLAYER_NAME_LENGTH} et ${MAX_PLAYER_NAME_LENGTH} caractères.`,
     })
     @Expose()
-    public name: string;
+    name: string;
 
     @ApiProperty()
     @Type(() => PlayerStatsDto)
     @Expose()
-    public stats: PlayerStatsDto;
+    stats: PlayerStatsDto;
 }

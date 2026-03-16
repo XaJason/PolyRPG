@@ -33,6 +33,13 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Subject } from 'rxjs';
 import { AvatarSelectionService } from './avatar-selection.service';
 
+// ── Avatar index constants ───────────────────────────────────────────────
+const VALID_AVATAR_INDEX_1 = 1;
+const VALID_AVATAR_INDEX_2 = 2;
+const VALID_AVATAR_INDEX_3 = 3;
+const VALID_AVATAR_INDEX_7 = 7;
+const OUT_OF_BOUNDS_AVATAR_INDEX = 99;
+
 describe('AvatarSelectionService', () => {
     let service: AvatarSelectionService;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
@@ -117,17 +124,18 @@ describe('AvatarSelectionService', () => {
             service.takenAvatars$.subscribe(() => emitCount++);
             emitCount = 0; // ignore the BehaviorSubject replay
 
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1] });
             expect(emitCount).toBe(1); // only one handler should fire
         });
 
         it('should use the new gameId after reconnecting with a different gameId', () => {
             service.connect('game-1');
             service.connect('game-2');
-            service.takeAvatar(3);
+            service.connect('game-2');
+            service.takeAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvents.AvatarTaken, {
                 gameId: 'game-2',
-                avatarIndex: 3,
+                avatarIndex: VALID_AVATAR_INDEX_1,
             });
         });
     });
@@ -139,23 +147,23 @@ describe('AvatarSelectionService', () => {
             let result: number[] | undefined;
             service.takenAvatars$.subscribe((v) => (result = v));
 
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2, 3] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3] });
 
-            expect(result).toEqual([1, 2, 3]);
+            expect(result).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
         });
 
         it('should replace the entire list on each payload emission', () => {
             let result: number[] | undefined;
             service.takenAvatars$.subscribe((v) => (result = v));
 
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2] });
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [3] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_3] });
 
-            expect(result).toEqual([3]);
+            expect(result).toEqual([VALID_AVATAR_INDEX_3]);
         });
 
         it('should emit an empty array when payload contains no avatars', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2] });
             service['takenAvatarsPayloadSubject'].next({ takenAvatars: [] });
 
             expect(service.getTakenAvatars()).toEqual([]);
@@ -166,42 +174,42 @@ describe('AvatarSelectionService', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should add the avatar to takenAvatars$ when it is not already present', () => {
-            service['avatarTakenSubject'].next({ avatarIndex: 5 });
-            expect(service.getTakenAvatars()).toContain(5);
+            service['avatarTakenSubject'].next({ avatarIndex: VALID_AVATAR_INDEX_1 });
+            expect(service.getTakenAvatars()).toContain(VALID_AVATAR_INDEX_1);
         });
 
         it('should NOT add a duplicate when the avatar is already in the list', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [5] });
-            service['avatarTakenSubject'].next({ avatarIndex: 5 });
-            expect(service.getTakenAvatars().filter((i) => i === 5).length).toBe(1);
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1] });
+            service['avatarTakenSubject'].next({ avatarIndex: VALID_AVATAR_INDEX_1 });
+            expect(service.getTakenAvatars().filter((i) => i === VALID_AVATAR_INDEX_1).length).toBe(1);
         });
 
         it('should preserve existing avatars when adding a new one', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2] });
-            service['avatarTakenSubject'].next({ avatarIndex: 3 });
-            expect(service.getTakenAvatars()).toEqual([1, 2, 3]);
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2] });
+            service['avatarTakenSubject'].next({ avatarIndex: VALID_AVATAR_INDEX_3 });
+            expect(service.getTakenAvatars()).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
         });
     });
 
     describe('AvatarReleased socket event', () => {
         beforeEach(() => {
             service.connect('game-1');
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2, 3] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3] });
         });
 
         it('should remove the avatar from takenAvatars$ when it is present', () => {
-            service['avatarReleasedSubject'].next({ avatarIndex: 2 });
-            expect(service.getTakenAvatars()).toEqual([1, 3]);
+            service['avatarReleasedSubject'].next({ avatarIndex: VALID_AVATAR_INDEX_2 });
+            expect(service.getTakenAvatars()).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_3]);
         });
 
         it('should NOT modify the list when the avatar being released is absent', () => {
-            service['avatarReleasedSubject'].next({ avatarIndex: 99 });
-            expect(service.getTakenAvatars()).toEqual([1, 2, 3]);
+            service['avatarReleasedSubject'].next({ avatarIndex: OUT_OF_BOUNDS_AVATAR_INDEX });
+            expect(service.getTakenAvatars()).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
         });
 
         it('should result in an empty list when the last avatar is released', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [7] });
-            service['avatarReleasedSubject'].next({ avatarIndex: 7 });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_7] });
+            service['avatarReleasedSubject'].next({ avatarIndex: VALID_AVATAR_INDEX_7 });
             expect(service.getTakenAvatars()).toEqual([]);
         });
     });
@@ -213,23 +221,23 @@ describe('AvatarSelectionService', () => {
 
         it('should return the current snapshot of takenAvatars$', () => {
             service.connect('game-1');
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [4, 5] });
-            expect(service.getTakenAvatars()).toEqual([4, 5]);
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2] });
+            expect(service.getTakenAvatars()).toEqual([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2]);
         });
     });
 
     describe('takeAvatar()', () => {
         it('should emit AvatarTaken with the gameId and avatarIndex after connect', () => {
             service.connect('game-1');
-            service.takeAvatar(3);
+            service.takeAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvents.AvatarTaken, {
                 gameId: 'game-1',
-                avatarIndex: 3,
+                avatarIndex: VALID_AVATAR_INDEX_1,
             });
         });
 
         it('should be a no-op before connect (gameId is null)', () => {
-            service.takeAvatar(3);
+            service.takeAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
 
@@ -237,7 +245,7 @@ describe('AvatarSelectionService', () => {
             service.connect('game-1');
             service.disconnect();
             socketServiceSpy.emit.calls.reset();
-            service.takeAvatar(3);
+            service.takeAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
     });
@@ -245,15 +253,15 @@ describe('AvatarSelectionService', () => {
     describe('releaseAvatar()', () => {
         it('should emit AvatarReleased with the gameId and avatarIndex after connect', () => {
             service.connect('game-1');
-            service.releaseAvatar(2);
+            service.releaseAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvents.AvatarReleased, {
                 gameId: 'game-1',
-                avatarIndex: 2,
+                avatarIndex: VALID_AVATAR_INDEX_1,
             });
         });
 
         it('should be a no-op before connect (gameId is null)', () => {
-            service.releaseAvatar(2);
+            service.releaseAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
 
@@ -261,7 +269,7 @@ describe('AvatarSelectionService', () => {
             service.connect('game-1');
             service.disconnect();
             socketServiceSpy.emit.calls.reset();
-            service.releaseAvatar(2);
+            service.releaseAvatar(VALID_AVATAR_INDEX_1);
             expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
     });
@@ -270,17 +278,17 @@ describe('AvatarSelectionService', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should return true when the avatar is in the taken list', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [3] });
-            expect(service.isAvatarTaken(3)).toBeTrue();
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1] });
+            expect(service.isAvatarTaken(VALID_AVATAR_INDEX_1)).toBeTrue();
         });
 
         it('should return false when the avatar is not in the taken list', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [3] });
-            expect(service.isAvatarTaken(99)).toBeFalse();
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1] });
+            expect(service.isAvatarTaken(OUT_OF_BOUNDS_AVATAR_INDEX)).toBeFalse();
         });
 
         it('should return false when the taken list is empty', () => {
-            expect(service.isAvatarTaken(1)).toBeFalse();
+            expect(service.isAvatarTaken(VALID_AVATAR_INDEX_1)).toBeFalse();
         });
     });
 
@@ -288,7 +296,7 @@ describe('AvatarSelectionService', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should reset takenAvatars$ to an empty array', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1, 2, 3] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3] });
             service.disconnect();
             expect(service.getTakenAvatars()).toEqual([]);
         });
@@ -309,9 +317,9 @@ describe('AvatarSelectionService', () => {
         });
 
         it('should stop internal subscription handlers from firing after disconnect', () => {
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [1] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1] });
             service.disconnect();
-            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [9, 9, 9] });
+            service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3] });
             expect(service.getTakenAvatars()).toEqual([]);
         });
 

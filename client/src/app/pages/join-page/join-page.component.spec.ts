@@ -47,6 +47,8 @@ const makeGame = (overrides: Partial<GameInfo> = {}): GameInfo =>
         ...overrides,
     }) as GameInfo;
 
+const EXPECTED_API_CALLS = 3;
+
 describe('JoinPageComponent', () => {
     let component: JoinPageComponent;
     let fixture: ComponentFixture<JoinPageComponent>;
@@ -102,7 +104,7 @@ describe('JoinPageComponent', () => {
             fixture.detectChanges();
             availableGamesUpdated$.next();
             availableGamesUpdated$.next();
-            expect(gamesServiceSpy.getAllGames).toHaveBeenCalledTimes(3);
+            expect(gamesServiceSpy.getAllGames).toHaveBeenCalledTimes(EXPECTED_API_CALLS);
         });
     });
 

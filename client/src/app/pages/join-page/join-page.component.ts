@@ -28,7 +28,7 @@ export class JoinPageComponent implements OnInit {
     protected games: GameInfo[] = [];
     protected availableGames: Map<string, string> = new Map();
 
-    public ngOnInit(): void {
+    ngOnInit(): void {
         this.loadGames();
         const onAvailableGamesUpdated$ = this.gamesService.onAvailableGamesUpdated$;
         onAvailableGamesUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
