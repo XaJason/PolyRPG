@@ -125,6 +125,7 @@ describe('GameStoreService', () => {
         socketEmitService = module.get(SocketEmitService) as jest.Mocked<SocketEmitService>;
 
         plainToInstance = jest.spyOn(classTransformer, 'plainToInstance') as unknown as jest.SpyInstance<typeof classTransformer.plainToInstance>;
+        jest.spyOn(service, 'updateGameState');
 
         jest.clearAllMocks();
     });
@@ -232,7 +233,7 @@ describe('GameStoreService', () => {
         it('should emit available games update exactly once after creating game', async () => {
             await service.createGame(GameTestHelper.mockPlayerInfo, GameMapTestHelper.mockGameMap.id);
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
         });
 
         it.each([
@@ -446,30 +447,33 @@ describe('GameStoreService', () => {
 
     describe('updateGameState', () => {
         it('should update game state and emit correct signals', () => {
-            const game = MOCK_FULL_GAME;
+            const game = { ...MOCK_FULL_GAME, id: 'update-game-state-id' };
             addGameToService(game);
+            const updatedGame = { ...game, isStarted: !game.isStarted };
 
-            service.updateGameState(game.id, game);
+            service.updateGameState(game.id, updatedGame);
 
-            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game });
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game: updatedGame });
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalled();
         });
 
         it('should emit both update signals exactly once', () => {
-            const game = MOCK_FULL_GAME;
+            const game = { ...MOCK_FULL_GAME, id: 'emit-both-signals-id' };
             addGameToService(game);
+            const updatedGame = { ...game, isStarted: !game.isStarted };
 
-            service.updateGameState(game.id, game);
+            service.updateGameState(game.id, updatedGame);
 
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
         });
 
         it('should emit in the correct order', () => {
-            const game = MOCK_FULL_GAME;
+            const game = { ...MOCK_FULL_GAME, id: 'emit-order-id' };
             addGameToService(game);
+            const updatedGame = { ...game, isStarted: !game.isStarted };
 
-            service.updateGameState(game.id, game);
+            service.updateGameState(game.id, updatedGame);
 
             const updateGameCall = socketEmitService.emitUpdateGame.mock.invocationCallOrder[0];
             const availableGamesCall = socketEmitService.emitAvailableGamesUpdate.mock.invocationCallOrder[0];
@@ -638,7 +642,7 @@ describe('GameStoreService', () => {
             await service.addPlayerToGame(GameTestHelper.mockPlayerInfo, game.id);
 
             expect(socketEmitService.emitPlayerJoined).toHaveBeenCalledTimes(1);
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitAvatarTaken).toHaveBeenCalledTimes(1);
         });
@@ -892,7 +896,7 @@ describe('GameStoreService', () => {
                 kickedPlayerId: GameTestHelper.mockPlayer.id,
             });
 
-            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+            expect(service.updateGameState).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
             expect(socketEmitService.emitLobbyNotification).toHaveBeenCalledTimes(1);
             expect(eventEmitter.emitAsync).toHaveBeenCalledTimes(1);
