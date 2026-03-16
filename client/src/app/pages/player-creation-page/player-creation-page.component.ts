@@ -41,6 +41,9 @@ import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { map, switchMap } from 'rxjs/operators';
+import { RetryJoinModalComponent } from '@app/components/lobby-page/retry-join-modal/retry-join-modal.component';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
+import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 
 @Component({
     selector: 'app-player-creation-page',
