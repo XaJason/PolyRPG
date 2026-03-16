@@ -145,8 +145,8 @@ export class GameLogicService {
         if (!requesterInfo) return;
         if (requesterInfo.gameId !== data.gameId) return;
 
-        if (requesterInfo.playerId === data.playerId) {
-            this.endTurn(game, data.playerId);
+        if (isPlayerInTurn(requesterInfo.playerId, game)) {
+            this.endTurn(game, requesterInfo.playerId);
             return;
         }
 
