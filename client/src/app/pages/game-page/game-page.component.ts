@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { Subscription, timer } from 'rxjs';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
@@ -11,18 +10,26 @@ import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-n
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
+import {
+    AVATAR_ICON_SIZE,
+    DEBUG_MODE_TOGGLE_KEY,
+    GAME_OVER_REDIRECT_DELAY_MS,
+    PRE_TURN_DELAY_SECONDS,
+    PRE_TURN_NOTIFICATION_DURATION_MS,
+} from '@app/constants/game.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
-import { AVATAR_ICON_SIZE, DEBUG_MODE_TOGGLE_KEY, GAME_OVER_REDIRECT_DELAY_MS } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
-import { findPlayerById } from '@app/utils/player-lookup.utils';
+import { Subscription, timer } from 'rxjs';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -48,6 +55,7 @@ export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
+    private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
@@ -134,14 +142,22 @@ export class GamePageComponent implements OnInit {
             this.isGameReady.set(true);
         });
         const onTurnStarting$ = this.gameService.onTurnStarting$;
-        onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ playerInTurnId }) => {
             this.isPreTurnNotificationVisible.set(true);
             this.isActionTargetSelectionActive.set(false);
+
+            const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
+            const currentCountdown = this.countdown();
+            const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
+            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
+                duration: PRE_TURN_NOTIFICATION_DURATION_MS,
+            });
         });
         const onTurnStarted$ = this.gameService.onTurnStarted$;
         onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
+            this.popupMessageService.dismissPopup();
         });
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
