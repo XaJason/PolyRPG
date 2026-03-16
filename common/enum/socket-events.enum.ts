@@ -40,6 +40,7 @@ export enum SocketEvents {
     StartGame = 'startGame',
 
     // Game Server Events
+    GameStarting = 'gameStarting',
     GameStarted = 'gameStarted',
     PlayerMoved = 'playerMoved',
     PlayerAttacked = 'playerAttacked',

@@ -111,9 +111,14 @@ export class SocketEmitService {
         roomChannel.except(senderSocketId).emit(SocketEvents.MessageReceived, data);
     }
 
-    public emitGameStarted(gameId: string, data: GameStartedPayload): void {
+    public emitGameStarting(gameId: string, data: GameStartedPayload): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.GameStarted, data);
+        this.getServer().to(roomName).emit(SocketEvents.GameStarting, data);
+    }
+
+    public emitGameStarted(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.GameStarted);
     }
 
     public emitPlayerMoved(gameId: string, data: PlayerMovedPayload): void {

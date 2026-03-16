@@ -55,6 +55,7 @@ export class GameService {
     public readonly onGameStateChanged$ = new Subject<GameStateChangedPayload>();
     public readonly onLobbyNotification$ = new Subject<LobbyNotificationPayload>();
     public readonly onGameStarted$ = new Subject<void>();
+    public readonly onGameReady$ = new Subject<void>();
     public readonly onTurnStarting$ = new Subject<TurnStartingPayload>();
     public readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
     public readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
@@ -93,6 +94,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
             this.socketService.unSubscribe(SocketEvents.GameStateChanged);
             this.socketService.unSubscribe(SocketEvents.LobbyNotification);
+            this.socketService.unSubscribe(SocketEvents.GameStarting);
             this.socketService.unSubscribe(SocketEvents.GameStarted);
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
@@ -118,6 +120,7 @@ export class GameService {
         this.setupGameStateChangedSubscription();
         this.setupTurnStartingSubscription();
         this.setupGameStartedSubscription();
+        this.setupGameReadySubscription();
         this.setupTurnStartedSubscription();
         this.setupCountdownInfoSubscription();
         this.setupPlayerMovedSubscription();
@@ -145,9 +148,15 @@ export class GameService {
     }
 
     private setupGameStartedSubscription(): void {
-        this.socketService.subscribe(SocketEvents.GameStarted, (data: GameStartedPayload) => {
+        this.socketService.subscribe(SocketEvents.GameStarting, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
+        });
+    }
+
+    private setupGameReadySubscription(): void {
+        this.socketService.subscribe(SocketEvents.GameStarted, () => {
+            this.onGameReady$.next();
         });
     }
 

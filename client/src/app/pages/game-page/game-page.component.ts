@@ -53,8 +53,15 @@ export class GamePageComponent implements OnInit {
     protected readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
+    protected readonly isGameReady = signal(false);
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
+
+    protected readonly playerTurnText = computed(() => {
+        if (!this.isGameReady()) return 'En attente de joueurs...';
+        if (this.isPreTurnNotificationVisible()) return `Le tour de ${this.displayedTurnPlayerName()} commence dans ${this.countdown()} s...`;
+        return `C'est au tour de ${this.displayedTurnPlayerName()}!`;
+    });
 
     protected readonly selfPlayer = computed(() => {
         const game = this.game();
@@ -119,6 +126,9 @@ export class GamePageComponent implements OnInit {
         this.registerDestroyCleanup();
     }
     private setupTurnSubscriptions(): void {
+        this.gameService.onGameReady$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.isGameReady.set(true);
+        });
         const onTurnStarting$ = this.gameService.onTurnStarting$;
         onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(true);
