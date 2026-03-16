@@ -30,7 +30,8 @@ export class JoinPageComponent implements OnInit {
 
     public ngOnInit(): void {
         this.loadGames();
-        this.gamesService.onAvailableGamesUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const onAvailableGamesUpdated$ = this.gamesService.onAvailableGamesUpdated$;
+        onAvailableGamesUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }

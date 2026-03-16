@@ -97,12 +97,14 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         if (!this.isJoiner || !this.gameId) return;
 
         this.avatarSelectionService.connect(this.gameId);
-        this.avatarSelectionService.takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
+        const takenAvatars$ = this.avatarSelectionService.takenAvatars$;
+        takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
             this.takenAvatars.clear();
             avatars.forEach((avatar) => this.takenAvatars.add(avatar));
         });
 
-        this.gameService.onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+        const onClosedGame$ = this.gameService.onClosedGame$;
+        onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
             this.popupMessageService.showPopup(payload.reason);
         });
     }
@@ -189,7 +191,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private isAvatarAvailable(avatarId: number): boolean {
-        return this.takenAvatars.has(avatarId) === false || this.currentStats.avatarIndex === avatarId;
+        return !this.takenAvatars.has(avatarId) || this.currentStats.avatarIndex === avatarId;
     }
 
     private pickRandom<T>(values: T[]): T {
@@ -205,12 +207,12 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     protected isCharacterValid(): boolean {
-        return (
-            this.currentStats.avatarIndex !== null &&
-            this.currentStats.stats.style !== null &&
-            this.usernameError === '' &&
-            this.currentStats.name.trim().length > 0
-        );
+        const trimmedName = this.currentStats.name.trim();
+
+        const hasSelections = this.currentStats.avatarIndex > 0 && this.currentStats.stats.style !== null;
+        const isNameValid = this.usernameError === '' && trimmedName.length > 0;
+
+        return hasSelections && isNameValid;
     }
 
     protected joinGame(): void {

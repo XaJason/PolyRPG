@@ -41,7 +41,13 @@ export class LobbyService {
     }
 
     public getHostId(): string | null {
-        return this.lobby?.players.find((player) => player.isHost)?.id ?? null;
+        const lobby = this.lobby;
+        if (!lobby) {
+            return null;
+        }
+
+        const hostPlayer = lobby.players.find((player) => player.isHost);
+        return hostPlayer?.id ?? null;
     }
 
     public get lobby(): GameInfo | null {

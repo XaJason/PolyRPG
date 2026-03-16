@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, inject, OnInit, signal, viewChild, WritableSignal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
@@ -10,22 +10,15 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
     EDITOR_ERROR_TYPE_MESSAGES,
     EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE,
-    IMPOSSIBLE_PLACEMENT_MESSAGE,
     INVALID_NAME_DESCRIPTION_MESSAGE,
     SAVED_SUCCESSFULLY_MESSAGE,
-    TEXTURE_LOAD_ERROR_MESSAGE,
 } from '@app/constants/editor.constants';
-import { ToolResult } from '@app/enums/editor/tool-result.enum';
-import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { ErrorTypeMessages } from '@app/interfaces/editor/error-type-messages.interface';
 import { ErrorResponse } from '@app/interfaces/error.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { DEFAULT_TILE_TYPE, MAX_GAME_MAP_DESCRIPTION_LENGTH, MAX_GAME_MAP_NAME_LENGTH } from '@common/constants';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMap } from '@common/interface/game-map.interface';
 
 @Component({
@@ -67,11 +60,6 @@ export class EditorPageComponent implements OnInit {
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 
     public readonly tileArea = viewChild.required(EditorTileAreaComponent);
-
-    protected defaultMapTerrainType = DEFAULT_TILE_TYPE;
-
-    protected nameInputMaxLength = MAX_GAME_MAP_NAME_LENGTH;
-    protected descriptionInputMaxLength = MAX_GAME_MAP_DESCRIPTION_LENGTH;
 
     protected mapNameInput: WritableSignal<string> = signal('');
     protected mapDescriptionInput: WritableSignal<string> = signal('');
@@ -138,45 +126,5 @@ export class EditorPageComponent implements OnInit {
 
         this.mapNameInput.set(initialName);
         this.mapDescriptionInput.set(initialDescription);
-    }
-
-    protected onTilePlacementResult(result: ToolResult): void {
-        if (result === ToolResult.Impossible) {
-            this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
-        } else {
-            this.popupMessageService.dismissPopup();
-        }
-    }
-
-    protected onTexturesLoadError(): void {
-        this.popupMessageService.showPopup(TEXTURE_LOAD_ERROR_MESSAGE);
-    }
-
-    protected get terrainTiles(): TerrainTile[] {
-        return this.editorService.getTerrainTiles();
-    }
-
-    protected get objectTiles(): ObjectTile[] {
-        return this.editorService.getObjectTiles();
-    }
-
-    protected isTerrainToolActive(type: MapTerrainType): Signal<boolean> | undefined {
-        return this.editorService.getTerrainToolActive(type);
-    }
-
-    protected isObjectToolActive(type: MapObjectType): Signal<boolean> | undefined {
-        return this.editorService.getObjectToolActive(type);
-    }
-
-    protected getObjectToolRemainingCount(type: MapObjectType): Signal<number> | undefined {
-        return this.editorService.getObjectToolRemainingCount(type);
-    }
-
-    protected setActiveTerrainTool(type: MapTerrainType): void {
-        this.editorService.setActiveTerrainTool(type);
-    }
-
-    protected setActiveObjectTool(type: MapObjectType): void {
-        this.editorService.setActiveObjectTool(type);
     }
 }

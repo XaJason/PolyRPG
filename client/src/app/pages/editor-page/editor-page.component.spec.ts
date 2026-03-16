@@ -21,7 +21,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { ToolBox } from '@app/classes/editor/tools/toolbox';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
@@ -47,14 +46,6 @@ describe('EditorPageComponent', () => {
         isVisible: false,
     };
 
-    const mockToolBox = {
-        getTerrainToolActive: jasmine.createSpy('getTerrainToolActive').and.returnValue(signal(false)),
-        getObjectToolActive: jasmine.createSpy('getObjectToolActive').and.returnValue(signal(false)),
-        getObjectToolRemainingCount: jasmine.createSpy('getObjectToolRemainingCount').and.returnValue(signal(0)),
-        setActiveTerrainTool: jasmine.createSpy('setActiveTerrainTool'),
-        setActiveObjectTool: jasmine.createSpy('setActiveObjectTool'),
-    } as unknown as ToolBox;
-
     beforeEach(() => {
         editorServiceSpy = jasmine.createSpyObj('EditorService', [
             'initialize',
@@ -63,23 +54,9 @@ describe('EditorPageComponent', () => {
             'updateFields',
             'reinitializeMap',
             'getGameMap',
-            'getTerrainTiles',
-            'getObjectTiles',
-            'getToolBox',
-            'getTerrainToolActive',
-            'getObjectToolActive',
-            'getObjectToolRemainingCount',
-            'setActiveTerrainTool',
-            'setActiveObjectTool',
         ]);
 
         editorServiceSpy.getGameMap.and.returnValue(mockGameMap);
-        editorServiceSpy.getTerrainTiles.and.returnValue([]);
-        editorServiceSpy.getObjectTiles.and.returnValue([]);
-        editorServiceSpy.getToolBox.and.returnValue(mockToolBox);
-        editorServiceSpy.getTerrainToolActive.and.returnValue(signal(false));
-        editorServiceSpy.getObjectToolActive.and.returnValue(signal(false));
-        editorServiceSpy.getObjectToolRemainingCount.and.returnValue(signal(0));
         editorServiceSpy.reinitializeMap.and.returnValue(['Initial Name', 'Initial Description']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToAdmin']);
@@ -289,22 +266,6 @@ describe('EditorPageComponent', () => {
             component['onReinitializeClicked']();
 
             expect(editorServiceSpy.reinitializeMap).toHaveBeenCalled();
-        });
-    });
-
-    describe('Tool Interaction', () => {
-        it('should get terrain tiles from service', () => {
-            const tiles = component['terrainTiles'];
-
-            expect(editorServiceSpy.getTerrainTiles).toHaveBeenCalled();
-            expect(tiles).toEqual([]);
-        });
-
-        it('should get object tiles from service', () => {
-            const tiles = component['objectTiles'];
-
-            expect(editorServiceSpy.getObjectTiles).toHaveBeenCalled();
-            expect(tiles).toEqual([]);
         });
     });
 });

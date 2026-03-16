@@ -10,14 +10,14 @@
                         class="outline"
                         [ngModel]="mapNameInput()()"
                         (ngModelChange)="mapNameInput().set($event)"
-                        [maxlength]="nameInputMaxLength()"
+                        [maxlength]="nameInputMaxLength"
                     />
                     <div>Description</div>
                     <textarea
                         class="outline text-grow"
                         [ngModel]="mapDescriptionInput()()"
                         (ngModelChange)="mapDescriptionInput().set($event)"
-                        [maxlength]="descriptionInputMaxLength()"
+                        [maxlength]="descriptionInputMaxLength"
                     ></textarea>
                 </div>
             </div>

@@ -10,7 +10,7 @@
  * Elements tested:
  * 1. Service creation
  * 2. Storing player via setPlayer
- * 3. Reading player via getPlayer and the observable
+ * 3. Reading player via getPlayer
  * 4. Resetting player
  *
  * Mocking approach:
@@ -110,28 +110,6 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('player$ (observable)', () => {
-        /**
-         * Test: Observable exposure
-         * Reason: Components consuming the service should be able to reactively
-         * read the player through the observable.
-         */
-        it('should expose player as an observable', (done) => {
-            service.setPlayer(mockPlayer);
-            service.player$.subscribe((player) => {
-                expect(player).toEqual(mockPlayer);
-                done();
-            });
-        });
-
-        it('should emit null from the observable when no player has been set', (done) => {
-            service.player$.subscribe((player) => {
-                expect(player).toBeNull();
-                done();
-            });
-        });
-    });
-
     describe('reset()', () => {
         /**
          * Test: Reset player
@@ -142,20 +120,6 @@ describe('PlayerService', () => {
             service.setPlayer(mockPlayer);
             service.reset();
             expect(service.getPlayer()).toBeNull();
-        });
-
-        /**
-         * Test: Observable emits after reset
-         * Reason: Subscribers to player$ must receive null when reset() is called.
-         */
-        it('should emit null via observable after reset', () => {
-            const emissions: (Player | null)[] = [];
-            service.player$.subscribe((player) => emissions.push(player));
-            service.setPlayer(mockPlayer);
-            service.reset();
-            const EXPECTED_EMISSION_COUNT = 3; // initial null, then player, then null
-            expect(emissions.length).toBe(EXPECTED_EMISSION_COUNT);
-            expect(emissions[2]).toBeNull();
         });
 
         /**

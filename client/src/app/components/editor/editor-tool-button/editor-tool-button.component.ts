@@ -14,7 +14,6 @@ import { Tile } from '@app/interfaces/core/tiles.interface';
 export class EditorToolButtonComponent {
     public readonly tile = input.required<Tile>();
     public readonly isActive = input<boolean>(false);
-    public readonly tooltip = input.required<string>;
     public readonly remainingCount = input<number | undefined>(undefined);
     protected iconSize = EDITOR_TOOL_BUTTON_ICON_SIZE;
 

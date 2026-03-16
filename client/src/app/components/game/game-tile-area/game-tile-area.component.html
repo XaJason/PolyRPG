@@ -1,7 +1,7 @@
 <div class="tile-grid" [class.action-mode-active]="isActionModeActive()">
-    @for (row of map()?.tiles; track row; let x = $index) {
+    @for (row of map()?.tiles; track $index; let x = $index) {
     <div class="tile-row">
-        @for (column of row; track column; let y = $index) {
+        @for (column of row; track $index; let y = $index) {
         <div
             class="tile-cell"
             (contextmenu)="handleRightClick($event, x, y)"

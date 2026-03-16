@@ -1,5 +1,6 @@
 import { Component, input, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MAX_GAME_MAP_DESCRIPTION_LENGTH, MAX_GAME_MAP_NAME_LENGTH } from '@common/constants';
 
 @Component({
     selector: 'app-editor-level-info-sidebar',
@@ -12,6 +13,6 @@ export class EditorLevelInfoSidebarComponent {
     public readonly mapDescriptionInput = input.required<WritableSignal<string>>();
     public readonly hoveredTileInfo = input.required<WritableSignal<string>>();
 
-    public readonly nameInputMaxLength = input.required<number>();
-    public readonly descriptionInputMaxLength = input.required<number>();
+    protected nameInputMaxLength = MAX_GAME_MAP_NAME_LENGTH;
+    protected descriptionInputMaxLength = MAX_GAME_MAP_DESCRIPTION_LENGTH;
 }

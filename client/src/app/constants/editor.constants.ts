@@ -11,16 +11,16 @@ export const EDITOR_MAP_SIZE_QUERY_PARAM = 'mapSize';
 
 export const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
 export const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
-export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Erreur du serveur inconnue!';
+export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.';
 export const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
 export const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
 
 export const EDITOR_ERROR_TYPE_MESSAGES: Record<ErrorType, string> = {
-    [ErrorType.NotFound]: 'Niveau non trouvé',
-    [ErrorType.Conflict]: 'Erreur de conflit',
-    [ErrorType.Internal]: 'Erreur serveur',
-    [ErrorType.Validation]: 'Erreurs de validation',
-    [ErrorType.Forbidden]: 'Accès interdit',
+    [ErrorType.NotFound]: 'Le niveau est introuvable.',
+    [ErrorType.Conflict]: 'Ce niveau ne peut pas être enregistré pour le moment, car il est en conflit avec une autre version.',
+    [ErrorType.Internal]: 'Le serveur a rencontré un problème. Veuillez réessayer plus tard.',
+    [ErrorType.Validation]: 'Certaines informations du niveau sont invalides. Vérifiez les champs indiqués.',
+    [ErrorType.Forbidden]: "Vous n'avez pas la permission d'effectuer cette action.",
 };
 
 export const EDITOR_TERRAIN_TILES: TerrainTile[] = [

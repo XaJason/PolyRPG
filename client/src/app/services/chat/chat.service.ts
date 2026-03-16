@@ -17,7 +17,8 @@ export class ChatService {
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
     private gameId: string | null = null;
 
-    public readonly messages = signal<ChatMessage[]>([]);
+    private readonly messagesSignal = signal<ChatMessage[]>([]);
+    public readonly messages = this.messagesSignal.asReadonly();
 
     public constructor() {
         this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);
@@ -28,10 +29,11 @@ export class ChatService {
                 time: this.formatTimestamp(message.time),
                 isMe: false,
             };
-            this.messages.update((msgs) => [...msgs, chatMessage]);
+            this.messagesSignal.update((msgs) => [...msgs, chatMessage]);
         });
 
-        this.socketService.isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
+        const isConnected$ = this.socketService.isConnected$;
+        isConnected$.pipe(takeUntilDestroyed()).subscribe((connected) => {
             if (connected) this.joinCurrentRooms();
         });
     }
@@ -39,7 +41,7 @@ export class ChatService {
     public initialize(gameId: string): void {
         if (this.gameId !== gameId) {
             this.gameId = gameId;
-            this.messages.set([]);
+            this.messagesSignal.set([]);
         }
 
         this.joinCurrentRooms();
@@ -47,7 +49,7 @@ export class ChatService {
 
     public reset(): void {
         this.gameId = null;
-        this.messages.set([]);
+        this.messagesSignal.set([]);
     }
 
     public sendMessage(message: string): void {
@@ -60,7 +62,7 @@ export class ChatService {
             time: this.formatTimestamp(new Date().toISOString()),
             isMe: true,
         };
-        this.messages.update((msgs) => [...msgs, myMessage]);
+        this.messagesSignal.update((msgs) => [...msgs, myMessage]);
     }
 
     private formatTimestamp(isoString: string): string {

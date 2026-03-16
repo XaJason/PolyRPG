@@ -19,20 +19,20 @@ import {
     GameStartedPayload,
     GameStateChangedPayload,
     LobbyNotificationPayload,
+    MovesPayload,
     PlayerAttackPayload,
     PlayerAttackedPayload,
     PlayerDisconnectedPayload,
     PlayerJoinedPayload,
     PlayerKickPayload,
     PlayerMovePayload,
-    StartGamePayload,
-    TurnStartedPayload,
-    TeleportPayload,
-    TurnStartingPayload,
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     SetDebugModePayload,
-    MovesPayload,
+    StartGamePayload,
+    TeleportPayload,
+    TurnStartedPayload,
+    TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
@@ -101,6 +101,7 @@ export class GameService {
             this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
+            this.socketService.unSubscribe(SocketEvents.Moves);
             this.socketService.unSubscribe(SocketEvents.GameOver);
         });
     }
@@ -138,6 +139,7 @@ export class GameService {
 
     private setupTurnStartingSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
+            this.currentTurnPlayerId.set(data.playerInTurnId);
             this.onTurnStarting$.next(data);
         });
     }
@@ -269,7 +271,8 @@ export class GameService {
     }
 
     public addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
-        return this.http.post<Player>(`${this.apiUrl}/${gameId}/player`, playerInfo);
+        const url = `${this.apiUrl}/${gameId}/player`;
+        return this.http.post<Player>(url, playerInfo);
     }
 
     public removePlayerFromGame(gameId: string, playerId: string): Observable<void> {

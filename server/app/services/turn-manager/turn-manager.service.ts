@@ -12,7 +12,6 @@ export class TurnManagerService {
     private countdownSubject = new BehaviorSubject<number>(0);
 
     public phase$ = this.phaseSubject.asObservable();
-    public countdown$ = this.countdownSubject.asObservable();
 
     public constructor(
         private readonly gameId: string,
