@@ -28,3 +28,5 @@ export const PLAYER_CREATION_ERROR_MESSAGES: Record<ErrorType, string> = {
 export const PLAYER_CREATION_FALLBACK_ERROR_MESSAGE = 'Une erreur inattendue est survenue.';
 
 export const PLAYER_NOT_FOUND_MESSAGE = 'Impossible de retrouver le joueur.';
+
+export const GAME_STARTED_KICK_MESSAGE = 'La partie que vous tentez de rejoindre a été démarrée.';

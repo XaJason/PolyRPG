@@ -50,6 +50,11 @@ interface NonHostDisconnectedContext {
     playerId: string;
 }
 
+interface GameStateSnapshot {
+    isStarted: boolean;
+    playerCount: number;
+}
+
 @Injectable()
 export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
@@ -72,24 +77,33 @@ export class GameStoreService {
 
     async getFullGame(gameId: string): Promise<FullGame> {
         const game = this.games.get(gameId);
-        if (!game) {
-            return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
-        }
 
-        return game;
+        if (game) return game;
+
+        return Promise.reject({ type: ErrorType.NotFound, message: GAME_NOT_FOUND_MESSAGE } as ErrorSchema);
     }
 
-    updateGameState(gameId: string, game: FullGame): void {
+    updateGameState(gameId: string, game: FullGame, previousState?: GameStateSnapshot): void {
         const existingGame = this.games.get(gameId);
+        const stateBeforeUpdate = previousState ?? this.createGameStateSnapshot(existingGame);
         this.games.set(gameId, game);
 
         this.socketEmitService.emitUpdateGame({ game });
 
-        const hasGameStartedStateChanged = existingGame ? existingGame.isStarted !== game.isStarted : false;
-        const hasPlayerCountChanged = existingGame ? existingGame.players.length !== game.players.length : false;
-        if (!hasGameStartedStateChanged && !hasPlayerCountChanged) return;
+        const hasGameStartedStateChanged = stateBeforeUpdate ? stateBeforeUpdate.isStarted !== game.isStarted : false;
+        const hasPlayerCountChanged = stateBeforeUpdate ? stateBeforeUpdate.playerCount !== game.players.length : false;
+        if (stateBeforeUpdate && !hasGameStartedStateChanged && !hasPlayerCountChanged) return;
 
         this.socketEmitService.emitAvailableGamesUpdate();
+    }
+
+    private createGameStateSnapshot(game?: FullGame): GameStateSnapshot | undefined {
+        if (!game) return;
+
+        return {
+            isStarted: game.isStarted,
+            playerCount: game.players.length,
+        };
     }
 
     async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
@@ -166,12 +180,13 @@ export class GameStoreService {
         }
 
         player.name = this.playerService.resolveUniqueName(player.name, game.players);
+        const previousState = this.createGameStateSnapshot(game);
 
         game.players.push(player);
         assignStartingPointToPlayer(game, player);
         game.selectedAvatars.add(player.avatarIndex);
         updateTurnOrder(game);
-        this.updateGameState(gameId, game);
+        this.updateGameState(gameId, game, previousState);
 
         this.socketEmitService.emitPlayerJoined(gameId, { player });
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
@@ -292,6 +307,7 @@ export class GameStoreService {
 
     private async removePlayerFromGameState(gameId: string, playerId: string, game?: FullGame): Promise<FullGame> {
         const gameToUpdate = game ?? (await this.getFullGame(gameId));
+        const previousState = this.createGameStateSnapshot(gameToUpdate);
 
         const leavingPlayer = gameToUpdate.players.find((player) => player.id === playerId);
         if (!leavingPlayer) {
@@ -303,7 +319,7 @@ export class GameStoreService {
             this.socketEmitService.emitDebugInfo(gameId, { isDebugActive: false });
         }
 
-        this.updateGameState(gameId, gameToUpdate);
+        this.updateGameState(gameId, gameToUpdate, previousState);
 
         return gameToUpdate;
     }
@@ -327,12 +343,13 @@ export class GameStoreService {
     async handlePlayerKick(payload: InternalPlayerKickPayload): Promise<void> {
         const game = await this.getFullGame(payload.gameId);
         const kickedSocketId = this.playerService.getSocketIdFromPlayerId(payload.gameId, payload.kickedPlayerId) ?? undefined;
+        const previousState = this.createGameStateSnapshot(game);
 
         const kickedPlayer = await this.playerService.kickPlayer(game.players, payload.requesterSocketId, payload.kickedPlayerId);
 
         game.players = game.players.filter((player) => player.id !== payload.kickedPlayerId);
         updateTurnOrder(game);
-        this.updateGameState(game.id, game);
+        this.updateGameState(game.id, game, previousState);
         this.emitInternalEvent(DomainEvents.AvatarReleased, {
             gameId: payload.gameId,
             avatarIndex: kickedPlayer.avatarIndex,
