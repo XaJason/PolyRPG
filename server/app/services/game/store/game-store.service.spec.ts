@@ -487,6 +487,37 @@ describe('GameStoreService', () => {
             expect(socketEmitService.emitUpdateGame).toHaveBeenCalledWith({ game });
             expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalled();
         });
+
+        it('should emit available games update when player count changes on a mutated game reference', () => {
+            const game = {
+                ...MOCK_FULL_GAME,
+                id: 'mutated-player-count-id',
+                players: [...MOCK_FULL_GAME.players],
+            };
+            addGameToService(game);
+
+            const previousState = { isStarted: game.isStarted, playerCount: game.players.length };
+            game.players.push({
+                ...GameTestHelper.mockPlayer,
+                id: 'added-player-id',
+                state: { ...GameTestHelper.mockPlayer.state },
+            });
+
+            service.updateGameState(game.id, game, previousState);
+
+            expect(socketEmitService.emitAvailableGamesUpdate).toHaveBeenCalledTimes(1);
+        });
+
+        it('should not emit available games update when game started and player count are unchanged', () => {
+            const game = { ...MOCK_FULL_GAME, id: 'unchanged-state-id' };
+            addGameToService(game);
+
+            const previousState = { isStarted: game.isStarted, playerCount: game.players.length };
+            service.updateGameState(game.id, game, previousState);
+
+            expect(socketEmitService.emitUpdateGame).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitAvailableGamesUpdate).not.toHaveBeenCalled();
+        });
     });
 
     describe('updateGame', () => {
