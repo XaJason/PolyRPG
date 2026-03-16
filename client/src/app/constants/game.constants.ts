@@ -4,6 +4,10 @@ import { TILE_MOVEMENT_COST } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
+export const AVATAR_ICON_SIZE = 96;
+export const DEBUG_MODE_TOGGLE_KEY = 'm';
+export const GAME_OVER_REDIRECT_DELAY_MS = 2000;
+
 export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
     [MapTerrainType.Ground]: {
         textureUrl: 'assets/tiles/grass.png',

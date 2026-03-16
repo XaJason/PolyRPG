@@ -12,15 +12,11 @@
  * - Authorization checks: Only hosts can kick players, cannot kick self
  */
 import { GameTestHelper } from '@app/game.test-helper';
-import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { isUUID } from 'class-validator';
 
-import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
-import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
     KICKED_PLAYER_NOT_FOUND_MESSAGE,
@@ -28,8 +24,12 @@ import {
     PLAYER_AVATAR_TAKEN_MESSAGE,
     PLAYER_ID_DUPLICATE_MESSAGE,
     PLAYER_KICKED_MESSAGE,
-    UNAUTHORIZED_REQUEST_MESSAGE,
-} from '@app/services/player/player-errors.constants';
+} from '@app/constants/player-errors.constants';
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
+import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { PlayerDto } from '@app/model/dto/player/player.dto';
+import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import * as classTransformer from 'class-transformer';

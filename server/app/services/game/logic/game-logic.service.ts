@@ -9,22 +9,21 @@ import {
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
-import { GameStoreService } from '@app/services/game/game-store.service';
+import { GameMovementService } from '@app/services/game/movement/game-movement.service';
+import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
-import { getStartingPositions, isOutOfBounds } from '@app/utils/location-helper.util';
-import { MOVEMENTS, RANDOMIZING_FACTOR, TILE_MOVEMENT_COST } from '@common/constants';
+import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
+import { RANDOMIZING_FACTOR } from '@common/constants';
 import { TurnState } from '@common/enum/turn-state.enum';
-import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
-import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MapObject } from '@common/interface/tile.interface';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
-import { GameCombatTargetingService } from '@app/services/game-combat/game-combat-targeting.service';
-import { GameCombatReachabilityService } from '@app/services/game-combat/game-combat-reachability.service';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ErrorType } from '@common/enum/error-type.enum';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -37,6 +36,7 @@ export class GameLogicService {
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
+        private readonly gameMovementService: GameMovementService,
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
@@ -50,8 +50,14 @@ export class GameLogicService {
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
 
-        timer.phase$.subscribe((phase) => this.handleTurnPhase(phase, data.gameId));
-        this.startTurn(game);
+        timer.phase$.subscribe((phase) => {
+            void this.handleTurnPhase(phase, data.gameId).catch((error: unknown) => {
+                const trace = error instanceof Error ? error.stack : undefined;
+                this.logger.error(`Unhandled turn phase error for game ${data.gameId}`, trace);
+                this.cleanupGame(data.gameId);
+            });
+        });
+        await this.startTurn(game);
     }
 
     private async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
@@ -78,12 +84,14 @@ export class GameLogicService {
 
     private startingTurnPhase(game: Game): void {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
-        const currentPlayer = GameCombatTargetingService.findPlayerById(currentPlayerId, game);
+        const currentPlayer = findPlayerById(currentPlayerId, game);
         if (!currentPlayer) return;
 
-        const newMoves = GameCombatReachabilityService.computeReachableTiles(game, currentPlayer);
+        const newMoves = computeReachableTiles(game, currentPlayer);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentPlayerId);
-        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        if (socketId) {
+            this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        }
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId });
     }
 
@@ -99,7 +107,9 @@ export class GameLogicService {
 
         const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentTurnPlayerId);
-        this.socketEmitService.emitMoves(socketId, { moves: [] });
+        if (socketId) {
+            this.socketEmitService.emitMoves(socketId, { moves: [] });
+        }
 
         if (game.turnOrder.length === 0) {
             this.cleanupGame(game.id);
@@ -109,33 +119,21 @@ export class GameLogicService {
         if (!this.resetCurrentTurnResources(game)) {
             return;
         }
-        await this.gameStoreService.updateGame(game);
+        await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
+            if (error.type === ErrorType.NotFound) return;
+            this.logger.error(`Failed to update game ${game.id} during turn end: ${error.message}`);
+            this.cleanupGame(game.id);
+        });
         this.socketEmitService.emitUpdateGame({ game });
         this.turnManagers.get(game.id)?.startTurn();
     }
 
     @OnEvent(DomainEvents.PlayerMove, ON_EVENT_OPTIONS)
     public async playerMove(data: PlayerMovePayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
-        const player = GameCombatTargetingService.findPlayerById(data.playerId, game);
-
-        if (!player || !player.state.remainingMoves || !this.isInTurn(data.playerId, game)) return;
-
-        const movement = MOVEMENTS[data.direction];
-        const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };
-
-        const reachableTiles = GameCombatReachabilityService.computeReachableTiles(game, player);
-        if (!reachableTiles.some((tile) => tile.x === newPos.x && tile.y === newPos.y)) return;
-
-        player.state.position = newPos;
-        player.state.remainingMoves--;
-        const newMoves = GameCombatReachabilityService.computeReachableTiles(game, player);
-        this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
-        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, data.playerId);
-        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
-        await this.updatePlayer(player, game);
-        if (player.state.remainingMoves === 0) {
-            this.endTurn(game, data.playerId);
+        const result = await this.gameMovementService.handlePlayerMove(data);
+        if (!result) return;
+        if (result.shouldEndTurn) {
+            this.endTurn(result.game, result.playerId);
         }
     }
 
@@ -147,14 +145,14 @@ export class GameLogicService {
         if (!requesterInfo) return;
         if (requesterInfo.gameId !== data.gameId) return;
 
-        if (requesterInfo.playerId === data.playerId) {
-            this.endTurn(game, data.playerId);
+        if (isPlayerInTurn(requesterInfo.playerId, game)) {
+            this.endTurn(game, requesterInfo.playerId);
             return;
         }
 
         if (!game.debugMode) return;
 
-        const requester = GameCombatTargetingService.findPlayerById(requesterInfo.playerId, game);
+        const requester = findPlayerById(requesterInfo.playerId, game);
         if (!requester || !requester.isHost) return;
 
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
@@ -197,25 +195,7 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
     public async teleport(data: InternalTeleportPayload): Promise<void> {
-        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
-        if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
-        if (requesterInfo.gameId !== data.gameId) return;
-
-        const game = await this.gameStoreService.getGame(data.gameId);
-        if (!game.debugMode) return;
-
-        const player = GameCombatTargetingService.findPlayerById(requesterInfo.playerId, game);
-        if (!player || !this.isInTurn(player.id, game)) return;
-        if (!this.isTerrainTileFree(data.destination, game)) return;
-
-        player.state.position = { ...data.destination };
-        const newMoves = GameCombatReachabilityService.computeReachableTiles(game, player);
-        await this.updatePlayer(player, game);
-        this.socketEmitService.emitPlayerTeleported(data.gameId, {
-            players: game.players,
-            teleportedPlayerId: player.id,
-        });
-        this.socketEmitService.emitMoves(data.socketId, { moves: newMoves });
+        await this.gameMovementService.handleTeleport(data);
     }
 
     @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)
@@ -224,7 +204,7 @@ export class GameLogicService {
         const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!socketPlayerInfo || socketPlayerInfo.gameId !== data.gameId) return;
 
-        const player = GameCombatTargetingService.findPlayerById(socketPlayerInfo.playerId, game);
+        const player = findPlayerById(socketPlayerInfo.playerId, game);
         if (!player || !player.isHost) return;
 
         game.debugMode = data.debugMode;
@@ -234,82 +214,32 @@ export class GameLogicService {
         });
     }
 
-    private async updatePlayer(player: Player, game: Game): Promise<void> {
-        game.players = game.players.map((p) => (p.id === player.id ? player : p));
-        await this.gameStoreService.updateGame(game);
-    }
-
     private cleanupGame(gameId: string): void {
         this.turnManagers.get(gameId)?.destroy();
         this.turnManagers.delete(gameId);
     }
-    private async resetCurrentTurnResources(game: Game): Promise<boolean> {
+    private resetCurrentTurnResources(game: Game): boolean {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
-        const currentPlayer = GameCombatTargetingService.findPlayerById(currentPlayerId, game);
+        const currentPlayer = findPlayerById(currentPlayerId, game);
 
         if (!currentPlayer) return false;
 
         currentPlayer.state.remainingMoves = currentPlayer.stats.speed;
         currentPlayer.state.remainingActions = 1;
-
-        await this.gameStoreService.updateGame(game);
-
-        this.turnManagers.get(game.id).startTurn();
         return true;
     }
 
     private endTurn(game: Game, playerId: string): void {
-        if (!this.isInTurn(playerId, game)) return;
+        if (!isPlayerInTurn(playerId, game)) return;
 
-        this.turnManagers.get(game.id).endTurn();
+        this.turnManagers.get(game.id)?.endTurn();
     }
 
-    private isInTurn(playerId: string, game: Game): boolean {
-        return game.turnOrder[game.currentPlayerIndex] === playerId;
-    }
-
-    private startTurn(game: Game): void {
+    private async startTurn(game: Game): Promise<void> {
         if (!this.resetCurrentTurnResources(game)) return;
 
+        await this.gameStoreService.updateGame(game);
         this.turnManagers.get(game.id)?.startTurn();
-    }
-
-    private isTerrainTileFree(position: Coordinate, game: Game): boolean {
-        const tiles = game.gameMap.tiles;
-
-        const rows = tiles.length;
-        const cols = tiles[0].length;
-        if (isOutOfBounds(position, rows, cols)) return false;
-
-        const tile = tiles[position.x][position.y];
-        if (!tile) return false;
-        if (this.isImpassableObject(tile.object)) return false;
-        if (this.isImpassableTerrain(tile.terrainType)) return false;
-
-        return !this.isTileOccupied(position, game.players);
-    }
-
-    private isImpassableTerrain(terrain: MapTerrainType): boolean {
-        return TILE_MOVEMENT_COST[terrain] === -1;
-    }
-
-    private isImpassableObject(mapObject?: MapObject): boolean {
-        return !!mapObject;
-    }
-
-    private isTileOccupied(position: Coordinate, players: Player[], excludePlayerId?: string): boolean {
-        return players.some((player) => {
-            const isExcluded = player.id === excludePlayerId;
-            const hasLeft = player.state.hasLeftGame;
-
-            return !isExcluded && !hasLeft && this.isPlayerAtPosition(player, position);
-        });
-    }
-
-    private isPlayerAtPosition(player: Player, position: Coordinate): boolean {
-        const playerPosition = player.state.position;
-
-        return playerPosition?.x === position.x && playerPosition?.y === position.y;
     }
 
     private assignStartingPositions(game: Game): void {

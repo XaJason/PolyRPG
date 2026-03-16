@@ -1,5 +1,5 @@
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
-import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
 import { PlayerState } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';

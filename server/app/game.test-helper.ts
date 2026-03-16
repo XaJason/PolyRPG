@@ -1,4 +1,4 @@
-import { PLAYER_ACTIONS_PER_TURN } from '@common/constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game, GameInfo } from '@common/interface/game.interface';
