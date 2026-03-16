@@ -1,5 +1,4 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
@@ -164,40 +163,6 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     public async giveUp(data: InternalGiveUpPayload): Promise<void> {
-        if (data.alreadyRemoved) {
-            await this.handleAlreadyRemovedGiveUp(data);
-            return;
-        }
-
-        const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
-        if (!socketId) return;
-
-        const game = await this.gameStoreService.getFullGame(data.gameId);
-        const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
-        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
-
-        this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
-        await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
-
-        if (game.turnOrder.length <= 1) {
-            this.cleanupGame(data.gameId);
-            this.socketEmitService.emitGameCancelled(data.gameId);
-            return;
-        }
-
-        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
-
-        if (wasCurrentPlayer) {
-            game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
-            await this.gameStoreService.updateGame(game);
-            this.turnManagers.get(data.gameId).endTurn();
-            return;
-        }
-
-        this.emitCurrentTurnMoves(game);
-    }
-
-    private async handleAlreadyRemovedGiveUp(data: InternalGiveUpPayload): Promise<void> {
         if (data.wasCurrentPlayer) {
             this.turnManagers.get(data.gameId)?.endTurn();
             return;
