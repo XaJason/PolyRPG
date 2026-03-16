@@ -12,6 +12,7 @@ import {
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -33,11 +34,16 @@ export class GameLogicService {
     private turnManagers = new Map<string, TurnManagerService>();
     private logger = new Logger(GameLogicService.name);
 
+    // We're allowing this constructor to have many parameters. Since this service acts as the orchestrator
+    // for the game logic and we've done a lot of refactoring into different services to augment modularity,
+    // reduce file size and follow good class responsability practices, this is necessary
+    // eslint-disable-next-line max-params
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
         private readonly gameMovementService: GameMovementService,
+        private readonly gameJoinService: GameJoinService,
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
@@ -49,7 +55,9 @@ export class GameLogicService {
         this.assignStartingPositions(game);
         await this.gameStoreService.updateGame(game);
 
+        await this.gameJoinService.initializeGameJoinTracking(data.gameId);
         this.socketEmitService.emitGameStarting(data.gameId, { initialGame: game });
+        await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
 
         const timer = new TurnManagerService(data.gameId, this.socketEmitService);
         this.turnManagers.set(data.gameId, timer);
@@ -64,6 +72,8 @@ export class GameLogicService {
 
         await new Promise<void>((resolve) => setTimeout(resolve, START_GAME_PLAYER_JOIN_COOLDOWN_MS));
         this.socketEmitService.emitGameStarted(data.gameId);
+
+        this.gameJoinService.cleanupGameJoin(data.gameId);
 
         await this.startTurn(game);
     }
@@ -246,7 +256,9 @@ export class GameLogicService {
     private cleanupGame(gameId: string): void {
         this.turnManagers.get(gameId)?.destroy();
         this.turnManagers.delete(gameId);
+        this.gameJoinService.cleanupGameJoin(gameId);
     }
+
     private resetCurrentTurnResources(game: Game): boolean {
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
         const currentPlayer = findPlayerById(currentPlayerId, game);

@@ -151,6 +151,11 @@ export class GameService {
         this.socketService.subscribe(SocketEvents.GameStarting, (data: GameStartedPayload) => {
             this.game.set(data.initialGame);
             this.onGameStarted$.next();
+
+            const playerId = this.playerService.getPlayer()?.id;
+            if (this.gameId && playerId) {
+                this.socketService.emit(SocketEvents.GameJoined, { gameId: this.gameId, playerId });
+            }
         });
     }
 

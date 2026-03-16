@@ -10,6 +10,11 @@ export interface PlayerJoinedGameRoomPayload {
     socketId: string;
 }
 
+export interface GameJoinedPayload {
+    gameId: string;
+    playerId: string;
+}
+
 export interface PlayerSocketDisconnectedPayload {
     socketId: string;
     playerId?: string;
