@@ -15,6 +15,22 @@
     height: 100%;
 }
 
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: constants.$space-sm;
+}
+
+.chat-player-name {
+    font-size: constants.$font-size-sm;
+    opacity: 0.8;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .chat-message {
     @include mixins.border(colors.$tile-background-color);
     border-radius: constants.$radius-sm;

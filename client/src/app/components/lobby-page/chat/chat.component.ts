@@ -2,6 +2,7 @@ import { afterNextRender, Component, effect, ElementRef, inject, Injector, model
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ChatService } from '@app/services/chat/chat.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { CHAT_MESSAGE_MAX_LENGTH } from '@common/constants';
 
 @Component({
@@ -12,6 +13,7 @@ import { CHAT_MESSAGE_MAX_LENGTH } from '@common/constants';
 })
 export class ChatComponent {
     private chatService = inject(ChatService);
+    private playerService = inject(PlayerService);
     protected newMessage = model('');
     protected readonly messages = this.chatService.messages;
 
@@ -20,6 +22,10 @@ export class ChatComponent {
     private readonly injector = inject(Injector);
     private hasScrolledOnInitialRender = false;
     protected readonly chatMessageMaxLength = CHAT_MESSAGE_MAX_LENGTH;
+
+    protected get playerName(): string {
+        return this.playerService.getPlayer()?.name ?? '';
+    }
 
     constructor() {
         effect(() => {
