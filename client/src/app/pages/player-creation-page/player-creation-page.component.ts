@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
-import { RetryJoinModalComponent } from '@app/components/lobby-page/retry-join-modal/retry-join-modal.component';
+import { RetryJoinModalComponent } from '@app/components/retry-join-modal/retry-join-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {

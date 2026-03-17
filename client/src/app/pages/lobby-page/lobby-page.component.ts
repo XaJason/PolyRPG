@@ -1,8 +1,8 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
-import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
+import { ChatComponent } from '@app/components/chat/chat.component';
+import { PlayerAvatarComponent } from '@app/components/player-avatar/player-avatar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
