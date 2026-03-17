@@ -6,7 +6,7 @@ import { NewGameCardComponent } from '@app/components/new-game-card/new-game-car
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { GamesService } from '@app/services/games/games.service';
+import { AvailableGamesService } from '@app/services/available-games/available-games.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GameInfo } from '@common/interface/game.interface';
@@ -18,7 +18,7 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './join-page.component.scss',
 })
 export class JoinPageComponent implements OnInit {
-    private gamesService = inject(GamesService);
+    private availableGamesService = inject(AvailableGamesService);
     private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
     private destroyRef = inject(DestroyRef);
@@ -30,14 +30,14 @@ export class JoinPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        const onAvailableGamesUpdated$ = this.gamesService.onAvailableGamesUpdated$;
+        const onAvailableGamesUpdated$ = this.availableGamesService.onAvailableGamesUpdated$;
         onAvailableGamesUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
 
     private loadGames(): void {
-        this.gamesService.getAllGames().subscribe({
+        this.availableGamesService.getAvailableGames().subscribe({
             next: (data) => {
                 if (!data) {
                     this.games = [];

@@ -28,10 +28,10 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { environment } from '@env/environment';
-import { GamesService } from './games.service';
+import { AvailableGamesService } from './available-games.service';
 
-describe('GamesService', () => {
-    let service: GamesService;
+describe('AvailableGamesService', () => {
+    let service: AvailableGamesService;
     let httpTesting: HttpTestingController;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
     let destroyRefSpy: jasmine.SpyObj<DestroyRef>;
@@ -45,7 +45,7 @@ describe('GamesService', () => {
 
         TestBed.configureTestingModule({
             providers: [
-                GamesService,
+                AvailableGamesService,
                 provideHttpClient(),
                 provideHttpClientTesting(),
                 { provide: SocketService, useValue: socketServiceSpy },
@@ -53,7 +53,7 @@ describe('GamesService', () => {
             ],
         });
 
-        service = TestBed.inject(GamesService);
+        service = TestBed.inject(AvailableGamesService);
         httpTesting = TestBed.inject(HttpTestingController);
     });
 
@@ -77,7 +77,7 @@ describe('GamesService', () => {
 
     describe('getAllGames', () => {
         it('should make a GET request to the correct API URL', () => {
-            service.getAllGames().subscribe();
+            service.getAvailableGames().subscribe();
             const req = httpTesting.expectOne(apiUrl);
             expect(req.request.method).toBe('GET');
             req.flush([]);
@@ -87,7 +87,7 @@ describe('GamesService', () => {
             const mockGames = [{ id: 'g1' }, { id: 'g2' }] as GameInfo[];
             let result: GameInfo[] | undefined;
 
-            service.getAllGames().subscribe((games) => (result = games));
+            service.getAvailableGames().subscribe((games) => (result = games));
 
             httpTesting.expectOne(apiUrl).flush(mockGames);
             expect(result).toEqual(mockGames);
@@ -96,7 +96,7 @@ describe('GamesService', () => {
         it('should return an empty array when server returns none', () => {
             let result: GameInfo[] | undefined;
 
-            service.getAllGames().subscribe((games) => (result = games));
+            service.getAvailableGames().subscribe((games) => (result = games));
 
             httpTesting.expectOne(apiUrl).flush([]);
             expect(result).toEqual([]);
@@ -105,7 +105,7 @@ describe('GamesService', () => {
         it('should propagate HTTP errors to the subscriber', () => {
             let errorReceived: unknown;
 
-            service.getAllGames().subscribe({ error: (e) => (errorReceived = e) });
+            service.getAvailableGames().subscribe({ error: (e) => (errorReceived = e) });
 
             httpTesting.expectOne(apiUrl).flush('Server error', {
                 status: 500,

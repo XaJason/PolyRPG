@@ -9,7 +9,7 @@ import { Observable, Subject } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class GamesService {
+export class AvailableGamesService {
     private readonly http = inject(HttpClient);
     private readonly socketService = inject(SocketService);
     private readonly destroyRef = inject(DestroyRef);
@@ -25,7 +25,7 @@ export class GamesService {
         });
     }
 
-    getAllGames(): Observable<GameInfo[]> {
+    getAvailableGames(): Observable<GameInfo[]> {
         return this.http.get<GameInfo[]>(this.apiUrl);
     }
 }
