@@ -15,9 +15,9 @@
                         {{ playerTurnText() }}
                     </div>
                 </div>
-                <div class="card column">
+                <div class="card column players-card">
                     <div class="title">JOUEURS</div>
-                    <div class="content grid">
+                    <div class="content grid players-list">
                         @for (id of game()?.turnOrder; track id) { @if (getPlayerFromId(id); as player) {
                         <app-player-game-info-card
                             [player]="player"

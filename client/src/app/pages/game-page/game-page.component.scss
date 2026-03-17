@@ -70,6 +70,20 @@ app-chat {
     justify-content: space-between;
 }
 
+.scroll-container {
+    overflow-y: hidden;
+}
+
+.players-card {
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
+.players-list {
+    min-height: 0;
+    overflow-y: auto;
+}
+
 .inline-button-group {
     display: flex;
     gap: constants.$space-sm;
