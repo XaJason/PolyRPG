@@ -1,0 +1,35 @@
+@use 'constants';
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.level-info-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    .info-pills {
+        display: flex;
+        gap: constants.$space-sm;
+    }
+}
+
+.grid {
+    @media (max-height: 530px) {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: constants.$space-sm;
+        justify-items: stretch;
+
+        & > *:last-child:nth-child(odd) {
+            grid-column: 1 / span 2;
+        }
+    }
+}
+
+#player-turn {
+    font-weight: 600;
+    font-size: constants.$font-size-sm;
+}

@@ -2,32 +2,7 @@
 <div class="page-content">
     <div class="sidebar">
         <div class="sidebar-content">
-            <div class="scroll-container">
-                <div class="card column">
-                    <span class="level-info-header">
-                        <div class="title">PARTIE</div>
-                        <span class="row info-pills">
-                            <app-info-pill matIcon="grid_on" [text]="game()?.gameMap?.mapSize ?? '?'"></app-info-pill>
-                            <app-info-pill matIcon="person" [text]="`${currentPlayerCount()}/${game()?.maxPlayers}`"></app-info-pill>
-                        </span>
-                    </span>
-                    <div class="content" id="player-turn">
-                        {{ playerTurnText() }}
-                    </div>
-                </div>
-                <div class="card column">
-                    <div class="title">JOUEURS</div>
-                    <div class="content grid">
-                        @for (id of game()?.turnOrder; track id) { @if (getPlayerFromId(id); as player) {
-                        <app-player-game-info-card
-                            [player]="player"
-                            [currentPlayerId]="currentTurnPlayerId()"
-                            [isCurrentTurnPlayable]="!isPreTurnNotificationVisible()"
-                        ></app-player-game-info-card>
-                        } }
-                    </div>
-                </div>
-            </div>
+            <app-game-info-sidebar></app-game-info-sidebar>
         </div>
     </div>
 
@@ -55,19 +30,7 @@
             </div>
         </div>
         <div id="game-buttons">
-            <button
-                class="large-icon-button"
-                [class.action-mode-active]="isActionTargetSelectionActive()"
-                [disabled]="!canExecuteAction()"
-                (click)="onExecuteActionClick()"
-            >
-                <mat-icon>left_click</mat-icon>
-                <span>Exécuter action</span>
-            </button>
-            <button class="large-icon-button" [disabled]="!canEndTurn()" (click)="onEndTurnClick()">
-                <mat-icon>check_circle</mat-icon>
-                <span>Terminer tour</span>
-            </button>
+            <app-game-controls></app-game-controls>
         </div>
     </div>
 

@@ -1,5 +1,4 @@
 @use 'colors';
-@use 'sass:color';
 @use 'mixins';
 @use 'constants';
 
@@ -35,30 +34,6 @@
 app-chat {
     flex-grow: 1;
     min-height: 0;
-}
-
-.level-info-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-
-    .info-pills {
-        display: flex;
-        gap: constants.$space-sm;
-    }
-}
-
-.grid {
-    @media (max-height: 530px) {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: constants.$space-sm;
-        justify-items: stretch;
-
-        & > *:last-child:nth-child(odd) {
-            grid-column: 1 / span 2;
-        }
-    }
 }
 
 .sidebar-content {
@@ -163,27 +138,9 @@ app-chat {
         width: min(100cqw, 100cqh);
         height: min(100cqw, 100cqh);
     }
-
-    #game-buttons {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: constants.$space-sm;
-        justify-content: center;
-
-        .action-mode-active {
-            background-color: color.adjust(colors.$button-background-color, $lightness: 8%);
-            box-shadow: 0 0 0 2px color.change(colors.$text-color, $alpha: 0.28);
-        }
-    }
 }
 
 strong {
     font-weight: 700;
     font-size: constants.$font-size-lg;
-}
-
-#player-turn {
-    font-weight: 600;
-    font-size: constants.$font-size-sm;
 }

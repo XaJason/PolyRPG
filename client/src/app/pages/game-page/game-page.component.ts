@@ -1,51 +1,31 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
+import { GameControlsComponent } from '@app/components/game/game-controls/game-controls.component';
+import { GameInfoSidebarComponent } from '@app/components/game/game-info-sidebar/game-info-sidebar.component';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
-import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { ChatComponent } from '@app/components/chat/chat.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
-import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
-import {
-    AVATAR_ICON_SIZE,
-    DEBUG_MODE_TOGGLE_KEY,
-    GAME_OVER_REDIRECT_DELAY_MS,
-    PRE_TURN_DELAY_SECONDS,
-    PRE_TURN_NOTIFICATION_DURATION_MS,
-} from '@app/constants/game.constants';
+import { DEBUG_MODE_TOGGLE_KEY, GAME_OVER_REDIRECT_DELAY_MS } from '@app/constants/game.constants';
 import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
-import { findPlayerById } from '@app/utils/player-lookup.utils';
-import { MOVEMENTS } from '@common/constants';
-import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { Player } from '@common/interface/player.interface';
+import { Direction } from '@common/enum/direction.enum';
+import { MOVEMENTS } from '@common/constants';
 import { Subscription, timer } from 'rxjs';
+
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
-const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
-const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
-const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
 
 @Component({
     selector: 'app-game-page',
-    imports: [
-        GameNavBarComponent,
-        ChatComponent,
-        InfoPillComponent,
-        MatIconModule,
-        PlayerGameInfoCardComponent,
-        GameTileAreaComponent,
-        GameStatsComponent,
-    ],
+    imports: [GameNavBarComponent, ChatComponent, GameInfoSidebarComponent, GameControlsComponent, GameTileAreaComponent, GameStatsComponent],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
     providers: [SessionLeaveService],
@@ -55,77 +35,19 @@ export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
-    private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private gameOverRedirectTimeoutId?: Subscription;
 
     protected readonly game = this.gameService.getGame();
-    protected readonly countdown = this.gameService.getCountdown();
-    protected readonly isPreTurnNotificationVisible = signal(false);
-    protected readonly isActionTargetSelectionActive = signal(false);
-    protected readonly isGameReady = signal(false);
-
-    protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
-
-    protected readonly playerTurnText = computed(() => {
-        if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
-        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
-        return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
-    });
-
-    protected readonly selfPlayer = computed(() => {
-        const game = this.game();
-        const self = this.playerService.getPlayer();
-        if (!game || !self) return null;
-        return game.players.find((p) => p.id === self.id) ?? null;
-    });
     protected readonly availableMoves = this.gameService.getAvailableMoves();
-
-    protected readonly displayedTurnPlayerName = computed(() => {
-        return this.gameService.currentTurnPlayer()?.name ?? '?';
-    });
-
-    protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
-
-    protected readonly isSelfInTurn = computed(() => {
-        return this.currentTurnPlayerId() === this.selfPlayer()?.id;
-    });
-
-    protected readonly canInteractDuringTurn = computed(() => {
-        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
-    });
-
-    protected readonly canEndTurn = computed(() => {
-        const game = this.game();
-        const self = this.selfPlayer();
-        if (!game || !self) return false;
-
-        if (this.isPreTurnNotificationVisible()) return false;
-
-        if (game.debugMode && self.isHost) return true;
-        return this.isSelfInTurn();
-    });
-
-    protected readonly canExecuteAction = computed(() => {
-        const self = this.selfPlayer();
-        const hasRemainingActions = !!self && self?.state.remainingActions > 0;
-        return this.canInteractDuringTurn() && hasRemainingActions && this.hasAttackableAdjacentEnemy();
-    });
-
-    protected readonly actionTargetTiles = computed(() => {
-        const selfPosition = this.selfPlayer()?.state.position;
-        if (!selfPosition) {
-            return [];
-        }
-
-        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
-            this.hasEnemyAt(coordinate),
-        );
-    });
-
-    protected readonly avatarIconSize = AVATAR_ICON_SIZE;
+    protected readonly selfPlayer = this.gameService.getSelfPlayer();
+    protected readonly isSelfInTurn = this.gameService.getIsSelfInTurn();
+    protected readonly isPreTurnNotificationVisible = this.gameService.getIsPreTurnNotificationVisible();
+    protected readonly isActionTargetSelectionActive = this.gameService.getIsActionTargetSelectionActive();
+    protected readonly canInteractDuringTurn = this.gameService.getCanInteractDuringTurn();
+    protected readonly actionTargetTiles = this.gameService.getActionTargetTiles();
 
     ngOnInit(): void {
         if (!this.playerService.getPlayer() || !this.game()) {
@@ -133,32 +55,6 @@ export class GamePageComponent implements OnInit {
             return;
         }
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
-        this.setupTurnSubscriptions();
-        this.setupGameOverHandlers();
-        this.registerDestroyCleanup();
-    }
-    private setupTurnSubscriptions(): void {
-        this.gameService.onGameReady$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.isGameReady.set(true);
-        });
-        const onTurnStarting$ = this.gameService.onTurnStarting$;
-        onTurnStarting$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ playerInTurnId }) => {
-            this.isPreTurnNotificationVisible.set(true);
-            this.isActionTargetSelectionActive.set(false);
-
-            const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
-            const currentCountdown = this.countdown();
-            const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
-            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
-                duration: PRE_TURN_NOTIFICATION_DURATION_MS,
-            });
-        });
-        const onTurnStarted$ = this.gameService.onTurnStarted$;
-        onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.isPreTurnNotificationVisible.set(false);
-            this.isActionTargetSelectionActive.set(false);
-            this.popupMessageService.dismissPopup();
-        });
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
     }
@@ -184,50 +80,20 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    protected getPlayerFromId(playerId: string): Player | null {
-        const currentGame = this.game();
-        return currentGame ? findPlayerById(playerId, currentGame) : null;
-    }
-
-    protected onEndTurnClick(): void {
-        const game = this.game();
-        if (!game) return;
-
-        const canEndTurn = this.canEndTurn();
-        if (!canEndTurn) return;
-
-        const playerId = game.turnOrder.at(game.currentPlayerIndex);
-        if (!playerId) return;
-
-        this.isActionTargetSelectionActive.set(false);
-
-        this.gameService.endTurn({
-            gameId: game.id,
-            playerId,
-        });
-    }
-
-    protected onExecuteActionClick(): void {
-        if (!this.canExecuteAction()) {
-            return;
-        }
-
-        this.isActionTargetSelectionActive.update((isActive) => !isActive);
-    }
-
     protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
         const game = this.game();
         const self = this.selfPlayer();
         const direction = this.getAttackDirectionToTargetTile(targetCoordinate);
 
-        const isActionReady = !!game && !!self && direction !== null;
-        const canAttack = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
+        const hasRemainingActions = !!self && self.state.remainingActions > 0;
+        const isActionReady = !!game && !!self && direction !== null && hasRemainingActions;
+        const canAttack = isActionReady && this.isActionTargetSelectionActive() && this.canInteractDuringTurn();
 
         if (!canAttack) {
             return;
         }
 
-        this.isActionTargetSelectionActive.set(false);
+        this.gameService.setActionTargetSelectionActive(false);
 
         this.gameService.playerAttack({
             gameId: game.id,
@@ -236,29 +102,16 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    private hasAttackableAdjacentEnemy(): boolean {
-        const game = this.game();
-        const self = this.selfPlayer();
-        const selfPosition = self?.state.position;
-        if (!game || !self || !selfPosition) {
-            return false;
-        }
-
-        for (const direction of ATTACK_DIRECTIONS) {
-            const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            if (this.hasEnemyAt(targetCoordinate)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private getAttackDirectionToTargetTile(targetCoordinate: Coordinate): Direction | null {
         const selfPosition = this.selfPlayer()?.state.position;
-        if (!selfPosition || !this.hasEnemyAt(targetCoordinate)) {
+        if (!selfPosition) {
             return null;
         }
+
+        const isTargetTileAttackable = this.actionTargetTiles().some((coordinate) => {
+            return coordinate.x === targetCoordinate.x && coordinate.y === targetCoordinate.y;
+        });
+        if (!isTargetTileAttackable) return null;
 
         for (const direction of ATTACK_DIRECTIONS) {
             const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, direction);
@@ -268,24 +121,6 @@ export class GamePageComponent implements OnInit {
         }
 
         return null;
-    }
-
-    private hasEnemyAt(targetCoordinate: Coordinate): boolean {
-        const self = this.selfPlayer();
-        const game = this.game();
-        if (!self || !game) {
-            return false;
-        }
-
-        return game.players.some((player) => {
-            const playerPosition = player.state.position;
-            if (!playerPosition) {
-                return false;
-            }
-
-            const isEnemyAtPosition = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
-            return isEnemyAtPosition && player.id !== self.id && !player.state.hasLeftGame;
-        });
     }
 
     private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
@@ -316,7 +151,7 @@ export class GamePageComponent implements OnInit {
         const game = this.game();
         const self = this.selfPlayer();
         if (!game || !self) return;
-        this.isActionTargetSelectionActive.set(false);
+        this.gameService.setActionTargetSelectionActive(false);
 
         this.gameService.playerMove({
             gameId: game.id,
