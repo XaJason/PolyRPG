@@ -138,10 +138,6 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         if (isNowLocked === this.isLocked()) return;
 
         this.isLocked.set(isNowLocked);
-
-        if (isNowLocked && this.isJoining()) {
-            this.popupMessageService.showPopup(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
-        }
     }
 
     ngOnDestroy(): void {
