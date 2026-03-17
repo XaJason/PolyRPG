@@ -14,25 +14,31 @@
         }
     ],
     "settings": {
+        "js/ts.tsdk.path": "server/node_modules/typescript/lib",
         "conventionalCommits.scopes": [
             "pre-commit",
             "workspace",
             "common",
             "backend",
+            "backend-service",
             "database",
             "dto",
             "swagger",
-            "frontend"
-        ],
-        "typescript.tsdk": "server/node_modules/typescript/lib"
-    },
-    "extensions": {
-        "recommendations": [
-            "vivaxy.vscode-conventional-commits",
-            "bierner.color-info",
-            "ms-vscode.vscode-typescript-next",
-            "gitlab.gitlab-workflow",
-            "angular.ng-template"
+            "frontend",
+            "client",
+            "editor",
+            "join-game",
+            "player-service",
+            "model",
+            "services",
+            "game-map",
+            "config",
+            "test",
+            "ci",
+            "angular",
+            "style",
+            "linter",
+            "copywriting"
         ]
     }
 }

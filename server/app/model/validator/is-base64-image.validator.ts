@@ -1,4 +1,4 @@
-import { ValidatorConstraint, ValidatorConstraintInterface, registerDecorator, ValidationOptions } from 'class-validator';
+import { registerDecorator, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
 
 @ValidatorConstraint({ name: 'IsBase64Image', async: false })
 export class Base64ImageValidator implements ValidatorConstraintInterface {
@@ -8,7 +8,7 @@ export class Base64ImageValidator implements ValidatorConstraintInterface {
     }
 
     defaultMessage() {
-        return `Value is not a valid base64 encoded image string!`;
+        return `La valeur n'est pas une chaine d'image encodee en base64 valide.`;
     }
 }
 

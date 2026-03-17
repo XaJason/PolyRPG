@@ -1,12 +1,7 @@
-<div class="info-pill">
-    <mat-icon>grid_on</mat-icon>
-    <span>{{ game().mapSize }}</span>
-</div>
-<div class="info-pill">
-    <mat-icon>sports_esports</mat-icon>
-    <span>{{ gameTypeDisplay }}</span>
-</div>
-<div class="info-pill">
-    <mat-icon>calendar_today</mat-icon>
-    <span>{{ game().lastModified | date: 'mediumDate' }}</span>
-</div>
+<app-info-pill [matIcon]="'grid_on'" [text]="game().mapSize"></app-info-pill>
+<app-info-pill [matIcon]="'sports_esports'" [text]="gameTypeDisplay"></app-info-pill>
+@if (gameInfo(); as gameInformation) {
+<app-info-pill [matIcon]="'person'" [text]="gameInformation.players.length + ' / ' + gameInformation.maxPlayers"></app-info-pill>
+} @else {
+<app-info-pill [matIcon]="'calendar_today'" [text]="(game().lastModified | date: 'mediumDate') ?? ''"></app-info-pill>
+}

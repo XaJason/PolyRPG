@@ -1,3 +1,7 @@
 export enum SocketRooms {
-    AdminRoom = 'admin-room',
+    GameMapRoom = 'gameMap-room',
+    AvailableGamesRoom = 'availableGames-room',
+    GameLobbyRoom = 'lobby-',
+    GameRoom = 'game-',
+    ChatRoom = 'chat-',
 }

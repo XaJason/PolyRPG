@@ -1,1 +1,12 @@
-<app-nav-bar title="SALON D'ATTENTE" />
+<app-nav-bar title="SALON D'ATTENTE" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
+<div class="content">
+    @if (lobby$ | async; as lobby) {
+    <div class="lobby-avatars-list">
+        @for (player of lobby.players; track player.id) {
+        <app-player-avatar [player]="player"></app-player-avatar>
+        }
+    </div>
+    }
+
+    <app-chat></app-chat>
+</div>

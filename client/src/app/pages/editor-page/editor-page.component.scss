@@ -1,98 +1,26 @@
-@use 'colors';
-@use 'sass:color';
-@use 'mixins';
 @use 'constants';
 
 :host {
     display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    flex-grow: 1;
+    height: 100%;
+}
+
+.page-content {
+    display: flex;
     flex-direction: row;
     gap: constants.$space-sm;
     flex-grow: 1;
-    height: 100%;
-}
-
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-    flex: 0 0 clamp(constants.$sidebar-min-width, 25vw, constants.$sidebar-max-width);
-    height: 100%;
-}
-.main-content {
-    display: flex;
-    flex-grow: 1;
+    min-height: 0;
     min-width: 0;
-    flex-direction: column;
-    height: 100%;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: constants.$space-sm;
-    justify-items: stretch;
-
-    & > *:last-child:nth-child(odd) {
-        grid-column: 1 / span 2;
-    }
-}
-
-.sidebar-content {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-    flex-grow: 1;
-    overflow-y: auto;
-    justify-content: space-between;
-}
-
-.inline-button-group {
-    display: flex;
-    gap: constants.$space-sm;
-}
-
-.control-group {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-xs;
-    padding: constants.$space-sm;
-    border-radius: constants.$radius-sm;
-    @include mixins.border(colors.$tile-background-color);
-    background-color: colors.$tile-background-color;
-}
-
-#info-container {
-    min-height: 100px;
-}
-
-#info-content {
-    color: colors.$text-color;
-    font-size: constants.$font-size-sm;
-    font-weight: 600;
-}
-
-.keybind-group {
-    display: flex;
-    gap: constants.$space-sm;
-    align-items: center;
-}
-
-.keybind {
-    font-weight: 600;
-    background-color: colors.$keybind-background-color;
-    color: colors.$keybind-text-color;
-    padding: constants.$space-xs constants.$space-sm;
-    width: fit-content;
-    border-radius: constants.$radius-sm;
-    font-size: constants.$font-size-sm;
-    font-weight: 500;
-    min-width: none;
-    @include mixins.border(colors.$keybind-background-color);
 }
 
 #map-area {
     display: flex;
     flex-grow: 1;
+    min-width: 0;
     justify-content: center;
     align-items: center;
     overflow: auto;

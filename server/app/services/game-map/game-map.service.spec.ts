@@ -9,7 +9,7 @@
  * - Non-existent game (404 error): Tested because a game can be deleted between requests
  * - Duplicate name (409 Conflict error): Tested because names must be unique
  * - Image too large (MAX_PREVIEW_IMAGE_SIZE_BYTES): Tested to validate size limit
- * - Description too long (DESCRIPTION_MAX_LENGTH): Tested to validate character limits
+ * - Description too long (MAX_GAME_MAP_DESCRIPTION_LENGTH): Tested to validate character limits
  * - Name too long (NAME_MAX_LENGTH): Tested to validate name field limit
  * - Database errors: Tested to ensure DB errors are handled properly
  * - List order preserved after modification: Tested because updateOne should not change position
@@ -19,19 +19,27 @@
  */
 
 /* eslint-disable max-lines -- The game map service has a lot of tests to do */
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import { GameMapService } from './game-map.service';
 
+import { BAD_MAP_ID_FORMAT_MESSAGE, DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import { GameMap } from '@app/model/database/game-map';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.schema';
-import { GameMapValidationService } from '@app/services/game-map/game-map-validation.service';
-import { DEFAULT_TILE_TYPE, DESCRIPTION_MAX_LENGTH, MAP_SIZES_INFOS, MAX_PREVIEW_IMAGE_SIZE_BYTES, MAX_NAME_LENGTH } from '@common/constants';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import { getInvalidMapSizeMessage } from '@app/services/game-map/game-map-errors.utils';
+import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
+import {
+    DEFAULT_TILE_TYPE,
+    MAP_SIZES_INFOS,
+    MAX_GAME_MAP_DESCRIPTION_LENGTH,
+    MAX_GAME_MAP_NAME_LENGTH,
+    MAX_PREVIEW_IMAGE_SIZE_BYTES,
+} from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -46,9 +54,10 @@ const getString = (length: number): string => 'x'.repeat(length);
 const getRandomId = (): string => new mongoose.Types.ObjectId().toString();
 const getBase64String = (length: number): string => Buffer.from(getString(length)).toString('base64');
 
-const MOCK_CREATE_GAME_MAP_DTO = GameMapTestHelper.mockGameMap as unknown as CreateGameMapDto;
+const MOCK_CREATE_GAME_MAP_DTO = GameMapTestHelper.mockCreateGameMap as unknown as CreateGameMapDto;
 const VALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES / 2);
 const INVALID_BASE64_IMAGE = 'data:image/png;base64,' + getBase64String(MAX_PREVIEW_IMAGE_SIZE_BYTES + 1);
+const DB_ERROR = new Error('DB Error');
 
 describe('GameMapService', () => {
     let service: GameMapService;
@@ -115,9 +124,9 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getAllGameMaps()).rejects.toContain('Failed to get game maps');
+            await expect(service.getAllGameMaps()).rejects.toContain('Echec de la recuperation des cartes de jeu');
         });
     });
 
@@ -125,7 +134,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMap('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
         });
 
@@ -151,9 +160,9 @@ describe('GameMapService', () => {
 
         it('should reject when database query fails', async () => {
             const validId = getRandomId();
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMap(validId)).rejects.toContain('Failed to get game map');
+            await expect(service.getGameMap(validId)).rejects.toContain('Echec de la recuperation de la carte de jeu');
         });
     });
 
@@ -179,9 +188,9 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMapByName('test')).rejects.toContain('Failed to get game map by name');
+            await expect(service.getGameMapByName('test')).rejects.toContain('Echec de la recuperation de la carte de jeu par nom');
         });
     });
 
@@ -205,7 +214,7 @@ describe('GameMapService', () => {
 
             await expect(service.getTemplateGameMap(invalidSize, GameType.Classic)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.invalidMapSizeMessage(invalidSize),
+                message: getInvalidMapSizeMessage(invalidSize),
             } as ErrorSchema);
         });
     });
@@ -233,6 +242,21 @@ describe('GameMapService', () => {
 
             expect(plainToInstance).toHaveBeenCalledWith(CreateGameMapDto, MOCK_CREATE_GAME_MAP_DTO, { excludeExtraneousValues: true });
             expect(validate).toHaveBeenCalled();
+        });
+
+        it('should trim name and description before validation and creation', async () => {
+            const createDto = {
+                ...MOCK_CREATE_GAME_MAP_DTO,
+                name: ' ' + MOCK_CREATE_GAME_MAP_DTO.name + ' ',
+                description: ' ' + MOCK_CREATE_GAME_MAP_DTO.description + ' ',
+            };
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockLean.mockResolvedValue(null); // No existing map with same name
+            mockGameMapModel.create.mockResolvedValue({ _id: createdId });
+
+            await service.addGameMap(createDto);
+
+            expect(mockGameMapModel.create).toHaveBeenCalledWith(expect.objectContaining(MOCK_CREATE_GAME_MAP_DTO));
         });
 
         it('should set by default the created game map as not visible', async () => {
@@ -292,7 +316,7 @@ describe('GameMapService', () => {
 
             await expect(service.addGameMap(newMap)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: GameMapService.duplicateGameMapNameMessage,
+                message: DUPLICATE_GAME_MAP_NAME_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.create).not.toHaveBeenCalled();
@@ -322,13 +346,13 @@ describe('GameMapService', () => {
         it('should reject when database create fails', async () => {
             mockValidationService.validateGameMap.mockReturnValue(null);
             mockLean.mockResolvedValue(null);
-            mockGameMapModel.create.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.create.mockRejectedValue(DB_ERROR);
 
-            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain('Failed to insert game map');
+            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain("Echec de l'insertion de la carte de jeu");
         });
 
         it('should reject when name is too long', async () => {
-            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, name: getString(MAX_NAME_LENGTH + 1) };
+            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, name: getString(MAX_GAME_MAP_NAME_LENGTH + 1) };
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -338,7 +362,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when description is too long', async () => {
-            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, description: getString(DESCRIPTION_MAX_LENGTH + 1) };
+            const createDto = { ...MOCK_CREATE_GAME_MAP_DTO, description: getString(MAX_GAME_MAP_DESCRIPTION_LENGTH + 1) };
 
             await expect(service.addGameMap(createDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -360,7 +384,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.deleteGameMap('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.deleteOne).not.toHaveBeenCalled();
@@ -371,16 +395,16 @@ describe('GameMapService', () => {
 
             await expect(service.deleteGameMap(validId)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.deleteOne).toHaveBeenCalledWith({ _id: validId });
         });
 
         it('should reject when database delete fails', async () => {
-            mockGameMapModel.deleteOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.deleteOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.deleteGameMap(validId)).rejects.toContain('Failed to delete game map');
+            await expect(service.deleteGameMap(validId)).rejects.toContain('Echec de la suppression de la carte de jeu');
         });
     });
 
@@ -396,7 +420,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.setGameMapVisibility('invalid-id', true)).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
@@ -407,16 +431,18 @@ describe('GameMapService', () => {
 
             await expect(service.setGameMapVisibility(validId, true)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
 
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: validId }, { isVisible: true });
         });
 
         it('should reject when database update fails', async () => {
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.setGameMapVisibility(validId, true)).rejects.toContain('Failed to change game map visibility');
+            await expect(service.setGameMapVisibility(validId, true)).rejects.toContain(
+                'Echec de la modification de la visibilite de la carte de jeu',
+            );
         });
     });
 
@@ -457,7 +483,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
@@ -476,9 +502,40 @@ describe('GameMapService', () => {
             expect(mockGameMapModel.updateOne).not.toHaveBeenCalled();
         });
 
-        it('should reject if updating to a duplicate name', async () => {
-            updateDto.name = 'Duplicate Name';
-            const anotherMap = { ...GameMapTestHelper.mockGameMap, name: 'Duplicate Name', id: getRandomId() };
+        it('should trim name and description before modifying', async () => {
+            updateDto.name = ' ' + GameMapTestHelper.mockGameMap.name + ' ';
+            updateDto.description = ' ' + GameMapTestHelper.mockGameMap.description + ' ';
+
+            mockLean.mockResolvedValue(GameMapTestHelper.mockGameMap);
+            mockValidationService.validateGameMap.mockReturnValue(null);
+            mockGameMapModel.updateOne.mockResolvedValue({ matchedCount: 1 });
+
+            await service.modifyGameMap(updateDto);
+
+            expect(mockGameMapModel.updateOne).toHaveBeenCalledWith(
+                { _id: GameMapTestHelper.mockGameMap.id },
+                expect.objectContaining({
+                    name: GameMapTestHelper.mockGameMap.name,
+                    description: GameMapTestHelper.mockGameMap.description,
+                }),
+            );
+        });
+
+        it.each([
+            { existingName: GameMapTestHelper.mockGameMap.name, newName: GameMapTestHelper.mockGameMap.name, case: 'same name' },
+            {
+                existingName: GameMapTestHelper.mockGameMap.name.toUpperCase(),
+                newName: GameMapTestHelper.mockGameMap.name.toLowerCase(),
+                case: 'case-insensitive duplicate name',
+            },
+            {
+                existingName: GameMapTestHelper.mockGameMap.name + ' ',
+                newName: GameMapTestHelper.mockGameMap.name,
+                case: 'duplicate name with trailing space',
+            },
+        ])('should reject updating with Conflict when $case', async ({ existingName, newName }) => {
+            updateDto.name = newName;
+            const anotherMap = { ...GameMapTestHelper.mockGameMap, name: existingName, id: getRandomId() };
 
             mockLean.mockResolvedValueOnce(GameMapTestHelper.mockGameMap); // For existence check
             mockLean.mockResolvedValueOnce(anotherMap); // For duplicate name check
@@ -486,7 +543,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.Conflict,
-                message: GameMapService.duplicateGameMapNameMessage,
+                message: DUPLICATE_GAME_MAP_NAME_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenNthCalledWith(2, {
                 name: { $regex: `^${updateDto.name}$`, $options: 'i' },
@@ -539,7 +596,7 @@ describe('GameMapService', () => {
 
             await expect(service.modifyGameMap(updateDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: updateDto.id }, expect.any(Object));
         });
@@ -547,13 +604,13 @@ describe('GameMapService', () => {
         it('should reject when database update fails', async () => {
             mockLean.mockResolvedValue(GameMapTestHelper.mockGameMap);
             mockValidationService.validateGameMap.mockReturnValue(null);
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Failed to modify game map');
+            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Echec de la modification de la carte de jeu');
         });
 
         it('should reject when name is too long', async () => {
-            updateDto.name = getString(MAX_NAME_LENGTH + 1);
+            updateDto.name = getString(MAX_GAME_MAP_NAME_LENGTH + 1);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -563,7 +620,7 @@ describe('GameMapService', () => {
         });
 
         it('should reject when description is too long', async () => {
-            updateDto.description = getString(DESCRIPTION_MAX_LENGTH + 1);
+            updateDto.description = getString(MAX_GAME_MAP_DESCRIPTION_LENGTH + 1);
 
             await expect(service.modifyGameMap(updateDto)).rejects.toMatchObject({
                 type: ErrorType.Validation,
@@ -594,7 +651,7 @@ describe('GameMapService', () => {
 
             await expect(service.setGameMapPreviewImage(previewDto)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.updateOne).toHaveBeenCalledWith({ _id: previewDto.id }, { previewImage: previewDto.previewImage });
         });
@@ -620,9 +677,9 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database update fails', async () => {
-            mockGameMapModel.updateOne.mockRejectedValue(new Error('DB Error'));
+            mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Failed to set preview image/);
+            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Echec de la definition de l'image de previsualisation/);
         });
     });
 
@@ -645,7 +702,7 @@ describe('GameMapService', () => {
         it('should reject with Validation error for invalid MongoDB ID', async () => {
             await expect(service.getGameMapPreviewImage('invalid-id')).rejects.toEqual({
                 type: ErrorType.Validation,
-                message: GameMapService.badMapIdFormatMessage,
+                message: BAD_MAP_ID_FORMAT_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).not.toHaveBeenCalled();
         });
@@ -655,7 +712,7 @@ describe('GameMapService', () => {
 
             await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toEqual({
                 type: ErrorType.NotFound,
-                message: GameMapService.gameMapNotFoundMessage,
+                message: GAME_MAP_NOT_FOUND_MESSAGE,
             } as ErrorSchema);
             expect(mockGameMapModel.findOne).toHaveBeenCalledWith({ _id: GameMapTestHelper.mockGameMap.id });
         });
@@ -674,9 +731,11 @@ describe('GameMapService', () => {
         });
 
         it('should reject when database query fails', async () => {
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain('Failed to get preview image');
+            await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain(
+                "Echec de la recuperation de l'image de previsualisation",
+            );
         });
     });
 
@@ -731,9 +790,9 @@ describe('GameMapService', () => {
 
         it('should reject when database query fails', async () => {
             const filters: GameMapFilters = {};
-            mockLean.mockRejectedValue(new Error('DB Error'));
+            mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Failed to get game maps by filter');
+            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Echec de la recuperation des cartes de jeu par filtre');
         });
     });
 

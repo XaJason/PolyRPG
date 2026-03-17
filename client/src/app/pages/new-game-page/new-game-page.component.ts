@@ -4,13 +4,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
-import { GameMapService } from '@app/services/game-map.service';
-import { NavigationService } from '@app/services/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
-
-const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez réessayer plus tard.';
 
 @Component({
     selector: 'app-new-game-page',
@@ -19,9 +17,8 @@ const MAP_LOADING_ERROR_MESSAGE = 'Impossible de charger les niveaux. Veuillez r
     styleUrl: './new-game-page.component.scss',
 })
 export class NewGamePageComponent implements OnInit {
-    private gameService = inject(GameMapService);
+    private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private socketService = inject(SocketService);
     private destroyRef = inject(DestroyRef);
     private popupMessageService = inject(PopupMessageService);
 
@@ -31,20 +28,21 @@ export class NewGamePageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        this.socketService.onReloadRequested$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        const gameMapUpdated$ = this.gameMapService.gameMapUpdated$;
+        gameMapUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.loadGames();
         });
     }
 
     private loadGames(): void {
-        this.gameService.getAllGameMaps().subscribe({
+        this.gameMapService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
                     this.games = [];
                     return;
                 }
                 this.games = data.filter((game) => game.isVisible);
-                this.gameService.fetchImages(this.games, this.availableGames);
+                this.gameMapService.fetchImages(this.games, this.availableGames);
             },
             error: () => {
                 this.games = [];
@@ -55,7 +53,9 @@ export class NewGamePageComponent implements OnInit {
     }
 
     protected createGame(): void {
-        this.navigationService.goToCreatePlayer();
+        if (this.hoveredGame) {
+            this.navigationService.goToPlayerPage({ mapId: this.hoveredGame });
+        }
     }
 
     protected onGameHover(gameId: string): void {

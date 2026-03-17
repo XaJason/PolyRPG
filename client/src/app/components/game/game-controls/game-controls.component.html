@@ -1,0 +1,13 @@
+<button
+    class="large-icon-button"
+    [class.action-mode-active]="isActionTargetSelectionActive()"
+    [disabled]="!canExecuteAction()"
+    (click)="onExecuteActionClick()"
+>
+    <mat-icon>left_click</mat-icon>
+    <span>Exécuter action</span>
+</button>
+<button class="large-icon-button" [disabled]="!canEndTurn()" (click)="onEndTurnClick()">
+    <mat-icon>check_circle</mat-icon>
+    <span>Terminer tour</span>
+</button>

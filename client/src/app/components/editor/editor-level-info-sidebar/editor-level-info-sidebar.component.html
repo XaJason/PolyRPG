@@ -1,0 +1,57 @@
+<div class="sidebar" id="level-info-sidebar">
+    <div class="sidebar-content">
+        <div class="scroll-container">
+            <div class="card column">
+                <div class="title">NIVEAU</div>
+                <div class="content">
+                    <div>Nom</div>
+                    <input
+                        type="text"
+                        class="outline"
+                        [ngModel]="mapNameInput()()"
+                        (ngModelChange)="mapNameInput().set($event)"
+                        [maxlength]="nameInputMaxLength"
+                    />
+                    <div>Description</div>
+                    <textarea
+                        class="outline text-grow"
+                        [ngModel]="mapDescriptionInput()()"
+                        (ngModelChange)="mapDescriptionInput().set($event)"
+                        [maxlength]="descriptionInputMaxLength"
+                    ></textarea>
+                </div>
+            </div>
+            <div class="card column" id="info-container">
+                <div class="title">INFOS</div>
+                <div class="content">
+                    <span id="info-content">
+                        @if (hoveredTileInfo()() !== '') {
+                        {{ hoveredTileInfo()() }}
+                        } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card column">
+            <div class="title">CONTRÔLES</div>
+            <div class="content">
+                <div class="control-group">
+                    <div class="keybind">Clic gauche</div>
+                    <div>Placer une tuile avec l'outil sélectionné</div>
+                </div>
+                <div class="control-group">
+                    <div class="keybind">Clic droit</div>
+                    <div>Effacer une tuile de terrain</div>
+                </div>
+                <div class="control-group">
+                    <div class="keybind-group">
+                        <span class="keybind">Shift</span>
+                        <span>+</span>
+                        <span class="keybind">Clic droit</span>
+                    </div>
+                    <div>Effacer une tuile d'objet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

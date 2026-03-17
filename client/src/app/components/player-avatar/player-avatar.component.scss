@@ -1,0 +1,42 @@
+@use 'colors';
+@use 'constants';
+@use 'mixins';
+
+#player-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: constants.$space-md;
+    width: 100%;
+    min-width: 0;
+    background-color: colors.$card-background-color;
+    padding: constants.$space-sm;
+    border-radius: constants.$radius-md;
+    justify-content: space-between;
+    @include mixins.border(colors.$card-background-color);
+}
+
+#avatar-image {
+    min-width: 128px;
+    min-height: 128px;
+    width: 128px;
+    height: 128px;
+    object-fit: scale-down;
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+#name {
+    font-size: constants.$font-size-md;
+    font-weight: 500;
+    color: colors.$text-color;
+    flex-grow: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+mat-icon {
+    min-width: 24px;
+    width: 24px;
+}

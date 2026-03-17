@@ -6,6 +6,11 @@
     z-index: 100;
 }
 
+.inline-button-group {
+    display: flex;
+    gap: constants.$space-sm;
+}
+
 header.scrollable {
     padding-bottom: constants.$space-sm;
 }

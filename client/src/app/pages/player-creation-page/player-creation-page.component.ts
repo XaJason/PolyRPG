@@ -1,81 +1,114 @@
-import { Component, OnInit, inject } from '@angular/core';
+/** AI Usage Declaration: Real-time avatar selection */
+import { NgOptimizedImage } from '@angular/common';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute } from '@angular/router';
+import { RetryJoinModalComponent } from '@app/components/retry-join-modal/retry-join-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
-import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
+import {
+    MAX_AVATAR_ID,
+    MIN_AVATAR_ID,
+    PLAYER_CREATION_DEFAULT_STATS,
+    RANDOM_NAME_PREFIXES,
+    RANDOM_NAME_SUFFIXES,
+    RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
+} from '@app/constants/player-creation.constants';
+import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
+import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
-import { NavigationService } from '@app/services/navigation.service';
-import { MAX_NAME_LENGTH, MAX_VALUE, MIN_USERNAME_LENGTH, USERNAME_VALID_PATTERN } from '@common/constants';
-import { BonusAttribute } from '@common/enum/bonus-attribute.enum';
+import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
+import { PlayerCreationService } from '@app/services/player-creation/player-creation.service';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerInfo, PlayerStats } from '@common/interface/player.interface';
 
-const MIN_AVATAR_ID = 1;
-const MAX_AVATAR_ID = 12;
-
-const DEFAULT_HEALTH = 6;
-const DEFAULT_SPEED = 6;
-const DEFAULT_ATTACK = 4;
-const DEFAULT_DEFENSE = 4;
-const MAX_RANDOM_NAME_NUMBER = 999;
-
 @Component({
     selector: 'app-player-creation-page',
-    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent],
+    imports: [FormsModule, MatIconModule, MatTooltipModule, NavBarComponent, StatRowComponent, NgOptimizedImage, RetryJoinModalComponent],
     templateUrl: './player-creation-page.component.html',
     styleUrl: './player-creation-page.component.scss',
 })
-export class PlayerCreationPageComponent implements OnInit {
-    private navigationService = inject(NavigationService);
+export class PlayerCreationPageComponent implements OnInit, OnDestroy {
+    private readonly gameStyleOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
+    private readonly bonusAttributeOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+
+    private readonly route = inject(ActivatedRoute);
+    private readonly queryParams = this.route.snapshot.queryParamMap;
+    private readonly avatarSelectionService = inject(AvatarSelectionService);
+    private readonly playerCreationService = inject(PlayerCreationService);
+    private readonly destroyRef = inject(DestroyRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
     protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
-    protected readonly maxUserNameLength: number = MAX_NAME_LENGTH;
+    protected readonly maxUserNameLength: number = MAX_PLAYER_NAME_LENGTH;
 
-    protected readonly navbarButtons: NavBarButton[] = [
-        {
-            icon: 'shuffle',
-            label: 'Personnage aléatoire',
-            action: () => this.generateRandomPlayer(),
-        },
-    ];
+    protected readonly gameId: string | null = this.queryParams.get('gameId');
+    protected readonly mapId: string | null = this.queryParams.get('mapId');
 
-    private baseStats: PlayerStats = {
-        health: DEFAULT_HEALTH,
-        speed: DEFAULT_SPEED,
-        attack: DEFAULT_ATTACK,
-        defense: DEFAULT_DEFENSE,
-    };
+    protected readonly isJoiner: boolean = this.gameId !== null;
+    protected readonly takenAvatars = signal(new Set<number>());
+
+    private baseStats: PlayerStats = { ...PLAYER_CREATION_DEFAULT_STATS };
 
     private baseInfo: PlayerInfo = {
+        id: '',
         stats: { ...this.baseStats },
-        avatarNumber: null,
-        style: GameStyle.Offensive,
+        avatarIndex: -1,
         name: '',
     };
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
-    protected readonly statDescriptions = {
+    protected readonly statDescriptions: StatDescriptions = {
         health: 'Vie: Points de vie. À 0 = défaite.',
         speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
         attack: "Attaque: Force d'attaque en combat.",
         defense: 'Défense: Résistance aux attaques.',
     };
+    protected readonly isJoining = this.playerCreationService.isJoining;
+    protected readonly showRetryJoinModal = this.playerCreationService.showRetryJoinModal;
 
     ngOnInit(): void {
-        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
-        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
-        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
-        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
+        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
+        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
         this.usernameError = '';
+
+        if (!this.isJoiner || !this.gameId) return;
+
+        this.avatarSelectionService.connect(this.gameId);
+        this.playerCreationService.initializeGameSubscriptions();
+        const takenAvatars$ = this.avatarSelectionService.takenAvatars$;
+        takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
+            this.takenAvatars.set(new Set(avatars));
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.releaseSelectedAvatarIfNeeded();
+        this.avatarSelectionService.disconnect();
+        this.playerCreationService.cleanup();
     }
 
     protected selectAvatar(avatarId: number): void {
-        this.currentStats.avatarNumber = avatarId;
+        if (this.isAvatarUnavailable(avatarId) || this.currentStats.avatarIndex === avatarId) return;
+
+        if (this.isJoiner) {
+            if (this.currentStats.avatarIndex >= MIN_AVATAR_ID) {
+                this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
+            }
+            this.avatarSelectionService.takeAvatar(avatarId);
+        }
+
+        this.currentStats.avatarIndex = avatarId;
+    }
+
+    protected isAvatarUnavailable(avatarId: number): boolean {
+        return this.takenAvatars().has(avatarId) && this.currentStats.avatarIndex !== avatarId;
     }
 
     protected selectBonus(attribute: BonusAttribute): void {
@@ -87,7 +120,7 @@ export class PlayerCreationPageComponent implements OnInit {
     }
 
     protected selectGameStyle(mode: GameStyle): void {
-        this.currentStats.style = mode;
+        this.currentStats.stats.style = mode;
     }
 
     protected validateUsername(): void {
@@ -96,22 +129,20 @@ export class PlayerCreationPageComponent implements OnInit {
             this.usernameError = "Le nom d'utilisateur ne peut pas être vide.";
             return;
         }
-        if (username.length < MIN_USERNAME_LENGTH) {
-            this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_USERNAME_LENGTH} caractères.`;
+        if (username.length < MIN_PLAYER_NAME_LENGTH) {
+            this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_PLAYER_NAME_LENGTH} caractères.`;
             return;
         }
         if (username.length > this.maxUserNameLength) {
             this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
             return;
         }
-        if (USERNAME_VALID_PATTERN.test(username)) {
-            this.usernameError = '';
-        } else {
-            this.usernameError = "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
-        }
+        this.usernameError = PLAYER_NAME_VALID_PATTERN.test(username)
+            ? ''
+            : "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
     }
 
-    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_VALUE): StatSegment[] {
+    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -128,41 +159,58 @@ export class PlayerCreationPageComponent implements OnInit {
         return array;
     }
 
-    private generateRandomPlayer(): void {
-        this.currentStats.avatarNumber = this.avatars[Math.floor(Math.random() * this.avatars.length)];
+    protected generateRandomPlayer(): void {
+        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
+        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
+        this.usernameError = '';
         this.currentStats.name = this.generateRandomName();
 
-        const bonusOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
-        this.selectBonus(bonusOptions[Math.floor(Math.random() * bonusOptions.length)]);
+        const availableAvatars = this.avatars.filter((avatarId) => this.isAvatarAvailable(avatarId));
+        if (availableAvatars.length === 0) return;
+        this.selectAvatar(this.pickRandom(availableAvatars));
+    }
 
-        const modeOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
-        this.selectGameStyle(modeOptions[Math.floor(Math.random() * modeOptions.length)]);
-        this.usernameError = '';
+    private isAvatarAvailable(avatarId: number): boolean {
+        return !this.takenAvatars().has(avatarId) || this.currentStats.avatarIndex === avatarId;
+    }
+
+    private pickRandom<T>(values: T[]): T {
+        return values[Math.floor(Math.random() * values.length)];
     }
 
     private generateRandomName(): string {
-        const prefixes = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];
-        const suffixes = ['VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
-
-        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-        const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
-        const number = Math.floor(Math.random() * MAX_RANDOM_NAME_NUMBER);
+        const prefix = RANDOM_NAME_PREFIXES[Math.floor(Math.random() * RANDOM_NAME_PREFIXES.length)];
+        const suffix = RANDOM_NAME_SUFFIXES[Math.floor(Math.random() * RANDOM_NAME_SUFFIXES.length)];
+        const number = Math.floor(Math.random() * RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER);
 
         return `${prefix}${suffix}${number}`;
     }
 
     protected isCharacterValid(): boolean {
-        return (
-            this.currentStats.avatarNumber !== null &&
-            this.currentStats.style !== null &&
-            this.usernameError === '' &&
-            this.currentStats.name.trim().length > 0
-        );
+        const trimmedName = this.currentStats.name.trim();
+
+        const hasSelections = this.currentStats.avatarIndex > 0 && this.currentStats.stats.style !== null;
+        const isNameValid = this.usernameError === '' && trimmedName.length > 0;
+
+        return hasSelections && isNameValid;
     }
 
     protected joinGame(): void {
-        if (this.isCharacterValid()) {
-            this.navigationService.goToLobby();
+        if (!this.isCharacterValid()) return;
+        this.playerCreationService.setJoining(true);
+
+        const gameIdFromUrl = this.gameId;
+        const mapIdFromUrl = this.mapId;
+
+        if (this.isJoiner && gameIdFromUrl) {
+            this.playerCreationService.joinGame(gameIdFromUrl, this.currentStats);
+        } else if (!this.isJoiner && mapIdFromUrl) {
+            this.playerCreationService.createGame(this.currentStats, mapIdFromUrl);
         }
+    }
+
+    private releaseSelectedAvatarIfNeeded(): void {
+        if (!this.isJoiner || this.playerCreationService.hasCreatedOrJoined() || this.currentStats.avatarIndex < MIN_AVATAR_ID) return;
+        this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
     }
 }

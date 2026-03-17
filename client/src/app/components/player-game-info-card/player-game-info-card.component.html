@@ -1,0 +1,19 @@
+<div id="player-card" [class.current-player]="isCurrentPlayer()">
+    <img
+        [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
+        [width]="avatarIconSize"
+        [height]="avatarIconSize"
+        alt="Avatar du joueur"
+    />
+    <span id="player-info">
+        <div id="player-name" [class.left-game]="hasLeftGame()">
+            @if (isHost()) {
+            <mat-icon inline>crown</mat-icon>
+            }
+            {{ player().name }}
+        </div>
+        <div id="player-battles-won">
+            {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat gagné' : 'combats gagnés' }}
+        </div>
+    </span>
+</div>

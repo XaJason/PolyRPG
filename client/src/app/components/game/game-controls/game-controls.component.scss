@@ -1,0 +1,16 @@
+@use 'colors';
+@use 'sass:color';
+@use 'constants';
+
+:host {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: constants.$space-sm;
+    justify-content: center;
+}
+
+.action-mode-active {
+    background-color: color.adjust(colors.$button-background-color, $lightness: 8%);
+    box-shadow: 0 0 0 2px color.change(colors.$text-color, $alpha: 0.28);
+}

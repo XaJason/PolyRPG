@@ -6,21 +6,17 @@ import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-ga
 import { GameModalComponent } from '@app/components/game-modal/game-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
+import { GAME_ALREADY_DELETED_MESSAGE, VISIBILITY_CHANGE_ERROR_MESSAGE, WEB_SOCKET_ERROR_MESSAGE } from '@app/constants/admin-page.constants';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { GameMapService } from '@app/services/game-map.service';
-import { NavigationService } from '@app/services/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message.service';
-import { SocketService } from '@app/services/socket.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { NavigationService } from '@app/services/navigation/navigation.service';
+import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { switchMap } from 'rxjs';
-
-const GAME_ALREADY_DELETED_MESSAGE = 'Ce jeu a déjà été supprimé par un autre utilisateur.';
-const WEB_SOCKET_ERROR_MESSAGE = 'Erreur lors du chargement des parties dans le socket.';
-const MAP_LOADING_ERROR_MESSAGE = 'Erreur lors du chargement des parties.';
-const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilité du niveau.';
 
 @Component({
     selector: 'app-admin-page',
@@ -30,9 +26,8 @@ const VISIBILITY_CHANGE_ERROR_MESSAGE = 'Erreur lors changement de la visibilit�
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
-    private gameService = inject(GameMapService);
+    private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private socketService = inject(SocketService);
     private popupMessageService = inject(PopupMessageService);
 
     protected games: GameMapInfo[] = [];
@@ -52,10 +47,10 @@ export class AdminPageComponent implements OnInit {
     ngOnInit(): void {
         this.loadGames();
 
-        this.socketService.onReloadRequested$
+        this.gameMapService.gameMapUpdated$
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
-                switchMap(() => this.gameService.getAllGameMaps()),
+                switchMap(() => this.gameMapService.getAllGameMaps()),
             )
             .subscribe({
                 next: (newData: GameMapInfo[]) => {
@@ -81,7 +76,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     private loadGames(): void {
-        this.gameService.getAllGameMaps().subscribe({
+        this.gameMapService.getAllGameMaps().subscribe({
             next: (data: GameMapInfo[]) => {
                 this.games = data || [];
                 this.fetchImages();
@@ -94,8 +89,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     private fetchImages(): void {
-        this.gameImages.clear();
-        this.gameService.fetchImages(this.games, this.gameImages);
+        this.gameMapService.fetchImages(this.games, this.gameImages);
     }
 
     // AI use declaration. This management was suggested by claude
@@ -116,7 +110,7 @@ export class AdminPageComponent implements OnInit {
     private confirmDelete(id: string): void {
         this.pendingDeleteId = '';
 
-        this.gameService.deleteGameMap(id).subscribe({
+        this.gameMapService.deleteGameMap(id).subscribe({
             error: (err) => {
                 if (err.status === HttpStatusCode.NotFound) {
                     this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
@@ -128,7 +122,7 @@ export class AdminPageComponent implements OnInit {
 
     protected toggleVisibility(game: GameMapInfo): void {
         const newVisibility = !game.isVisible;
-        this.gameService.updateVisibility(game.id, newVisibility).subscribe({
+        this.gameMapService.updateVisibility(game.id, newVisibility).subscribe({
             error: () => {
                 this.popupMessageService.showPopup(VISIBILITY_CHANGE_ERROR_MESSAGE);
             },

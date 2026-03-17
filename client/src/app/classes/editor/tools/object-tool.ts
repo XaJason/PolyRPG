@@ -13,7 +13,7 @@ export class ObjectTool extends EditorTool {
     readonly remainingObjectsCount = this.remainingObjects.asReadonly();
 
     constructor(
-        protected objectTile: ObjectTile,
+        private objectTile: ObjectTile,
         gameMap$: Observable<GameMap>,
         destroyRef: DestroyRef,
     ) {
@@ -32,14 +32,18 @@ export class ObjectTool extends EditorTool {
     }
 
     private applyTileToMap(map: GameMap, point: Coordinate) {
+        const tiles = map.tiles;
+
         if (this.getTileSize() <= 1) {
-            map.tiles[point.y][point.x].object = { type: this.getType() };
+            const tile = tiles[point.y][point.x];
+            tile.object = { type: this.getType() };
             return;
         }
 
         for (let i = point.x; i < point.x + this.getTileSize(); i++) {
             for (let j = point.y; j < point.y + this.getTileSize(); j++) {
-                map.tiles[j][i].object = { type: this.getType(), origin: { x: i, y: j } };
+                const tile = tiles[j][i];
+                tile.object = { type: this.getType(), origin: { x: i, y: j } };
             }
         }
     }

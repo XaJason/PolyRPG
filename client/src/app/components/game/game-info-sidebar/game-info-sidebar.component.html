@@ -1,0 +1,26 @@
+<div class="scroll-container">
+    <div class="card column">
+        <span class="level-info-header">
+            <div class="title">PARTIE</div>
+            <span class="row info-pills">
+                <app-info-pill matIcon="grid_on" [text]="game()?.gameMap?.mapSize ?? '?'"></app-info-pill>
+                <app-info-pill matIcon="person" [text]="`${currentPlayerCount()}/${game()?.maxPlayers}`"></app-info-pill>
+            </span>
+        </span>
+        <div class="content" id="player-turn">
+            {{ playerTurnText() }}
+        </div>
+    </div>
+    <div class="card column">
+        <div class="title">JOUEURS</div>
+        <div class="content grid">
+            @for (id of game()?.turnOrder; track id) { @if (getPlayerFromId(id); as player) {
+            <app-player-game-info-card
+                [player]="player"
+                [currentPlayerId]="currentTurnPlayerId()"
+                [isCurrentTurnPlayable]="!isPreTurnNotificationVisible()"
+            ></app-player-game-info-card>
+            } }
+        </div>
+    </div>
+</div>

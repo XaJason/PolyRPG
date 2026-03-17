@@ -1,0 +1,43 @@
+<app-game-nav-bar title="JEU"></app-game-nav-bar>
+<div class="page-content">
+    <div class="sidebar">
+        <div class="sidebar-content">
+            <app-game-info-sidebar></app-game-info-sidebar>
+        </div>
+    </div>
+
+    <div id="map-area">
+        @if (isActionTargetSelectionActive()) {
+        <div class="action-help-overlay">
+            <div class="card column action-help-card">
+                <div class="title">EXÉCUTION D'ACTION</div>
+                <div class="content">Cliquer sur le joueur ou l'objet adjacent à cibler.</div>
+            </div>
+        </div>
+        }
+        <div id="map-view-container">
+            <div class="card" id="map-view">
+                <app-game-tile-area
+                    [map]="game()?.gameMap"
+                    [players]="game()?.players"
+                    [isPreTurn]="isPreTurnNotificationVisible()"
+                    [isSelfInTurn]="isSelfInTurn()"
+                    [possibleMoves]="availableMoves()"
+                    [isActionModeActive]="isActionTargetSelectionActive()"
+                    [actionTargetTiles]="actionTargetTiles()"
+                    (tileClick)="onActionTargetTileClick($event)"
+                ></app-game-tile-area>
+            </div>
+        </div>
+        <div id="game-buttons">
+            <app-game-controls></app-game-controls>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-content">
+            <app-game-stats></app-game-stats>
+            <app-chat></app-chat>
+        </div>
+    </div>
+</div>

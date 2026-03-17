@@ -1,0 +1,24 @@
+import { inject, Injectable } from '@angular/core';
+import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+
+// Popup configuration
+const SNACKBAR_CONFIG: MatSnackBarConfig = {
+    horizontalPosition: 'end',
+    verticalPosition: 'bottom',
+    duration: 5000,
+};
+
+@Injectable({
+    providedIn: 'root',
+})
+export class PopupMessageService {
+    private snackBar = inject(MatSnackBar);
+
+    showPopup(message: string, config?: Partial<MatSnackBarConfig>) {
+        this.snackBar.open(message, '', { ...SNACKBAR_CONFIG, ...config });
+    }
+
+    dismissPopup() {
+        this.snackBar.dismiss();
+    }
+}

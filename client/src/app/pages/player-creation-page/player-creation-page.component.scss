@@ -34,6 +34,10 @@
     gap: constants.$space-sm;
 }
 
+#random {
+    border-radius: constants.$radius-sm;
+}
+
 .player-name-section {
     display: flex;
     flex-direction: column;
@@ -84,23 +88,6 @@
 .mode-description {
     font-size: constants.$font-size-xs;
     font-weight: 500;
-}
-
-.join-button {
-    padding: constants.$space-sm constants.$space-lg;
-    border-radius: constants.$radius-md;
-    flex-shrink: 0;
-
-    mat-icon {
-        font-size: 36px;
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-    }
-
-    span {
-        font-size: constants.$font-size-md;
-    }
 }
 
 /* Center: Avatar Display */
@@ -196,6 +183,18 @@
         background-color: colors.$button-selected-background-color;
         @include mixins.border(colors.$button-selected-background-color);
         transform: translateY(-#{constants.$space-sm});
+    }
+
+    &.unavailable {
+        cursor: not-allowed;
+        opacity: 0.45;
+        filter: grayscale(1);
+        transform: none;
+    }
+
+    &.unavailable:hover:not(.selected) {
+        transform: none;
+        background-color: transparent;
     }
 }
 
