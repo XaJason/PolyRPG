@@ -1,0 +1,1 @@
+export const MIN_GAME_MAP_LAND_TILE_RATIO = 0.5;

@@ -1,3 +1,4 @@
+import { FullGameMap } from '@app/model/schema/full-game-map.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { Tile } from '@common/interface/tile.interface';
@@ -9,7 +10,10 @@ import { mongooseLeanVirtuals } from 'mongoose-lean-virtuals';
 export type GameMapDocument = GameMap & Document;
 
 @Schema()
-export class GameMap {
+export class GameMap implements FullGameMap {
+    @ApiProperty()
+    readonly id: string;
+
     @ApiProperty()
     @Prop({ required: true, unique: true })
     name: string;
@@ -38,8 +42,8 @@ export class GameMap {
     tiles: Tile[][];
 
     @ApiProperty()
-    @Prop({ required: false })
-    previewImage?: string;
+    @Prop({ required: false, default: '' })
+    previewImage: string;
 
     @ApiProperty()
     _id?: Types.ObjectId;

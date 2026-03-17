@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { NavigationService } from '@app/services/navigation.service';
+import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 
 @Component({
     selector: 'app-home-button',
@@ -8,9 +8,9 @@ import { NavigationService } from '@app/services/navigation.service';
     imports: [MatIconModule],
 })
 export class HomeButtonComponent {
-    private navigationService = inject(NavigationService);
+    private readonly sessionLeaveService = inject(SessionLeaveService);
 
     protected onClick(): void {
-        this.navigationService.goHome();
+        this.sessionLeaveService.leaveToHome();
     }
 }

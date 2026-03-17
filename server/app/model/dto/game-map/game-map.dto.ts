@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsEmpty, IsMongoId, IsNotEmpty, IsOptional } from 'class-validator';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Exclude, Expose } from 'class-transformer';
+import { Expose } from 'class-transformer';
 
 export class GameMapDto extends CreateGameMapDto implements GameMap {
     @ApiProperty()
@@ -22,9 +22,4 @@ export class GameMapDto extends CreateGameMapDto implements GameMap {
     @IsEmpty({ message: 'Le champ lastModified ne doit pas être fourni.' })
     @Expose()
     lastModified?: Date;
-
-    @Exclude()
-    @IsOptional()
-    @IsEmpty({ message: 'Le champ previewImage ne doit pas être fourni.' })
-    previewImage?: string;
 }

@@ -1,18 +1,37 @@
+import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
-import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
-import { Module, Logger } from '@nestjs/common';
+import { CacheModule } from '@nestjs/cache-manager';
+import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
-import { GameMapValidationService } from './services/game-map/game-map-validation.service';
+import { GameController } from './controllers/game/game.controller';
+import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
+import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapService } from './services/game-map/game-map.service';
+import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
+import { GameCombatService } from './services/game/combat/game-combat.service';
+import { GameLogicService } from './services/game/logic/game-logic.service';
+import { GameMovementService } from './services/game/movement/game-movement.service';
+import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
+import { GameStoreService } from './services/game/store/game-store.service';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
+import { PlayerService } from './services/player/player.service';
+import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
+import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+        EventEmitterModule.forRoot(),
+        CacheModule.register({
+            ttl: APP_CACHE_TTL_SECONDS,
+        }),
         GeneralGatewayModule,
+        SocketEmitModule,
         MongooseModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -23,13 +42,26 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         MongooseModule.forFeatureAsync([
             {
                 name: GameMap.name,
-                imports: [GeneralGatewayModule],
-                useFactory: (generalGateway: GeneralGateway) => setupSchemaHooks(gameMapSchema, generalGateway),
-                inject: [GeneralGateway],
+                imports: [SocketEmitModule],
+                useFactory: (socketEmit: SocketEmitService) => setupSchemaHooks(gameMapSchema, socketEmit),
+                inject: [SocketEmitService],
             },
         ]),
     ],
-    controllers: [GameMapController],
-    providers: [GameMapService, GameMapValidationService, Logger],
+    controllers: [GameMapController, GameController],
+    providers: [
+        GameMapService,
+        GameMapValidationService,
+        GameStoreService,
+        GameStoreCleanerService,
+        GameLogicService,
+        GameMovementService,
+        GameCombatService,
+        GameJoinService,
+        PlayerService,
+        AvatarSelectionService,
+        ChatMessageService,
+        Logger,
+    ],
 })
 export class AppModule {}

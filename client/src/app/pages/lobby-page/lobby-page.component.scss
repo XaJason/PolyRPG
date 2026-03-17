@@ -1,0 +1,73 @@
+@use 'constants' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    flex-grow: 1;
+    height: 100%;
+}
+
+app-nav-bar {
+    top: 0;
+}
+
+.content {
+    display: flex;
+    min-height: 0;
+    flex-grow: 1;
+    gap: $space-lg;
+    overflow: hidden;
+}
+
+.avatars-column {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.lobby-avatars-list {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: $space-sm;
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+}
+
+app-chat {
+    margin-left: auto;
+    flex: 0 0 auto;
+    max-width: $sidebar-max-width;
+    min-width: $sidebar-min-width;
+    overflow: hidden;
+}
+
+.lobby-avatars-list app-player-avatar {
+    width: 28rem;
+    flex: 0 0 auto;
+}
+
+@media (max-width: $breakpoint-sm) {
+    .lobby-page {
+        flex-direction: column;
+        align-items: stretch;
+        overflow-y: auto;
+    }
+
+    .lobby-avatars-list {
+        flex-wrap: nowrap;
+        width: 100%;
+        height: auto;
+    }
+
+    app-chat {
+        margin-left: 0;
+        flex: 1;
+        min-height: 300px;
+        width: 100%;
+    }
+}

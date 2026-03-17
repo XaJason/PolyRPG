@@ -1,0 +1,99 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-container {
+    min-height: 0;
+    height: 100%;
+}
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: constants.$space-sm;
+}
+
+.chat-player {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: constants.$space-sm;
+    min-width: 0;
+}
+
+.chat-player-name {
+    min-width: 0;
+    font-size: constants.$font-size-sm;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-message {
+    @include mixins.border(colors.$tile-background-color);
+    border-radius: constants.$radius-sm;
+    padding: constants.$space-sm;
+    background: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    font-size: constants.$font-size-sm;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    user-select: text;
+
+    &.me {
+        background: colors.$keybind-background-color;
+        color: colors.$keybind-text-color;
+        @include mixins.border(colors.$keybind-background-color);
+    }
+
+    .chat-user {
+        font-weight: 600;
+        text-transform: uppercase;
+        color: colors.$button-selected-text-color;
+        margin-bottom: constants.$space-sm;
+    }
+
+    .chat-text {
+        margin-bottom: constants.$space-sm;
+        color: colors.$text-color;
+    }
+
+    .chat-time {
+        font-size: constants.$font-size-xs;
+        display: block;
+        text-align: right;
+    }
+}
+
+.input-container {
+    display: flex;
+    align-items: end;
+    transition: constants.$transition-default;
+    @include mixins.border(colors.$input-background-color);
+
+    &.focused {
+        outline: none;
+        @include mixins.border-focus(colors.$input-background-color);
+    }
+
+    background: colors.$input-background-color;
+    padding: constants.$space-sm;
+    gap: constants.$space-sm;
+    border-radius: constants.$radius-sm;
+}
+
+textarea {
+    align-self: center;
+    outline: none;
+}

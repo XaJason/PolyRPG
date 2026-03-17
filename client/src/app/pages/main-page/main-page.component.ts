@@ -1,14 +1,14 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-
-const DEFAULT_TEAM_NUMBER = 202;
+import { DEFAULT_TEAM_NUMBER } from '@app/constants/app.constants';
 
 @Component({
     selector: 'app-main-page',
     templateUrl: './main-page.component.html',
     styleUrl: './main-page.component.scss',
-    imports: [MatIconModule, RouterLink],
+    imports: [MatIconModule, RouterLink, NgOptimizedImage],
 })
 export class MainPageComponent {
     readonly teamNumber = DEFAULT_TEAM_NUMBER;

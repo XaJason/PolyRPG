@@ -1,0 +1,307 @@
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
+import { ErrorSchema } from '@app/model/schema/error.interface';
+import {
+    InternalEndTurnPayload,
+    InternalGiveUpPayload,
+    InternalSetDebugModePayload,
+    InternalTeleportPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
+import { GameMovementService } from '@app/services/game/movement/game-movement.service';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
+import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
+import { RANDOMIZING_FACTOR } from '@common/constants';
+import { ErrorType } from '@common/enum/error-type.enum';
+import { TurnState } from '@common/enum/turn-state.enum';
+import { Game } from '@common/interface/game.interface';
+import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+
+// AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
+
+@Injectable()
+export class GameLogicService {
+    private turnManagers = new Map<string, TurnManagerService>();
+    private logger = new Logger(GameLogicService.name);
+
+    // We're allowing this constructor to have many parameters. Since this service acts as the orchestrator
+    // for the game logic and we've done a lot of refactoring into different services to augment modularity,
+    // reduce file size and follow good class responsability practices, this is necessary
+    // eslint-disable-next-line max-params
+    constructor(
+        private readonly gameStoreService: GameStoreService,
+        private readonly socketEmitService: SocketEmitService,
+        private readonly playerService: PlayerService,
+        private readonly gameMovementService: GameMovementService,
+        private readonly gameJoinService: GameJoinService,
+    ) {}
+
+    @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
+    async startGame(data: StartGamePayloadDto): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+
+        game.isStarted = true;
+
+        this.assignStartingPositions(game);
+        await this.gameStoreService.updateGame(game);
+        await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
+
+        const timer = new TurnManagerService(data.gameId, this.socketEmitService);
+        this.turnManagers.set(data.gameId, timer);
+
+        timer.phase$.subscribe((phase) => {
+            void this.handleTurnPhase(phase, data.gameId).catch((error: unknown) => {
+                const trace = error instanceof Error ? error.stack : undefined;
+                this.logger.error(`Unhandled turn phase error for game ${data.gameId}`, trace);
+                this.cleanupGame(data.gameId);
+            });
+        });
+
+        this.socketEmitService.emitGameStarted(data.gameId);
+        this.gameJoinService.cleanupGameJoin(data.gameId);
+
+        await this.startTurn(game);
+    }
+
+    private async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
+        let currentGame: Game;
+        try {
+            currentGame = await this.gameStoreService.getGame(gameId);
+        } catch {
+            this.cleanupGame(gameId);
+            return;
+        }
+
+        switch (phase) {
+            case TurnState.Starting:
+                this.startingTurnPhase(currentGame);
+                break;
+            case TurnState.Active:
+                this.activeTurnPhase(currentGame);
+                break;
+            case TurnState.Ended:
+                await this.endingTurnPhase(currentGame);
+                break;
+        }
+    }
+
+    private startingTurnPhase(game: Game): void {
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const currentPlayer = findPlayerById(currentPlayerId, game);
+        if (!currentPlayer) return;
+
+        const newMoves = computeReachableTiles(game, currentPlayer);
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentPlayerId);
+        if (socketId) {
+            this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        }
+        this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId });
+    }
+
+    private activeTurnPhase(game: Game): void {
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (!currentTurnPlayerId) return;
+
+        this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId });
+    }
+
+    private async endingTurnPhase(game: Game): Promise<void> {
+        this.socketEmitService.emitTurnEnded(game.id);
+
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentTurnPlayerId);
+        if (socketId) {
+            this.socketEmitService.emitMoves(socketId, { moves: [] });
+        }
+
+        if (game.turnOrder.length === 0) {
+            this.cleanupGame(game.id);
+            return;
+        }
+
+        const endingPlayer = findPlayerById(currentTurnPlayerId, game);
+        if (endingPlayer) {
+            this.resetPlayerTurnResources(endingPlayer);
+        }
+
+        game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
+        await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
+            if (error.type === ErrorType.NotFound) return;
+            this.logger.error(`Failed to update game ${game.id} during turn end: ${error.message}`);
+            this.cleanupGame(game.id);
+        });
+        this.socketEmitService.emitUpdateGame({ game });
+        this.turnManagers.get(game.id)?.startTurn();
+    }
+
+    @OnEvent(DomainEvents.PlayerMove, ON_EVENT_OPTIONS)
+    async playerMove(data: PlayerMovePayloadDto): Promise<void> {
+        const result = await this.gameMovementService.handlePlayerMove(data);
+        if (!result) return;
+        if (result.shouldEndTurn) {
+            this.endTurn(result.game, result.playerId);
+        }
+    }
+
+    @OnEvent(DomainEvents.EndTurn, ON_EVENT_OPTIONS)
+    async handleEndTurn(data: InternalEndTurnPayload): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+
+        if (!requesterInfo) return;
+        if (requesterInfo.gameId !== data.gameId) return;
+
+        if (isPlayerInTurn(requesterInfo.playerId, game)) {
+            this.endTurn(game, requesterInfo.playerId);
+            return;
+        }
+
+        if (!game.debugMode) return;
+
+        const requester = findPlayerById(requesterInfo.playerId, game);
+        if (!requester || !requester.isHost) return;
+
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (currentPlayerId) this.endTurn(game, currentPlayerId);
+    }
+
+    @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
+    async giveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.alreadyRemoved) {
+            await this.handleAlreadyRemovedGiveUp(data);
+            return;
+        }
+
+        const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
+        if (!socketId) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
+        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
+
+        this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
+        await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
+
+        if (game.turnOrder.length <= 1) {
+            this.cleanupGame(data.gameId);
+            this.socketEmitService.emitGameCancelled(data.gameId);
+            return;
+        }
+
+        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
+
+        if (wasCurrentPlayer) {
+            game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
+            await this.gameStoreService.updateGame(game);
+            this.turnManagers.get(data.gameId)?.endTurn();
+            return;
+        }
+
+        this.emitCurrentTurnMoves(game);
+    }
+
+    private async handleAlreadyRemovedGiveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.wasCurrentPlayer) {
+            this.turnManagers.get(data.gameId)?.endTurn();
+            return;
+        }
+
+        let game: Game | null;
+        try {
+            game = await this.gameStoreService.getGame(data.gameId);
+        } catch {
+            game = null;
+        }
+        if (!game) return;
+
+        this.emitCurrentTurnMoves(game);
+    }
+
+    @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
+    async teleport(data: InternalTeleportPayload): Promise<void> {
+        await this.gameMovementService.handleTeleport(data);
+    }
+
+    @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)
+    async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
+        const game = await this.gameStoreService.getGame(data.gameId);
+        const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!socketPlayerInfo || socketPlayerInfo.gameId !== data.gameId) return;
+
+        const player = findPlayerById(socketPlayerInfo.playerId, game);
+        if (!player || !player.isHost) return;
+
+        game.debugMode = data.debugMode;
+        await this.gameStoreService.updateGame(game);
+        this.socketEmitService.emitDebugInfo(data.gameId, {
+            isDebugActive: game.debugMode,
+        });
+    }
+
+    private cleanupGame(gameId: string): void {
+        this.turnManagers.get(gameId)?.destroy();
+        this.turnManagers.delete(gameId);
+        this.gameJoinService.cleanupGameJoin(gameId);
+    }
+
+    private resetCurrentTurnResources(game: Game): boolean {
+        const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
+        const currentPlayer = findPlayerById(currentPlayerId, game);
+
+        if (!currentPlayer) return false;
+
+        this.resetPlayerTurnResources(currentPlayer);
+        return true;
+    }
+
+    private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>): void {
+        player.state.remainingMoves = player.stats.speed;
+        player.state.remainingActions = 1;
+    }
+
+    private endTurn(game: Game, playerId: string): void {
+        if (!isPlayerInTurn(playerId, game)) return;
+
+        this.turnManagers.get(game.id)?.endTurn();
+    }
+
+    private emitCurrentTurnMoves(game: Game): void {
+        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
+        if (!currentTurnPlayerId) return;
+
+        const currentTurnPlayer = findPlayerById(currentTurnPlayerId, game);
+        if (!currentTurnPlayer) return;
+
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, currentTurnPlayerId);
+        if (!socketId) return;
+
+        const moves = computeReachableTiles(game, currentTurnPlayer);
+        this.socketEmitService.emitMoves(socketId, { moves });
+    }
+
+    private async startTurn(game: Game): Promise<void> {
+        if (!this.resetCurrentTurnResources(game)) return;
+
+        await this.gameStoreService.updateGame(game);
+        this.turnManagers.get(game.id)?.startTurn();
+    }
+
+    private assignStartingPositions(game: Game): void {
+        const availablePositions = getStartingPositions(game.gameMap);
+        const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);
+
+        for (let i = 0; i < game.players.length; i++) {
+            game.players[i].state.startingPoint = shuffledPositions[i];
+            game.players[i].state.position = { ...shuffledPositions[i] };
+        }
+    }
+}

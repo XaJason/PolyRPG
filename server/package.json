@@ -16,9 +16,11 @@
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
     },
     "dependencies": {
+        "@nestjs/cache-manager": "^3.1.0",
         "@nestjs/common": "11.1.6",
         "@nestjs/config": "4.0.2",
         "@nestjs/core": "11.1.6",
+        "@nestjs/event-emitter": "^3.0.1",
         "@nestjs/mongoose": "11.0.3",
         "@nestjs/platform-express": "11.1.6",
         "@nestjs/platform-socket.io": "^11.1.6",
@@ -26,6 +28,7 @@
         "@nestjs/websockets": "^11.1.6",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.2",
+        "eventemitter2": "^6.4.9",
         "module-alias": "^2.2.3",
         "mongoose": "8.17.1",
         "mongoose-lean-virtuals": "^2.1.0",
@@ -51,13 +54,15 @@
         "prettier": "^3.6.2",
         "sinon": "^21.0.0",
         "socket.io": "^4.8.3",
+        "socket.io-client": "^4.8.3",
         "source-map-support": "^0.5.21",
         "supertest": "^7.1.4",
         "ts-jest": "29.4.1",
         "ts-loader": "^9.5.2",
         "ts-node": "^10.9.2",
         "tsconfig-paths": "4.2.0",
-        "typescript": "5.9.2"
+        "typescript": "5.9.2",
+        "wait-for-expect": "^4.0.0"
     },
     "_moduleAliases": {
         "@app": "out/server/app",
@@ -76,12 +81,11 @@
             "^.+\\.(t|j)s$": "ts-jest"
         },
         "collectCoverageFrom": [
-            "app/controllers/game-map/game-map.controller.ts",
             "app/gateways/general/general.gateway.ts",
-            "app/interceptors/error.interceptor.ts",
-            "app/services/game-map/game-map-validation.service.ts",
-            "app/services/game-map/game-map.service.ts",
-            "app/utils/error-handler.util.ts",
+            "app/services/avatar-selection/avatar-selection.service.ts",
+            "app/services/game/store/game-store.service.ts",
+            "app/services/player/player.service.ts",
+            "app/services/socket-emit/socket-emit.service.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],

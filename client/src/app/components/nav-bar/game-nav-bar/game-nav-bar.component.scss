@@ -1,0 +1,58 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    position: sticky;
+    top: constants.$space-sm;
+    z-index: 100;
+}
+
+.inline-button-group {
+    display: flex;
+    gap: constants.$space-sm;
+}
+
+header.scrollable {
+    padding-bottom: constants.$space-sm;
+}
+
+#countdown {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    width: 4.5rem;
+    height: 40px;
+    padding: 0 constants.$space-xs 0 constants.$space-xs;
+    background-color: colors.$stats-cube-background-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$stats-cube-background-color);
+
+    mat-icon {
+        min-width: 24px;
+        width: 24px;
+    }
+
+    span {
+        font-weight: 700;
+        font-size: constants.$font-size-md;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+#debug {
+    display: flex;
+    align-items: center;
+    padding: 0 constants.$space-sm 0 constants.$space-sm;
+    background-color: colors.$stats-cube-background-color;
+    border: constants.$border-thickness dashed colors.$error-color;
+    border-radius: constants.$radius-sm;
+
+    span {
+        font-size: constants.$font-size-md;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+    }
+}

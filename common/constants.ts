@@ -1,13 +1,23 @@
+import { Direction } from './enum/direction.enum';
 import { MapTerrainType } from './enum/map-terrain-type.enum';
+import { Coordinate } from './interface/coordinate.interface';
 import { MapSizesInfos } from './interface/map-sizes-infos.interface';
 import { PreviewImageConfig } from './interface/preview-image-config.interface';
 
-export const MAX_NAME_LENGTH = 25;
-export const MIN_USERNAME_LENGTH = 3;
-export const USERNAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
-export const MAX_VALUE = 8;
-export const DESCRIPTION_MAX_LENGTH = 200;
+export const MAX_GAME_MAP_NAME_LENGTH = 25;
+export const MAX_GAME_MAP_DESCRIPTION_LENGTH = 200;
+
+export const MAX_PLAYER_NAME_LENGTH = 25;
+export const MIN_PLAYER_NAME_LENGTH = 3;
+export const PLAYER_NAME_VALID_PATTERN = /^[A-Za-z0-9_]+$/;
+
+export const MAX_PLAYER_STAT_VALUE = 8;
+
+export const CHAT_MESSAGE_MAX_LENGTH = 200;
 export const MAX_PREVIEW_IMAGE_SIZE_BYTES = 500000;
+export const SOCKET_ID_HEADER = 'x-socket-id';
+
+export const RANDOMIZING_FACTOR = 0.5;
 
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
 
@@ -44,4 +54,18 @@ export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
     resolution: 512,
     type: 'image/jpeg',
     quality: 0.67,
+};
+
+export const MOVEMENTS: Record<Direction, Coordinate> = {
+    [Direction.Up]: { x: -1, y: 0 },
+    [Direction.Down]: { x: +1, y: 0 },
+    [Direction.Left]: { x: 0, y: -1 },
+    [Direction.Right]: { x: 0, y: +1 },
+};
+
+export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
+    [MapTerrainType.Ground]: 1,
+    [MapTerrainType.Ice]: 0,
+    [MapTerrainType.Water]: 2,
+    [MapTerrainType.Wall]: -1,
 };
