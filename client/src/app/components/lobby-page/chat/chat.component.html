@@ -1,5 +1,13 @@
 <section class="card column chat-container" aria-label="Chat">
-    <header class="title">CHAT</header>
+    <header class="title chat-header">
+        <span>CHAT</span>
+        @if (playerName) {
+        <span class="chat-player">
+            <mat-icon class="chat-player-icon" aria-hidden="true">person</mat-icon>
+            <span class="chat-player-name"> {{ playerName }}</span>
+        </span>
+        }
+    </header>
     <div class="content scroll-container" #messagesContainer>
         @for (message of messages(); track message.time) {
         <article class="chat-message" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
