@@ -24,6 +24,8 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
@@ -57,6 +59,7 @@ export class GamePageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
+    private readonly socketService = inject(SocketService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private gameOverRedirectTimeoutId?: Subscription;
@@ -136,7 +139,17 @@ export class GamePageComponent implements OnInit {
         this.setupTurnSubscriptions();
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
+        this.emitGameJoined();
     }
+
+    private emitGameJoined(): void {
+        const playerId = this.playerService.getPlayer()?.id;
+        const game = this.game();
+
+        if (!game) return;
+        this.socketService.emit(SocketEvents.GameJoined, { gameId: game.id, playerId });
+    }
+
     private setupTurnSubscriptions(): void {
         this.gameService.onGameReady$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isGameReady.set(true);
