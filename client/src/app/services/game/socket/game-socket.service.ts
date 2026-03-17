@@ -106,6 +106,8 @@ export class GameSocketService {
     private setupTurnStartingSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarting, (data: TurnStartingPayload) => {
             this.gameStore.setCurrentTurnPlayerId(data.playerInTurnId);
+            this.gameStore.setIsPreTurnNotificationVisible(true);
+            this.gameStore.setIsActionTargetSelectionActive(false);
             this.onTurnStarting$.next(data);
         });
     }
@@ -120,6 +122,7 @@ export class GameSocketService {
 
     private setupGameReadySubscription(): void {
         this.socketService.subscribe(SocketEvents.GameStarted, () => {
+            this.gameStore.setIsGameReady(true);
             this.onGameReady$.next();
         });
     }
@@ -127,6 +130,8 @@ export class GameSocketService {
     private setupTurnStartedSubscription(): void {
         this.socketService.subscribe(SocketEvents.TurnStarted, (data: TurnStartedPayload) => {
             this.gameStore.setCurrentTurnPlayerId(data.currentTurnPlayerId);
+            this.gameStore.setIsPreTurnNotificationVisible(false);
+            this.gameStore.setIsActionTargetSelectionActive(false);
             this.onTurnStarted$.next(data);
         });
     }

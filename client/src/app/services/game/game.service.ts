@@ -88,6 +88,46 @@ export class GameService {
         return this.gameStoreService.getCountdown();
     }
 
+    getIsPreTurnNotificationVisible(): Signal<boolean> {
+        return this.gameStoreService.getIsPreTurnNotificationVisible();
+    }
+
+    getIsActionTargetSelectionActive(): Signal<boolean> {
+        return this.gameStoreService.getIsActionTargetSelectionActive();
+    }
+
+    getIsGameReady(): Signal<boolean> {
+        return this.gameStoreService.getIsGameReady();
+    }
+
+    getSelfPlayer() {
+        return this.gameStoreService.selfPlayer;
+    }
+
+    getIsSelfInTurn() {
+        return this.gameStoreService.isSelfInTurn;
+    }
+
+    getCanInteractDuringTurn() {
+        return this.gameStoreService.canInteractDuringTurn;
+    }
+
+    getActionTargetTiles() {
+        return this.gameStoreService.actionTargetTiles;
+    }
+
+    getHasAttackableAdjacentEnemy() {
+        return this.gameStoreService.hasAttackableAdjacentEnemy;
+    }
+
+    setActionTargetSelectionActive(value: boolean): void {
+        this.gameStoreService.setIsActionTargetSelectionActive(value);
+    }
+
+    toggleActionTargetSelection(): void {
+        this.gameStoreService.toggleIsActionTargetSelectionActive();
+    }
+
     createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
         return this.gameApiService.createGame(playerInfo, gameMapId);
     }
