@@ -1,0 +1,211 @@
+@use 'constants';
+@use 'constants' as *;
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    flex-grow: 1;
+    height: 100%;
+    min-height: 0;
+}
+
+.page-content {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: $space-lg;
+    overflow: hidden;
+}
+
+.main-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    gap: constants.$space-sm;
+    overflow: hidden;
+}
+
+.players-card,
+.global-stats-card {
+    min-height: 0;
+}
+
+.players-card {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.global-stats-card {
+    flex: 0 0 auto;
+}
+
+.messages-card {
+    flex: 0 0 auto;
+    align-self: stretch;
+    min-width: $sidebar-min-width;
+    max-width: $sidebar-max-width;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.players-table-wrapper {
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.players-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: constants.$font-size-sm;
+    table-layout: auto;
+
+    th,
+    td {
+        text-align: left;
+        padding: constants.$space-xs constants.$space-sm;
+        border-bottom: 1px solid colors.$tile-background-color;
+        white-space: normal;
+        vertical-align: middle;
+    }
+
+    td {
+        font-weight: 600;
+    }
+}
+
+.table-sort-button {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    gap: constants.$space-xs;
+    align-items: center;
+    font-weight: 700;
+    max-width: 100%;
+    text-align: left;
+}
+
+.sort-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.global-stats-content {
+    flex-grow: 1;
+}
+
+.global-stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: constants.$space-sm;
+    align-items: center;
+
+    strong {
+        font-size: constants.$font-size-md;
+    }
+}
+
+.messages-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: constants.$space-xs;
+    margin-bottom: constants.$space-sm;
+    padding: constants.$space-xs;
+    border-radius: constants.$radius-sm;
+    background: colors.$tile-background-color;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.tab-button {
+    all: unset;
+    cursor: pointer;
+    text-align: center;
+    padding: constants.$space-xs constants.$space-sm;
+    border-radius: constants.$radius-xs;
+    font-size: constants.$font-size-sm;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: colors.$text-color;
+    transition: constants.$transition-default;
+
+    &:hover {
+        background: colors.$input-background-color;
+    }
+
+    &:focus-visible {
+        @include mixins.border-focus(colors.$button-background-color);
+    }
+
+    &.active {
+        background: colors.$button-background-color;
+        color: colors.$button-selected-text-color;
+    }
+}
+
+.messages-card app-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-left: 0;
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.log-list {
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.log-message {
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    padding: constants.$space-sm;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.log-message-header {
+    display: flex;
+    justify-content: space-between;
+    gap: constants.$space-sm;
+    font-weight: 700;
+}
+
+.empty-state {
+    color: colors.$text-color;
+    opacity: 0.7;
+}
+
+@media (max-width: $breakpoint-sm) {
+    .page-content {
+        flex-direction: column;
+        overflow-y: auto;
+        align-items: stretch;
+    }
+
+    .main-column {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    .messages-card {
+        min-width: 0;
+        max-width: none;
+        flex: 1;
+        min-height: 300px;
+    }
+
+    .messages-card app-chat {
+        min-height: 200px;
+    }
+}
