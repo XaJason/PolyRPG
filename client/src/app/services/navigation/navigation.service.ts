@@ -54,4 +54,8 @@ export class NavigationService {
     goToGame(gameId: string): void {
         this.router.navigate(['/', RoutePath.Game], { queryParams: { gameId } });
     }
+
+    goToFinalStats(gameId: string): void {
+        this.router.navigate(['/', RoutePath.FinalStats], { queryParams: { gameId } });
+    }
 }
