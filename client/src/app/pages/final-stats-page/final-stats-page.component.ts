@@ -3,6 +3,17 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
+import {
+    END_STATS_TAB,
+    EndStatsTab,
+    FRENCH_LOCALE,
+    HOME_BUTTON_ICON,
+    PLAYER_STATS_COLUMN,
+    PlayerStatsColumn,
+    SORT_DIRECTION,
+    SORT_ICON,
+    SortDirection,
+} from '@app/constants/final-stats-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
@@ -13,11 +24,7 @@ import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
-type EndStatsTab = 'chat' | 'journal';
-type SortDirection = 'asc' | 'desc';
 const SECONDS_PER_MINUTE = 60;
-
-type PlayerStatsColumn = 'name' | 'hasLeftGame' | 'combats' | 'wins' | 'defeats' | 'healthLost' | 'damageDealt' | 'visitedTerrainPercentage';
 
 interface PlayerStatsRow {
     readonly id: string;
@@ -51,15 +58,17 @@ export class FinalStatsPageComponent implements OnInit {
 
     protected readonly game = this.gameService.getGame();
     protected readonly messages = this.chatService.messages;
+    protected readonly playerStatsColumn = PLAYER_STATS_COLUMN;
+    protected readonly endStatsTab = END_STATS_TAB;
 
-    protected readonly activeTab = signal<EndStatsTab>('chat');
+    protected readonly activeTab = signal<EndStatsTab>(END_STATS_TAB.chat);
     protected readonly sortState = signal<SortState>({
-        column: 'name',
-        direction: 'asc',
+        column: PLAYER_STATS_COLUMN.name,
+        direction: SORT_DIRECTION.asc,
     });
 
     protected readonly homeButtonOverride: NavBarButton = {
-        icon: 'door_open',
+        icon: HOME_BUTTON_ICON,
         action: () => this.sessionLeaveService.leaveToHome(),
     };
 
@@ -70,14 +79,14 @@ export class FinalStatsPageComponent implements OnInit {
     protected readonly sortedPlayerRows = computed(() => {
         const rows = [...this.playerRows()];
         const { column, direction } = this.sortState();
-        const factor = direction === 'asc' ? 1 : -1;
+        const factor = direction === SORT_DIRECTION.asc ? 1 : -1;
 
         rows.sort((a, b) => {
-            if (column === 'name') {
-                return a.name.localeCompare(b.name, 'fr') * factor;
+            if (column === PLAYER_STATS_COLUMN.name) {
+                return a.name.localeCompare(b.name, FRENCH_LOCALE) * factor;
             }
 
-            if (column === 'hasLeftGame') {
+            if (column === PLAYER_STATS_COLUMN.hasLeftGame) {
                 return ((Number(a.hasLeftGame) - Number(b.hasLeftGame)) * factor) as number;
             }
 
@@ -142,22 +151,22 @@ export class FinalStatsPageComponent implements OnInit {
     protected sortBy(column: PlayerStatsColumn): void {
         const current = this.sortState();
         if (current.column !== column) {
-            this.sortState.set({ column, direction: 'asc' });
+            this.sortState.set({ column, direction: SORT_DIRECTION.asc });
             return;
         }
 
         this.sortState.set({
             column,
-            direction: current.direction === 'asc' ? 'desc' : 'asc',
+            direction: current.direction === SORT_DIRECTION.asc ? SORT_DIRECTION.desc : SORT_DIRECTION.asc,
         });
     }
 
     protected getSortIndicator(column: PlayerStatsColumn): string {
         const current = this.sortState();
         if (current.column !== column) {
-            return 'unfold_more';
+            return SORT_ICON.none;
         }
-        return current.direction === 'asc' ? 'arrow_upward' : 'arrow_downward';
+        return current.direction === SORT_DIRECTION.asc ? SORT_ICON.asc : SORT_ICON.desc;
     }
 
     private toPlayerStatsRow(player: Player): PlayerStatsRow {

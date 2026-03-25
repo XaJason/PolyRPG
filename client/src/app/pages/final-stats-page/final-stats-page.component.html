@@ -9,51 +9,53 @@
                     <thead>
                         <tr>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('name')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.name)">
                                     <span>Nom</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('name') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.name) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('hasLeftGame')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.hasLeftGame)">
                                     <span>Abandon</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('hasLeftGame') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.hasLeftGame) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('combats')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.combats)">
                                     <span>Combats</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('combats') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.combats) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('wins')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.wins)">
                                     <span>Victoires</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('wins') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.wins) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('defeats')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.defeats)">
                                     <span>Defaites</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('defeats') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.defeats) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('healthLost')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.healthLost)">
                                     <span>PV perdus</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('healthLost') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.healthLost) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('damageDealt')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.damageDealt)">
                                     <span>PV infligés</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('damageDealt') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.damageDealt) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
-                                <button class="table-sort-button" type="button" (click)="sortBy('visitedTerrainPercentage')">
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.visitedTerrainPercentage)">
                                     <span>Tuiles visitées</span>
-                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator('visitedTerrainPercentage') }}</mat-icon>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{
+                                        getSortIndicator(playerStatsColumn.visitedTerrainPercentage)
+                                    }}</mat-icon>
                                 </button>
                             </th>
                         </tr>
@@ -119,9 +121,9 @@
                 class="tab-button"
                 type="button"
                 role="tab"
-                [attr.aria-selected]="activeTab() === 'chat'"
-                [class.active]="activeTab() === 'chat'"
-                (click)="setActiveTab('chat')"
+                [attr.aria-selected]="activeTab() === endStatsTab.chat"
+                [class.active]="activeTab() === endStatsTab.chat"
+                (click)="setActiveTab(endStatsTab.chat)"
             >
                 Clavardage
             </button>
@@ -129,15 +131,15 @@
                 class="tab-button"
                 type="button"
                 role="tab"
-                [attr.aria-selected]="activeTab() === 'journal'"
-                [class.active]="activeTab() === 'journal'"
-                (click)="setActiveTab('journal')"
+                [attr.aria-selected]="activeTab() === endStatsTab.journal"
+                [class.active]="activeTab() === endStatsTab.journal"
+                (click)="setActiveTab(endStatsTab.journal)"
             >
                 Journal
             </button>
         </div>
 
-        @if (activeTab() === 'chat') {
+        @if (activeTab() === endStatsTab.chat) {
         <app-chat></app-chat>
         } @else {
         <div class="content scroll-container log-list">
