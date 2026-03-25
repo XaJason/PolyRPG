@@ -19,6 +19,9 @@ export function computeReachableTiles(game: Game, player: Player): Coordinate[] 
     if (player.state.remainingMoves < 0) return [];
 
     const start = player.state.position;
+
+    if (!start || !start.x || !start.y) return [];
+
     const tiles = game.gameMap.tiles;
     const state: ReachabilityState = {
         costMap: initializeCostMap(tiles.length, tiles[0].length, start),
@@ -65,6 +68,7 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
 }
 
 function initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
+    if (!start.x || !start.y) throw new Error('Invalid start coordinate');
     const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
     costMap[start.x][start.y] = 0;
     return costMap;
