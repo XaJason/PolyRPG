@@ -37,6 +37,13 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
         debugMode: false,
         currentPlayerIndex: 0,
         turnOrder: [],
+        stats: {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        },
         previewImage,
         selectedAvatars: new Set([player.avatarIndex]),
     };

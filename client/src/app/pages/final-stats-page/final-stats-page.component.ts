@@ -236,8 +236,14 @@ export class FinalStatsPageComponent implements OnInit {
         if (!game) {
             return 0;
         }
+        const dynamicStats = (game.stats ?? {}) as unknown as Record<string, unknown>;
         const dynamicGame = game as unknown as Record<string, unknown>;
         for (const key of keys) {
+            const valueFromStats = dynamicStats[key];
+            if (typeof valueFromStats === 'number') {
+                return valueFromStats;
+            }
+
             const value = dynamicGame[key];
             if (typeof value === 'number') {
                 return value;
