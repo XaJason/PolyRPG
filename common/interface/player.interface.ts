@@ -7,6 +7,13 @@ export interface PlayerStats {
     attack: number;
     defense: number;
     style: GameStyle;
+    numberOfTurns: number;
+    numberOfBattles: number;
+    numberOfBattlesWon: number;
+    numberOfBattlesLost: number;
+    totalHealthLost: number;
+    totalDamageDealt: number;
+    visitedTilesPercentage: number;
 }
 
 export interface PlayerInfo {
