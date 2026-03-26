@@ -10,10 +10,12 @@
     </header>
     <div class="content scroll-container" #messagesContainer>
         @for (message of messages(); track message.time) {
-        <article class="chat-message" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
-            <div class="chat-user">{{ message.user }}</div>
-            <div class="chat-text">{{ message.text }}</div>
-            <time class="chat-time" [attr.datetime]="message.time">{{ message.time }}</time>
+        <article class="chat-message-row" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
+            <div class="chat-message" [class.me]="message.isMe">
+                <div class="chat-user">{{ message.user }}</div>
+                <div class="chat-text">{{ message.text }}</div>
+                <time class="chat-time" [attr.datetime]="message.time">{{ message.time }}</time>
+            </div>
         </article>
         }
     </div>
