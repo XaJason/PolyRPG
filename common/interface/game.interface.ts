@@ -14,8 +14,18 @@ export interface GameInfo {
     minPlayers: number;
     gameMap: GameMap;
 }
+
+export interface GameStats {
+    durationInSeconds: number;
+    usedSanctuariesPercentage: number;
+    usedDoorsPercentage: number;
+    flagHoldersCount: number;
+    globalVisitedTilesPercentage: number;
+}
+
 export interface Game extends GameInfo {
     debugMode: boolean;
     currentPlayerIndex: number;
     turnOrder: string[];
+    stats: GameStats;
 }

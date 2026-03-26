@@ -11,6 +11,13 @@ export namespace GameTestHelper {
         attack: 5,
         defense: 10,
         style: GameStyle.Offensive,
+        numberOfTurns: 0,
+        numberOfBattles: 0,
+        numberOfBattlesWon: 0,
+        numberOfBattlesLost: 0,
+        totalHealthLost: 0,
+        totalDamageDealt: 0,
+        visitedTilesPercentage: 0,
     };
 
     export const mockPlayerInfo: PlayerInfo = {
@@ -57,6 +64,13 @@ export namespace GameTestHelper {
         debugMode: false,
         currentPlayerIndex: 0,
         turnOrder: [mockHostPlayer.id, mockPlayer.id],
+        stats: {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        },
     };
 
     export const mockGameWithId = (gameId: string): Game => ({
