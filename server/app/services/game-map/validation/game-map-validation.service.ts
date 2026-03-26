@@ -4,6 +4,7 @@ import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
 import {
     ERROR_DESCRIPTION_INVALID,
+    ERROR_INVALID_DOOR_PLACEMENT,
     ERROR_INVALID_START_POINT_PLACEMENT,
     ERROR_MAP_NOT_CONNECTED,
 } from '@app/constants/game-map-validation.constants';
@@ -21,7 +22,6 @@ import { Injectable } from '@nestjs/common';
 export class GameMapValidationService {
     validateGameMap(gameMap: CreateGameMapDto): ErrorSchema | null {
         const messages: string[] = [];
-        const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
         if (!this.isGameMapDescriptionValid(gameMap.description)) {
             messages.push(ERROR_DESCRIPTION_INVALID);
@@ -39,6 +39,23 @@ export class GameMapValidationService {
             messages.push(ERROR_MAP_NOT_CONNECTED);
         }
 
+        if (!this.areDoorsPlacementValid(gameMap.tiles)) {
+            messages.push(ERROR_INVALID_DOOR_PLACEMENT);
+        }
+
+        this.validateObjectTiles(messages, gameMap);
+
+        return messages.length > 0
+            ? ({
+                  type: ErrorType.Validation,
+                  messages,
+              } as ErrorSchema)
+            : null;
+    }
+
+    private validateObjectTiles(messages: string[], gameMap: CreateGameMapDto): void {
+        const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
+
         if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
             messages.push(getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
@@ -46,12 +63,6 @@ export class GameMapValidationService {
         if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
             messages.push(ERROR_INVALID_START_POINT_PLACEMENT);
         }
-        return messages.length > 0
-            ? ({
-                  type: ErrorType.Validation,
-                  messages,
-              } as ErrorSchema)
-            : null;
     }
 
     parseGameMapObjects(gameMap: Tile[][]): ExtendedMapObject[] {
@@ -104,10 +115,11 @@ export class GameMapValidationService {
 
         const uniqueStartPointKeys = new Set<string>();
 
-        mapTileObjects.forEach((object) => {
-            if (object.type !== MapObjectType.StartPoint) return;
-            uniqueStartPointKeys.add(`${object.coordinate.x},${object.coordinate.y}`);
-        });
+        mapTileObjects
+            .filter((object) => object.type === MapObjectType.StartPoint)
+            .forEach((object) => {
+                uniqueStartPointKeys.add(`${object.coordinate.x},${object.coordinate.y}`);
+            });
 
         return uniqueStartPointKeys.size === startPointsCount;
     }
@@ -124,6 +136,25 @@ export class GameMapValidationService {
         return true;
     }
 
+    areDoorsPlacementValid(gameMap: Tile[][]): boolean {
+        return gameMap.every((row, y) =>
+            row.every((tile, x) => {
+                const isDoorTile = tile.terrainType === MapTerrainType.ClosedDoor || tile.terrainType === MapTerrainType.OpenDoor;
+                return !isDoorTile || this.isValidDoorPlacement(gameMap, { x, y });
+            }),
+        );
+    }
+
+    private isValidDoorPlacement(gameMap: Tile[][], coordinate: Coordinate): boolean {
+        const { x, y } = coordinate;
+        const hasWallOnLeft = x > 0 && gameMap[y][x - 1].terrainType === MapTerrainType.Wall;
+        const hasWallOnRight = x < gameMap[y].length - 1 && gameMap[y][x + 1].terrainType === MapTerrainType.Wall;
+        const hasWallOnTop = y > 0 && gameMap[y - 1][x].terrainType === MapTerrainType.Wall;
+        const hasWallOnBottom = y < gameMap.length - 1 && gameMap[y + 1][x].terrainType === MapTerrainType.Wall;
+
+        return (hasWallOnLeft && hasWallOnRight) || (hasWallOnTop && hasWallOnBottom);
+    }
+
     isCoordinateInMap(gameMap: Tile[][], coordinate: Coordinate): boolean {
         const { x, y } = coordinate;
         const isIntegerCoordinate = Number.isInteger(x) && Number.isInteger(y);
@@ -136,8 +167,9 @@ export class GameMapValidationService {
         return isColumnInBounds;
     }
 
-    isPassableTile(tile: MapTerrainType): boolean {
-        return tile !== MapTerrainType.Wall;
+    isPassableTile(tile: Tile): boolean {
+        const isSanctuary = tile.object?.type === MapObjectType.HealthSanctuary || tile.object?.type === MapObjectType.CombatSanctuary;
+        return tile.terrainType !== MapTerrainType.Wall && !isSanctuary;
     }
 
     // AI Usage Declaration: Function generated with Google Antigravity Agent Fast Gemini 3 Pro (High)
@@ -161,7 +193,7 @@ export class GameMapValidationService {
 
         for (let row = 0; row < gameMap.length; row++) {
             for (let col = 0; col < gameMap[row].length; col++) {
-                if (this.isPassableTile(gameMap[row][col].terrainType)) {
+                if (this.isPassableTile(gameMap[row][col])) {
                     if (!firstPassableTile) {
                         firstPassableTile = { x: col, y: row };
                     }
@@ -189,7 +221,7 @@ export class GameMapValidationService {
                 const newY = current.y + movement.y;
 
                 if (this.isCoordinateInMap(gameMap, { x: newX, y: newY })) {
-                    if (!visited[newY][newX] && this.isPassableTile(gameMap[newY][newX].terrainType)) {
+                    if (!visited[newY][newX] && this.isPassableTile(gameMap[newY][newX])) {
                         visited[newY][newX] = true;
                         stack.push({ x: newX, y: newY });
                     }
