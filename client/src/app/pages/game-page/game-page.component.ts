@@ -17,13 +17,11 @@ import {
     PRE_TURN_DELAY_SECONDS,
     PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
-import { buildGameOverReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
@@ -50,7 +48,6 @@ const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${play
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
-    providers: [SessionLeaveService],
 })
 export class GamePageComponent implements OnInit {
     private readonly chatService = inject(ChatService);
@@ -58,7 +55,6 @@ export class GamePageComponent implements OnInit {
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
     private readonly popupMessageService = inject(PopupMessageService);
-    private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly socketService = inject(SocketService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
@@ -172,19 +168,20 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
             this.popupMessageService.dismissPopup();
         });
-        this.setupGameOverHandlers();
-        this.registerDestroyCleanup();
     }
 
     private setupGameOverHandlers(): void {
-        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-            const winnerName = this.game()?.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
-            const reason = buildGameOverReasonMessage(winnerName);
+            const gameId = this.game()?.id;
             this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
-                this.sessionLeaveService.leaveToHome(reason);
+                if (!gameId) {
+                    this.navigationService.goHome();
+                    return;
+                }
+                this.navigationService.goToFinalStats(gameId);
             });
         });
     }
