@@ -21,6 +21,9 @@ import {
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
+    CombatInitializedPayload,
+    CombatAttackInfoPayload,
+    CombatCountdownInfoPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -178,5 +181,21 @@ export class SocketEmitService {
     emitGameCancelled(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
         this.getServer().to(roomName).emit(SocketEvents.GameCancelled);
+    }
+
+    emitCombatInitialized(gameId: string, data: CombatInitializedPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
+    }
+
+    emitCombatAttackInfo(gameId: string, data: CombatAttackInfoPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
+    }
+
+    emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
+        for (const socketId of socketIds) {
+            this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
+        }
     }
 }

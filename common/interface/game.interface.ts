@@ -18,4 +18,5 @@ export interface Game extends GameInfo {
     debugMode: boolean;
     currentPlayerIndex: number;
     turnOrder: string[];
+    inCombat: [Player, Player];
 }

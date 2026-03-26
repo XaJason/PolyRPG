@@ -9,6 +9,9 @@ import {
     SetDebugModePayload,
     StartGamePayload,
     TeleportPayload,
+    ChoosePosturePayload,
+    InitializeCombatPayload,
+    NextCombatTurnPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable({
@@ -25,6 +28,7 @@ export class GameCommandService {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
+    // To be deleted, replaced by initializeCombat
     playerAttack(payload: PlayerAttackPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
@@ -43,5 +47,17 @@ export class GameCommandService {
 
     startGame(payload: StartGamePayload): void {
         this.socketService.emit(SocketEvents.StartGame, payload);
+    }
+
+    choosePosture(payload: ChoosePosturePayload): void {
+        this.socketService.emit(SocketEvents.ChoosePosture, payload);
+    }
+
+    initializeCombat(payload: InitializeCombatPayload): void {
+        this.socketService.emit(SocketEvents.InitializeCombat, payload);
+    }
+
+    nextCombatTurn(payload: NextCombatTurnPayload): void {
+        this.socketService.emit(SocketEvents.NextCombatTurn, payload);
     }
 }

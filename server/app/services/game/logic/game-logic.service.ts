@@ -1,8 +1,8 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
+import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
     InternalEndTurnPayload,
@@ -10,8 +10,8 @@ import {
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
-import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
+import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
