@@ -87,10 +87,16 @@
             <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
-        <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
-            <mat-icon>play_arrow</mat-icon>
-            <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
-        </button>
+        <div class="button-container">
+            <button class="large-icon-button" (click)="generateRandomPlayer()" aria-label="Randomize stats">
+                <mat-icon>shuffle</mat-icon>
+                <span>Aléatoire</span>
+            </button>
+            <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+                <mat-icon>play_arrow</mat-icon>
+                <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
+            </button>
+        </div>
     </div>
 </div>
 <div class="card column bottom-bar">
