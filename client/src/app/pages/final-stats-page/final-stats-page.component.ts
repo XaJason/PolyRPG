@@ -43,6 +43,11 @@ interface SortState {
     readonly direction: SortDirection;
 }
 
+interface EndStatsTabOption {
+    readonly value: EndStatsTab;
+    readonly label: string;
+}
+
 @Component({
     selector: 'app-final-stats-page',
     templateUrl: './final-stats-page.component.html',
@@ -60,6 +65,10 @@ export class FinalStatsPageComponent implements OnInit {
     protected readonly messages = this.chatService.messages;
     protected readonly playerStatsColumn = PLAYER_STATS_COLUMN;
     protected readonly endStatsTab = END_STATS_TAB;
+    protected readonly tabs: readonly EndStatsTabOption[] = [
+        { value: END_STATS_TAB.chat, label: 'Clavardage' },
+        { value: END_STATS_TAB.journal, label: 'Journal' },
+    ];
 
     protected readonly activeTab = signal<EndStatsTab>(END_STATS_TAB.chat);
     protected readonly sortState = signal<SortState>({
