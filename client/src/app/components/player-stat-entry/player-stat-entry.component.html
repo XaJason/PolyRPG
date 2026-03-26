@@ -1,5 +1,7 @@
 <span id="icon">
-    @if (matIcon()) {
+    @if (svgIcon()) {
+    <mat-icon [svgIcon]="svgIcon() ?? ''"></mat-icon>
+    } @if (matIcon()) {
     <mat-icon>{{ matIcon() }}</mat-icon>
     } @if (textIcon()) {
     {{ textIcon() }}
