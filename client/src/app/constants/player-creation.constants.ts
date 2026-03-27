@@ -12,6 +12,13 @@ export const PLAYER_CREATION_DEFAULT_STATS: PlayerStats = {
     attack: 4,
     defense: 4,
     style: GameStyle.Offensive,
+    numberOfTurns: 0,
+    numberOfBattles: 0,
+    numberOfBattlesWon: 0,
+    numberOfBattlesLost: 0,
+    totalHealthLost: 0,
+    totalDamageDealt: 0,
+    visitedTilesPercentage: 0,
 };
 
 export const RANDOM_NAME_PREFIXES: string[] = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];

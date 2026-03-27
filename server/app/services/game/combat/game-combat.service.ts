@@ -3,11 +3,13 @@ import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constan
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
 import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
+import { ensurePlayerTrackedStatsInitialized, refreshGameDuration } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -33,7 +35,7 @@ export class GameCombatService {
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
         const attacker = findPlayerById(data.playerId, game);
 
         if (this.cannotAttack(attacker, data.playerId, game)) return;
@@ -65,6 +67,15 @@ export class GameCombatService {
         attacker.state.numberOfBattlesWon++;
         attacker.state.remainingActions--;
         targetPlayer.state.position = findRespawnPosition(targetPlayer, game);
+
+        ensurePlayerTrackedStatsInitialized(attacker);
+        ensurePlayerTrackedStatsInitialized(targetPlayer);
+
+        attacker.stats.numberOfBattles++;
+        attacker.stats.numberOfBattlesWon++;
+
+        targetPlayer.stats.numberOfBattles++;
+        targetPlayer.stats.numberOfBattlesLost++;
     }
 
     private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {
@@ -84,6 +95,7 @@ export class GameCombatService {
         }
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+            refreshGameDuration(game as FullGame);
             this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
             this.gameStoreService.clearFinishedGame(gameId);
         }

@@ -123,7 +123,13 @@ export class FinalStatsPageComponent implements OnInit {
     });
 
     protected readonly globalVisitedTerrainPercentage = computed(() => {
-        return this.readGameNumericStat(this.game(), 'visitedTerrainPercentage', 'visitedTilesPercentage', 'globalVisitedTerrainPercentage');
+        return this.readGameNumericStat(
+            this.game(),
+            'visitedTerrainPercentage',
+            'visitedTilesPercentage',
+            'globalVisitedTerrainPercentage',
+            'globalVisitedTilesPercentage',
+        );
     });
 
     protected readonly usedSanctuariesPercentage = computed(() => {
@@ -216,11 +222,17 @@ export class FinalStatsPageComponent implements OnInit {
 
         const dynamicPlayer = player as unknown as Record<string, unknown>;
         const dynamicState = (player.state ?? {}) as unknown as Record<string, unknown>;
+        const dynamicStats = (player.stats ?? {}) as unknown as Record<string, unknown>;
 
         for (const key of statKeys as string[]) {
             const fromState = dynamicState[key];
             if (typeof fromState === 'number') {
                 return fromState;
+            }
+
+            const fromStats = dynamicStats[key];
+            if (typeof fromStats === 'number') {
+                return fromStats;
             }
 
             const fromPlayer = dynamicPlayer[key];

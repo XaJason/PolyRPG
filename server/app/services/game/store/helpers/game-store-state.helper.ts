@@ -7,6 +7,7 @@ import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
+import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
 
 export interface InitialGameContext {
     gameId: string;
@@ -27,7 +28,7 @@ export interface PlayerDepartureResult {
 
 export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
     const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
-    return {
+    const game: FullGame = {
         id: gameId,
         isStarted: false,
         players: [player],
@@ -47,6 +48,9 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
         previewImage,
         selectedAvatars: new Set([player.avatarIndex]),
     };
+
+    ensureRuntimeStatsInitialized(game);
+    return game;
 }
 
 export function unregisterPlayerSockets(gameId: string, players: Player[], playerService: PlayerService): void {
