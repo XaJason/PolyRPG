@@ -5,7 +5,7 @@ import { GameMap, GameMapCreationCall } from '@common/interface/game-map.interfa
 import { Tile } from '@common/interface/tile.interface';
 
 export namespace GameMapTestHelper {
-    export const expectedTerrainTilesCount = 4;
+    export const expectedTerrainTilesCount = 5;
     export const mockTile: Tile = { terrainType: MapTerrainType.Ground, object: undefined };
     export const mockTiles = [
         [mockTile, mockTile],
