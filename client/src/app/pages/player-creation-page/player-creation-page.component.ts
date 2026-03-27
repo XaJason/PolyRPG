@@ -83,6 +83,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         stats: { ...this.baseStats },
         avatarIndex: -1,
         name: '',
+        isVirtual: false,
     };
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
