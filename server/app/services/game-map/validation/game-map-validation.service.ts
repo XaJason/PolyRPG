@@ -220,7 +220,7 @@ export class GameMapValidationService {
         const state: SanctuaryValidationState = {
             visitedSanctuaryCoordinates: new Set<string>(),
             sanctuaryOrigins: [],
-            sanctuaryObjectCountByType: new Map<MapObjectType, number>(0),
+            sanctuaryObjectCountByType: new Map<MapObjectType, number>(),
             sanctuaryCountByType: new Map<MapObjectType, number>(),
         };
 
@@ -238,7 +238,7 @@ export class GameMapValidationService {
     }
 
     private validateSanctuaryObject(object: ExtendedMapObject, gameMap: Tile[][], state: SanctuaryValidationState): string | void {
-        state.sanctuaryObjectCountByType.set(object.type, (state.sanctuaryObjectCountByType.get(object.type) || 0) + 1);
+        state.sanctuaryObjectCountByType.set(object.type, (state.sanctuaryObjectCountByType.get(object.type) ?? 0) + 1);
         if (!this.isLandTile(gameMap[object.coordinate.y][object.coordinate.x].terrainType)) return ERROR_INVALID_SANCTUARY_TILE_TYPE;
 
         const origin = this.getSanctuaryOrigin(object);
