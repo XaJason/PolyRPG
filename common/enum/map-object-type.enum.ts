@@ -4,3 +4,8 @@ export enum MapObjectType {
     CombatSanctuary = 2,
     Flag = 3,
 }
+
+export enum ImpassableObjectType {
+    HealthSanctuary = MapObjectType.HealthSanctuary,
+    CombatSanctuary = MapObjectType.CombatSanctuary,
+}
