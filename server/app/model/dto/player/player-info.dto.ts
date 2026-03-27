@@ -2,7 +2,7 @@ import { MAX_PLAYER_NAME_LENGTH, MIN_PLAYER_NAME_LENGTH } from '@common/constant
 import { PlayerInfo } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';
-import { IsInt, IsString, IsUUID, Length, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsString, IsUUID, Length, Min } from 'class-validator';
 import { PlayerStatsDto } from './player-stats.dto';
 
 export class PlayerInfoDto implements PlayerInfo {
@@ -30,4 +30,9 @@ export class PlayerInfoDto implements PlayerInfo {
     @Type(() => PlayerStatsDto)
     @Expose()
     stats: PlayerStatsDto;
+
+    @ApiProperty()
+    @IsBoolean({ message: 'isVirtual doit être un booléen.' })
+    @Expose()
+    isVirtual: boolean;
 }

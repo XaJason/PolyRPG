@@ -35,6 +35,18 @@ export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
         cost: TILE_MOVEMENT_COST[MapTerrainType.Wall],
         effect: 'Infranchissable.',
     },
+    [MapTerrainType.ClosedDoor]: {
+        textureUrl: 'assets/tiles/closed_door.png',
+        name: 'Porte fermée',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.ClosedDoor],
+        effect: 'Peut être ouverte.',
+    },
+    [MapTerrainType.OpenDoor]: {
+        textureUrl: 'assets/tiles/open_door.png',
+        name: 'Porte ouverte',
+        cost: TILE_MOVEMENT_COST[MapTerrainType.OpenDoor],
+        effect: 'Peut être fermée.',
+    },
 };
 
 export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
@@ -42,5 +54,20 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
         textureUrl: 'assets/tiles/start.png',
         name: 'Point de départ',
         effect: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
+    },
+    [MapObjectType.HealthSanctuary]: {
+        textureUrl: 'assets/tiles/health_sanctuary.png',
+        name: 'Sanctuaire de soin',
+        effect: 'Sanctuaire permettant de régénérer la vie du joueur.',
+    },
+    [MapObjectType.CombatSanctuary]: {
+        textureUrl: 'assets/tiles/combat_sanctuary.png',
+        name: 'Sanctuaire de combat',
+        effect: "Sanctuaire permettant de régénérer les points d'action du joueur.",
+    },
+    [MapObjectType.Flag]: {
+        textureUrl: 'assets/tiles/flag.png',
+        name: 'Drapeau',
+        effect: 'Drapeau à capturer. Objectif CTF.',
     },
 };

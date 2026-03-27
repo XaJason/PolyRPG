@@ -25,7 +25,7 @@ export const editorPageResolver: ResolveFn<GameMap | RedirectCommand> = (route: 
         // Use of 'of' was recommended by AI to simplify the propagation of the observable.
         return gameMapService.getGameMap(mapId).pipe(catchError(() => of(redirectToAdmin())));
         // For sprint 1, the CTF mode is not yet implemented
-    } else if (gameType !== null && mapSize !== null && gameType !== GameType.Ctf) {
+    } else if (!!gameType && !!mapSize) {
         editorService.setCreatingNewMap(true);
 
         return gameMapService.getTemplateGameMap(gameType, mapSize).pipe(catchError(() => of(redirectToAdmin())));

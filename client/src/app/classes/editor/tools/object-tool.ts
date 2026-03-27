@@ -25,6 +25,7 @@ export class ObjectTool extends EditorTool {
     attemptPlaceTile(map: GameMap, point: Coordinate): ToolResult {
         if (this.remainingObjectsCount() <= 0) return ToolResult.Impossible;
         if (point.x > map.tiles.length - this.getTileSize() || point.y > map.tiles[0].length - this.getTileSize()) return ToolResult.Impossible;
+        if (this.isOverlappingExistingObject(map, point)) return ToolResult.Impossible;
 
         this.applyTileToMap(map, point);
 
@@ -36,16 +37,28 @@ export class ObjectTool extends EditorTool {
 
         if (this.getTileSize() <= 1) {
             const tile = tiles[point.y][point.x];
-            tile.object = { type: this.getType() };
+            tile.object = { type: this.getType(), cooldown: 0 };
             return;
         }
 
         for (let i = point.x; i < point.x + this.getTileSize(); i++) {
             for (let j = point.y; j < point.y + this.getTileSize(); j++) {
                 const tile = tiles[j][i];
-                tile.object = { type: this.getType(), origin: { x: i, y: j } };
+                tile.object = { type: this.getType(), origin: { x: point.x, y: point.y }, cooldown: 0 };
             }
         }
+    }
+
+    private isOverlappingExistingObject(map: GameMap, point: Coordinate): boolean {
+        const tiles = map.tiles;
+
+        for (let i = point.x; i < point.x + this.getTileSize(); i++) {
+            for (let j = point.y; j < point.y + this.getTileSize(); j++) {
+                if (tiles[j][i].object) return true;
+            }
+        }
+
+        return false;
     }
 
     private recalculateRemainingCount(map: GameMap): void {
@@ -55,15 +68,18 @@ export class ObjectTool extends EditorTool {
 
     private getObjectCount(map: GameMap): number {
         let count = 0;
-        map.tiles.forEach((row) => {
-            row.forEach((tile) => {
-                if (!tile.object) return;
-                if (tile.object.type !== this.getType()) return;
-                if (tile.object.origin) return; // Only count the origin tile of multi-tile objects
+        for (let i = 0; i < map.tiles.length; i++) {
+            for (let j = 0; j < map.tiles[i].length; j++) {
+                const tile = map.tiles[i][j];
+                if (!tile.object) continue;
+                if (tile.object.type !== this.getType()) continue;
+
+                const origin = tile.object.origin;
+                if (origin && (origin.x !== j || origin.y !== i)) continue; // Only count the top-left tile of multi-tile objects
 
                 count++;
-            });
-        });
+            }
+        }
         return count;
     }
 

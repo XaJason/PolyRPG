@@ -186,6 +186,9 @@ export class EditorTileAreaComponent implements AfterViewInit {
         tiles.forEach((row, y) => {
             row.forEach((tile, x) => {
                 if (!tile.object) return;
+                if (tile.object.origin) {
+                    if (tile.object.origin.x !== x || tile.object.origin.y !== y) return;
+                }
                 const type = tile.object.type;
                 const texture = this.objectTextures.get(type);
                 const tileSize = this.getObjectTiles().find((objTile) => objTile.type === type)?.tileSize || 1;

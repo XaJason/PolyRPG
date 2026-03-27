@@ -3,7 +3,7 @@ import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
 import { PlayerState } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export class PlayerStateDto implements PlayerState {
     @ApiProperty()
@@ -47,4 +47,9 @@ export class PlayerStateDto implements PlayerState {
     @IsOptional()
     @Expose()
     hasLeftGame?: boolean;
+
+    @ApiProperty()
+    @IsBoolean({ message: 'hasFlag doit être un booléen.' })
+    @Expose()
+    hasFlag: boolean;
 }
