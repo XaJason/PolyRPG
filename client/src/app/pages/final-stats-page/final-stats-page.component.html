@@ -1,0 +1,152 @@
+<app-nav-bar title="FIN DE PARTIE" [homeButtonOverride]="homeButtonOverride" />
+
+<div class="page-content">
+    <div class="main-column">
+        <section class="card column players-card">
+            <header class="title">JOUEURS</header>
+            <div class="players-table-wrapper">
+                <table class="players-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.name)">
+                                    <span>Nom</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.name) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.hasLeftGame)">
+                                    <span>Abandon</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.hasLeftGame) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.combats)">
+                                    <span>Combats</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.combats) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.wins)">
+                                    <span>Victoires</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.wins) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.defeats)">
+                                    <span>Defaites</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.defeats) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.healthLost)">
+                                    <span>PV perdus</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.healthLost) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.damageDealt)">
+                                    <span>PV infligés</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.damageDealt) }}</mat-icon>
+                                </button>
+                            </th>
+                            <th>
+                                <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.visitedTerrainPercentage)">
+                                    <span>Tuiles visitées</span>
+                                    <mat-icon class="sort-icon" aria-hidden="true">{{
+                                        getSortIndicator(playerStatsColumn.visitedTerrainPercentage)
+                                    }}</mat-icon>
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of sortedPlayerRows(); track row.id) {
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.hasLeftGame ? 'Oui' : 'Non' }}</td>
+                            <td>{{ row.combats }}</td>
+                            <td>{{ row.wins }}</td>
+                            <td>{{ row.defeats }}</td>
+                            <td>{{ row.healthLost }}</td>
+                            <td>{{ row.damageDealt }}</td>
+                            <td>{{ row.visitedTerrainPercentage | number: '1.0-2' }}%</td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="8" class="empty-state">Aucune statistique de joueur disponible.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card column global-stats-card">
+            <header class="title">STATISTIQUES GLOBALES</header>
+            <div class="content global-stats-content">
+                <div class="global-stat-row">
+                    <span>Durée de la partie</span>
+                    <strong>{{ gameDurationDisplay() }}</strong>
+                </div>
+                <div class="global-stat-row">
+                    <span>Total des tours joués</span>
+                    <strong>{{ totalTurns() }}</strong>
+                </div>
+                <div class="global-stat-row">
+                    <span>Sanctuaires utilises au moins une fois</span>
+                    <strong>{{ usedSanctuariesPercentage() | number: '1.0-2' }}%</strong>
+                </div>
+                <div class="global-stat-row">
+                    <span>Tuiles visitées par au moins un joueur</span>
+                    <strong>{{ globalVisitedTerrainPercentage() | number: '1.0-2' }}%</strong>
+                </div>
+                <div class="global-stat-row">
+                    <span>Portes manipulées au moins une fois</span>
+                    <strong>{{ manipulatedDoorsPercentage() | number: '1.0-2' }}%</strong>
+                </div>
+                @if (hasCtfGlobalStat()) {
+                <div class="global-stat-row">
+                    <span>Joueurs differents ayant detenu le drapeau</span>
+                    <strong>{{ flagHoldersCount() }}</strong>
+                </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <section class="card column messages-card">
+        <div class="messages-tabs" role="tablist" aria-label="Messages de fin de partie">
+            @for (tab of tabs; track tab.value) {
+            <button
+                class="tab-button"
+                type="button"
+                role="tab"
+                [attr.aria-selected]="activeTab() === tab.value"
+                [class.active]="activeTab() === tab.value"
+                (click)="setActiveTab(tab.value)"
+            >
+                {{ tab.label }}
+            </button>
+            }
+        </div>
+
+        @if (activeTab() === endStatsTab.chat) {
+        <app-chat></app-chat>
+        } @else {
+        <div class="content scroll-container log-list">
+            @for (message of messages(); track message.time + message.user + $index) {
+            <article class="log-message">
+                <div class="log-message-header">
+                    <span>{{ message.user }}</span>
+                    <span>{{ message.time }}</span>
+                </div>
+                <div>{{ message.text }}</div>
+            </article>
+            } @empty {
+            <div class="empty-state">Aucun message pour le moment.</div>
+            }
+        </div>
+        }
+    </section>
+</div>
