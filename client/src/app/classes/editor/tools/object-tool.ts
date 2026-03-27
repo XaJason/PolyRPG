@@ -37,14 +37,14 @@ export class ObjectTool extends EditorTool {
 
         if (this.getTileSize() <= 1) {
             const tile = tiles[point.y][point.x];
-            tile.object = { type: this.getType() };
+            tile.object = { type: this.getType(), cooldown: 0 };
             return;
         }
 
         for (let i = point.x; i < point.x + this.getTileSize(); i++) {
             for (let j = point.y; j < point.y + this.getTileSize(); j++) {
                 const tile = tiles[j][i];
-                tile.object = { type: this.getType(), origin: { x: point.x, y: point.y } };
+                tile.object = { type: this.getType(), origin: { x: point.x, y: point.y }, cooldown: 0 };
             }
         }
     }
