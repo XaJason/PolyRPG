@@ -59,7 +59,7 @@ export class GameMapValidationService {
             messages.push(ERROR_MAP_NOT_CONNECTED);
         }
 
-        if (!this.areDoorsPlacementValid(gameMap.tiles)) {
+        if (!this.isDoorPlacementValid(gameMap.tiles)) {
             messages.push(ERROR_INVALID_DOOR_PLACEMENT);
         }
 
@@ -76,11 +76,11 @@ export class GameMapValidationService {
     private validateObjectTiles(messages: string[], gameMap: CreateGameMapDto): void {
         const mapTileObjects = this.parseGameMapObjects(gameMap.tiles);
 
-        if (!this.isStartPointsCountValid(mapTileObjects, gameMap.mapSize)) {
+        if (!this.isStartPointCountValid(mapTileObjects, gameMap.mapSize)) {
             messages.push(getStartPointsCountError(MAP_SIZES_INFOS[gameMap.mapSize].maxStartPoints));
         }
 
-        if (!this.areStartPointsPlacementValid(mapTileObjects, gameMap.tiles)) {
+        if (!this.isStartPointPlacementValid(mapTileObjects, gameMap.tiles)) {
             messages.push(ERROR_INVALID_START_POINT_PLACEMENT);
         }
 
@@ -94,7 +94,7 @@ export class GameMapValidationService {
         }
 
         const sanctuaryLimit = MAP_SIZES_INFOS[gameMap.mapSize].maxSanctuaries;
-        const sanctuaryError = this.areSanctuariesPlacementValid(mapTileObjects, gameMap.tiles, sanctuaryLimit);
+        const sanctuaryError = this.validateSanctuaryPlacement(mapTileObjects, gameMap.tiles, sanctuaryLimit);
         if (sanctuaryError) {
             messages.push(sanctuaryError);
         }
@@ -145,7 +145,7 @@ export class GameMapValidationService {
         return tile === MapTerrainType.Ground || tile === MapTerrainType.Ice || tile === MapTerrainType.Water;
     }
 
-    isStartPointsCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
+    isStartPointCountValid(mapTileObjects: ExtendedMapObject[], mapSize: MapSize): boolean {
         const startPointsCount = MAP_SIZES_INFOS[mapSize].maxStartPoints;
 
         const uniqueStartPointKeys = new Set<string>();
@@ -172,7 +172,7 @@ export class GameMapValidationService {
         return true;
     }
 
-    areStartPointsPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
+    isStartPointPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][]): boolean {
         for (const object of mapTileObjects) {
             if (object.type !== MapObjectType.StartPoint) continue;
 
@@ -184,7 +184,7 @@ export class GameMapValidationService {
         return true;
     }
 
-    areDoorsPlacementValid(gameMap: Tile[][]): boolean {
+    isDoorPlacementValid(gameMap: Tile[][]): boolean {
         return gameMap.every((row, y) =>
             row.every((tile, x) => {
                 const isDoorTile = tile.terrainType === MapTerrainType.ClosedDoor || tile.terrainType === MapTerrainType.OpenDoor;
@@ -216,7 +216,7 @@ export class GameMapValidationService {
         return isValidHorizontalPlacement || isValidVerticalPlacement;
     }
 
-    areSanctuariesPlacementValid(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][], sanctuaryLimit: number): string | void {
+    validateSanctuaryPlacement(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][], sanctuaryLimit: number): string | void {
         const state: SanctuaryValidationState = {
             visitedSanctuaryCoordinates: new Set<string>(),
             sanctuaryOrigins: [],
@@ -227,7 +227,7 @@ export class GameMapValidationService {
         for (const object of mapTileObjects) {
             if (!SANCTUARY_TYPES.includes(object.type as (typeof SANCTUARY_TYPES)[number])) continue;
 
-            const sanctuaryObjectError = this.validateSanctuaryObject(object, gameMap, state);
+            const sanctuaryObjectError = this.validateSanctuaryObjects(object, gameMap, state);
             if (sanctuaryObjectError) return sanctuaryObjectError;
         }
         const isSanctuaryCountValid = this.isSanctuaryObjectCountValid(state.sanctuaryObjectCountByType, state.sanctuaryCountByType, sanctuaryLimit);
@@ -237,7 +237,7 @@ export class GameMapValidationService {
         if (!hasAccessibleSanctuary) return ERROR_INACCESSIBLE_SANCTUARY;
     }
 
-    private validateSanctuaryObject(object: ExtendedMapObject, gameMap: Tile[][], state: SanctuaryValidationState): string | void {
+    private validateSanctuaryObjects(object: ExtendedMapObject, gameMap: Tile[][], state: SanctuaryValidationState): string | void {
         state.sanctuaryObjectCountByType.set(object.type, (state.sanctuaryObjectCountByType.get(object.type) ?? 0) + 1);
         if (!this.isLandTile(gameMap[object.coordinate.y][object.coordinate.x].terrainType)) return ERROR_INVALID_SANCTUARY_TILE_TYPE;
 

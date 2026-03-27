@@ -395,7 +395,7 @@ describe('GameMapValidationService', () => {
                 expectedResult: false,
             },
         ])('should return $expectedResult when there are $caseName', ({ coordinates, mapSize, expectedResult }) => {
-            expect(gameMapValidationService.isStartPointsCountValid(generateMapObject(coordinates, MapObjectType.StartPoint), mapSize)).toBe(
+            expect(gameMapValidationService.isStartPointCountValid(generateMapObject(coordinates, MapObjectType.StartPoint), mapSize)).toBe(
                 expectedResult,
             );
         });
@@ -406,7 +406,7 @@ describe('GameMapValidationService', () => {
             { caseName: 'all start points are on terrain', map: GROUND_MAP, expectedResult: true },
             { caseName: 'a start point is not on terrain', map: WALL_MAP, expectedResult: false },
         ])('should return $expectedResult when $caseName', ({ map, expectedResult }) => {
-            expect(gameMapValidationService.areStartPointsPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), map)).toBe(
+            expect(gameMapValidationService.isStartPointPlacementValid(generateMapObject(VALID_COORDINATES, MapObjectType.StartPoint), map)).toBe(
                 expectedResult,
             );
         });
@@ -510,7 +510,7 @@ describe('GameMapValidationService', () => {
     describe('areDoorsPlacementValid', () => {
         it('should return true when there are no doors', () => {
             const mapWithoutDoors = GROUND_MAP;
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithoutDoors)).toBe(true);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithoutDoors)).toBe(true);
         });
 
         it.each([[MapTerrainType.ClosedDoor], [MapTerrainType.OpenDoor]])(
@@ -518,7 +518,7 @@ describe('GameMapValidationService', () => {
             (doorType: MapTerrainType) => {
                 const mapWithProperDoor = buildTileMatrixFromTerrainTypeArray(BASE_DOOR_MAP);
                 mapWithProperDoor[1][2].terrainType = doorType;
-                expect(gameMapValidationService.areDoorsPlacementValid(mapWithProperDoor)).toBe(true);
+                expect(gameMapValidationService.isDoorPlacementValid(mapWithProperDoor)).toBe(true);
             },
         );
 
@@ -530,7 +530,7 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Wall, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithVerticalDoor)).toBe(true);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithVerticalDoor)).toBe(true);
         });
 
         it('should return false when a door has an object on it', () => {
@@ -542,7 +542,7 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
             mapWithInvalidDoor[1][2].object = { type: MapObjectType.Flag, cooldown: 0 };
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithInvalidDoor)).toBe(false);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithInvalidDoor)).toBe(false);
         });
 
         it('should return false when a door is not between walls', () => {
@@ -553,7 +553,7 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithBadDoor)).toBe(false);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithBadDoor)).toBe(false);
         });
 
         it('should return false when a door is on the edge of the grid', () => {
@@ -564,7 +564,7 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.ClosedDoor],
             ]);
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithEdgeDoor)).toBe(false);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithEdgeDoor)).toBe(false);
         });
 
         it('should return false when a door has non-terrain tiles next to it on the perpendicular axis', () => {
@@ -575,14 +575,14 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.areDoorsPlacementValid(mapWithBadAdjacentTiles)).toBe(false);
+            expect(gameMapValidationService.isDoorPlacementValid(mapWithBadAdjacentTiles)).toBe(false);
         });
     });
 
     describe('areSanctuariesPlacementValid', () => {
         it('should return undefined when no sanctuaries are present', () => {
             const mapObjects: ExtendedMapObject[] = [];
-            const result = gameMapValidationService.areSanctuariesPlacementValid(mapObjects, GROUND_MAP, 2);
+            const result = gameMapValidationService.validateSanctuaryPlacement(mapObjects, GROUND_MAP, 2);
             expect(result).toBeUndefined();
         });
 
@@ -616,14 +616,14 @@ describe('GameMapValidationService', () => {
             addSanctuary({ x: 1, y: 1 }, MapObjectType.HealthSanctuary);
             addSanctuary({ x: 4, y: 4 }, MapObjectType.CombatSanctuary);
 
-            const result = gameMapValidationService.areSanctuariesPlacementValid(mapObjects, mapWithSanctuaries, 1);
+            const result = gameMapValidationService.validateSanctuaryPlacement(mapObjects, mapWithSanctuaries, 1);
             expect(result).toBeUndefined();
         });
 
         it('should return error when sanctuary is on a non-land tile', () => {
             const mapWithSanctuary = injectMapObject(WALL_MAP, [{ x: 1, y: 1 }], MapObjectType.HealthSanctuary);
             const mapObjects = generateMapObject([{ x: 1, y: 1 }], MapObjectType.HealthSanctuary);
-            const result = gameMapValidationService.areSanctuariesPlacementValid(mapObjects, mapWithSanctuary, 2);
+            const result = gameMapValidationService.validateSanctuaryPlacement(mapObjects, mapWithSanctuary, 2);
             expect(result).toBe(ERROR_INVALID_SANCTUARY_TILE_TYPE);
         });
 
@@ -651,7 +651,7 @@ describe('GameMapValidationService', () => {
                     }
                 }
             }
-            const result = gameMapValidationService.areSanctuariesPlacementValid(mapObjects, mapWithSanctuaries, 1);
+            const result = gameMapValidationService.validateSanctuaryPlacement(mapObjects, mapWithSanctuaries, 1);
             expect(result).toBeDefined();
         });
 
@@ -674,7 +674,7 @@ describe('GameMapValidationService', () => {
                 { type: MapObjectType.Flag, coordinate: { x: 1, y: 0 }, cooldown: 0 },
             ];
 
-            const result = gameMapValidationService.areSanctuariesPlacementValid(mapObjects, mapWithBrokenSanctuary, 2);
+            const result = gameMapValidationService.validateSanctuaryPlacement(mapObjects, mapWithBrokenSanctuary, 2);
             expect(result).toBe(ERROR_INVALID_SANCTUARY_TILES);
         });
     });
