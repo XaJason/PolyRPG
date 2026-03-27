@@ -47,6 +47,13 @@ describe('PlayerService', () => {
             attack: MOCK_ATTACK,
             defense: MOCK_DEFENSE,
             style: GameStyle.Offensive,
+            numberOfTurns: 0,
+            numberOfBattles: 0,
+            numberOfBattlesWon: 0,
+            numberOfBattlesLost: 0,
+            totalHealthLost: 0,
+            totalDamageDealt: 0,
+            visitedTilesPercentage: 0,
         },
         state: {
             remainingHealth: MOCK_HEALTH,
