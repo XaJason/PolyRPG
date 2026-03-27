@@ -135,13 +135,15 @@
         <app-chat></app-chat>
         } @else {
         <div class="content scroll-container log-list">
-            @for (message of messages(); track message.time + message.user + $index) {
+            @for (log of journalLogs(); track log.time + log.text + $index) {
             <article class="log-message">
                 <div class="log-message-header">
-                    <span>{{ message.user }}</span>
-                    <span>{{ message.time }}</span>
+                    <span class="involved-players">
+                        {{ log.playersInvolved.join(', ') || 'Système' }}
+                    </span>
+                    <span>{{ log.time }}</span>
                 </div>
-                <div>{{ message.text }}</div>
+                <div>{{ log.text }}</div>
             </article>
             } @empty {
             <div class="empty-state">Aucun message pour le moment.</div>

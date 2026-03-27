@@ -23,6 +23,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { JournalService } from '@app/services/journal/journal.service';
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -60,9 +61,11 @@ export class FinalStatsPageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
+    private readonly journalService = inject(JournalService);
 
     protected readonly game = this.gameService.getGame();
     protected readonly messages = this.chatService.messages;
+    protected readonly journalLogs = this.journalService.logs;
     protected readonly playerStatsColumn = PLAYER_STATS_COLUMN;
     protected readonly endStatsTab = END_STATS_TAB;
     protected readonly tabs: readonly EndStatsTabOption[] = [
@@ -151,6 +154,7 @@ export class FinalStatsPageComponent implements OnInit {
         }
 
         this.chatService.initialize(game.id);
+        this.journalService.initialize(game.id);
     }
 
     protected setActiveTab(tab: EndStatsTab): void {

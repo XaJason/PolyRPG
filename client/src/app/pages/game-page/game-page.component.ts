@@ -23,6 +23,7 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { JournalService } from '@app/services/journal/journal.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
@@ -56,6 +57,7 @@ export class GamePageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly socketService = inject(SocketService);
+    private readonly journalService = inject(JournalService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private gameOverRedirectTimeoutId?: Subscription;
@@ -85,6 +87,13 @@ export class GamePageComponent implements OnInit {
     protected readonly displayedTurnPlayerName = computed(() => {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
+
+    protected readonly tabs: { value: 'chat' | 'journal'; label: string }[] = [
+        { value: 'chat', label: 'Clavardage' },
+        { value: 'journal', label: 'Journal' },
+    ];
+    protected readonly activeTab = signal<'chat' | 'journal'>('chat');
+    protected readonly journalLogs = this.journalService.logs;
 
     protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
 
@@ -132,10 +141,15 @@ export class GamePageComponent implements OnInit {
             return;
         }
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
+        this.journalService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
         this.setupTurnSubscriptions();
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
         this.emitGameJoined();
+    }
+
+    protected setActiveTab(tab: 'chat' | 'journal'): void {
+        this.activeTab.set(tab);
     }
 
     private emitGameJoined(): void {

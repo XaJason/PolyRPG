@@ -74,7 +74,40 @@
     <div class="sidebar">
         <div class="sidebar-content">
             <app-game-stats></app-game-stats>
+            <div class="messages-tabs" role="tablist" aria-label="Messages de jeu">
+                @for (tab of tabs; track tab.value) {
+                <button
+                    class="tab-button"
+                    type="button"
+                    role="tab"
+                    [attr.aria-selected]="activeTab() === tab.value"
+                    [class.active]="activeTab() === tab.value"
+                    (click)="setActiveTab(tab.value)"
+                >
+                    {{ tab.label }}
+                </button>
+                }
+            </div>
+
+            @if (activeTab() === 'chat') {
             <app-chat></app-chat>
+            } @else {
+            <div class="content scroll-container log-list">
+                @for (log of journalLogs(); track log.time + log.text + $index) {
+                <article class="log-message">
+                    <div class="log-message-header">
+                        <span class="involved-players">
+                            {{ log.playersInvolved.join(', ') || 'Système' }}
+                        </span>
+                        <span>{{ log.time }}</span>
+                    </div>
+                    <div>{{ log.text }}</div>
+                </article>
+                } @empty {
+                <div class="empty-state">Le journal est actuellement vide.</div>
+                }
+            </div>
+            }
         </div>
     </div>
 </div>

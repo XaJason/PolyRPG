@@ -37,6 +37,73 @@ app-chat {
     min-height: 0;
 }
 
+.messages-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: constants.$space-xs;
+    margin-bottom: constants.$space-sm;
+    padding: constants.$space-xs;
+    border-radius: constants.$radius-sm;
+    background: colors.$tile-background-color;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.tab-button {
+    all: unset;
+    cursor: pointer;
+    text-align: center;
+    padding: constants.$space-xs constants.$space-sm;
+    border-radius: constants.$radius-xs;
+    font-size: constants.$font-size-sm;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: colors.$text-color;
+    transition: constants.$transition-default;
+
+    &:hover {
+        background: colors.$input-background-color;
+    }
+
+    &:focus-visible {
+        @include mixins.border-focus(colors.$button-background-color);
+    }
+
+    &.active {
+        background: colors.$button-background-color;
+        color: colors.$button-selected-text-color;
+    }
+}
+
+.log-list {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+
+.log-message {
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    padding: constants.$space-sm;
+    @include mixins.border(colors.$tile-background-color);
+    margin-bottom: constants.$space-sm;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.log-message-header {
+    display: flex;
+    justify-content: space-between;
+    gap: constants.$space-sm;
+    font-weight: 700;
+}
+
+.empty-state {
+    color: colors.$text-color;
+    opacity: 0.7;
+}
+
 .level-info-header {
     display: flex;
     align-items: flex-start;
