@@ -112,6 +112,16 @@ export class GameLogicService {
         if (!currentTurnPlayerId) return;
 
         this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId });
+        const currentPlayer = findPlayerById(currentTurnPlayerId, game);
+        if (currentPlayer) {
+            this.socketEmitService.emitJournalLog(game.id, {
+                log: {
+                    text: `Début du tour de ${currentPlayer.name}.`,
+                    playersInvolved: [currentPlayer.name],
+                    time: new Date().toISOString(),
+                },
+            });
+        }
     }
 
     private async endingTurnPhase(game: Game): Promise<void> {
@@ -185,24 +195,38 @@ export class GameLogicService {
         if (!socketId) return;
 
         const game = await this.gameStoreService.getFullGame(data.gameId);
-        const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
-        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
+        const wasCurrentPlayer = game.turnOrder.indexOf(data.playerId) === game.currentPlayerIndex;
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
+        await this.handleGameAfterPlayerGiveUp(game, data.playerId, wasCurrentPlayer);
+    }
+
+    private async handleGameAfterPlayerGiveUp(game: Game, leavingPlayerId: string, wasCurrentPlayer: boolean): Promise<void> {
         if (game.turnOrder.length <= 1) {
-            this.cleanupGame(data.gameId);
-            this.socketEmitService.emitGameCancelled(data.gameId);
+            this.cleanupGame(game.id);
+            this.socketEmitService.emitGameCancelled(game.id);
             return;
         }
 
-        this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
+        const leavingPlayer = findPlayerById(leavingPlayerId, game);
+        if (leavingPlayer) {
+            this.socketEmitService.emitJournalLog(game.id, {
+                log: {
+                    text: `${leavingPlayer.name} a abandonné la partie.`,
+                    playersInvolved: [leavingPlayer.name],
+                    time: new Date().toISOString(),
+                },
+            });
+        }
+
+        this.socketEmitService.emitPlayerLeft(game.id, { leavingPlayerId });
 
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
             await this.gameStoreService.updateGame(game);
-            this.turnManagers.get(data.gameId)?.endTurn();
+            this.turnManagers.get(game.id)?.endTurn();
             return;
         }
 
@@ -244,6 +268,14 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
+        });
+
+        this.socketEmitService.emitJournalLog(data.gameId, {
+            log: {
+                text: `Le mode débogage a été ${game.debugMode ? 'activé' : 'désactivé'}.`,
+                playersInvolved: [],
+                time: new Date().toISOString(),
+            },
         });
     }
 

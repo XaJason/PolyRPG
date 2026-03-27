@@ -42,6 +42,8 @@ export class GameCombatService {
         if (!targetPlayer) return;
 
         this.applyAttackConsequences(attacker, targetPlayer, game);
+        this.emitCombatLogs(game.id, attacker, targetPlayer);
+
         await this.gameStoreService.updateGame(game);
         await this.emitAttackUpdates(data.gameId, game, attacker, targetPlayer);
     }
@@ -67,6 +69,46 @@ export class GameCombatService {
         targetPlayer.state.position = findRespawnPosition(targetPlayer, game);
     }
 
+    private emitCombatLogs(gameId: string, attacker: Player, targetPlayer: Player): void {
+        const time = new Date().toISOString();
+        const involved = [attacker.name, targetPlayer.name];
+
+        this.socketEmitService.emitJournalLog(gameId, {
+            log: { text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`, playersInvolved: involved, time },
+        });
+
+        this.emitCombatDetails(gameId, attacker, targetPlayer);
+
+        this.socketEmitService.emitJournalLog(gameId, {
+            log: { text: `Fin du combat: Victoire de ${attacker.name} contre ${targetPlayer.name}.`, playersInvolved: involved, time },
+        });
+    }
+
+    private emitCombatDetails(gameId: string, attacker: Player, targetPlayer: Player): void {
+        const time = new Date().toISOString();
+        const involved = [attacker.name, targetPlayer.name];
+        const attackerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, attacker.id);
+        const defenderSocketId = this.playerService.getSocketIdFromPlayerId(gameId, targetPlayer.id);
+
+        const privateSockets = [];
+        if (attackerSocketId) privateSockets.push(attackerSocketId);
+        if (defenderSocketId) privateSockets.push(defenderSocketId);
+
+        if (privateSockets.length === 0) return;
+
+        const dmg = targetPlayer.stats.health;
+        const atkVal = attacker.stats.attack;
+        const defVal = targetPlayer.stats.defense;
+
+        const attackTxt = `Calcul détaillé attaque : base ${atkVal}, bonus 0, dé 0, malus 0, total ${atkVal}`;
+        const defTxt = `Calcul détaillé défense : base ${defVal}, bonus 0, dé 0, malus 0, total ${defVal}`;
+        const diffTxt = `Différence attaque (${atkVal}) - défense (${defVal}). Dégâts: ${dmg}`;
+
+        this.socketEmitService.emitJournalLog(gameId, { log: { text: attackTxt, playersInvolved: involved, time } }, privateSockets);
+        this.socketEmitService.emitJournalLog(gameId, { log: { text: defTxt, playersInvolved: involved, time } }, privateSockets);
+        this.socketEmitService.emitJournalLog(gameId, { log: { text: diffTxt, playersInvolved: involved, time } }, privateSockets);
+    }
+
     private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {
         const newMoves = computeReachableTiles(game, attacker);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
@@ -84,6 +126,19 @@ export class GameCombatService {
         }
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+            const activePlayersList = game.players.filter((p) => {
+                const state = p.state;
+                return !state.hasLeftGame;
+            });
+            const activePlayerNames = activePlayersList.map((p) => p.name);
+            const activePlayersStr = activePlayerNames.join(', ');
+
+            const currentTime = new Date().toISOString();
+            const logText = `Fin de partie! Vainqueur: ${attacker.name}. Joueurs actifs: ${activePlayersStr}`;
+
+            this.socketEmitService.emitJournalLog(gameId, {
+                log: { text: logText, playersInvolved: [], time: currentTime },
+            });
             this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
             this.gameStoreService.clearFinishedGame(gameId);
         }

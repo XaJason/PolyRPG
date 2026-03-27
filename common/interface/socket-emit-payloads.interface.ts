@@ -4,6 +4,16 @@ import { Player } from '@common/interface/player.interface';
 import { Game } from './game.interface';
 import { PlayerInfo } from './player.interface';
 
+export interface JournalLog {
+    text: string;
+    playersInvolved: string[];
+    time: string;
+}
+
+export interface JournalLogPayload {
+    log: JournalLog;
+}
+
 export interface JoinGameLobbyPayload {
     gameId: string;
 }
