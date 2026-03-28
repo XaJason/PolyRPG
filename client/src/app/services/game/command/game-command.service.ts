@@ -26,7 +26,6 @@ export class GameCommandService {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
-    // To be deleted, replaced by initializeCombat
     playerAttack(payload: PlayerAttackPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
