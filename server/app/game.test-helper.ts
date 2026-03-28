@@ -18,6 +18,7 @@ export namespace GameTestHelper {
         name: 'Player1',
         avatarIndex: 0,
         stats: mockPlayerStats,
+        isVirtual: false,
     };
 
     export const mockPlayerState: PlayerState = {
@@ -25,6 +26,7 @@ export namespace GameTestHelper {
         remainingMoves: mockPlayerStats.speed,
         remainingActions: PLAYER_ACTIONS_PER_TURN,
         numberOfBattlesWon: 0,
+        hasFlag: false,
     };
 
     export const mockHostPlayer: Player = {

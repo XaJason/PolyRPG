@@ -10,4 +10,5 @@ export interface Tile {
 export interface MapObject {
     type: MapObjectType;
     origin?: Coordinate;
+    cooldown: number;
 }

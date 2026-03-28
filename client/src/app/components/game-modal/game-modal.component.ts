@@ -23,7 +23,6 @@ export class GameModalComponent {
     protected selectedMapSize: MapSize = MapSize.Size10X10;
 
     protected selectType(type: GameType): void {
-        if (type === GameType.Ctf) return;
         this.selectedType = type;
     }
 
