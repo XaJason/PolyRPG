@@ -16,6 +16,4 @@ export enum DomainEvents {
     SetDebugMode = 'SetDebugMode',
     StartGame = 'StartGame',
     ChoosePosture = 'ChoosePosture',
-    InitializeCombat = 'InitializeCombat',
-    NextCombatTurn = 'NextCombatTurn',
 }

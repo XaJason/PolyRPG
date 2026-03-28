@@ -10,8 +10,6 @@ import {
     StartGamePayload,
     TeleportPayload,
     ChoosePosturePayload,
-    InitializeCombatPayload,
-    NextCombatTurnPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable({
@@ -51,13 +49,5 @@ export class GameCommandService {
 
     choosePosture(payload: ChoosePosturePayload): void {
         this.socketService.emit(SocketEvents.ChoosePosture, payload);
-    }
-
-    initializeCombat(payload: InitializeCombatPayload): void {
-        this.socketService.emit(SocketEvents.InitializeCombat, payload);
-    }
-
-    nextCombatTurn(payload: NextCombatTurnPayload): void {
-        this.socketService.emit(SocketEvents.NextCombatTurn, payload);
     }
 }

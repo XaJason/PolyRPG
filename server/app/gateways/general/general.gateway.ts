@@ -3,9 +3,8 @@ import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.pay
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
-import { InitializeCombatPayloadDto, PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
-import { NextCombatTurnPayloadDto } from '@app/model/dto/socket/socket-game-next-turn.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
@@ -213,15 +212,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         } as InternalSetDebugModePayload);
     }
 
-    @SubscribeMessage(SocketEvents.InitializeCombat)
-    handleInitializeCombat(@ConnectedSocket() socket: Socket, @MessageBody() data: InitializeCombatPayloadDto): void {
-        this.emitInternalEvent(DomainEvents.InitializeCombat, {
-            gameId: data.gameId,
-            playerId: data.playerId,
-            direction: data.direction,
-        } as InitializeCombatPayloadDto);
-    }
-
     @SubscribeMessage(SocketEvents.ChoosePosture)
     handleChoosePosture(@ConnectedSocket() socket: Socket, @MessageBody() data: ChoosePosturePayloadDto): void {
         this.emitInternalEvent(DomainEvents.PlayerAttack, {
@@ -229,13 +219,6 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             playerId: data.playerId,
             posture: data.posture,
         } as ChoosePosturePayloadDto);
-    }
-
-    @SubscribeMessage(SocketEvents.PlayerAttack)
-    handleNextCombatTurn(@ConnectedSocket() socket: Socket, @MessageBody() data: NextCombatTurnPayloadDto): void {
-        this.emitInternalEvent(DomainEvents.PlayerAttack, {
-            gameId: data.gameId,
-        } as NextCombatTurnPayloadDto);
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)

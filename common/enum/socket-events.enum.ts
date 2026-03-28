@@ -39,9 +39,7 @@ export enum SocketEvents {
     Teleport = 'teleport',
     SetDebugMode = 'setDebugMode',
     StartGame = 'startGame',
-    InitializeCombat = 'initializeCombat',
     ChoosePosture = 'choosePosture',
-    NextCombatTurn = 'nextCombatTurn',
 
     // Game Server Events
     GameStarting = 'gameStarting',
@@ -59,7 +57,6 @@ export enum SocketEvents {
     GameCancelled = 'gameCancelled',
     Moves = 'moves',
     CombatInitialized = 'combatInitialized',
-    CombatTurnStarted = 'combatTurnStarted',
     CombatAttackInfo = 'combatAttackInfo',
     CombatCountdownInfo = 'combatClockInfo',
     CombatEnded = 'combatEnded',

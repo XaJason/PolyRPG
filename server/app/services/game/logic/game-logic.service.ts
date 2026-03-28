@@ -52,6 +52,9 @@ export class GameLogicService {
         game.isStarted = true;
 
         this.assignStartingPositions(game);
+        for (const player of game.players) {
+            player.state.remainingHealth = player.stats.health;
+        }
         await this.gameStoreService.updateGame(game);
         await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
 

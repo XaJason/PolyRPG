@@ -147,28 +147,10 @@ export interface GameOverPayload {
     winnerPlayerId: string;
 }
 
-// Combat related payloads
-
-// Client events
-
-// Copy of PlayerAttack, this one should be used and the other
-// deleted to standardize combat semantics
-export interface InitializeCombatPayload {
-    gameId: string;
-    playerId: string;
-    direction: Direction;
-}
-
 export interface ChoosePosturePayload {
     gameId: string;
     playerId: string;
     posture: CombatPosture;
-}
-
-// Maybe this can be used to synchronize attack animations
-// and whatnot
-export interface NextCombatTurnPayload {
-    gameId: string;
 }
 
 // Server events
@@ -181,6 +163,7 @@ export interface CombatInitializedPayload {
 export interface CombatAttackInfoPayload {
     // [Damage dealt to attacked, damage dealt to attacker]
     attackDamage: [number, number];
+    players: Player[];
 }
 
 export interface CombatCountdownInfoPayload {
