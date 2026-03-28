@@ -295,6 +295,14 @@ export class GameLogicService {
         this.turnManagers.get(game.id)?.startTurn();
     }
 
+    pauseTurn(gameId: string) {
+        this.turnManagers.get(gameId).pause();
+    }
+
+    resumeTurn(gameId: string) {
+        this.turnManagers.get(gameId).resume();
+    }
+
     private assignStartingPositions(game: Game): void {
         const availablePositions = getStartingPositions(game.gameMap);
         const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);

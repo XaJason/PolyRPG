@@ -174,11 +174,13 @@ export interface NextCombatTurnPayload {
 // Server events
 
 export interface CombatInitializedPayload {
+    //[Attacker, Attacked]
     playersInCombat: [Player, Player];
 }
 
 export interface CombatAttackInfoPayload {
-    attackDamage: number;
+    // [Damage dealt to attacked, damage dealt to attacker]
+    attackDamage: [number, number];
 }
 
 export interface CombatCountdownInfoPayload {
