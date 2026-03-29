@@ -13,6 +13,8 @@ export interface GameInfo {
     maxPlayers: number;
     minPlayers: number;
     gameMap: GameMap;
+    startedAtMs?: number;
+    endedAtMs?: number;
 }
 
 export interface GameStats {

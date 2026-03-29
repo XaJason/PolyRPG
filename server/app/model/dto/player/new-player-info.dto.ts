@@ -6,6 +6,5 @@ export class NewPlayerInfoDto extends OmitType(PlayerInfoDto, ['id', 'stats'] as
     @Exclude()
     id: string;
 
-    @Exclude()
     isVirtual: boolean;
 }

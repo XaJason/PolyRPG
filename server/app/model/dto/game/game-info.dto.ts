@@ -6,6 +6,14 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 
 export class GameInfoDto implements GameInfo {
+    @ApiProperty({ required: false, description: 'Timestamp when the game started (ms since epoch)' })
+    @Expose()
+    startedAtMs?: number;
+
+    @ApiProperty({ required: false, description: 'Timestamp when the game ended (ms since epoch)' })
+    @Expose()
+    endedAtMs?: number;
+
     @ApiProperty()
     @IsUUID(undefined, { message: "L'identifiant de jeu doit être un UUID valide." })
     @Expose()

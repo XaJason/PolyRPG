@@ -1,3 +1,4 @@
+const SECONDS_PER_MINUTE = 60;
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -90,6 +91,15 @@ export class GamePageComponent implements OnInit {
 
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
+    });
+
+    protected readonly durationText = computed(() => {
+        const duration = this.gameService.getDuration()();
+        const minutes = Math.floor(duration / SECONDS_PER_MINUTE)
+            .toString()
+            .padStart(2, '0');
+        const seconds = (duration % SECONDS_PER_MINUTE).toString().padStart(2, '0');
+        return `${minutes}:${seconds}`;
     });
 
     protected readonly canInteractDuringTurn = computed(() => {
