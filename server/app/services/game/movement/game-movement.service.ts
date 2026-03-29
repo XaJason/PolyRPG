@@ -11,6 +11,8 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MOVEMENTS } from '@common/constants';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
@@ -51,8 +53,12 @@ export class GameMovementService {
         player.state.position = newPos;
         player.state.remainingMoves -= movementCost;
         markVisitedTile(game, player, player.state.position);
+        const pickedUpFlag = this.tryPickUpFlag(game, player);
         const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
+        if (pickedUpFlag) {
+            this.socketEmitService.emitUpdateGame({ game });
+        }
 
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, data.playerId);
         if (socketId) {
@@ -82,12 +88,16 @@ export class GameMovementService {
 
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);
+        const pickedUpFlag = this.tryPickUpFlag(game, player);
         const newMoves = computeReachableTiles(game, player);
         await this.updatePlayer(player, game);
         this.socketEmitService.emitPlayerTeleported(data.gameId, {
             players: game.players,
             teleportedPlayerId: player.id,
         });
+        if (pickedUpFlag) {
+            this.socketEmitService.emitUpdateGame({ game });
+        }
         this.socketEmitService.emitMoves(data.socketId, { moves: newMoves });
     }
 
@@ -126,6 +136,26 @@ export class GameMovementService {
         if (findPlayerByPosition(targetPosition, game) !== null) return null;
 
         return { player, tile };
+    }
+
+    private tryPickUpFlag(game: Game, player: Player): boolean {
+        if (game.gameMap.gameType !== GameType.Ctf || player.state.hasFlag !== false) {
+            return false;
+        }
+
+        const position = player.state.position;
+        if (!position) {
+            return false;
+        }
+
+        const tile = game.gameMap.tiles[position.x]?.[position.y];
+        if (!tile || tile.object?.type !== MapObjectType.Flag) {
+            return false;
+        }
+
+        player.state.hasFlag = true;
+        delete tile.object;
+        return true;
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {
