@@ -2,15 +2,18 @@ import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game, GameInfo } from '@common/interface/game.interface';
-import { Player, PlayerInfo, PlayerState, PlayerStats } from '@common/interface/player.interface';
+import { Player, PlayerInfo, PlayerSpecs, PlayerState, PlayerStats } from '@common/interface/player.interface';
 
 export namespace GameTestHelper {
-    export const mockPlayerStats: PlayerStats = {
+    export const mockPlayerSpecs: PlayerSpecs = {
         health: 5,
         speed: 5,
         attack: 5,
         defense: 10,
         style: GameStyle.Offensive,
+    };
+
+    export const mockPlayerStats: PlayerStats = {
         numberOfTurns: 0,
         numberOfBattlesWon: 0,
         numberOfBattlesLost: 0,
@@ -23,12 +26,14 @@ export namespace GameTestHelper {
         id: '966e33c6-0a90-4234-a639-401189bf4b8b',
         name: 'Player1',
         avatarIndex: 0,
+        specs: mockPlayerSpecs,
         stats: mockPlayerStats,
+        isVirtual: false,
     };
 
     export const mockPlayerState: PlayerState = {
-        remainingHealth: mockPlayerStats.health,
-        remainingMoves: mockPlayerStats.speed,
+        remainingHealth: mockPlayerSpecs.health,
+        remainingMoves: mockPlayerSpecs.speed,
         remainingActions: PLAYER_ACTIONS_PER_TURN,
         numberOfBattlesWon: 0,
     };

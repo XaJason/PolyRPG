@@ -233,7 +233,7 @@ describe('GameStoreService', () => {
         it('orders players from fastest to slowest speed', () => {
             updateTurnOrder(game);
 
-            const expectedOrder = [...game.players].sort((a, b) => b.stats.speed - a.stats.speed).map((p) => p.id);
+            const expectedOrder = [...game.players].sort((a, b) => b.specs.speed - a.specs.speed).map((p) => p.id);
             expect(game.turnOrder).toEqual(expectedOrder);
         });
 

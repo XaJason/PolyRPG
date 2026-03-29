@@ -67,8 +67,8 @@ export function updateTurnOrder(game: FullGame): void {
 
     const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
         const randomOrder = Math.random() < 1 / 2 ? -1 : 1;
-        const hasSameSpeed = left.stats.speed === right.stats.speed;
-        return hasSameSpeed ? randomOrder : right.stats.speed - left.stats.speed;
+        const hasSameSpeed = left.specs.speed === right.specs.speed;
+        return hasSameSpeed ? randomOrder : right.specs.speed - left.specs.speed;
     });
 
     game.turnOrder = sortedPlayers.map((player) => player.id);

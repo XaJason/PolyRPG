@@ -13,11 +13,11 @@
         <div id="player-stats">
             <app-player-stat-entry
                 matIcon="health_cross"
-                [text]="selfPlayer()?.state?.remainingHealth + '/' + selfPlayer()?.stats?.health + ' pts.'"
+                [text]="selfPlayer()?.state?.remainingHealth + '/' + selfPlayer()?.specs?.health + ' pts.'"
             ></app-player-stat-entry>
-            <app-player-stat-entry matIcon="speed" [text]="selfPlayer()?.stats?.speed + ' pts.'"></app-player-stat-entry>
-            <app-player-stat-entry matIcon="swords" [text]="selfPlayer()?.stats?.attack + ' pts.'"></app-player-stat-entry>
-            <app-player-stat-entry matIcon="security" [text]="selfPlayer()?.stats?.defense + ' pts.'"></app-player-stat-entry>
+            <app-player-stat-entry matIcon="speed" [text]="selfPlayer()?.specs?.speed + ' pts.'"></app-player-stat-entry>
+            <app-player-stat-entry matIcon="swords" [text]="selfPlayer()?.specs?.attack + ' pts.'"></app-player-stat-entry>
+            <app-player-stat-entry matIcon="security" [text]="selfPlayer()?.specs?.defense + ' pts.'"></app-player-stat-entry>
             <app-player-stat-entry textIcon="D4" text="Attaque"></app-player-stat-entry>
             <app-player-stat-entry textIcon="D6" text="Défense"></app-player-stat-entry>
         </div>
