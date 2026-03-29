@@ -34,7 +34,7 @@
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.defeats)">
-                                    <span>Defaites</span>
+                                    <span>Défaites</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.defeats) }}</mat-icon>
                                 </button>
                             </th>
@@ -94,7 +94,7 @@
                     <strong>{{ totalTurns() }}</strong>
                 </div>
                 <div class="global-stat-row">
-                    <span>Sanctuaires utilises au moins une fois</span>
+                    <span>Sanctuaires utilisés au moins une fois</span>
                     <strong>{{ usedSanctuariesPercentage() | number: '1.0-2' }}%</strong>
                 </div>
                 <div class="global-stat-row">
@@ -107,7 +107,7 @@
                 </div>
                 @if (hasCtfGlobalStat()) {
                 <div class="global-stat-row">
-                    <span>Joueurs differents ayant detenu le drapeau</span>
+                    <span>Joueurs différents ayant détenu le drapeau</span>
                     <strong>{{ flagHoldersCount() }}</strong>
                 </div>
                 }

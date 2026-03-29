@@ -2,10 +2,8 @@ import { OmitType } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
 import { PlayerInfoDto } from './player-info.dto';
 
-export class NewPlayerInfoDto extends OmitType(PlayerInfoDto, ['id', 'isVirtual'] as const) {
+export class NewPlayerInfoDto extends OmitType(PlayerInfoDto, ['id', 'stats'] as const) {
     @Exclude()
     id: string;
-
-    @Exclude()
     isVirtual: boolean;
 }

@@ -25,6 +25,12 @@ import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import {
+    ensurePlayerTrackedStatsInitialized,
+    ensureRuntimeStatsInitialized,
+    markVisitedTile,
+} from '@app/services/game/stats/game-stats-tracker.utils';
+import { FullGame } from '@app/model/schema/full-game.interface';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -47,9 +53,14 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
     async startGame(data: StartGamePayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
 
         game.isStarted = true;
+        game.startedAtMs = Date.now();
+        ensureRuntimeStatsInitialized(game);
+        for (const player of game.players) {
+            ensurePlayerTrackedStatsInitialized(player);
+        }
 
         this.assignStartingPositions(game);
         await this.gameStoreService.updateGame(game);
@@ -73,9 +84,9 @@ export class GameLogicService {
     }
 
     private async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
-        let currentGame: Game;
+        let currentGame: FullGame;
         try {
-            currentGame = await this.gameStoreService.getGame(gameId);
+            currentGame = await this.gameStoreService.getFullGame(gameId);
         } catch {
             this.cleanupGame(gameId);
             return;
@@ -130,6 +141,7 @@ export class GameLogicService {
 
         const endingPlayer = findPlayerById(currentTurnPlayerId, game);
         if (endingPlayer) {
+            endingPlayer.stats.numberOfTurns++;
             this.resetPlayerTurnResources(endingPlayer);
         }
 
@@ -264,7 +276,7 @@ export class GameLogicService {
     }
 
     private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>): void {
-        player.state.remainingMoves = player.stats.speed;
+        player.state.remainingMoves = player.specs.speed;
         player.state.remainingActions = 1;
     }
 
@@ -295,13 +307,14 @@ export class GameLogicService {
         this.turnManagers.get(game.id)?.startTurn();
     }
 
-    private assignStartingPositions(game: Game): void {
+    private assignStartingPositions(game: FullGame): void {
         const availablePositions = getStartingPositions(game.gameMap);
         const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);
 
         for (let i = 0; i < game.players.length; i++) {
             game.players[i].state.startingPoint = shuffledPositions[i];
             game.players[i].state.position = { ...shuffledPositions[i] };
+            markVisitedTile(game, game.players[i], game.players[i].state.position);
         }
     }
 }

@@ -41,13 +41,22 @@ describe('PlayerService', () => {
         id: '',
         avatarIndex: MOCK_AVATAR_INDEX,
         name: 'TestPlayer',
-        stats: {
+        specs: {
             health: MOCK_HEALTH,
             speed: MOCK_SPEED,
             attack: MOCK_ATTACK,
             defense: MOCK_DEFENSE,
             style: GameStyle.Offensive,
         },
+        stats: {
+            numberOfTurns: 0,
+            numberOfBattlesWon: 0,
+            numberOfBattlesLost: 0,
+            totalHealthLost: 0,
+            totalDamageDealt: 0,
+            visitedTilesPercentage: 0,
+        },
+        isVirtual: false,
         state: {
             remainingHealth: MOCK_HEALTH,
             remainingMoves: 0,
@@ -56,7 +65,6 @@ describe('PlayerService', () => {
             hasFlag: false,
         },
         isHost: false,
-        isVirtual: false,
     };
 
     beforeEach(() => {

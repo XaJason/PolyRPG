@@ -12,6 +12,7 @@ import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
+import { PlayerSpecsDto } from '@app/model/dto/player/player-specs.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
@@ -45,10 +46,20 @@ export class PlayerService {
         await validateDto(newPlayerInfo);
 
         const playerId = this.generatePlayerId();
-        const state = this.getBlankPlayerState(newPlayerInfo.stats);
+        const state = this.getBlankPlayerState(newPlayerInfo.specs);
+        const blankStats: PlayerStatsDto = {
+            numberOfTurns: 0,
+            numberOfBattlesWon: 0,
+            numberOfBattlesLost: 0,
+            totalHealthLost: 0,
+            totalDamageDealt: 0,
+            visitedTilesPercentage: 0,
+        };
+
         return {
             ...newPlayerInfo,
             id: playerId,
+            stats: blankStats,
             isHost,
             isVirtual: false,
             state,
@@ -70,10 +81,10 @@ export class PlayerService {
         return `${desiredName}-${suffix}`;
     }
 
-    getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
+    getBlankPlayerState(playerSpecs: PlayerSpecsDto): PlayerStateDto {
         return {
-            remainingHealth: playerStats.health,
-            remainingMoves: playerStats.speed,
+            remainingHealth: playerSpecs.health,
+            remainingMoves: playerSpecs.speed,
             remainingActions: PLAYER_ACTIONS_PER_TURN,
             numberOfBattlesWon: 0,
             hasFlag: false,

@@ -24,8 +24,6 @@ import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
-const SECONDS_PER_MINUTE = 60;
-
 interface PlayerStatsRow {
     readonly id: string;
     readonly name: string;
@@ -105,16 +103,7 @@ export class FinalStatsPageComponent implements OnInit {
         return rows;
     });
 
-    protected readonly gameDurationDisplay = computed(() => {
-        const durationInSeconds = this.readGameNumericStat(this.game(), 'durationInSeconds', 'gameDurationInSeconds', 'duration');
-        const minutes = Math.floor(durationInSeconds / SECONDS_PER_MINUTE)
-            .toString()
-            .padStart(2, '0');
-        const seconds = Math.floor(durationInSeconds % SECONDS_PER_MINUTE)
-            .toString()
-            .padStart(2, '0');
-        return `${minutes}:${seconds}`;
-    });
+    protected readonly gameDurationDisplay = this.gameService.formattedGameDuration;
 
     protected readonly totalTurns = computed(() => {
         return this.playerRows().reduce((acc, row) => {
@@ -123,7 +112,13 @@ export class FinalStatsPageComponent implements OnInit {
     });
 
     protected readonly globalVisitedTerrainPercentage = computed(() => {
-        return this.readGameNumericStat(this.game(), 'visitedTerrainPercentage', 'visitedTilesPercentage', 'globalVisitedTerrainPercentage');
+        return this.readGameNumericStat(
+            this.game(),
+            'visitedTerrainPercentage',
+            'visitedTilesPercentage',
+            'globalVisitedTerrainPercentage',
+            'globalVisitedTilesPercentage',
+        );
     });
 
     protected readonly usedSanctuariesPercentage = computed(() => {
@@ -179,10 +174,9 @@ export class FinalStatsPageComponent implements OnInit {
     }
 
     private toPlayerStatsRow(player: Player): PlayerStatsRow {
-        const combats = this.readPlayerNumericStat(player, 'numberOfBattles', 'combats', 'totalBattles');
         const wins = this.readPlayerNumericStat(player, 'numberOfBattlesWon', 'wins', 'totalWins');
-        const computedDefeats = combats - wins;
-        const defeats = this.readPlayerNumericStat(player, 'numberOfBattlesLost', 'defeats', 'totalDefeats', computedDefeats);
+        const defeats = this.readPlayerNumericStat(player, 'numberOfBattlesLost', 'defeats', 'totalDefeats');
+        const combats = wins + defeats;
 
         return {
             id: player.id,
@@ -214,18 +208,11 @@ export class FinalStatsPageComponent implements OnInit {
             statKeys.pop();
         }
 
-        const dynamicPlayer = player as unknown as Record<string, unknown>;
-        const dynamicState = (player.state ?? {}) as unknown as Record<string, unknown>;
-
         for (const key of statKeys as string[]) {
-            const fromState = dynamicState[key];
-            if (typeof fromState === 'number') {
-                return fromState;
-            }
+            const value = this.readFirstNumericProperty([player.state, player.stats, player], key);
 
-            const fromPlayer = dynamicPlayer[key];
-            if (typeof fromPlayer === 'number') {
-                return fromPlayer;
+            if (value !== null) {
+                return value;
             }
         }
 
@@ -236,13 +223,35 @@ export class FinalStatsPageComponent implements OnInit {
         if (!game) {
             return 0;
         }
-        const dynamicGame = game as unknown as Record<string, unknown>;
+
         for (const key of keys) {
-            const value = dynamicGame[key];
-            if (typeof value === 'number') {
+            const value = this.readFirstNumericProperty([game.stats, game], key);
+            if (value !== null) {
                 return value;
             }
         }
         return 0;
+    }
+
+    // AI Declaration: This method was extracted by AI to remove repeated code patterns to read numeric stats from both player and game objects
+    private readFirstNumericProperty(sources: readonly object[], key: string): number | null {
+        for (const source of sources) {
+            const value = this.readNumericProperty(source, key);
+            if (value !== null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    // AI Declaration: This method was extracted by AI to removed repeated code patterns to parse numeric stats from both player and game objects
+    private readNumericProperty(source: object, key: string): number | null {
+        const sourceRecord = source as Record<string, unknown>;
+        if (!Object.prototype.hasOwnProperty.call(sourceRecord, key)) {
+            return null;
+        }
+
+        const value = sourceRecord[key];
+        return typeof value === 'number' && Number.isFinite(value) ? value : null;
     }
 }
