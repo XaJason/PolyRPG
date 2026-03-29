@@ -27,10 +27,11 @@ import {
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { GameType } from '@common/enum/game-type.enum';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { RANDOMIZING_FACTOR } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
-import { Player } from '@common/interface/player.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
@@ -65,6 +66,7 @@ export class GameLogicService {
         for (const player of game.players) {
             ensurePlayerTrackedStatsInitialized(player);
         }
+        this.assignTeamsForGameMode(game);
 
         this.assignStartingPositions(game);
         for (const player of game.players) {
@@ -249,5 +251,23 @@ export class GameLogicService {
             const p = shuffledPositions[i];
             delete game.gameMap.tiles[p.x][p.y].object;
         }
+    }
+
+    // AI Declaration: Assign random teams generated with the help of AI
+    private assignTeamsForGameMode(game: FullGame): void {
+        if (game.gameMap.gameType !== GameType.Ctf) {
+            game.players.forEach((player) => {
+                delete player.team;
+            });
+            return;
+        }
+
+        const shuffledPlayers = [...game.players].sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const half = shuffledPlayers.length / 2;
+
+        shuffledPlayers.forEach((player, index) => {
+            const team: TeamNumber = index < half ? 0 : 1;
+            player.team = team;
+        });
     }
 }

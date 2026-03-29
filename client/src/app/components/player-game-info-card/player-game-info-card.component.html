@@ -1,4 +1,4 @@
-<div id="player-card" [class.current-player]="isCurrentPlayer()">
+<div id="player-card" [class.current-player]="isCurrentPlayer()" [class.team-blue]="player().team === 0" [class.team-orange]="player().team === 1">
     <img
         [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
         [width]="avatarIconSize"

@@ -3,6 +3,7 @@ import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import {
     buildPlayerKickedLobbyMessage,
+    CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE,
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
@@ -39,6 +40,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -343,6 +345,10 @@ export class GameStoreService {
 
         if (game.isStarted && existingGame.players.length < 2) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
+        }
+
+        if (game.isStarted && existingGame.gameMap.gameType === GameType.Ctf && existingGame.players.length % 2 !== 0) {
+            return Promise.reject({ type: ErrorType.Conflict, message: CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE } as ErrorSchema);
         }
 
         const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');

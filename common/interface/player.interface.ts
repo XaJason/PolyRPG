@@ -1,6 +1,8 @@
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Coordinate } from './coordinate.interface';
 
+export type TeamNumber = 0 | 1;
+
 export interface PlayerSpecs {
     health: number;
     speed: number;
@@ -48,4 +50,5 @@ export interface PlayerState {
 export interface Player extends PlayerInfo {
     state: PlayerState;
     readonly isHost: boolean;
+    team?: TeamNumber;
 }
