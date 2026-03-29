@@ -36,6 +36,7 @@ export class AdminPageComponent implements OnInit {
 
     protected navbarButtons: NavBarButton[] = [
         {
+            id: 0,
             icon: 'add',
             label: 'Créer un nouveau jeu',
             action: () => this.openCreateModal(),

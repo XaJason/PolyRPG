@@ -34,6 +34,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
+        id: 0,
         icon: 'door_open',
         action: () => this.sessionLeaveService.leaveToHome(),
     };
@@ -50,6 +51,7 @@ export class LobbyPageComponent implements OnInit {
 
         return [
             {
+                id: 0,
                 icon: 'play_arrow',
                 label: 'Démarrer',
                 disabled: lobby.players.length < 2 || lobby.isStarted,

@@ -75,6 +75,7 @@ export class FinalStatsPageComponent implements OnInit {
     });
 
     protected readonly homeButtonOverride: NavBarButton = {
+        id: 0,
         icon: HOME_BUTTON_ICON,
         action: () => this.sessionLeaveService.leaveToHome(),
     };

@@ -42,16 +42,19 @@ export class EditorPageComponent implements OnInit {
     private readonly errorTypeMessages: ErrorTypeMessages = EDITOR_ERROR_TYPE_MESSAGES;
 
     protected readonly navbarHomeOverride: NavBarButton = {
+        id: 0,
         icon: 'arrow_back',
         action: () => this.goToAdmin(),
     };
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
+            id: 0,
             icon: 'restart_alt',
             action: () => this.onReinitializeClicked(),
         },
         {
+            id: 1,
             icon: 'save',
             action: () => this.onSaveClicked(),
         },
