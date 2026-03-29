@@ -62,8 +62,10 @@ describe('PlayerService', () => {
             remainingMoves: 0,
             remainingActions: 0,
             numberOfBattlesWon: 0,
+            hasFlag: false,
         },
         isHost: false,
+        isVirtual: false,
     };
 
     beforeEach(() => {

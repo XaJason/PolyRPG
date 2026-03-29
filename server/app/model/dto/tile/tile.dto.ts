@@ -4,7 +4,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { MapObject, Tile } from '@common/interface/tile.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { IsEnum, IsNotEmpty, IsOptional, ValidateNested } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, Min, ValidateNested } from 'class-validator';
 
 export class MapTileObjectDto implements MapObject {
     @ApiProperty()
@@ -19,6 +19,14 @@ export class MapTileObjectDto implements MapObject {
     @Type(() => CoordinateDto)
     @Expose()
     origin?: CoordinateDto;
+
+    @ApiProperty()
+    @IsNotEmpty({ message: "La valeur de cooldown de l'objet ne doit pas être vide." })
+    @IsNumber({}, { message: "La valeur de cooldown de l'objet doit être un nombre." })
+    @Min(0, { message: "La valeur de cooldown de l'objet doit être supérieure ou égale à 0." })
+    @IsOptional()
+    @Expose()
+    cooldown: number = 0;
 }
 
 export class TileDto implements Tile {

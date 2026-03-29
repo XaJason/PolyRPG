@@ -9,3 +9,7 @@ export function getStartPointsCountError(count: number): string {
 export function getGameMapSizeError(expectedSize: number): string {
     return 'La taille de la carte devrait etre de ' + expectedSize + 'x' + expectedSize + '.';
 }
+
+export function getMaxSanctuaryCountError(maxCount: number): string {
+    return 'Le nombre de sanctuaires ne devrait pas dépasser ' + maxCount + '.';
+}

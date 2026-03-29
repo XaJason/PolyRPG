@@ -12,6 +12,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Observable } from 'rxjs';
 import { DefaultTerrainTool } from './terrain-tools/default-terrain-tool';
+import { DoorTool } from './terrain-tools/door-tool';
 
 export class ToolBox {
     private terrainTools: TerrainTool[] = [];
@@ -29,9 +30,15 @@ export class ToolBox {
 
     private initializeTerrainTools(terrainTiles: TerrainTile[]): void {
         terrainTiles
-            .filter((tile) => tile.type !== DEFAULT_TILE_TYPE)
+            .filter((tile) => tile.type !== DEFAULT_TILE_TYPE) // Default terrain and walls don't need a tool, as they can be removed with the eraser
             .forEach((tile) => {
-                const tool: TerrainTool = new DefaultTerrainTool(tile);
+                let tool: TerrainTool;
+                if (tile.type === MapTerrainType.ClosedDoor) {
+                    tool = new DoorTool(tile);
+                } else {
+                    tool = new DefaultTerrainTool(tile);
+                }
+
                 this.terrainTools.push(tool);
             });
     }
@@ -64,7 +71,7 @@ export class ToolBox {
     }
 
     private isBlockingTerrain(terrainType: MapTerrainType): boolean {
-        return terrainType === MapTerrainType.Wall;
+        return terrainType === MapTerrainType.Wall || terrainType === MapTerrainType.ClosedDoor || terrainType === MapTerrainType.OpenDoor;
     }
 
     private getActiveObjectTool(): ObjectTool {

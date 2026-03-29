@@ -48,4 +48,12 @@ export const EDITOR_TERRAIN_TILES: TerrainTile[] = [
         description: 'Coute 2 pts de mouvement.',
         type: MapTerrainType.Water,
     },
+    {
+        textureUrl: 'assets/tiles/closed_door.png',
+        name: 'Porte',
+        description: 'Peut être ouverte et fermée. Nécessite des murs de chaque côté.',
+        type: MapTerrainType.ClosedDoor,
+        alternateType: MapTerrainType.OpenDoor,
+        alternateTextureUrl: 'assets/tiles/open_door.png',
+    },
 ];

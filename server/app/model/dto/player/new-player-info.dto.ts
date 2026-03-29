@@ -5,4 +5,7 @@ import { PlayerInfoDto } from './player-info.dto';
 export class NewPlayerInfoDto extends OmitType(PlayerInfoDto, ['id', 'stats', 'isVirtual'] as const) {
     @Exclude()
     id: string;
+
+    @Exclude()
+    isVirtual: boolean;
 }
