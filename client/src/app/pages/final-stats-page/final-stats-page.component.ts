@@ -1,4 +1,3 @@
-const SECONDS_PER_MINUTE = 60;
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -104,14 +103,7 @@ export class FinalStatsPageComponent implements OnInit {
         return rows;
     });
 
-    protected readonly gameDurationDisplay = computed(() => {
-        const duration = this.gameService.getDuration()();
-        const minutes = Math.floor(duration / SECONDS_PER_MINUTE)
-            .toString()
-            .padStart(2, '0');
-        const seconds = (duration % SECONDS_PER_MINUTE).toString().padStart(2, '0');
-        return `${minutes}:${seconds}`;
-    });
+    protected readonly gameDurationDisplay = this.gameService.formattedGameDuration;
 
     protected readonly totalTurns = computed(() => {
         return this.playerRows().reduce((acc, row) => {
