@@ -7,6 +7,6 @@ export const ERROR_INACCESSIBLE_SANCTUARY = 'Chaque sanctuaire doit avoir au moi
 export const ERROR_INVALID_SANCTUARY_TILES = 'Un sanctuaire doit être composé de tuiles adjacentes de type valide.';
 export const ERROR_INVALID_FLAG_PLACEMENT =
     'Le drapeau doit être placé sur une tuile de terrain et être accessible depuis au moins un point de départ.';
-export const ERROR_NO_FLAG = 'Un drapeau doit être présent pour le type de jeu Capture the Flag.';
-export const ERROR_TOO_MANY_FLAGS = "Il ne peut y avoir qu'un seul drapeau pour le type de jeu Capture the Flag.";
+export const ERROR_NO_FLAG = 'Un drapeau doit être présent pour le type de jeu Capture du Drapeau.';
+export const ERROR_TOO_MANY_FLAGS = "Il ne peut y avoir qu'un seul drapeau pour le type de jeu Capture du Drapeau.";
 export const ERROR_UNEXPECTED_FLAGS = 'Les drapeaux ne sont pas autorisés pour ce type de jeu.';
