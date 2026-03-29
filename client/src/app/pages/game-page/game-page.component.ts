@@ -399,6 +399,11 @@ export class GamePageComponent implements OnInit {
                 return false;
             }
 
+            const isSameTeam = self.team !== undefined && player.team !== undefined && self.team === player.team;
+            if (isSameTeam) {
+                return false;
+            }
+
             const isEnemyAtPosition = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
             return isEnemyAtPosition && player.id !== self.id && !player.state.hasLeftGame;
         });

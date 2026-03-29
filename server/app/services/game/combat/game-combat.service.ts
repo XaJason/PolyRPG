@@ -307,6 +307,7 @@ export class GameCombatService {
 
         this.socketEmitService.emitGameOver(game.id, {
             winnerPlayerId: player.id,
+            winnerPlayerIds: [player.id],
             durationInSeconds: fullGame.stats.durationInSeconds,
             endedAtMs: fullGame.endedAtMs,
         });
