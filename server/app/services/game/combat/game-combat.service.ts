@@ -9,7 +9,6 @@ import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-co
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
-import { refreshGameDuration } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -21,6 +20,9 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+
+// Local constant to avoid restricted import
+const MILLISECONDS_PER_SECOND = 1000;
 
 @Injectable()
 export class GameCombatService {
@@ -89,7 +91,10 @@ export class GameCombatService {
         }
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
-            refreshGameDuration(game as FullGame);
+            const fullGame = game as FullGame;
+            if (fullGame.startedAtMs) {
+                fullGame.stats.durationInSeconds = Math.max(0, Math.floor((Date.now() - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
+            }
             this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
             this.gameStoreService.clearFinishedGame(gameId);
         }

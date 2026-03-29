@@ -29,7 +29,6 @@ import {
     ensurePlayerTrackedStatsInitialized,
     ensureRuntimeStatsInitialized,
     markVisitedTile,
-    refreshGameDuration,
 } from '@app/services/game/stats/game-stats-tracker.utils';
 import { FullGame } from '@app/model/schema/full-game.interface';
 
@@ -147,7 +146,6 @@ export class GameLogicService {
         }
 
         game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
-        refreshGameDuration(game as FullGame);
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
             if (error.type === ErrorType.NotFound) return;
             this.logger.error(`Failed to update game ${game.id} during turn end: ${error.message}`);

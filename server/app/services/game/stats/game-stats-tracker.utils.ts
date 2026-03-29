@@ -4,7 +4,6 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 
 const PERCENTAGE_FACTOR = 100;
-const MILLISECONDS_PER_SECOND = 1000;
 
 function keyOf(pos: Coordinate): string {
     return `${pos.x},${pos.y}`;
@@ -80,9 +79,4 @@ export function markVisitedTile(game: FullGame, player: Player, position?: Coord
     // Must stay integer to satisfy DTO validators (IsInt)
     player.stats.visitedTilesPercentage = total > 0 ? Math.round((playerVisited / total) * PERCENTAGE_FACTOR) : 0;
     game.stats.globalVisitedTilesPercentage = total > 0 ? Math.round((globalVisited / total) * PERCENTAGE_FACTOR) : 0;
-}
-
-export function refreshGameDuration(game: FullGame): void {
-    if (!game.startedAtMs) return;
-    game.stats.durationInSeconds = Math.max(0, Math.floor((Date.now() - game.startedAtMs) / MILLISECONDS_PER_SECOND));
 }
