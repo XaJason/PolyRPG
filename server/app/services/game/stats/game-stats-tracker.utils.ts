@@ -56,7 +56,6 @@ export function ensurePlayerTrackedStatsInitialized(player: Player): void {
 export function markVisitedTile(game: FullGame, player: Player, position?: Coordinate): void {
     if (!position) return;
     ensureRuntimeStatsInitialized(game);
-    ensurePlayerTrackedStatsInitialized(player);
 
     const total = game.totalTraversableTiles ?? 0;
     const tileKey = keyOf(position);

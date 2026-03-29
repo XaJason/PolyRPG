@@ -9,7 +9,7 @@ import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-co
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
-import { ensurePlayerTrackedStatsInitialized, refreshGameDuration } from '@app/services/game/stats/game-stats-tracker.utils';
+import { refreshGameDuration } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -67,9 +67,6 @@ export class GameCombatService {
         attacker.state.numberOfBattlesWon++;
         attacker.state.remainingActions--;
         targetPlayer.state.position = findRespawnPosition(targetPlayer, game);
-
-        ensurePlayerTrackedStatsInitialized(attacker);
-        ensurePlayerTrackedStatsInitialized(targetPlayer);
 
         attacker.stats.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesLost++;
