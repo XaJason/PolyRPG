@@ -7,6 +7,7 @@ import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/share
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { markVisitedTile } from '@app/services/game/stats/game-stats-tracker.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -27,7 +28,7 @@ export class GameMovementService {
     ) {}
 
     async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
         const player = findPlayerById(data.playerId, game);
 
         if (!player || player.state.remainingMoves < 0 || !isPlayerInTurn(data.playerId, game)) return null;
@@ -41,6 +42,7 @@ export class GameMovementService {
         const movementCost = getTileMovementCost(game, newPos);
         player.state.position = newPos;
         player.state.remainingMoves -= movementCost;
+        markVisitedTile(game, player, player.state.position);
         const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
 
@@ -63,7 +65,7 @@ export class GameMovementService {
         if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
         if (requesterInfo.gameId !== data.gameId) return;
 
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
         if (!game.debugMode) return;
 
         const player = findPlayerById(requesterInfo.playerId, game);
@@ -71,6 +73,7 @@ export class GameMovementService {
         if (!isTerrainTileFree(data.destination, game, game.players)) return;
 
         player.state.position = { ...data.destination };
+        markVisitedTile(game, player, player.state.position);
         const newMoves = computeReachableTiles(game, player);
         await this.updatePlayer(player, game);
         this.socketEmitService.emitPlayerTeleported(data.gameId, {

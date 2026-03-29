@@ -3,6 +3,7 @@ import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constan
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
 import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
@@ -20,6 +21,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
+// Local constant to avoid restricted import
+const MILLISECONDS_PER_SECOND = 1000;
+
 @Injectable()
 export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
@@ -33,7 +37,7 @@ export class GameCombatService {
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
         const attacker = findPlayerById(data.playerId, game);
 
         if (this.cannotAttack(attacker, data.playerId, game)) return;
@@ -65,6 +69,9 @@ export class GameCombatService {
         attacker.state.numberOfBattlesWon++;
         attacker.state.remainingActions--;
         targetPlayer.state.position = findRespawnPosition(targetPlayer, game);
+
+        attacker.stats.numberOfBattlesWon++;
+        targetPlayer.stats.numberOfBattlesLost++;
     }
 
     private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {
@@ -84,7 +91,16 @@ export class GameCombatService {
         }
 
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
-            this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
+            const fullGame = game as FullGame;
+            if (fullGame.startedAtMs) {
+                fullGame.endedAtMs = Date.now();
+                fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
+            }
+            this.socketEmitService.emitGameOver(gameId, {
+                winnerPlayerId: attacker.id,
+                durationInSeconds: fullGame.stats.durationInSeconds,
+                endedAtMs: fullGame.endedAtMs,
+            });
             this.gameStoreService.clearFinishedGame(gameId);
         }
     }

@@ -144,4 +144,6 @@ export interface DebugInfoPayload {
 
 export interface GameOverPayload {
     winnerPlayerId: string;
+    durationInSeconds: number;
+    endedAtMs?: number;
 }

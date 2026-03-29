@@ -1,7 +1,7 @@
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Coordinate } from './coordinate.interface';
 
-export interface PlayerStats {
+export interface PlayerSpecs {
     health: number;
     speed: number;
     attack: number;
@@ -9,13 +9,24 @@ export interface PlayerStats {
     style: GameStyle;
 }
 
+export interface PlayerStats {
+    numberOfTurns: number;
+    numberOfBattlesWon: number;
+    numberOfBattlesLost: number;
+    totalHealthLost: number;
+    totalDamageDealt: number;
+    visitedTilesPercentage: number;
+}
+
 export interface PlayerInfo {
     id: string;
     avatarIndex: number;
     name: string;
+    specs: PlayerSpecs;
     stats: PlayerStats;
     isVirtual: boolean;
 }
+
 
 export interface PlayerState {
     remainingHealth: number;

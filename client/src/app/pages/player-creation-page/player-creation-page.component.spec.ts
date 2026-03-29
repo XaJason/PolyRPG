@@ -225,18 +225,18 @@ describe('PlayerCreationPageComponent', () => {
     // ── selectBonus ───────────────────────────────────────────────────────
     describe('selectBonus', () => {
         it('applies a +2 bonus to the selected attribute', () => {
-            const base = component['baseStats'].health;
+            const base = component['baseSpecs'].health;
             component['selectedBonus'] = null;
             component['selectBonus'](BonusAttribute.Health);
-            expect(component['currentStats'].stats.health).toBe(base + 2);
+            expect(component['currentStats'].specs.health).toBe(base + 2);
         });
 
         it('resets the previously bonused attribute when switching', () => {
             component['selectedBonus'] = null;
             component['selectBonus'](BonusAttribute.Health);
             component['selectBonus'](BonusAttribute.Speed);
-            expect(component['currentStats'].stats.health).toBe(component['baseStats'].health);
-            expect(component['currentStats'].stats.speed).toBe(component['baseStats'].speed + 2);
+            expect(component['currentStats'].specs.health).toBe(component['baseSpecs'].health);
+            expect(component['currentStats'].specs.speed).toBe(component['baseSpecs'].speed + 2);
         });
     });
 
@@ -244,12 +244,12 @@ describe('PlayerCreationPageComponent', () => {
     describe('selectGameStyle', () => {
         it('updates stats.style to Offensive', () => {
             component['selectGameStyle'](GameStyle.Offensive);
-            expect(component['currentStats'].stats.style).toBe(GameStyle.Offensive);
+            expect(component['currentStats'].specs.style).toBe(GameStyle.Offensive);
         });
 
         it('updates stats.style to Defensive', () => {
             component['selectGameStyle'](GameStyle.Defensive);
-            expect(component['currentStats'].stats.style).toBe(GameStyle.Defensive);
+            expect(component['currentStats'].specs.style).toBe(GameStyle.Defensive);
         });
     });
 
@@ -360,7 +360,7 @@ describe('PlayerCreationPageComponent', () => {
         beforeEach(() => {
             component['currentStats'].name = VALID_USERNAME;
             component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['currentStats'].stats.style = GameStyle.Offensive;
+            component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
 
@@ -493,7 +493,7 @@ describe('PlayerCreationPageComponent', () => {
         beforeEach(() => {
             component['currentStats'].name = 'ValidName';
             component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['currentStats'].stats.style = GameStyle.Offensive;
+            component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
 

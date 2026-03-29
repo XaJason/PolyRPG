@@ -92,6 +92,8 @@ export class GamePageComponent implements OnInit {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
 
+    protected readonly durationText = this.gameService.formattedGameDuration;
+
     protected readonly canInteractDuringTurn = computed(() => {
         return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
     });

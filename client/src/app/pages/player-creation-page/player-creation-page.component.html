@@ -22,7 +22,7 @@
                 <app-stat-row
                     statIcon="health_cross"
                     [tooltip]="statDescriptions.health"
-                    [cubes]="getStatArray(currentStats.stats.health, bonusAttribute.Health)"
+                    [cubes]="getStatArray(currentStats.specs.health, bonusAttribute.Health)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Health"
                     bonusTooltip="+2 points de vie"
@@ -32,24 +32,24 @@
                 <app-stat-row
                     statIcon="speed"
                     [tooltip]="statDescriptions.speed"
-                    [cubes]="getStatArray(currentStats.stats.speed, bonusAttribute.Speed)"
+                    [cubes]="getStatArray(currentStats.specs.speed, bonusAttribute.Speed)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Speed"
                     bonusTooltip="+2 points de rapidité"
                     bonusIcon="bolt"
                     (bonusClick)="selectBonus(bonusAttribute.Speed)"
                 />
-                <app-stat-row statIcon="swords" [tooltip]="statDescriptions.attack" [cubes]="getStatArray(currentStats.stats.attack, 'attack')" />
+                <app-stat-row statIcon="swords" [tooltip]="statDescriptions.attack" [cubes]="getStatArray(currentStats.specs.attack, 'attack')" />
                 <app-stat-row
                     statIcon="security"
                     [tooltip]="statDescriptions.defense"
-                    [cubes]="getStatArray(currentStats.stats.defense, 'defense')"
+                    [cubes]="getStatArray(currentStats.specs.defense, 'defense')"
                 />
             </div>
             <div class="mode-button-container">
                 <div
                     class="mode-button"
-                    [class.selected]="currentStats.stats.style === gameStyle.Offensive"
+                    [class.selected]="currentStats.specs.style === gameStyle.Offensive"
                     (click)="selectGameStyle(gameStyle.Offensive)"
                 >
                     <div>Combattant</div>
@@ -57,7 +57,7 @@
                 </div>
                 <div
                     class="mode-button"
-                    [class.selected]="currentStats.stats.style === gameStyle.Defensive"
+                    [class.selected]="currentStats.specs.style === gameStyle.Defensive"
                     (click)="selectGameStyle(gameStyle.Defensive)"
                 >
                     <div>Tank</div>
