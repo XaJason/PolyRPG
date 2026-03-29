@@ -276,7 +276,7 @@ export class GameLogicService {
     }
 
     private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>): void {
-        player.state.remainingMoves = player.stats.speed;
+        player.state.remainingMoves = player.specs.speed;
         player.state.remainingActions = 1;
     }
 

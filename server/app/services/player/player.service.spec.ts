@@ -146,11 +146,11 @@ describe('PlayerService', () => {
 
     describe('getBlankPlayerState', () => {
         it('should return a blank player state based on player stats', () => {
-            const playerStats = GameTestHelper.mockPlayerStats;
-            const playerState = service.getBlankPlayerState(playerStats);
+            const playerSpecs = GameTestHelper.mockPlayerSpecs;
+            const playerState = service.getBlankPlayerState(playerSpecs);
             expect(playerState).toEqual({
-                remainingHealth: playerStats.health,
-                remainingMoves: playerStats.speed,
+                remainingHealth: playerSpecs.health,
+                remainingMoves: playerSpecs.speed,
                 remainingActions: PLAYER_ACTIONS_PER_TURN,
                 numberOfBattlesWon: 0,
                 hasFlag: false,

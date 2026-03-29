@@ -1,3 +1,4 @@
+const SECONDS_PER_MINUTE = 60;
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,7 +25,6 @@ import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
-const SECONDS_PER_MINUTE = 60;
 
 interface PlayerStatsRow {
     readonly id: string;
@@ -106,13 +106,11 @@ export class FinalStatsPageComponent implements OnInit {
     });
 
     protected readonly gameDurationDisplay = computed(() => {
-        const durationInSeconds = this.readGameNumericStat(this.game(), 'durationInSeconds', 'gameDurationInSeconds', 'duration');
-        const minutes = Math.floor(durationInSeconds / SECONDS_PER_MINUTE)
+        const duration = this.gameService.getDuration()();
+        const minutes = Math.floor(duration / SECONDS_PER_MINUTE)
             .toString()
             .padStart(2, '0');
-        const seconds = Math.floor(durationInSeconds % SECONDS_PER_MINUTE)
-            .toString()
-            .padStart(2, '0');
+        const seconds = (duration % SECONDS_PER_MINUTE).toString().padStart(2, '0');
         return `${minutes}:${seconds}`;
     });
 

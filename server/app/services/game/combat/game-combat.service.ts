@@ -93,9 +93,14 @@ export class GameCombatService {
         if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
             const fullGame = game as FullGame;
             if (fullGame.startedAtMs) {
-                fullGame.stats.durationInSeconds = Math.max(0, Math.floor((Date.now() - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
+                fullGame.endedAtMs = Date.now();
+                fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
             }
-            this.socketEmitService.emitGameOver(gameId, { winnerPlayerId: attacker.id });
+            this.socketEmitService.emitGameOver(gameId, {
+                winnerPlayerId: attacker.id,
+                durationInSeconds: fullGame.stats.durationInSeconds,
+                endedAtMs: fullGame.endedAtMs,
+            });
             this.gameStoreService.clearFinishedGame(gameId);
         }
     }

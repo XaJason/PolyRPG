@@ -88,6 +88,10 @@ export class GameService {
         return this.gameStoreService.getCountdown();
     }
 
+    getDuration(): Signal<number> {
+        return this.gameStoreService.gameDuration;
+    }
+
     createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
         return this.gameApiService.createGame(playerInfo, gameMapId);
     }

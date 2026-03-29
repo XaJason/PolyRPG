@@ -1,3 +1,24 @@
+const MILLISECONDS_PER_SECOND = 1000;
+    private readonly currentTime = signal<number>(Date.now());
+
+    constructor() {
+        setInterval(() => {
+            this.currentTime.set(Date.now());
+        }, MILLISECONDS_PER_SECOND);
+    }
+    readonly gameDuration = computed(() => {
+        const game = this.game();
+        if (!game || !game.startedAtMs) return 0;
+
+        const end = game.endedAtMs ?? this.currentTime();
+        return Math.max(0, Math.floor((end - game.startedAtMs) / MILLISECONDS_PER_SECOND));
+    });
+    setEndedAtMs(endedAtMs: number): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, endedAtMs });
+    }
+const MILLISECONDS_PER_SECOND = 1000;
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -12,6 +33,13 @@ export class GameStoreService {
     private readonly currentTurnPlayerId = signal<string | null>(null);
     private readonly countdownValue = signal<number>(0);
     private readonly availableMoves = signal<Coordinate[]>([]);
+    private readonly currentTime = signal<number>(Date.now());
+
+    constructor() {
+        setInterval(() => {
+            this.currentTime.set(Date.now());
+        }, MILLISECONDS_PER_SECOND);
+    }
 
     readonly currentTurnPlayer = computed(() => {
         const game = this.game();
@@ -24,6 +52,14 @@ export class GameStoreService {
     readonly currentPlayerCount = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
+    });
+
+    readonly gameDuration = computed(() => {
+        const game = this.game();
+        if (!game || !game.startedAtMs) return 0;
+
+        const end = game.endedAtMs ?? this.currentTime();
+        return Math.max(0, Math.floor((end - game.startedAtMs) / MILLISECONDS_PER_SECOND));
     });
 
     getGame(): Signal<Game | null> {
@@ -48,6 +84,12 @@ export class GameStoreService {
 
     setGame(game: Game): void {
         this.game.set(game);
+    }
+
+    setEndedAtMs(endedAtMs: number): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, endedAtMs });
     }
 
     setCurrentTurnPlayerId(playerId: string | null): void {

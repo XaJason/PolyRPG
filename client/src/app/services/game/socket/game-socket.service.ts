@@ -167,6 +167,11 @@ export class GameSocketService {
     }
 
     private setupGameOverSubscription(): void {
-        this.socketService.bindToSubject(SocketEvents.GameOver, this.onGameOver$);
+        this.socketService.subscribe(SocketEvents.GameOver, (data: GameOverPayload) => {
+            if (data.endedAtMs) {
+                this.gameStore.setEndedAtMs(data.endedAtMs);
+            }
+            this.onGameOver$.next(data);
+        });
     }
 }
