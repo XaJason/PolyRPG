@@ -1,9 +1,25 @@
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { isTerrainPassable } from '@app/services/game/shared/game.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { Player } from '@common/interface/player.interface';
+import { Player, PlayerStats } from '@common/interface/player.interface';
 
 const PERCENTAGE_FACTOR = 100;
+const TRACKED_PLAYER_STAT_KEYS: readonly (keyof PlayerStats)[] = [
+    'numberOfTurns',
+    'numberOfBattlesWon',
+    'numberOfBattlesLost',
+    'totalHealthLost',
+    'totalDamageDealt',
+    'visitedTilesPercentage',
+];
+const DEFAULT_PLAYER_TRACKED_STATS: Readonly<PlayerStats> = {
+    numberOfTurns: 0,
+    numberOfBattlesWon: 0,
+    numberOfBattlesLost: 0,
+    totalHealthLost: 0,
+    totalDamageDealt: 0,
+    visitedTilesPercentage: 0,
+};
 
 function keyOf(pos: Coordinate): string {
     return `${pos.x},${pos.y}`;
@@ -35,19 +51,9 @@ export function ensureRuntimeStatsInitialized(game: FullGame): void {
 }
 
 export function ensurePlayerTrackedStatsInitialized(player: Player): void {
-    const stats = player.stats as unknown as Record<string, unknown>;
-    const defaults: Record<string, number> = {
-        numberOfTurns: 0,
-        numberOfBattlesWon: 0,
-        numberOfBattlesLost: 0,
-        totalHealthLost: 0,
-        totalDamageDealt: 0,
-        visitedTilesPercentage: 0,
-    };
-
-    for (const [key, value] of Object.entries(defaults)) {
-        if (typeof stats[key] !== 'number') {
-            (player.stats as unknown as Record<string, unknown>)[key] = value;
+    for (const key of TRACKED_PLAYER_STAT_KEYS) {
+        if (!Number.isFinite(player.stats[key])) {
+            player.stats[key] = DEFAULT_PLAYER_TRACKED_STATS[key];
         }
     }
 }
