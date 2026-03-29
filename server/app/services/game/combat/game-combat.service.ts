@@ -71,10 +71,7 @@ export class GameCombatService {
         ensurePlayerTrackedStatsInitialized(attacker);
         ensurePlayerTrackedStatsInitialized(targetPlayer);
 
-        attacker.stats.numberOfBattles++;
         attacker.stats.numberOfBattlesWon++;
-
-        targetPlayer.stats.numberOfBattles++;
         targetPlayer.stats.numberOfBattlesLost++;
     }
 

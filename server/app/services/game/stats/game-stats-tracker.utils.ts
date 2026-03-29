@@ -39,7 +39,6 @@ export function ensurePlayerTrackedStatsInitialized(player: Player): void {
     const stats = player.stats as unknown as Record<string, unknown>;
     const defaults: Record<string, number> = {
         numberOfTurns: 0,
-        numberOfBattles: 0,
         numberOfBattlesWon: 0,
         numberOfBattlesLost: 0,
         totalHealthLost: 0,

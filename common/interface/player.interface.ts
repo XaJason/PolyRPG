@@ -8,7 +8,6 @@ export interface PlayerStats {
     defense: number;
     style: GameStyle;
     numberOfTurns: number;
-    numberOfBattles: number;
     numberOfBattlesWon: number;
     numberOfBattlesLost: number;
     totalHealthLost: number;
