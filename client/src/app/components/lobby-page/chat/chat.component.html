@@ -9,7 +9,7 @@
         }
     </header>
     <div class="content scroll-container" #messagesContainer>
-        @for (message of messages(); track message.time) {
+        @for (message of messages(); track message.id) {
         <article class="chat-message-row" [class.me]="message.isMe" [class.other]="!message.isMe" aria-live="polite">
             <div class="chat-message" [class.me]="message.isMe">
                 <div class="chat-user">{{ message.user }}</div>
