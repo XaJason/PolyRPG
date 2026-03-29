@@ -142,7 +142,6 @@ export class GameLogicService {
 
         const endingPlayer = findPlayerById(currentTurnPlayerId, game);
         if (endingPlayer) {
-            ensurePlayerTrackedStatsInitialized(endingPlayer);
             endingPlayer.stats.numberOfTurns++;
             this.resetPlayerTurnResources(endingPlayer);
         }
