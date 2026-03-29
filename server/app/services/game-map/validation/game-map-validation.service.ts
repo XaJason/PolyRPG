@@ -108,17 +108,29 @@ export class GameMapValidationService {
     private validateFlagObjects(messages: string[], mapTileObjects: ExtendedMapObject[], gameMap: CreateGameMapDto): void {
         const flagCount = mapTileObjects.filter((object) => object.type === MapObjectType.Flag).length;
 
-        if (flagCount !== 0 && gameMap.gameType === GameType.Classic) {
-            messages.push(ERROR_UNEXPECTED_FLAGS);
-        } else if (flagCount === 1 && gameMap.gameType === GameType.Ctf) {
-            const validFlagPlacement = this.isFlagPlacementValid(mapTileObjects, gameMap.tiles);
+        switch (gameMap.gameType) {
+            case GameType.Ctf:
+                if (flagCount === 0) {
+                    messages.push(ERROR_NO_FLAG);
+                    return;
+                }
 
-            if (!validFlagPlacement) {
-                messages.push(ERROR_INVALID_FLAG_PLACEMENT);
-            }
-        } else {
-            if (flagCount === 0) messages.push(ERROR_NO_FLAG);
-            else if (flagCount > 1) messages.push(ERROR_TOO_MANY_FLAGS);
+                if (flagCount > 1) {
+                    messages.push(ERROR_TOO_MANY_FLAGS);
+                    return;
+                }
+
+                const validFlagPlacement = this.isFlagPlacementValid(mapTileObjects, gameMap.tiles);
+                if (!validFlagPlacement) {
+                    messages.push(ERROR_INVALID_FLAG_PLACEMENT);
+                }
+                return;
+            case GameType.Classic: // Fallthrough intended
+            default:
+                if (flagCount > 0) {
+                    messages.push(ERROR_UNEXPECTED_FLAGS);
+                }
+                return;
         }
     }
 
