@@ -22,16 +22,16 @@ export function ensureRuntimeStatsInitialized(game: FullGame): void {
     if (!game.visitedTilesByPlayer) game.visitedTilesByPlayer = new Map();
     if (!game.globalVisitedTiles) game.globalVisitedTiles = new Set();
 
-    if (typeof game.totalTraversableTiles !== 'number') {
-        const tiles = game.gameMap.tiles;
-        let count = 0;
-        for (const column of tiles) {
-            for (const tile of column) {
-                if (isTerrainPassable(tile.terrainType)) count++;
-            }
+    if (typeof game.totalTraversableTiles === 'number') return;
+
+    const tiles = game.gameMap.tiles;
+    let count = 0;
+    for (const column of tiles) {
+        for (const tile of column) {
+            if (isTerrainPassable(tile.terrainType)) count++;
         }
-        game.totalTraversableTiles = count;
     }
+    game.totalTraversableTiles = count;
 }
 
 export function ensurePlayerTrackedStatsInitialized(player: Player): void {
