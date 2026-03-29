@@ -1,4 +1,5 @@
 const MILLISECONDS_PER_SECOND = 1000;
+<<<<<<< HEAD
     private readonly currentTime = signal<number>(Date.now());
 
     constructor() {
@@ -19,6 +20,8 @@ const MILLISECONDS_PER_SECOND = 1000;
         this.game.set({ ...currentGame, endedAtMs });
     }
 const MILLISECONDS_PER_SECOND = 1000;
+=======
+>>>>>>> efc05c5e (fix: proper gameDuration calculation that does not need refresh)
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -114,6 +117,12 @@ export class GameStoreService {
         const currentGame = this.game();
         if (!currentGame) return;
         this.game.set({ ...currentGame, players });
+    }
+
+    setEndedAtMs(endedAtMs: number): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, endedAtMs });
     }
 
     preserveTurnOrderAndSetGame(game: Game): void {

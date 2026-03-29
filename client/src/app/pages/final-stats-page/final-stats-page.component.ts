@@ -25,7 +25,6 @@ import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
-
 interface PlayerStatsRow {
     readonly id: string;
     readonly name: string;
