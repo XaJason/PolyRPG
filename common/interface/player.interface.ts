@@ -36,6 +36,7 @@ export interface PlayerState {
     position?: Coordinate;
     startingPoint?: Coordinate;
     hasLeftGame?: boolean;
+    hasFlag: boolean;
 }
 
 export interface Player extends PlayerInfo {

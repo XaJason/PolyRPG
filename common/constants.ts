@@ -68,4 +68,6 @@ export const TILE_MOVEMENT_COST: Record<MapTerrainType, number> = {
     [MapTerrainType.Ice]: 0,
     [MapTerrainType.Water]: 2,
     [MapTerrainType.Wall]: -1,
+    [MapTerrainType.OpenDoor]: 1,
+    [MapTerrainType.ClosedDoor]: -1,
 };

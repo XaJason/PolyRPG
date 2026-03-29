@@ -153,6 +153,7 @@ describe('PlayerService', () => {
                 remainingMoves: playerSpecs.speed,
                 remainingActions: PLAYER_ACTIONS_PER_TURN,
                 numberOfBattlesWon: 0,
+                hasFlag: false,
             });
         });
     });
