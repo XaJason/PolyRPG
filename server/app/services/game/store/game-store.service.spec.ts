@@ -211,9 +211,9 @@ describe('GameStoreService', () => {
     // ── updateTurnOrder ────────────────────────────────────────────────────────
     describe('updateTurnOrder', () => {
         const players = [
-            { ...GameTestHelper.mockPlayer, id: 'player-1', stats: { ...GameTestHelper.mockPlayer.stats, speed: 5 } },
-            { ...GameTestHelper.mockPlayer, id: 'player-2', stats: { ...GameTestHelper.mockPlayer.stats, speed: 3 } },
-            { ...GameTestHelper.mockPlayer, id: 'player-3', stats: { ...GameTestHelper.mockPlayer.stats, speed: 7 } },
+            { ...GameTestHelper.mockPlayer, id: 'player-1', specs: { ...GameTestHelper.mockPlayer.specs, speed: 5 } },
+            { ...GameTestHelper.mockPlayer, id: 'player-2', specs: { ...GameTestHelper.mockPlayer.specs, speed: 3 } },
+            { ...GameTestHelper.mockPlayer, id: 'player-3', specs: { ...GameTestHelper.mockPlayer.specs, speed: 7 } },
         ];
 
         let game: FullGame;
@@ -239,9 +239,9 @@ describe('GameStoreService', () => {
 
         it('randomises positions among players sharing the same speed while keeping the slowest player last', () => {
             const sameSpeedPlayers = [
-                { ...GameTestHelper.mockPlayer, id: 'player-1', stats: { ...GameTestHelper.mockPlayer.stats, speed: SAME_SPEED_VALUE } },
-                { ...GameTestHelper.mockPlayer, id: 'player-2', stats: { ...GameTestHelper.mockPlayer.stats, speed: SAME_SPEED_VALUE } },
-                { ...GameTestHelper.mockPlayer, id: 'player-3', stats: { ...GameTestHelper.mockPlayer.stats, speed: SLOWER_SPEED_VALUE } },
+                { ...GameTestHelper.mockPlayer, id: 'player-1', specs: { ...GameTestHelper.mockPlayer.specs, speed: SAME_SPEED_VALUE } },
+                { ...GameTestHelper.mockPlayer, id: 'player-2', specs: { ...GameTestHelper.mockPlayer.specs, speed: SAME_SPEED_VALUE } },
+                { ...GameTestHelper.mockPlayer, id: 'player-3', specs: { ...GameTestHelper.mockPlayer.specs, speed: SLOWER_SPEED_VALUE } },
             ];
             const turnOrders = new Set<string>();
 
