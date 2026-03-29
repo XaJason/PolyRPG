@@ -1,27 +1,4 @@
 const MILLISECONDS_PER_SECOND = 1000;
-<<<<<<< HEAD
-    private readonly currentTime = signal<number>(Date.now());
-
-    constructor() {
-        setInterval(() => {
-            this.currentTime.set(Date.now());
-        }, MILLISECONDS_PER_SECOND);
-    }
-    readonly gameDuration = computed(() => {
-        const game = this.game();
-        if (!game || !game.startedAtMs) return 0;
-
-        const end = game.endedAtMs ?? this.currentTime();
-        return Math.max(0, Math.floor((end - game.startedAtMs) / MILLISECONDS_PER_SECOND));
-    });
-    setEndedAtMs(endedAtMs: number): void {
-        const currentGame = this.game();
-        if (!currentGame) return;
-        this.game.set({ ...currentGame, endedAtMs });
-    }
-const MILLISECONDS_PER_SECOND = 1000;
-=======
->>>>>>> efc05c5e (fix: proper gameDuration calculation that does not need refresh)
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -87,12 +64,6 @@ export class GameStoreService {
 
     setGame(game: Game): void {
         this.game.set(game);
-    }
-
-    setEndedAtMs(endedAtMs: number): void {
-        const currentGame = this.game();
-        if (!currentGame) return;
-        this.game.set({ ...currentGame, endedAtMs });
     }
 
     setCurrentTurnPlayerId(playerId: string | null): void {
