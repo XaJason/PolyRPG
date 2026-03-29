@@ -20,6 +20,8 @@ export class PlayerAvatarComponent {
 
     protected readonly canKick = computed(() => this.playerService.isHost() && this.player().id !== this.playerService.getPlayer()?.id);
 
+    protected readonly isMe = computed(() => this.playerService.getPlayer()?.id === this.player().id);
+
     protected avatarUrl = computed(() => {
         const avatarIndex = this.player().avatarIndex;
         return `assets/avatars/cropped/avatar${avatarIndex}.png`;
