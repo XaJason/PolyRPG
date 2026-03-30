@@ -235,3 +235,7 @@
     object-fit: contain;
     border-radius: constants.$radius-md;
 }
+
+.retry-modal-hidden {
+    display: none;
+}
