@@ -28,6 +28,7 @@
  *
  * AI USAGE DECLARATION:
  * - Header comments
+ * - Test cases for flag placement in classic map
  */
 import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
@@ -40,10 +41,12 @@ import {
     ERROR_INVALID_SANCTUARY_TILES,
     ERROR_INVALID_SANCTUARY_TILE_TYPE,
     ERROR_MAP_NOT_CONNECTED,
+    ERROR_TOO_MANY_FLAGS,
     ERROR_UNEXPECTED_FLAGS,
 } from '@app/constants/game-map-validation.constants';
 import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/validation/game-map-validation-messages.utils';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
+import { isCoordinateInMap, isPassableObject, isPassableTile, isPassableTileType } from '@app/utils/game-map-validation.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -236,8 +239,8 @@ describe('GameMapValidationService', () => {
                 name: 'Valid Map',
                 description: 'Valid Description',
                 mapSize: MapSize.Size10X10,
-                gameType: GameType.Classic,
-                tiles: addObjects(GROUND_MAP, MapObjectType.StartPoint),
+                gameType: GameType.Ctf,
+                tiles: addObjects(addObjects(GROUND_MAP, MapObjectType.StartPoint), MapObjectType.Flag, [{ x: 0, y: 0 }]),
             };
         });
 
@@ -302,11 +305,9 @@ describe('GameMapValidationService', () => {
         });
 
         it('should return error when a CTF flag is placed on a wall tile', () => {
-            const ctfMap = injectMapObject(GROUND_MAP, VALID_COORDINATES, MapObjectType.Flag);
-            ctfMap[VALID_COORDINATES[0].y][VALID_COORDINATES[0].x].terrainType = MapTerrainType.Wall;
-
             validGameMap.gameType = GameType.Ctf;
-            validGameMap.tiles = addObjects(addObjects(ctfMap, MapObjectType.StartPoint), MapObjectType.Flag, [{ x: 0, y: 0 }]);
+            validGameMap.tiles = addObjects(addObjects(GROUND_MAP, MapObjectType.StartPoint), MapObjectType.Flag, [{ x: 0, y: 0 }]);
+            validGameMap.tiles[0][0].terrainType = MapTerrainType.Wall;
 
             const errors = gameMapValidationService.validateGameMap(validGameMap);
             expect(errors.messages).toContain(ERROR_INVALID_FLAG_PLACEMENT);
@@ -320,7 +321,7 @@ describe('GameMapValidationService', () => {
             ]);
 
             const errors = gameMapValidationService.validateGameMap(validGameMap);
-            expect(errors.messages).toContain(ERROR_INVALID_FLAG_PLACEMENT);
+            expect(errors.messages).toContain(ERROR_TOO_MANY_FLAGS);
         });
 
         it('should return error when a non-CTF map contains flags', () => {
@@ -328,6 +329,19 @@ describe('GameMapValidationService', () => {
             validGameMap.tiles = addObjects(addObjects(GROUND_MAP, MapObjectType.StartPoint), MapObjectType.Flag, [{ x: 0, y: 0 }]);
 
             const errors = gameMapValidationService.validateGameMap(validGameMap);
+            expect(errors.messages).toContain(ERROR_UNEXPECTED_FLAGS);
+        });
+
+        it('should return error when a flag is added onto a classic map', () => {
+            validGameMap.gameType = GameType.Classic;
+            validGameMap.tiles = addObjects(GROUND_MAP, MapObjectType.StartPoint);
+
+            const classicMapWithFlag = {
+                ...validGameMap,
+                tiles: addObjects(validGameMap.tiles, MapObjectType.Flag, [{ x: 0, y: 0 }]),
+            };
+
+            const errors = gameMapValidationService.validateGameMap(classicMapWithFlag);
             expect(errors.messages).toContain(ERROR_UNEXPECTED_FLAGS);
         });
     });
@@ -419,7 +433,7 @@ describe('GameMapValidationService', () => {
             { caseName: 'negative coordinate', coordinate: NEGATIVE_COORDINATES[0], expectedResult: false },
             { caseName: 'floating point coordinate', coordinate: NON_INTEGER_COORDINATES[0], expectedResult: false },
         ])('should return $expectedResult for $caseName', ({ coordinate, expectedResult }) => {
-            expect(gameMapValidationService.isCoordinateInMap(GROUND_MAP, coordinate)).toBe(expectedResult);
+            expect(isCoordinateInMap(GROUND_MAP, coordinate)).toBe(expectedResult);
         });
     });
 
@@ -430,15 +444,15 @@ describe('GameMapValidationService', () => {
             [MapTerrainType.Ice, true],
             [MapTerrainType.Water, true],
         ])('should return %s for terrain %s', (terrainType: MapTerrainType, expectedResult: boolean) => {
-            expect(gameMapValidationService.isPassableTile(createTile(terrainType))).toBe(expectedResult);
+            expect(isPassableTile(createTile(terrainType))).toBe(expectedResult);
         });
 
         it('should return false for a tile with an impassable object', () => {
-            expect(gameMapValidationService.isPassableTile(createTile(MapTerrainType.Ground, MapObjectType.HealthSanctuary))).toBe(false);
+            expect(isPassableTile(createTile(MapTerrainType.Ground, MapObjectType.HealthSanctuary))).toBe(false);
         });
 
         it('should return true for a tile with a passable object', () => {
-            expect(gameMapValidationService.isPassableTile(createTile(MapTerrainType.Ground, MapObjectType.StartPoint))).toBe(true);
+            expect(isPassableTile(createTile(MapTerrainType.Ground, MapObjectType.StartPoint))).toBe(true);
         });
     });
 
@@ -688,7 +702,7 @@ describe('GameMapValidationService', () => {
             [MapTerrainType.OpenDoor, true],
             [MapTerrainType.ClosedDoor, true],
         ])('should return %s for terrain %s', (terrainType: MapTerrainType, expectedResult: boolean) => {
-            expect(gameMapValidationService.isPassableTileType(terrainType)).toBe(expectedResult);
+            expect(isPassableTileType(terrainType)).toBe(expectedResult);
         });
     });
 
@@ -699,7 +713,7 @@ describe('GameMapValidationService', () => {
             [MapObjectType.HealthSanctuary, false],
             [MapObjectType.CombatSanctuary, false],
         ])('should return %s for object %s', (objectType: MapObjectType, expectedResult: boolean) => {
-            expect(gameMapValidationService.isPassableObject({ type: objectType, cooldown: 0 })).toBe(expectedResult);
+            expect(isPassableObject({ type: objectType, cooldown: 0 })).toBe(expectedResult);
         });
     });
 });
