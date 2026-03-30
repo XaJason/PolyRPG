@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -30,6 +29,7 @@ import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -40,12 +40,12 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
     selector: 'app-game-page',
     imports: [
         GameNavBarComponent,
-        ChatComponent,
         InfoPillComponent,
         MatIconModule,
         PlayerGameInfoCardComponent,
         GameTileAreaComponent,
         GameStatsComponent,
+        MessagesComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',

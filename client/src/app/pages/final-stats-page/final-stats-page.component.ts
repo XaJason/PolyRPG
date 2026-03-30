@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
     END_STATS_TAB,
@@ -15,7 +15,6 @@ import {
     SortDirection,
 } from '@app/constants/final-stats-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -41,32 +40,20 @@ interface SortState {
     readonly direction: SortDirection;
 }
 
-interface EndStatsTabOption {
-    readonly value: EndStatsTab;
-    readonly label: string;
-}
-
 @Component({
     selector: 'app-final-stats-page',
     templateUrl: './final-stats-page.component.html',
     styleUrl: './final-stats-page.component.scss',
-    imports: [CommonModule, MatIconModule, NavBarComponent, ChatComponent],
+    imports: [CommonModule, MatIconModule, NavBarComponent, MessagesComponent],
 })
 export class FinalStatsPageComponent implements OnInit {
-    private readonly chatService = inject(ChatService);
     private readonly gameService = inject(GameService);
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
 
     protected readonly game = this.gameService.getGame();
-    protected readonly messages = this.chatService.messages;
     protected readonly playerStatsColumn = PLAYER_STATS_COLUMN;
-    protected readonly endStatsTab = END_STATS_TAB;
-    protected readonly tabs: readonly EndStatsTabOption[] = [
-        { value: END_STATS_TAB.chat, label: 'Clavardage' },
-        { value: END_STATS_TAB.journal, label: 'Journal' },
-    ];
 
     protected readonly activeTab = signal<EndStatsTab>(END_STATS_TAB.chat);
     protected readonly sortState = signal<SortState>({
@@ -145,8 +132,6 @@ export class FinalStatsPageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
-
-        this.chatService.initialize(game.id);
     }
 
     protected setActiveTab(tab: EndStatsTab): void {

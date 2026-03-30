@@ -1,0 +1,12 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-container {
+    min-height: 0;
+    height: 100%;
+}

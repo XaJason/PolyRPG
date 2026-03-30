@@ -8,10 +8,7 @@
     width: 100%;
     min-height: 0;
     overflow: hidden;
-}
-
-.chat-container {
-    min-height: 0;
+    gap: constants.$space-sm;
     height: 100%;
 }
 
@@ -27,6 +24,7 @@
     flex-direction: row;
     align-items: center;
     gap: constants.$space-sm;
+    justify-self: flex-end;
     min-width: 0;
 }
 
