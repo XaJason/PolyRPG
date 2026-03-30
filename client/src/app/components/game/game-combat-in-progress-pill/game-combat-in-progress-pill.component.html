@@ -1,0 +1,8 @@
+@if (isCombatInProgress()) {
+<span id="combat-countdown" [class.self-in-combat]="isSelfInCombat()">
+    @if (isSelfInCombat()) { <mat-icon>swords</mat-icon> <span>{{ combatCountdown() }}</span
+    >} @else {
+    <span>COMBAT EN COURS</span>
+    }
+</span>
+}

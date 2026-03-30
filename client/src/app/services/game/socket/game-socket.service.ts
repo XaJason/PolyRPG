@@ -6,6 +6,8 @@ import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     ClosedGameRoomPayload,
+    CombatCountdownInfoPayload,
+    CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
@@ -62,9 +64,11 @@ export class GameSocketService {
             this.socketService.unSubscribe(SocketEvents.GameStarting);
             this.socketService.unSubscribe(SocketEvents.GameStarted);
             this.socketService.unSubscribe(SocketEvents.CountdownInfo);
+            this.socketService.unSubscribe(SocketEvents.CombatCountdownInfo);
             this.socketService.unSubscribe(SocketEvents.TurnStarting);
             this.socketService.unSubscribe(SocketEvents.TurnStarted);
             this.socketService.unSubscribe(SocketEvents.PlayerMoved);
+            this.socketService.unSubscribe(SocketEvents.CombatInitialized);
             this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
             this.socketService.unSubscribe(SocketEvents.DebugInfo);
             this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
@@ -88,8 +92,10 @@ export class GameSocketService {
         this.setupGameReadySubscription();
         this.setupTurnStartedSubscription();
         this.setupCountdownInfoSubscription();
+        this.setupCombatCountdownInfoSubscription();
         this.setupPlayerMovedSubscription();
         this.setupPlayerAttackedSubscription();
+        this.setupCombatInitializedSubscription();
         this.setupGameOverSubscription();
         this.setupMovesSubscription();
         this.setupDebugInfoSubscription();
@@ -136,6 +142,12 @@ export class GameSocketService {
         });
     }
 
+    private setupCombatCountdownInfoSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatCountdownInfo, (data: CombatCountdownInfoPayload) => {
+            this.gameStore.setCombatCountdownValue(data.countdown);
+        });
+    }
+
     private setupDebugInfoSubscription(): void {
         this.socketService.subscribe(SocketEvents.DebugInfo, (data: DebugInfoPayload) => {
             this.gameStore.setDebugMode(data.isDebugActive);
@@ -163,6 +175,12 @@ export class GameSocketService {
     private setupPlayerAttackedSubscription(): void {
         this.socketService.subscribe(SocketEvents.PlayerAttacked, (data: PlayerAttackedPayload) => {
             this.gameStore.updatePlayers(data.players);
+        });
+    }
+
+    private setupCombatInitializedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatInitialized, (data: CombatInitializedPayload) => {
+            this.gameStore.setPlayersInCombat(data.playersInCombat);
         });
     }
 

@@ -11,7 +11,9 @@ export class GameStoreService {
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
     private readonly countdownValue = signal<number>(0);
+    private readonly combatCountdownValue = signal<number>(-1);
     private readonly availableMoves = signal<Coordinate[]>([]);
+    private readonly playersInCombat = signal<Player[] | null>(null);
 
     readonly currentTurnPlayer = computed(() => {
         const game = this.game();
@@ -38,8 +40,16 @@ export class GameStoreService {
         return this.availableMoves.asReadonly();
     }
 
+    getPlayersInCombat(): Signal<Player[] | null> {
+        return this.playersInCombat.asReadonly();
+    }
+
     getCountdown(): Signal<number> {
         return this.countdownValue.asReadonly();
+    }
+
+    getCombatCountdown(): Signal<number> {
+        return this.combatCountdownValue.asReadonly();
     }
 
     isDebugMode(): boolean {
@@ -58,8 +68,20 @@ export class GameStoreService {
         this.countdownValue.set(countdown);
     }
 
+    setCombatCountdownValue(countdown: number): void {
+        this.combatCountdownValue.set(countdown);
+    }
+
     setAvailableMoves(moves: Coordinate[]): void {
         this.availableMoves.set(moves);
+    }
+
+    setPlayersInCombat(players: Player[]): void {
+        this.playersInCombat.set(players);
+    }
+
+    clearPlayersInCombat(): void {
+        this.playersInCombat.set(null);
     }
 
     setDebugMode(isDebugMode: boolean): void {

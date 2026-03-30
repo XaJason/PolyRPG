@@ -84,8 +84,16 @@ export class GameService {
         return this.gameStoreService.getAvailableMoves();
     }
 
+    getPlayersInCombat(): Signal<Player[] | null> {
+        return this.gameStoreService.getPlayersInCombat();
+    }
+
     getCountdown(): Signal<number> {
         return this.gameStoreService.getCountdown();
+    }
+
+    getCombatCountdown(): Signal<number> {
+        return this.gameStoreService.getCombatCountdown();
     }
 
     createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
