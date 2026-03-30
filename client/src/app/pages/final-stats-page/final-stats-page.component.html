@@ -114,39 +114,5 @@
             </div>
         </section>
     </div>
-
-    <section class="card column messages-card">
-        <div class="messages-tabs" role="tablist" aria-label="Messages de fin de partie">
-            @for (tab of tabs; track tab.value) {
-            <button
-                class="tab-button"
-                type="button"
-                role="tab"
-                [attr.aria-selected]="activeTab() === tab.value"
-                [class.active]="activeTab() === tab.value"
-                (click)="setActiveTab(tab.value)"
-            >
-                {{ tab.label }}
-            </button>
-            }
-        </div>
-
-        @if (activeTab() === endStatsTab.chat) {
-        <app-chat></app-chat>
-        } @else {
-        <div class="content scroll-container log-list">
-            @for (message of messages(); track message.time + message.user + $index) {
-            <article class="log-message">
-                <div class="log-message-header">
-                    <span>{{ message.user }}</span>
-                    <span>{{ message.time }}</span>
-                </div>
-                <div>{{ message.text }}</div>
-            </article>
-            } @empty {
-            <div class="empty-state">Aucun message pour le moment.</div>
-            }
-        </div>
-        }
-    </section>
+    <app-messages></app-messages>
 </div>

@@ -51,10 +51,19 @@
     font-weight: 600;
 }
 
+.button-container {
+    display: flex;
+    flex-direction: row;
+    gap: constants.$space-sm;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
 .mode-button-container {
     display: flex;
     flex-direction: row;
     gap: constants.$space-sm;
+    align-items: flex-start;
 }
 
 .mode-button {
@@ -63,7 +72,7 @@
     width: 100%;
     min-width: 0;
     cursor: pointer;
-    padding: constants.$space-md constants.$space-sm;
+    padding: constants.$space-sm constants.$space-sm;
     transition: constants.$transition-default;
     text-align: center;
     border-radius: constants.$radius-sm;
@@ -74,8 +83,7 @@
     font-size: constants.$font-size-md;
     font-weight: 600;
     align-items: center;
-    justify-content: center;
-    gap: constants.$value-sm;
+    gap: constants.$value-xs;
 
     &.selected {
         background-color: colors.$button-selected-background-color;
@@ -86,8 +94,22 @@
 }
 
 .mode-description {
-    font-size: constants.$font-size-xs;
+    font-size: constants.$font-size-sm;
     font-weight: 500;
+}
+
+.mode-dice {
+    display: flex;
+    text-align: center;
+    gap: constants.$value-xs;
+    font-size: constants.$font-size-xs;
+    font-weight: 600;
+}
+
+.mode-dice-entry {
+    display: flex;
+    align-items: center;
+    gap: constants.$value-xs;
 }
 
 /* Center: Avatar Display */
@@ -206,4 +228,8 @@
     max-height: 100%;
     object-fit: contain;
     border-radius: constants.$radius-md;
+}
+
+.retry-modal-hidden {
+    display: none;
 }

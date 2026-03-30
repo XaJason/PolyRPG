@@ -8,10 +8,7 @@
     width: 100%;
     min-height: 0;
     overflow: hidden;
-}
-
-.chat-container {
-    min-height: 0;
+    gap: constants.$space-sm;
     height: 100%;
 }
 
@@ -27,6 +24,7 @@
     flex-direction: row;
     align-items: center;
     gap: constants.$space-sm;
+    justify-self: flex-end;
     min-width: 0;
 }
 
@@ -39,9 +37,25 @@
     text-overflow: ellipsis;
 }
 
+.chat-message-row {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+
+    &.me {
+        padding-left: constants.$space-lg;
+        justify-content: flex-end;
+    }
+
+    &.other {
+        padding-right: constants.$space-lg;
+        justify-content: flex-start;
+    }
+}
+
 .chat-message {
     @include mixins.border(colors.$tile-background-color);
-    border-radius: constants.$radius-sm;
+    border-radius: constants.$radius-lg constants.$radius-lg constants.$radius-lg constants.$radius-sm;
     padding: constants.$space-sm;
     background: colors.$tile-background-color;
     color: colors.$tile-text-color;
@@ -50,8 +64,12 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     user-select: text;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
 
     &.me {
+        border-radius: constants.$radius-lg constants.$radius-lg constants.$radius-sm constants.$radius-lg;
         background: colors.$keybind-background-color;
         color: colors.$keybind-text-color;
         @include mixins.border(colors.$keybind-background-color);

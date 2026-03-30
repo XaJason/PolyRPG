@@ -16,6 +16,7 @@ export class ChatService {
     private readonly playerService = inject(PlayerService);
     private readonly messageReceived$ = new Subject<ReceiveMessagePayload>();
     private gameId: string | null = null;
+    private messageCount = 0;
 
     private readonly messagesSignal = signal<ChatMessage[]>([]);
     readonly messages = this.messagesSignal.asReadonly();
@@ -24,6 +25,7 @@ export class ChatService {
         this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);
         this.messageReceived$.pipe(takeUntilDestroyed()).subscribe((message: ReceiveMessagePayload) => {
             const chatMessage: ChatMessage = {
+                id: this.messageCount++,
                 user: message.senderName,
                 text: message.message,
                 time: this.formatTimestamp(message.time),
@@ -57,6 +59,7 @@ export class ChatService {
 
         this.socketService.emit(SocketEvents.SendMessage, { gameId: this.gameId, message });
         const myMessage: ChatMessage = {
+            id: this.messageCount++,
             user: this.playerService.getPlayer()?.name ?? SELF_MESSAGE_LABEL,
             text: message,
             time: this.formatTimestamp(new Date().toISOString()),
