@@ -201,7 +201,7 @@ strong {
     font-weight: 600;
     font-size: constants.$font-size-sm;
 
-    &.isMyTurn {
+    &.is-my-turn {
         font-weight: 700;
         font-size: constants.$font-size-md;
         color: colors.$tile-selected-text-color;
