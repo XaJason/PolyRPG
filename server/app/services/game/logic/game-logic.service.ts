@@ -12,6 +12,7 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
+import { GameCombatService } from '@app/services/game/combat/game-combat.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -43,6 +44,7 @@ export class GameLogicService {
         private readonly playerService: PlayerService,
         private readonly gameMovementService: GameMovementService,
         private readonly gameJoinService: GameJoinService,
+        private readonly gameCombatService: GameCombatService,
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
@@ -184,6 +186,7 @@ export class GameLogicService {
             return;
         }
 
+        this.gameCombatService.handleGiveUpMidFight(data.gameId, data.playerId);
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
         if (!socketId) return;
 

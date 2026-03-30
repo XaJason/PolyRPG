@@ -198,4 +198,14 @@ export class SocketEmitService {
             this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
         }
     }
+
+    emitCombatNextTurn(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatNextTurn);
+    }
+
+    emitCombatEnded(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatEnded);
+    }
 }
