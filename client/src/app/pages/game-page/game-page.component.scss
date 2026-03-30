@@ -49,16 +49,11 @@ app-messages {
 }
 
 .grid {
-    @media (max-height: 530px) {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: constants.$space-sm;
-        justify-items: stretch;
-
-        & > *:last-child:nth-child(odd) {
-            grid-column: 1 / span 2;
-        }
-    }
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: constants.$space-sm;
+    align-content: start;
+    justify-items: stretch;
 }
 
 .sidebar-content {
@@ -82,6 +77,11 @@ app-messages {
 .players-list {
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+
+    & > * {
+        min-width: 0;
+    }
 }
 
 .inline-button-group {
