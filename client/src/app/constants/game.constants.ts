@@ -59,11 +59,19 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
         textureUrl: 'assets/tiles/health_sanctuary.png',
         name: 'Sanctuaire de soin',
         effect: 'Sanctuaire permettant de régénérer la vie du joueur.',
+        tiledTextureUrls: [
+            ['assets/tiles/health_sanctuary_tl.png', 'assets/tiles/health_sanctuary_tr.png'],
+            ['assets/tiles/health_sanctuary_bl.png', 'assets/tiles/health_sanctuary_br.png'],
+        ],
     },
     [MapObjectType.CombatSanctuary]: {
         textureUrl: 'assets/tiles/combat_sanctuary.png',
         name: 'Sanctuaire de combat',
         effect: "Sanctuaire permettant de régénérer les points d'action du joueur.",
+        tiledTextureUrls: [
+            ['assets/tiles/combat_sanctuary_tl.png', 'assets/tiles/combat_sanctuary_tr.png'],
+            ['assets/tiles/combat_sanctuary_bl.png', 'assets/tiles/combat_sanctuary_br.png'],
+        ],
     },
     [MapObjectType.Flag]: {
         textureUrl: 'assets/tiles/flag.png',

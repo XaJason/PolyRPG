@@ -316,5 +316,10 @@ export class GameLogicService {
             game.players[i].state.position = { ...shuffledPositions[i] };
             markVisitedTile(game, game.players[i], game.players[i].state.position);
         }
+
+        for (let i = game.players.length; i < shuffledPositions.length; i++) {
+            const p = shuffledPositions[i];
+            delete game.gameMap.tiles[p.x][p.y].object;
+        }
     }
 }
