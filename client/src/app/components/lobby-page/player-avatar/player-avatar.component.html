@@ -5,7 +5,7 @@
     }
     <span id="name"
         >{{ player().name }}
-        @if (isMe()) {<b>(TOI)</b>}
+        @if (isMe()) {<span class="bold">(TOI)</span>}
     </span>
     @if (canKick()) {
     <button class="icon-button" type="button" (click)="onKickClicked()">

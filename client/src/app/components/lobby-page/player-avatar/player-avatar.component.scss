@@ -42,3 +42,8 @@ mat-icon {
     min-width: 24px;
     width: 24px;
 }
+
+.bold {
+    font-weight: 700;
+    color: colors.$tile-selected-text-color;
+}
