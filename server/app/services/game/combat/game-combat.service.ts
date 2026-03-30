@@ -98,6 +98,13 @@ export class GameCombatService {
         combatInfo[0] = this.setupCombatInfo(game, attacker, context);
         combatInfo[1] = this.setupCombatInfo(game, attacked, context);
 
+        if (game.debugMode) {
+            combatInfo[0].attackDieValue = attacker.stats.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
+            combatInfo[0].defenseDieValue = attacker.stats.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
+            combatInfo[1].attackDieValue = 1;
+            combatInfo[1].defenseDieValue = 1;
+        }
+
         combatInfo[0].damageDealt = Math.max(
             0,
             combatInfo[0].attackBaseValue +
@@ -107,6 +114,7 @@ export class GameCombatService {
                 combatInfo[1].iceMalus -
                 (combatInfo[1].defenseBaseValue + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus),
         );
+
         combatInfo[1].damageDealt = Math.max(
             0,
             combatInfo[1].attackBaseValue +
@@ -201,7 +209,7 @@ export class GameCombatService {
         } else if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth > 0) {
             this.handleTargetVictory(attacker, targetPlayer, game);
         } else if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth <= 0) {
-            this.handleMutualKnockout(attacker, targetPlayer, game);
+            this.handleBothDead(attacker, targetPlayer, game);
         } else {
             this.gameLogicService.resumeTurn(game.id);
         }
@@ -235,7 +243,7 @@ export class GameCombatService {
         this.emitInternalEndTurn(game.id, attacker.id);
     }
 
-    private handleMutualKnockout(attacker: Player, targetPlayer: Player, game: Game): void {
+    private handleBothDead(attacker: Player, targetPlayer: Player, game: Game): void {
         this.respawnPlayer(attacker, game);
         this.respawnPlayer(targetPlayer, game);
         this.emitInternalEndTurn(game.id, attacker.id);
