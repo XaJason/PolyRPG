@@ -3,10 +3,7 @@
     @if (player().isHost) {
     <mat-icon id="host-icon" aria-label="Hôte">crown</mat-icon>
     }
-    <span id="name"
-        >{{ player().name }}
-        @if (isMe()) {<span class="bold">(TOI)</span>}
-    </span>
+    <span id="name">{{ player().name }} @if (isMe()) {<span class="bold">(TOI)</span>} </span>
     @if (canKick()) {
     <button class="icon-button" type="button" (click)="onKickClicked()">
         <mat-icon>person_cancel</mat-icon>

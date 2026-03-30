@@ -34,6 +34,7 @@ const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
 const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
+const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 
 @Component({
     selector: 'app-game-page',
@@ -68,9 +69,14 @@ export class GamePageComponent implements OnInit {
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
+    protected readonly isCurrentPlayerMe = computed(
+        () => this.playerService.getPlayer()?.id === this.gameService.currentTurnPlayer()?.id && !this.isPreTurnNotificationVisible(),
+    );
+
     protected readonly playerTurnText = computed(() => {
         if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
         if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
+        if (this.isCurrentPlayerMe()) return PLAYER_TURN_SELF_TEXT;
         return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
     });
 
