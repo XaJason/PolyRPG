@@ -4,7 +4,6 @@ import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.const
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { GameService } from '@app/services/game/game.service';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 
@@ -37,8 +36,7 @@ export class TileInfoModalComponent {
         if (!map) return undefined;
 
         const tile = map.tiles[position.x][position.y];
-
-        const objectType = tile.object?.type ?? this.getStartingPointObjectTypeAt(position);
+        const objectType = tile.object?.type;
 
         if (objectType == null) return undefined;
 
@@ -59,13 +57,5 @@ export class TileInfoModalComponent {
             const playerPosition = player.state.position;
             return playerPosition?.x === position.x && playerPosition?.y === position.y;
         });
-    }
-
-    private getStartingPointObjectTypeAt(position: Coordinate): MapObjectType | undefined {
-        const hasStartingPoint = (this.game()?.players ?? []).some((player) => {
-            const startingPoint = player.state.startingPoint;
-            return startingPoint?.x === position.x && startingPoint?.y === position.y;
-        });
-        return hasStartingPoint ? MapObjectType.StartPoint : undefined;
     }
 }
