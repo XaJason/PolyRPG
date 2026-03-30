@@ -1,8 +1,8 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
+import { StandaloneChatComponent } from '@app/components/lobby-page/standalone-chat/standalone-chat.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
@@ -20,7 +20,7 @@ import { Observable } from 'rxjs';
     selector: 'app-lobby-page',
     templateUrl: './lobby-page.component.html',
     styleUrls: ['./lobby-page.component.scss'],
-    imports: [NavBarComponent, PlayerAvatarComponent, ChatComponent, AsyncPipe],
+    imports: [NavBarComponent, PlayerAvatarComponent, StandaloneChatComponent, AsyncPipe],
     providers: [SessionLeaveService],
 })
 export class LobbyPageComponent implements OnInit {
@@ -34,6 +34,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
+        id: 0,
         icon: 'door_open',
         action: () => this.sessionLeaveService.leaveToHome(),
     };
@@ -50,6 +51,7 @@ export class LobbyPageComponent implements OnInit {
 
         return [
             {
+                id: 0,
                 icon: 'play_arrow',
                 label: 'Démarrer',
                 disabled: lobby.players.length < 2 || lobby.isStarted,

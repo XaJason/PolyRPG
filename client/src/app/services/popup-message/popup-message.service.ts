@@ -3,9 +3,9 @@ import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 
 // Popup configuration
 const SNACKBAR_CONFIG: MatSnackBarConfig = {
-    horizontalPosition: 'end',
-    verticalPosition: 'bottom',
-    duration: 5000,
+    horizontalPosition: 'center',
+    verticalPosition: 'top',
+    duration: 3000,
 };
 
 @Injectable({

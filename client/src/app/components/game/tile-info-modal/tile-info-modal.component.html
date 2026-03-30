@@ -8,7 +8,9 @@
                 <div class="section-label">Terrain</div>
                 <div class="section-title">{{ terrain.name }}</div>
                 <div class="section-description">{{ terrain.effect }}</div>
+                @if (terrain.cost != -1) {
                 <div class="section-description">Coûte {{ terrain.cost }} point@if (terrain.cost > 1 || terrain.cost === 0) {s} de déplacement.</div>
+                }
             </div>
         </section>
         } @if (objectTileInfo(); as objectInfo) {

@@ -2,6 +2,8 @@
 @use 'constants';
 @use 'mixins';
 
+$avatar-image-size: 96px;
+
 #player-container {
     display: flex;
     flex-direction: row;
@@ -17,10 +19,10 @@
 }
 
 #avatar-image {
-    min-width: 128px;
-    min-height: 128px;
-    width: 128px;
-    height: 128px;
+    min-width: $avatar-image-size;
+    min-height: $avatar-image-size;
+    width: $avatar-image-size;
+    height: $avatar-image-size;
     object-fit: scale-down;
     background-color: colors.$tile-background-color;
     border-radius: constants.$radius-sm;
@@ -39,4 +41,9 @@
 mat-icon {
     min-width: 24px;
     width: 24px;
+}
+
+.bold {
+    font-weight: 700;
+    color: colors.$tile-selected-text-color;
 }

@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { PlayerService } from '@app/services/player/player.service';
 import { Player } from '@common/interface/player.interface';
 
 const AVATAR_ICON_SIZE = 96;
@@ -12,6 +13,8 @@ const AVATAR_ICON_SIZE = 96;
     styleUrl: './player-game-info-card.component.scss',
 })
 export class PlayerGameInfoCardComponent {
+    private readonly playerService = inject(PlayerService);
+
     readonly player = input.required<Player>();
     readonly currentPlayerId = input<string | null>(null);
     readonly isCurrentTurnPlayable = input(true);
@@ -21,6 +24,8 @@ export class PlayerGameInfoCardComponent {
     protected readonly isHost = computed(() => {
         return this.player().isHost;
     });
+
+    protected readonly isMe = computed(() => this.playerService.getPlayer()?.id === this.player().id);
 
     protected readonly isCurrentPlayer = computed(() => {
         return this.isCurrentTurnPlayable() && this.player().id === this.currentPlayerId();
