@@ -23,6 +23,8 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 interface PostureSelectionContext {
     playersInCombat: [string, string];
@@ -63,49 +65,59 @@ export class GameCombatService {
 
         await this.waitForPosturesOrTimeout(data.gameId);
 
-        const damageDealt = this.calculateDamage(attacker, targetPlayer, context);
+        const combatInfo = this.getCombatInfo(attacker, targetPlayer, context, game);
 
-        attacker.state.remainingHealth -= damageDealt[1];
-        targetPlayer.state.remainingHealth -= damageDealt[0];
+        attacker.state.remainingHealth -= combatInfo[1].damageDealt;
+        targetPlayer.state.remainingHealth -= combatInfo[0].damageDealt;
 
-        this.socketEmitService.emitCombatAttackInfo(data.gameId, { attackDamage: damageDealt, players: game.players });
+        this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
         this.handleCombatOutcome(attacker, targetPlayer, game);
         this.gameStoreService.updateGame(game);
     }
 
-    private calculateDamage(attacker: Player, attacked: Player, context: PostureSelectionContext): [number, number] {
-        const damageDealt: [number, number] = [0, 0];
+    private setupCombatInfo(game: Game, player: Player, context: PostureSelectionContext): PlayerCombatInfo {
+        const combatInfo: PlayerCombatInfo = {
+            playerId: player.id,
+            attackBaseValue: player.stats.attack,
+            defenseBaseValue: player.stats.defense,
+            attackDieValue:
+                player.stats.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1,
+            defenseDieValue:
+                player.stats.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1,
+            attackPostureBonus: context.attackerPosture === CombatPosture.Offensive ? 2 : 0,
+            defensePostureBonus: context.attackerPosture === CombatPosture.Defensive ? 2 : 0,
+            iceMalus: game.gameMap.tiles[player.state.position.x][player.state.position.y].terrainType === MapTerrainType.Ice ? 2 : 0,
+            damageDealt: 0,
+        };
+        return combatInfo;
+    }
 
-        // Attack stats
-        let attackerAttackScore = attacker.stats.attack;
+    private getCombatInfo(attacker: Player, attacked: Player, context: PostureSelectionContext, game: Game): [PlayerCombatInfo, PlayerCombatInfo] {
+        const combatInfo: [PlayerCombatInfo, PlayerCombatInfo] = [null, null];
 
-        // Die
-        attackerAttackScore +=
-            attacker.stats.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1;
+        combatInfo[0] = this.setupCombatInfo(game, attacker, context);
+        combatInfo[1] = this.setupCombatInfo(game, attacked, context);
 
-        // Posture bonus
-        attackerAttackScore += context.attackerPosture === CombatPosture.Offensive ? 2 : 0;
+        combatInfo[0].damageDealt = Math.max(
+            0,
+            combatInfo[0].attackBaseValue +
+                combatInfo[0].attackDieValue +
+                combatInfo[0].attackPostureBonus -
+                combatInfo[0].iceMalus +
+                combatInfo[1].iceMalus -
+                (combatInfo[1].defenseBaseValue + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus),
+        );
+        combatInfo[1].damageDealt = Math.max(
+            0,
+            combatInfo[1].attackBaseValue +
+                combatInfo[1].attackDieValue +
+                combatInfo[1].attackPostureBonus -
+                combatInfo[1].iceMalus +
+                combatInfo[0].iceMalus -
+                (combatInfo[0].defenseBaseValue + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus),
+        );
 
-        let attackedDefenseScore = attacked.stats.defense;
-        attackedDefenseScore +=
-            attacked.stats.style === GameStyle.Defensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1;
-        attackedDefenseScore += context.attackedPosture === CombatPosture.Defensive ? 2 : 0;
-
-        damageDealt[0] = Math.max(attackerAttackScore - attackedDefenseScore, 0);
-
-        let attackedAttackScore = attacked.stats.attack;
-        attackedAttackScore +=
-            attacked.stats.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1;
-        attackedAttackScore += context.attackedPosture === CombatPosture.Offensive ? 2 : 0;
-
-        let attackerDefenseScore = attacker.stats.defense;
-        attackerDefenseScore +=
-            attacker.stats.style === GameStyle.Defensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1;
-        attackerDefenseScore += context.attackerPosture === CombatPosture.Defensive ? 2 : 0;
-
-        damageDealt[1] = Math.max(attackedAttackScore - attackerDefenseScore, 0);
-
-        return damageDealt;
+        return combatInfo;
     }
 
     @OnEvent(DomainEvents.ChoosePosture, ON_EVENT_OPTIONS)

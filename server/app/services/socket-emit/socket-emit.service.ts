@@ -22,7 +22,7 @@ import {
     TurnStartedPayload,
     TurnStartingPayload,
     CombatInitializedPayload,
-    CombatAttackInfoPayload,
+    CombatInfoPayload,
     CombatCountdownInfoPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
@@ -188,9 +188,9 @@ export class SocketEmitService {
         this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
     }
 
-    emitCombatAttackInfo(gameId: string, data: CombatAttackInfoPayload): void {
+    emitCombatInfo(gameId: string, data: CombatInfoPayload): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.CombatAttackInfo, data);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInfo, data);
     }
 
     emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
