@@ -11,6 +11,7 @@
             <mat-icon inline>crown</mat-icon>
             }
             {{ player().name }}
+            @if (isMe()) {<span class="bold">(TOI)</span>}
         </div>
         <div id="player-battles-won">
             {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat gagné' : 'combats gagnés' }}
