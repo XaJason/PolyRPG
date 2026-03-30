@@ -4,11 +4,11 @@ import { Component, computed, HostListener, inject, input, OnDestroy, output } f
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
+import { MapObject } from '@common/interface/tile.interface';
 
 const TILE_INFO_MODEL_MARGIN_PX = 16;
 const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
@@ -80,14 +80,24 @@ export class GameTileAreaComponent implements OnDestroy {
         return TERRAIN_TILES_INFO[terrainType]?.textureUrl ?? '';
     }
 
-    getObjectTextureUrl(objectType: MapObjectType): string {
-        return OBJECT_TILES_INFO[objectType]?.textureUrl ?? '';
+    getObjectTextureUrl(object: MapObject, position: Coordinate): string | null {
+        const tiledTextures = OBJECT_TILES_INFO[object.type].tiledTextureUrls;
+
+        if (tiledTextures) {
+            const origin = object.origin;
+            if (!origin) return null;
+
+            return tiledTextures[position.x - origin.y][position.y - origin.x];
+        }
+
+        return OBJECT_TILES_INFO[object.type]?.textureUrl ?? '';
     }
 
     protected getObjectOverlayUrl(x: number, y: number): string | null {
         const tile = this.map()?.tiles[x]?.[y];
         if (!tile?.object) return null;
-        return this.getObjectTextureUrl(tile.object.type) || null;
+
+        return this.getObjectTextureUrl(tile.object, { x, y });
     }
 
     protected getPlayerIconAt(x: number, y: number): string | null {
