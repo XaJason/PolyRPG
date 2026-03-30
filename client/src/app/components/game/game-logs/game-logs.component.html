@@ -1,1 +1,9 @@
-<p>game-logs works!</p>
+<div class="content scroll-container" #logsContainer>
+    @for (log of logs(); track log.id) {
+    <article class="log-message" aria-live="polite">
+        <div class="log-user">{{ log.user }}</div>
+        <div class="log-text">{{ log.text }}</div>
+        <time class="log-time" [attr.datetime]="log.time">{{ log.time }}</time>
+    </article>
+    }
+</div>
