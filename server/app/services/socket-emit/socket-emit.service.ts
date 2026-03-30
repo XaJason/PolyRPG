@@ -190,7 +190,7 @@ export class SocketEmitService {
 
     emitCombatAttackInfo(gameId: string, data: CombatAttackInfoPayload): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
+        this.getServer().to(roomName).emit(SocketEvents.CombatAttackInfo, data);
     }
 
     emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
