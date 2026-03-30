@@ -1,5 +1,5 @@
-import { GameMap } from "./game-map.interface";
-import { Player, PlayerInfo } from "./player.interface";
+import { GameMap } from './game-map.interface';
+import { Player, PlayerInfo } from './player.interface';
 
 export interface CreateGameRequest {
     playerInfo: PlayerInfo;
@@ -13,9 +13,21 @@ export interface GameInfo {
     maxPlayers: number;
     minPlayers: number;
     gameMap: GameMap;
+    startedAtMs?: number;
+    endedAtMs?: number;
 }
+
+export interface GameStats {
+    durationInSeconds: number;
+    usedSanctuariesPercentage: number;
+    usedDoorsPercentage: number;
+    flagHoldersCount: number;
+    globalVisitedTilesPercentage: number;
+}
+
 export interface Game extends GameInfo {
     debugMode: boolean;
     currentPlayerIndex: number;
     turnOrder: string[];
+    stats: GameStats;
 }

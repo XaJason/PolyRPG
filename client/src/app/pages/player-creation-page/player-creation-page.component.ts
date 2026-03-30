@@ -14,7 +14,7 @@ import {
     GAME_STARTED_KICK_MESSAGE,
     MAX_AVATAR_ID,
     MIN_AVATAR_ID,
-    PLAYER_CREATION_DEFAULT_STATS,
+    PLAYER_CREATION_DEFAULT_SPECS,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     PLAYER_NOT_FOUND_MESSAGE,
@@ -38,7 +38,7 @@ import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Game, GameInfo } from '@common/interface/game.interface';
-import { Player, PlayerInfo, PlayerStats } from '@common/interface/player.interface';
+import { Player, PlayerInfo, PlayerSpecs } from '@common/interface/player.interface';
 import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -76,11 +76,19 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected readonly isJoiner: boolean = this.gameId !== null;
     protected readonly takenAvatars = new Set<number>();
 
-    private baseStats: PlayerStats = { ...PLAYER_CREATION_DEFAULT_STATS };
+    private baseSpecs: PlayerSpecs = { ...PLAYER_CREATION_DEFAULT_SPECS };
 
     private baseInfo: PlayerInfo = {
         id: '',
-        stats: { ...this.baseStats },
+        specs: { ...this.baseSpecs },
+        stats: {
+            numberOfTurns: 0,
+            numberOfBattlesWon: 0,
+            numberOfBattlesLost: 0,
+            totalHealthLost: 0,
+            totalDamageDealt: 0,
+            visitedTilesPercentage: 0,
+        },
         avatarIndex: -1,
         name: '',
         isVirtual: false,
@@ -165,14 +173,14 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected selectBonus(attribute: BonusAttribute): void {
         if (this.selectedBonus) {
-            this.currentStats.stats[this.selectedBonus] = this.baseStats[this.selectedBonus];
+            this.currentStats.specs[this.selectedBonus] = this.baseSpecs[this.selectedBonus];
         }
         this.selectedBonus = attribute;
-        this.currentStats.stats[attribute] = this.baseStats[attribute] + 2;
+        this.currentStats.specs[attribute] = this.baseSpecs[attribute] + 2;
     }
 
     protected selectGameStyle(mode: GameStyle): void {
-        this.currentStats.stats.style = mode;
+        this.currentStats.specs.style = mode;
     }
 
     protected validateUsername(): void {
@@ -194,7 +202,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             : "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
     }
 
-    protected getStatArray(value: number, attribute: keyof PlayerStats, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
+    protected getStatArray(value: number, attribute: keyof PlayerSpecs, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
         const array = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
@@ -241,7 +249,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected isCharacterValid(): boolean {
         const trimmedName = this.currentStats.name.trim();
 
-        const hasSelections = this.currentStats.avatarIndex > 0 && this.currentStats.stats.style !== null;
+        const hasSelections = this.currentStats.avatarIndex > 0 && this.currentStats.specs.style !== null;
         const isNameValid = this.usernameError === '' && trimmedName.length > 0;
 
         return hasSelections && isNameValid;

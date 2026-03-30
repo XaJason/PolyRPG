@@ -7,6 +7,7 @@ import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
+import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
 
 export interface InitialGameContext {
     gameId: string;
@@ -27,7 +28,7 @@ export interface PlayerDepartureResult {
 
 export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
     const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
-    return {
+    const game: FullGame = {
         id: gameId,
         isStarted: false,
         players: [player],
@@ -37,9 +38,19 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
         debugMode: false,
         currentPlayerIndex: 0,
         turnOrder: [],
+        stats: {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        },
         previewImage,
         selectedAvatars: new Set([player.avatarIndex]),
     };
+
+    ensureRuntimeStatsInitialized(game);
+    return game;
 }
 
 export function unregisterPlayerSockets(gameId: string, players: Player[], playerService: PlayerService): void {
@@ -56,8 +67,8 @@ export function updateTurnOrder(game: FullGame): void {
 
     const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
         const randomOrder = Math.random() < 1 / 2 ? -1 : 1;
-        const hasSameSpeed = left.stats.speed === right.stats.speed;
-        return hasSameSpeed ? randomOrder : right.stats.speed - left.stats.speed;
+        const hasSameSpeed = left.specs.speed === right.specs.speed;
+        return hasSameSpeed ? randomOrder : right.specs.speed - left.specs.speed;
     });
 
     game.turnOrder = sortedPlayers.map((player) => player.id);

@@ -199,9 +199,9 @@ export class SocketEmitService {
         }
     }
 
-    emitCombatNextTurn(gameId: string): void {
+    emitCombatNextRound(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.CombatNextTurn);
+        this.getServer().to(roomName).emit(SocketEvents.CombatNextRound);
     }
 
     emitCombatEnded(gameId: string): void {

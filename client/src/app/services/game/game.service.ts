@@ -1,4 +1,4 @@
-import { Injectable, Signal, inject } from '@angular/core';
+import { Injectable, Signal, computed, inject } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
@@ -19,6 +19,8 @@ import { GameCommandService } from './command/game-command.service';
 import { GameSocketService } from './socket/game-socket.service';
 import { GameStoreService } from './store/game-store.service';
 import { isFreeTerrainTile } from './terrain/game-terrain.utils';
+
+const SECONDS_PER_MINUTE = 60;
 
 @Injectable({
     providedIn: 'root',
@@ -95,6 +97,19 @@ export class GameService {
     getCombatCountdown(): Signal<number> {
         return this.gameStoreService.getCombatCountdown();
     }
+
+    getDuration(): Signal<number> {
+        return this.gameStoreService.gameDuration;
+    }
+
+    formattedGameDuration = computed(() => {
+        const duration = this.getDuration()();
+        const minutes = Math.floor(duration / SECONDS_PER_MINUTE)
+            .toString()
+            .padStart(2, '0');
+        const seconds = (duration % SECONDS_PER_MINUTE).toString().padStart(2, '0');
+        return `${minutes}:${seconds}`;
+    });
 
     createGame(playerInfo: PlayerInfo, gameMapId: string): Observable<CreateGameResponse> {
         return this.gameApiService.createGame(playerInfo, gameMapId);

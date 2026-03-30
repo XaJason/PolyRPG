@@ -1,3 +1,4 @@
+const MILLISECONDS_PER_SECOND = 1000;
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -14,6 +15,13 @@ export class GameStoreService {
     private readonly combatCountdownValue = signal<number>(-1);
     private readonly availableMoves = signal<Coordinate[]>([]);
     private readonly playersInCombat = signal<Player[] | null>(null);
+    private readonly currentTime = signal<number>(Date.now());
+
+    constructor() {
+        setInterval(() => {
+            this.currentTime.set(Date.now());
+        }, MILLISECONDS_PER_SECOND);
+    }
 
     readonly currentTurnPlayer = computed(() => {
         const game = this.game();
@@ -26,6 +34,14 @@ export class GameStoreService {
     readonly currentPlayerCount = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
+    });
+
+    readonly gameDuration = computed(() => {
+        const game = this.game();
+        if (!game || !game.startedAtMs) return 0;
+
+        const end = game.endedAtMs ?? this.currentTime();
+        return Math.max(0, Math.floor((end - game.startedAtMs) / MILLISECONDS_PER_SECOND));
     });
 
     getGame(): Signal<Game | null> {
@@ -94,6 +110,12 @@ export class GameStoreService {
         const currentGame = this.game();
         if (!currentGame) return;
         this.game.set({ ...currentGame, players });
+    }
+
+    setEndedAtMs(endedAtMs: number): void {
+        const currentGame = this.game();
+        if (!currentGame) return;
+        this.game.set({ ...currentGame, endedAtMs });
     }
 
     preserveTurnOrderAndSetGame(game: Game): void {
