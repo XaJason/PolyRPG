@@ -7,6 +7,8 @@ import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
     InternalEndTurnPayload,
     InternalGiveUpPayload,
+    InternalPauseTurnPayload,
+    InternalResumeTurnPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -66,7 +68,7 @@ export class GameLogicService {
 
         this.assignStartingPositions(game);
         for (const player of game.players) {
-            player.state.remainingHealth = player.stats.health;
+            player.state.remainingHealth = player.specs.health;
         }
         await this.gameStoreService.updateGame(game);
         await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
@@ -263,6 +265,16 @@ export class GameLogicService {
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
         });
+    }
+
+    @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
+    pauseTurnHandler(data: InternalPauseTurnPayload): void {
+        this.pauseTurn(data.gameId);
+    }
+
+    @OnEvent(DomainEvents.ResumeTurn, ON_EVENT_OPTIONS)
+    resumeTurnHandler(data: InternalResumeTurnPayload): void {
+        this.resumeTurn(data.gameId);
     }
 
     private cleanupGame(gameId: string): void {

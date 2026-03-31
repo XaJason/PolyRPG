@@ -11,11 +11,14 @@ import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constan
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
-import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    InternalEndTurnPayload,
+    InternalPauseTurnPayload,
+    InternalResumeTurnPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
 import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
-import { GameLogicService } from '@app/services/game/logic/game-logic.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
@@ -59,7 +62,6 @@ export class GameCombatService {
         private readonly socketEmitService: SocketEmitService,
         private readonly eventEmitter: EventEmitter2,
         private readonly playerService: PlayerService,
-        private readonly gameLogicService: GameLogicService,
     ) {}
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
@@ -248,7 +250,7 @@ export class GameCombatService {
             });
         }
 
-        this.gameLogicService.pauseTurn(game.id);
+        this.emitInternalPauseTurn(game.id);
 
         const attacker = findPlayerById(attackerId, game);
         const targetPlayer = findPlayerById(attackedId, game);
@@ -266,7 +268,7 @@ export class GameCombatService {
         } else if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth <= 0) {
             await this.handleBothDead(attacker, targetPlayer, game);
         } else {
-            this.gameLogicService.resumeTurn(game.id);
+            this.emitInternalResumeTurn(game.id);
         }
     }
 
@@ -287,7 +289,7 @@ export class GameCombatService {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         }
 
-        this.gameLogicService.resumeTurn(game.id);
+        this.emitInternalResumeTurn(game.id);
     }
 
     private async handleTargetVictory(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
@@ -352,5 +354,17 @@ export class GameCombatService {
             playerId,
             socketId,
         } as InternalEndTurnPayload);
+    }
+
+    private emitInternalPauseTurn(gameId: string): void {
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.PauseTurn, {
+            gameId,
+        } as InternalPauseTurnPayload);
+    }
+
+    private emitInternalResumeTurn(gameId: string): void {
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, {
+            gameId,
+        } as InternalResumeTurnPayload);
     }
 }

@@ -58,3 +58,11 @@ export interface InternalTeleportPayload extends TeleportPayload {
 export interface MessageSentPayload extends SendMessagePayload {
     socketId: string;
 }
+
+export interface InternalPauseTurnPayload {
+    gameId: string;
+}
+
+export interface InternalResumeTurnPayload {
+    gameId: string;
+}
