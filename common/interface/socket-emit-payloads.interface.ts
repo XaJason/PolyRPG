@@ -73,7 +73,7 @@ export interface PlayerMovePayload {
     direction: Direction;
 }
 
-export interface PlayerAttackPayload {
+export interface PlayerActionPayload {
     gameId: string;
     playerId: string;
     direction: Direction;
