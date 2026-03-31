@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -30,21 +29,23 @@ import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
 const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
+const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 
 @Component({
     selector: 'app-game-page',
     imports: [
         GameNavBarComponent,
-        ChatComponent,
         InfoPillComponent,
         MatIconModule,
         PlayerGameInfoCardComponent,
         GameTileAreaComponent,
         GameStatsComponent,
+        MessagesComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -68,9 +69,14 @@ export class GamePageComponent implements OnInit {
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
+    protected readonly isCurrentPlayerMe = computed(
+        () => this.playerService.getPlayer()?.id === this.gameService.currentTurnPlayer()?.id && !this.isPreTurnNotificationVisible(),
+    );
+
     protected readonly playerTurnText = computed(() => {
         if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
         if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
+        if (this.isCurrentPlayerMe()) return PLAYER_TURN_SELF_TEXT;
         return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
     });
 
@@ -91,8 +97,6 @@ export class GamePageComponent implements OnInit {
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
-
-    protected readonly durationText = this.gameService.formattedGameDuration;
 
     protected readonly canInteractDuringTurn = computed(() => {
         return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
