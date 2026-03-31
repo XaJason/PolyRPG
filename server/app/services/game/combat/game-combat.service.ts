@@ -14,10 +14,12 @@ import { PostureSelectionContext } from '@app/model/schema/posture-selection-con
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
+import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player } from '@common/interface/player.interface';
@@ -35,10 +37,12 @@ export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
     private readonly postureSelectionContexts = new Map<string, PostureSelectionContext>();
 
+    // eslint-disable-next-line max-params
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly winnerService: WinnerService,
         private readonly playerService: PlayerService,
     ) {}
 
@@ -295,24 +299,12 @@ export class GameCombatService {
     }
 
     private checkAndHandleVictory(player: Player, game: Game): boolean {
-        if (player.state.numberOfBattlesWon < BATTLES_WON_VICTORY_THRESHOLD) {
-            return false;
+        if (game.gameMap.gameType === GameType.Classic && player.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+            const fullGame = game as FullGame;
+            this.winnerService.handleGameOver(fullGame, [player.id]);
+            return true;
         }
-
-        const fullGame = game as FullGame;
-        if (fullGame.startedAtMs) {
-            fullGame.endedAtMs = Date.now();
-            fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
-        }
-
-        this.socketEmitService.emitGameOver(game.id, {
-            winnerPlayerId: player.id,
-            winnerPlayerIds: [player.id],
-            durationInSeconds: fullGame.stats.durationInSeconds,
-            endedAtMs: fullGame.endedAtMs,
-        });
-        this.gameStoreService.clearFinishedGame(game.id);
-        return true;
+        return false;
     }
 
     private emitInternalEndTurn(gameId: string, playerId: string): void {

@@ -26,6 +26,7 @@ import {
     markVisitedTile,
 } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { GameType } from '@common/enum/game-type.enum';
@@ -55,6 +56,7 @@ export class GameLogicService {
         private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly gameJoinService: GameJoinService,
         private readonly turnLifecycleService: TurnLifecycleService,
+        private readonly winnerService: WinnerService,
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
@@ -316,10 +318,8 @@ export class GameLogicService {
             winnerPlayerIds.push(player.id);
         }
 
-        this.socketEmitService.emitGameOver(game.id, {
-            winnerPlayerIds,
-        });
-        this.gameStoreService.clearFinishedGame(game.id);
+        const fullGame = game as FullGame;
+        this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
         this.cleanupGame(game.id);
         return true;
     }
