@@ -1,7 +1,7 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
@@ -241,6 +241,11 @@ export class GameLogicService {
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
     async teleport(data: InternalTeleportPayload): Promise<void> {
         await this.gameMovementService.handleTeleport(data);
+    }
+
+    @OnEvent(DomainEvents.DoorToggle, ON_EVENT_OPTIONS)
+    async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
+        await this.gameMovementService.toggleDoor(data);
     }
 
     @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)

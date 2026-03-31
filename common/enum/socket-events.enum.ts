@@ -39,6 +39,7 @@ export enum SocketEvents {
     Teleport = 'teleport',
     SetDebugMode = 'setDebugMode',
     StartGame = 'startGame',
+    DoorToggle = 'doorToggle',
 
     // Game Server Events
     GameStarting = 'gameStarting',
