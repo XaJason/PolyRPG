@@ -1,5 +1,5 @@
 import { afterNextRender, Component, effect, ElementRef, inject, Injector, runInInjectionContext, viewChild } from '@angular/core';
-import { ChatService } from '@app/services/chat/chat.service';
+import { LogsService } from '@app/services/logs.service';
 
 @Component({
     selector: 'app-game-logs',
@@ -8,13 +8,12 @@ import { ChatService } from '@app/services/chat/chat.service';
     styleUrl: './game-logs.component.scss',
 })
 export class GameLogsComponent {
-    // TODO: Change for LogsService
-    private readonly chatService = inject(ChatService);
+    private readonly logsService = inject(LogsService);
     private readonly injector = inject(Injector);
     private logsContainer = viewChild.required<ElementRef<HTMLDivElement>>('logsContainer');
     private hasScrolledOnInitialRender = false;
 
-    protected readonly logs = this.chatService.messages;
+    protected readonly logs = this.logsService.logs;
 
     constructor() {
         effect(() => {
