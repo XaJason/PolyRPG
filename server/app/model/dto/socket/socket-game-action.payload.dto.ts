@@ -1,5 +1,5 @@
 import { IsEnum, IsNotEmpty, IsString, IsUUID } from 'class-validator';
-import { PlayerMovePayload, PlayerAttackPayload } from '@common/interface/socket-emit-payloads.interface';
+import { PlayerMovePayload, PlayerActionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Expose } from 'class-transformer';
 import { Direction } from '@common/enum/direction.enum';
 
@@ -19,8 +19,7 @@ export class PlayerMovePayloadDto implements PlayerMovePayload {
     direction: Direction;
 }
 
-// To be deleted
-export class PlayerAttackPayloadDto implements PlayerAttackPayload {
+export class PlayerActionPayloadDto implements PlayerActionPayload {
     @Expose()
     @IsUUID()
     @IsNotEmpty()

@@ -8,7 +8,7 @@ import {
     ChoosePosturePayload,
     CombatInfoPayload,
     EndTurnPayload,
-    PlayerAttackPayload,
+    PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
     SetDebugModePayload,
@@ -60,7 +60,7 @@ export class GameService {
         this.gameCommandService.playerMove(payload);
     }
 
-    playerAttack(payload: PlayerAttackPayload): void {
+    playerAttack(payload: PlayerActionPayload): void {
         this.gameCommandService.playerAttack(payload);
     }
 

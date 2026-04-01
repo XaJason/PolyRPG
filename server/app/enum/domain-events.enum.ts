@@ -18,4 +18,6 @@ export enum DomainEvents {
     ChoosePosture = 'ChoosePosture',
     PauseTurn = 'PauseTurn',
     ResumeTurn = 'ResumeTurn',
+    DoorToggle = 'DoorToggle',
+    SanctuaryInteract = 'SanctuaryInteract',
 }

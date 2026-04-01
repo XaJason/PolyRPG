@@ -1,20 +1,22 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
-import { PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
     InternalEndTurnPayload,
     InternalGiveUpPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
+    InternalSanctuaryInteractionPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameCombatService } from '@app/services/game/combat/game-combat.service';
+import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -51,6 +53,7 @@ export class GameLogicService {
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
         private readonly gameMovementService: GameMovementService,
+        private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly gameJoinService: GameJoinService,
         private readonly gameCombatService: GameCombatService,
     ) {}
@@ -149,8 +152,10 @@ export class GameLogicService {
         const endingPlayer = findPlayerById(currentTurnPlayerId, game);
         if (endingPlayer) {
             endingPlayer.stats.numberOfTurns++;
+            this.gameSanctuaryService.updateEndingPlayerCombatSanctuaryBonus(endingPlayer);
             this.resetPlayerTurnResources(endingPlayer);
         }
+        this.gameSanctuaryService.decrementSanctuaryCooldowns(game);
 
         game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
@@ -249,6 +254,16 @@ export class GameLogicService {
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
     async teleport(data: InternalTeleportPayload): Promise<void> {
         await this.gameMovementService.handleTeleport(data);
+    }
+
+    @OnEvent(DomainEvents.DoorToggle, ON_EVENT_OPTIONS)
+    async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
+        await this.gameMovementService.toggleDoor(data);
+    }
+
+    @OnEvent(DomainEvents.SanctuaryInteract, ON_EVENT_OPTIONS)
+    async handleSanctuaryInteraction(data: InternalSanctuaryInteractionPayload): Promise<void> {
+        await this.gameSanctuaryService.handleSanctuaryInteraction(data);
     }
 
     @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)

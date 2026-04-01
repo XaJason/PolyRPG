@@ -1,4 +1,10 @@
-import { EndTurnPayload, SendMessagePayload, SetDebugModePayload, TeleportPayload } from '@common/interface/socket-emit-payloads.interface';
+import {
+    EndTurnPayload,
+    SanctuaryInteractionPayload,
+    SendMessagePayload,
+    SetDebugModePayload,
+    TeleportPayload,
+} from '@common/interface/socket-emit-payloads.interface';
 
 export interface PlayerJoinedLobbyRoomPayload {
     gameId: string;
@@ -52,6 +58,10 @@ export interface InternalEndTurnPayload extends EndTurnPayload {
 }
 
 export interface InternalTeleportPayload extends TeleportPayload {
+    socketId: string;
+}
+
+export interface InternalSanctuaryInteractionPayload extends SanctuaryInteractionPayload {
     socketId: string;
 }
 

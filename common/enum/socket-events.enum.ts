@@ -40,6 +40,8 @@ export enum SocketEvents {
     SetDebugMode = 'setDebugMode',
     StartGame = 'startGame',
     ChoosePosture = 'choosePosture',
+    DoorToggle = 'doorToggle',
+    SanctuaryInteract = 'sanctuaryInteract',
 
     // Game Server Events
     GameStarting = 'gameStarting',

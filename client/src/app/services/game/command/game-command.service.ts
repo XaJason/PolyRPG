@@ -3,7 +3,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     EndTurnPayload,
-    PlayerAttackPayload,
+    PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
     SetDebugModePayload,
@@ -26,7 +26,7 @@ export class GameCommandService {
         this.socketService.emit(SocketEvents.PlayerMove, payload);
     }
 
-    playerAttack(payload: PlayerAttackPayload): void {
+    playerAttack(payload: PlayerActionPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
 
