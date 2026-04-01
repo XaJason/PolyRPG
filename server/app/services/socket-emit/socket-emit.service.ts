@@ -10,6 +10,7 @@ import {
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
+    JournalLogPayload,
     LobbyNotificationPayload,
     MovesPayload,
     PlayerAttackedPayload,
@@ -178,5 +179,17 @@ export class SocketEmitService {
     emitGameCancelled(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
         this.getServer().to(roomName).emit(SocketEvents.GameCancelled);
+    }
+
+    emitJournalLog(gameId: string, data: JournalLogPayload, explicitSocketIds?: string[]): void {
+        const server = this.getServer();
+        if (explicitSocketIds && explicitSocketIds.length > 0) {
+            for (const socketId of explicitSocketIds) {
+                server.to(socketId).emit(SocketEvents.JournalLog, data);
+            }
+        } else {
+            const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+            server.to(roomName).emit(SocketEvents.JournalLog, data);
+        }
     }
 }
