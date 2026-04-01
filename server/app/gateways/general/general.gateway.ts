@@ -165,14 +165,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.StartGame)
-    handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: StartGamePayload): void {
+    handleStartGame(@MessageBody() data: StartGamePayload): void {
         this.emitInternalEvent(DomainEvents.StartGame, {
             gameId: data.gameId,
         });
     }
 
     @SubscribeMessage(SocketEvents.PlayerMove)
-    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
+    handlePlayerMove(@MessageBody() data: PlayerMovePayloadDto): void {
         this.emitInternalEvent(DomainEvents.PlayerMove, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -181,7 +181,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.PlayerAttack)
-    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
+    handlePlayerAttack(@MessageBody() data: PlayerActionPayloadDto): void {
         this.emitInternalEvent(DomainEvents.PlayerAttack, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -190,7 +190,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.DoorToggle)
-    handleDoorToggle(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerActionPayloadDto): void {
+    handleDoorToggle(@MessageBody() data: PlayerActionPayloadDto): void {
         this.emitInternalEvent(DomainEvents.DoorToggle, {
             gameId: data.gameId,
             playerId: data.playerId,
