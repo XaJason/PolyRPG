@@ -4,7 +4,7 @@ import { GameLogsComponent } from '@app/components/game/game-logs/game-logs.comp
 
 export enum MessagesTabValue {
     Chat = 'chat',
-    Journal = 'journal',
+    Log = 'log',
 }
 
 interface MessagesTab {
@@ -21,7 +21,7 @@ interface MessagesTab {
 export class MessagesComponent {
     protected readonly tabs: readonly MessagesTab[] = [
         { label: 'CHAT', value: MessagesTabValue.Chat },
-        { label: 'JOURNAL', value: MessagesTabValue.Journal },
+        { label: 'LOG', value: MessagesTabValue.Log },
     ];
 
     protected readonly tabValues = MessagesTabValue;
