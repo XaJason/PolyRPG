@@ -23,6 +23,7 @@ import { RANDOMIZING_FACTOR } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import {
@@ -116,6 +117,13 @@ export class GameLogicService {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         }
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId });
+        this.socketEmitService.emitJournalLog(game.id, {
+            log: {
+                text: `Début du tour de ${currentPlayer.name}.`,
+                playersInvolved: [currentPlayer.name],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     private activeTurnPhase(game: Game): void {
@@ -199,6 +207,7 @@ export class GameLogicService {
         const game = await this.gameStoreService.getFullGame(data.gameId);
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
+        const leavingPlayer = findPlayerById(data.playerId, game);
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
@@ -209,7 +218,25 @@ export class GameLogicService {
             return;
         }
 
+        await this.handlePlayerGiveUp(game, data, leavingPlayer, wasCurrentPlayer);
+    }
+
+    private async handlePlayerGiveUp(
+        game: Game,
+        data: InternalGiveUpPayload,
+        leavingPlayer: Player | null,
+        wasCurrentPlayer: boolean,
+    ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
+        if (leavingPlayer) {
+            this.socketEmitService.emitJournalLog(game.id, {
+                log: {
+                    text: `${leavingPlayer.name} a abandonné la partie.`,
+                    playersInvolved: [leavingPlayer.name],
+                    time: new Date().toISOString(),
+                },
+            });
+        }
 
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
