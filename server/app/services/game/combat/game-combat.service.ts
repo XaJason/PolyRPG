@@ -31,14 +31,14 @@ import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { MOVEMENTS } from '@common/constants';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
+import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 interface PostureSelectionContext {
     playersInCombat: [string, string];
@@ -76,7 +76,6 @@ export class GameCombatService {
 
         const targetPlayer = this.resolveTargetPlayer(attacker, data.direction, game);
         if (!targetPlayer) return;
-
         this.setupFight(game, attacker.id, targetPlayer.id);
 
         while (attacker.state.remainingHealth > 0 && targetPlayer.state.remainingHealth > 0) {
@@ -85,9 +84,6 @@ export class GameCombatService {
 
             context.attackerPosture = null;
             context.attackedPosture = null;
-            context.resolve = null;
-
-            this.socketEmitService.emitCombatNextRound(game.id);
 
             await this.waitForPosturesOrTimeout(data.gameId);
 
@@ -115,7 +111,7 @@ export class GameCombatService {
         } else {
             context.attackedPosture = data.posture;
         }
-        if (context.attackerPosture && context.attackedPosture) {
+        if (context.attackerPosture != null && context.attackedPosture != null) {
             context.resolve?.();
         }
     }
@@ -201,30 +197,37 @@ export class GameCombatService {
         return combatInfo;
     }
 
+    // AI refactored
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
-            let remaining = POSTURE_SELECTION_TIMEOUT_DELAY;
+            const context = this.postureSelectionContexts.get(gameId);
 
-            const players = this.postureSelectionContexts.get(gameId).playersInCombat;
+            context.resolve = () => {
+                clearInterval(interval);
+                resolve();
+            };
+
+            this.socketEmitService.emitCombatNextRound(gameId);
+
+            let remaining = POSTURE_SELECTION_TIMEOUT_DELAY;
+            const players = context.playersInCombat;
             const socketIds: string[] = [
                 this.playerService.getSocketIdFromPlayerId(gameId, players[0]),
                 this.playerService.getSocketIdFromPlayerId(gameId, players[1]),
             ];
 
             const interval = setInterval(() => {
-                remaining--;
                 this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
-
-                if (remaining <= 0) {
+                remaining--;
+                if (remaining < 0) {
                     clearInterval(interval);
                     resolve();
                 }
             }, SECOND_INTERVAL_MS);
 
-            this.postureSelectionContexts.get(gameId).resolve = () => {
-                clearInterval(interval);
-                resolve();
-            };
+            if (context.attackerPosture != null && context.attackedPosture != null) {
+                context.resolve();
+            }
         });
     }
 
