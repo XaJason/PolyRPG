@@ -14,14 +14,6 @@
     gap: constants.$space-md;
 }
 
-.section-title {
-    color: colors.$text-color;
-    font-size: constants.$font-size-md;
-    font-weight: 600;
-    margin: 0;
-    letter-spacing: 0.0625rem;
-}
-
 .options-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
