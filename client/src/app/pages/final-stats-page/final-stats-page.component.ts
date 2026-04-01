@@ -27,6 +27,7 @@ interface PlayerStatsRow {
     readonly id: string;
     readonly name: string;
     readonly hasLeftGame: boolean;
+    readonly turns: number;
     readonly combats: number;
     readonly wins: number;
     readonly defeats: number;
@@ -95,7 +96,7 @@ export class FinalStatsPageComponent implements OnInit {
 
     protected readonly totalTurns = computed(() => {
         return this.playerRows().reduce((acc, row) => {
-            return acc + this.readPlayerNumericStatById(row.id, 'numberOfTurns', 'turnsPlayed');
+            return acc + row.turns;
         }, 0);
     });
 
@@ -168,6 +169,7 @@ export class FinalStatsPageComponent implements OnInit {
             id: player.id,
             name: player.name,
             hasLeftGame: !!player.state.hasLeftGame,
+            turns: this.readPlayerNumericStat(player, 'numberOfTurns', 'turnsPlayed'),
             combats,
             wins,
             defeats: Math.max(0, defeats),
@@ -175,14 +177,6 @@ export class FinalStatsPageComponent implements OnInit {
             damageDealt: this.readPlayerNumericStat(player, 'totalDamageDealt', 'healthDealt', 'damageInflicted'),
             visitedTerrainPercentage: this.readPlayerNumericStat(player, 'visitedTerrainPercentage', 'visitedTilesPercentage'),
         };
-    }
-
-    private readPlayerNumericStatById(playerId: string, ...keys: string[]): number {
-        const player = this.game()?.players.find((gamePlayer) => gamePlayer.id === playerId);
-        if (!player) {
-            return 0;
-        }
-        return this.readPlayerNumericStat(player, ...keys);
     }
 
     private readPlayerNumericStat(player: Player, ...keys: (string | number)[]): number {
