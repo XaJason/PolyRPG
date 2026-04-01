@@ -10,7 +10,6 @@ import {
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
-    JournalLogPayload,
     LobbyNotificationPayload,
     LogPayload,
     MovesPayload,
