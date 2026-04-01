@@ -124,15 +124,16 @@ export class GamePageComponent implements OnInit {
 
     protected readonly isCombatActive = this.gameService.isCombatActive();
 
-    protected readonly isSelfInCombat = computed(
-        () =>
+    protected readonly isSelfInCombat = computed(() => {
+        const players = this.gameService.getPlayersInCombat()();
+
+        return (
             this.isCombatActive() &&
-            this.gameService
-                .getPlayersInCombat()()
-                ?.some((player) => {
-                    return player.id === this.selfPlayer()?.id;
-                }),
-    );
+            players?.some((player) => {
+                return player.id === this.selfPlayer()?.id;
+            })
+        );
+    });
 
     protected readonly actionTargetTiles = computed(() => {
         const selfPosition = this.selfPlayer()?.state.position;
