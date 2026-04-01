@@ -5,6 +5,8 @@ import { CreateGameResponse } from '@common/interface/create-game-response.inter
 import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
+    ChoosePosturePayload,
+    CombatInfoPayload,
     EndTurnPayload,
     PlayerAttackPayload,
     PlayerKickPayload,
@@ -42,6 +44,8 @@ export class GameService {
     readonly onTurnStarted$ = this.gameSocketService.onTurnStarted$;
     readonly onPlayerMoved$ = this.gameSocketService.onPlayerMoved$;
     readonly onGameOver$ = this.gameSocketService.onGameOver$;
+    readonly onCombatNextRound$ = this.gameSocketService.onCombatNextRound$;
+    readonly onCombatEnded$ = this.gameSocketService.onCombatEnded$;
 
     readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
     readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;
@@ -86,8 +90,16 @@ export class GameService {
         return this.gameStoreService.getAvailableMoves();
     }
 
+    isCombatActive(): Signal<boolean> {
+        return this.gameStoreService.isCombatActive();
+    }
+
     getPlayersInCombat(): Signal<Player[] | null> {
         return this.gameStoreService.getPlayersInCombat();
+    }
+
+    getCombatInfo(): Signal<CombatInfoPayload | null> {
+        return this.gameStoreService.getCombatInfo();
     }
 
     getCountdown(): Signal<number> {
@@ -121,6 +133,10 @@ export class GameService {
 
     startGame(payload: StartGamePayload): void {
         this.gameCommandService.startGame(payload);
+    }
+
+    choosePosture(payload: ChoosePosturePayload): void {
+        this.gameCommandService.choosePosture(payload);
     }
 
     addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {

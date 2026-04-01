@@ -4,6 +4,7 @@ import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -14,7 +15,9 @@ export class GameStoreService {
     private readonly countdownValue = signal<number>(0);
     private readonly combatCountdownValue = signal<number>(-1);
     private readonly availableMoves = signal<Coordinate[]>([]);
+    private readonly combatActive = signal<boolean>(false);
     private readonly playersInCombat = signal<Player[] | null>(null);
+    private readonly combatInfo = signal<CombatInfoPayload | null>(null);
     private readonly currentTime = signal<number>(Date.now());
 
     constructor() {
@@ -92,8 +95,28 @@ export class GameStoreService {
         this.availableMoves.set(moves);
     }
 
+    setCombatInfo(info: CombatInfoPayload): void {
+        this.combatInfo.set(info);
+    }
+
+    getCombatInfo(): Signal<CombatInfoPayload | null> {
+        return this.combatInfo.asReadonly();
+    }
+
+    isCombatActive(): Signal<boolean> {
+        return this.combatActive.asReadonly();
+    }
+
+    setCombatActive(isActive: boolean): void {
+        this.combatActive.set(isActive);
+    }
+
     setPlayersInCombat(players: Player[]): void {
         this.playersInCombat.set(players);
+    }
+
+    clearCombatInfo(): void {
+        this.combatInfo.set(null);
     }
 
     clearPlayersInCombat(): void {
