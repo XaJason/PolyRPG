@@ -22,14 +22,14 @@
         }
     }
 
-    &.team-blue {
+    &.team-0 {
         img {
             background-color: colors.$team-blue;
             @include mixins.border(colors.$team-blue);
         }
     }
 
-    &.team-orange {
+    &.team-1 {
         img {
             background-color: colors.$team-orange;
             @include mixins.border(colors.$team-orange);

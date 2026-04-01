@@ -1,9 +1,9 @@
-import { Player } from '@common/interface/player.interface';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
+import { Player, TEAM_VALUES, TeamNumber } from '@common/interface/player.interface';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { PlayerStateDto } from './player-state.dto';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import { PlayerStateDto } from './player-state.dto';
 
 export class PlayerDto extends PlayerInfoDto implements Player {
     @ApiProperty()
@@ -16,9 +16,9 @@ export class PlayerDto extends PlayerInfoDto implements Player {
     @Expose()
     isHost: boolean;
 
-    @ApiPropertyOptional({ enum: [0, 1] })
+    @ApiPropertyOptional({ enum: TEAM_VALUES })
     @IsOptional()
-    @IsIn([0, 1], { message: "L'équipe doit être 0 ou 1." })
+    @IsIn(TEAM_VALUES, { message: "L'équipe doit être 0 ou 1." })
     @Expose()
-    team?: 0 | 1;
+    team?: TeamNumber;
 }
