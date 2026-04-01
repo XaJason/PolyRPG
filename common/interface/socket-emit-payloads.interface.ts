@@ -171,3 +171,7 @@ export interface CombatInfoPayload {
 export interface CombatCountdownInfoPayload {
     countdown: number;
 }
+
+export interface CombatFinalResultsPayload {
+    message: string;
+}

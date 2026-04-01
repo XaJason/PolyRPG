@@ -31,6 +31,7 @@ import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
 import { MessagesComponent } from '@app/components/messages/messages.component';
 import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
+import { CombatFinalResultsPayload } from '@common/interface/socket-emit-payloads.interface';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -153,6 +154,7 @@ export class GamePageComponent implements OnInit {
         }
         this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
         this.setupTurnSubscriptions();
+        this.setupCombatEndHandler();
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
         this.emitGameJoined();
@@ -187,6 +189,12 @@ export class GamePageComponent implements OnInit {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
             this.popupMessageService.dismissPopup();
+        });
+    }
+
+    setupCombatEndHandler(): void {
+        this.gameService.onCombatFinalResults$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: CombatFinalResultsPayload) => {
+            this.popupMessageService.showDismissablePopup(data.message);
         });
     }
 

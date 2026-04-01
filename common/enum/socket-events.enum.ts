@@ -61,4 +61,5 @@ export enum SocketEvents {
     CombatNextRound = 'combatNextRound',
     CombatCountdownInfo = 'combatClockInfo',
     CombatEnded = 'combatEnded',
+    CombatFinalResults = 'combatFinalResults',
 }

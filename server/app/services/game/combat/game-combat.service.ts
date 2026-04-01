@@ -1,6 +1,9 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import {
     BIG_DIE,
+    buildCombatLossMessage,
+    COMBAT_TIE_MESSAGE,
+    COMBAT_WIN_MESSAGE,
     ICE_MALUS,
     POSTURE_BOOST,
     POSTURE_SELECTION_TIMEOUT_DELAY,
@@ -263,12 +266,32 @@ export class GameCombatService {
     private async handleCombatOutcome(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
         if (targetPlayer.state.remainingHealth <= 0 && attacker.state.remainingHealth > 0) {
             await this.handleAttackerVictory(attacker, targetPlayer, game);
+            await this.sendCombatResultNotification(game, attacker, targetPlayer);
         } else if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth > 0) {
             await this.handleTargetVictory(attacker, targetPlayer, game);
+            await this.sendCombatResultNotification(game, targetPlayer, attacker);
         } else if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth <= 0) {
             await this.handleBothDead(attacker, targetPlayer, game);
+            await this.sendCombatResultNotification(game, undefined, undefined, [attacker, targetPlayer]);
         } else {
             this.emitInternalResumeTurn(game.id);
+        }
+    }
+
+    private async sendCombatResultNotification(game: Game, winner?: Player, loser?: Player, tie?: [Player, Player]): Promise<void> {
+        if (tie) {
+            for (const player of tie) {
+                this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, player.id), {
+                    message: COMBAT_TIE_MESSAGE,
+                });
+            }
+        } else if (winner && loser) {
+            this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, winner.id), {
+                message: COMBAT_WIN_MESSAGE,
+            });
+            this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, loser.id), {
+                message: buildCombatLossMessage(winner.name),
+            });
         }
     }
 

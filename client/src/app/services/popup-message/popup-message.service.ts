@@ -18,6 +18,10 @@ export class PopupMessageService {
         this.snackBar.open(message, '', { ...SNACKBAR_CONFIG, ...config });
     }
 
+    showDismissablePopup(message: string, config?: Partial<MatSnackBarConfig>) {
+        this.snackBar.open(message, 'OK', { ...SNACKBAR_CONFIG, ...config });
+    }
+
     dismissPopup() {
         this.snackBar.dismiss();
     }

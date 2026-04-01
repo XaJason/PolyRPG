@@ -7,6 +7,7 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     ClosedGameRoomPayload,
     CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
     CombatInfoPayload,
     CombatInitializedPayload,
     CountdownInfoPayload,
@@ -49,6 +50,7 @@ export class GameSocketService {
     readonly onGameOver$ = new Subject<GameOverPayload>();
     readonly onCombatNextRound$ = new Subject<void>();
     readonly onCombatEnded$ = new Subject<void>();
+    readonly onCombatFinalResults$ = new Subject<CombatFinalResultsPayload>();
 
     constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -79,6 +81,7 @@ export class GameSocketService {
         this.socketService.unSubscribe(SocketEvents.CombatNextRound);
         this.socketService.unSubscribe(SocketEvents.CombatCountdownInfo);
         this.socketService.unSubscribe(SocketEvents.CombatEnded);
+        this.socketService.unSubscribe(SocketEvents.CombatFinalResults);
         this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
         this.socketService.unSubscribe(SocketEvents.DebugInfo);
         this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
@@ -108,6 +111,7 @@ export class GameSocketService {
         this.setupCombatNextRoundSubscription();
         this.setupCombatCountdownInfoSubscription();
         this.setupCombatEndedSubscription();
+        this.setupCombatFinalResultsSubscription();
         this.setupGameOverSubscription();
         this.setupMovesSubscription();
         this.setupDebugInfoSubscription();
@@ -215,6 +219,10 @@ export class GameSocketService {
             this.gameStore.clearPlayersInCombat();
         });
         this.socketService.bindToSubject(SocketEvents.CombatEnded, this.onCombatEnded$);
+    }
+
+    private setupCombatFinalResultsSubscription(): void {
+        this.socketService.bindToSubject(SocketEvents.CombatFinalResults, this.onCombatFinalResults$);
     }
 
     private setupGameOverSubscription(): void {
