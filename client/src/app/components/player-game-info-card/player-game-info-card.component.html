@@ -4,12 +4,17 @@
     [class.team-1]="player().team === teamEnum.Orange"
     [class.current-player]="isCurrentPlayer()"
 >
-    <img
-        [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
-        [width]="avatarIconSize"
-        [height]="avatarIconSize"
-        alt="Avatar du joueur"
-    />
+    <div class="avatar-container">
+        <img
+            [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
+            [width]="avatarIconSize"
+            [height]="avatarIconSize"
+            alt="Avatar du joueur"
+        />
+        @if (player().state.hasFlag) {
+        <mat-icon class="flag-icon">flag</mat-icon>
+        }
+    </div>
     <span id="player-info">
         <div id="player-name" [class.left-game]="hasLeftGame()">
             @if (isHost()) {
