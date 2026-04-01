@@ -2,9 +2,7 @@ import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Expose } from 'class-transformer';
-import { IsEnum, IsIn, IsNotEmpty, IsString, IsUUID } from 'class-validator';
-
-const SANCTUARY_INTERACTION_MODES: SanctuaryInteractionMode[] = Object.values(SanctuaryInteractionMode);
+import { IsEnum, IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class SanctuaryInteractionPayloadDto implements SanctuaryInteractionPayload {
     @Expose()
@@ -22,6 +20,6 @@ export class SanctuaryInteractionPayloadDto implements SanctuaryInteractionPaylo
     direction: Direction;
 
     @Expose()
-    @IsIn(SANCTUARY_INTERACTION_MODES)
+    @IsEnum(SanctuaryInteractionMode)
     mode: SanctuaryInteractionMode;
 }

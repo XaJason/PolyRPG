@@ -23,7 +23,6 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { TurnManagerService } from '@app/services/turn-manager/turn-manager.service';
 import { RANDOMIZING_FACTOR } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -34,7 +33,6 @@ import {
     markVisitedTile,
 } from '@app/services/game/stats/game-stats-tracker.utils';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { Player } from '@common/interface/player.interface';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -147,10 +145,10 @@ export class GameLogicService {
         const endingPlayer = findPlayerById(currentTurnPlayerId, game);
         if (endingPlayer) {
             endingPlayer.stats.numberOfTurns++;
-            this.updateEndingPlayerCombatSanctuaryBonus(endingPlayer);
+            this.gameSanctuaryService.updateEndingPlayerCombatSanctuaryBonus(endingPlayer);
             this.resetPlayerTurnResources(endingPlayer);
         }
-        this.decrementSanctuaryCooldowns(game);
+        this.gameSanctuaryService.decrementSanctuaryCooldowns(game);
 
         game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.turnOrder.length;
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
@@ -337,38 +335,6 @@ export class GameLogicService {
         for (let i = game.players.length; i < shuffledPositions.length; i++) {
             const p = shuffledPositions[i];
             delete game.gameMap.tiles[p.x][p.y].object;
-        }
-    }
-
-    private updateEndingPlayerCombatSanctuaryBonus(player: Player): void {
-        const remainingTurns = player.state.combatSanctuaryTurnsRemaining ?? 0;
-        const hasBonus = player.state.hasCombatSanctuaryBonus && remainingTurns > 0;
-        if (!hasBonus) return;
-
-        player.state.combatSanctuaryTurnsRemaining = remainingTurns - 1;
-        if (player.state.combatSanctuaryTurnsRemaining <= 0) {
-            player.state.hasCombatSanctuaryBonus = false;
-            player.state.combatSanctuaryBonusValue = 0;
-            player.state.combatSanctuaryTurnsRemaining = 0;
-            return;
-        }
-
-        player.specs.attack -= player.state.combatSanctuaryBonusValue ?? 0;
-        player.specs.defense -= player.state.combatSanctuaryBonusValue ?? 0;
-    }
-
-    private decrementSanctuaryCooldowns(game: Game): void {
-        for (const row of game.gameMap.tiles) {
-            for (const tile of row) {
-                const mapObject = tile.object;
-                if (!mapObject) continue;
-
-                const isSanctuary = mapObject.type === MapObjectType.HealthSanctuary || mapObject.type === MapObjectType.CombatSanctuary;
-                if (!isSanctuary) continue;
-                if (mapObject.cooldown <= 0) continue;
-
-                mapObject.cooldown--;
-            }
         }
     }
 }

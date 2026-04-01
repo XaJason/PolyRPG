@@ -85,25 +85,25 @@ export class GameMovementService {
         this.socketEmitService.emitMoves(data.socketId, { moves: newMoves });
     }
 
-    async toggleDoor(data: PlayerActionPayloadDto) {
+    async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getFullGame(data.gameId);
 
-        const currentPlayer = game.players[game.currentPlayerIndex];
-        if (currentPlayer.id !== data.playerId) return;
+        const player = findPlayerById(data.playerId, game);
+        if (!player || !isPlayerInTurn(data.playerId, game)) return;
 
-        const playerPosition = currentPlayer.state.position;
+        const playerPosition = player.state.position;
         if (!playerPosition) return;
 
-        const targetPosition = getTargetPosition(currentPlayer, data.direction);
+        const targetPosition = getTargetPosition(player, data.direction);
         const tile = game.gameMap.tiles[targetPosition.x][targetPosition.y];
 
         if (tile.terrainType !== MapTerrainType.OpenDoor && tile.terrainType !== MapTerrainType.ClosedDoor) return;
         if (tile.object) return;
         if (findPlayerByPosition(targetPosition, game) !== null) return;
 
-        if (currentPlayer.state.remainingActions <= 0) return;
+        if (player.state.remainingActions <= 0) return;
 
-        currentPlayer.state.remainingActions--;
+        player.state.remainingActions--;
         tile.terrainType = tile.terrainType === MapTerrainType.OpenDoor ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
         await this.gameStoreService.updateGame(game);
     }

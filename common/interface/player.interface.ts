@@ -18,6 +18,12 @@ export interface PlayerStats {
     visitedTilesPercentage: number;
 }
 
+export interface CombatSanctuaryBonus {
+    isActive: boolean;
+    value: number;
+    turnsRemaining: number;
+}
+
 export interface PlayerInfo {
     id: string;
     avatarIndex: number;
@@ -36,9 +42,7 @@ export interface PlayerState {
     startingPoint?: Coordinate;
     hasLeftGame?: boolean;
     hasFlag: boolean;
-    hasCombatSanctuaryBonus?: boolean;
-    combatSanctuaryBonusValue?: number;
-    combatSanctuaryTurnsRemaining?: number;
+    combatSanctuaryBonus?: CombatSanctuaryBonus;
 }
 
 export interface Player extends PlayerInfo {

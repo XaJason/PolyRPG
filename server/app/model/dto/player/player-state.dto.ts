@@ -1,9 +1,10 @@
 import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { CoordinateDto } from '@app/model/dto/coordinate/coordinate.dto';
+import { CombatSanctuaryBonusDto } from '@app/model/dto/player/combat-sanctuary-bonus.dto';
 import { PlayerState } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 export class PlayerStateDto implements PlayerState {
     @ApiProperty()
@@ -55,21 +56,8 @@ export class PlayerStateDto implements PlayerState {
 
     @ApiProperty()
     @IsOptional()
-    @IsBoolean({ message: 'hasCombatSanctuaryBonus doit être un booléen.' })
+    @ValidateNested()
+    @Type(() => CombatSanctuaryBonusDto)
     @Expose()
-    hasCombatSanctuaryBonus?: boolean;
-
-    @ApiProperty()
-    @IsOptional()
-    @IsInt({ message: 'combatSanctuaryBonusValue doit être un entier.' })
-    @Min(0, { message: 'combatSanctuaryBonusValue doit être supérieur ou égal à 0.' })
-    @Expose()
-    combatSanctuaryBonusValue?: number;
-
-    @ApiProperty()
-    @IsOptional()
-    @IsInt({ message: 'combatSanctuaryTurnsRemaining doit être un entier.' })
-    @Min(0, { message: 'combatSanctuaryTurnsRemaining doit être supérieur ou égal à 0.' })
-    @Expose()
-    combatSanctuaryTurnsRemaining?: number;
+    combatSanctuaryBonus?: CombatSanctuaryBonusDto;
 }
