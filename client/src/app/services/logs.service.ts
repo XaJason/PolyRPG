@@ -49,11 +49,10 @@ export class LogsService {
     }
 
     private formatTimestamp(isoString: string): string {
-        try {
-            const date = new Date(isoString);
-            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        } catch {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) {
             return isoString;
         }
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 }
