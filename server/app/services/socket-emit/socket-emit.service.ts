@@ -184,9 +184,12 @@ export class SocketEmitService {
     emitLog(gameId: string, data: LogPayload, explicitSocketIds?: string[]): void {
         const server = this.getServer();
         if (explicitSocketIds && explicitSocketIds.length > 0) {
-            for (const socketId of explicitSocketIds) {
-                server.to(socketId).emit(SocketEvents.Log, data);
+            const [firstSocketId, ...remainingSocketIds] = explicitSocketIds;
+            let emitter = server.to(firstSocketId);
+            for (const socketId of remainingSocketIds) {
+                emitter = emitter.to(socketId);
             }
+            emitter.emit(SocketEvents.Log, data);
         } else {
             const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
             server.to(roomName).emit(SocketEvents.Log, data);
