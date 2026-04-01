@@ -191,6 +191,12 @@ export class SocketEmitService {
                 emitter = emitter.to(socketId);
             }
             emitter.emit(SocketEvents.Log, payload);
+            const [firstSocketId, ...remainingSocketIds] = explicitSocketIds;
+            let emitter = server.to(firstSocketId);
+            for (const socketId of remainingSocketIds) {
+                emitter = emitter.to(socketId);
+            }
+            emitter.emit(SocketEvents.Log, data);
         } else {
             const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
             server.to(roomName).emit(SocketEvents.Log, payload);

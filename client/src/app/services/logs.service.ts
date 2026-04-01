@@ -26,8 +26,7 @@ export class LogsService {
         this.logReceived$.pipe(takeUntilDestroyed()).subscribe((payload: LogPayload) => {
             const logEntry: LogEntry = {
                 id: this.logCount++,
-                text: payload.log.text,
-                playersInvolved: payload.log.playersInvolved,
+                ...payload.log,
                 time: this.formatTimestamp(payload.log.time),
             };
             this.logsSignal.update((logs) => [...logs, logEntry]);
