@@ -92,8 +92,9 @@ export class GameCombatService {
         }
 
         this.postureSelectionContexts.delete(game.id);
-        this.socketEmitService.emitCombatEnded(game.id);
         await this.handleCombatOutcome(attacker, targetPlayer, game);
+        this.socketEmitService.emitCombatEnded(game.id);
+        this.socketEmitService.emitPlayerAttacked(game.id, { players: game.players });
     }
 
     @OnEvent(DomainEvents.ChoosePosture, ON_EVENT_OPTIONS)
