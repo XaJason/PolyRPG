@@ -1,6 +1,6 @@
 export const END_STATS_TAB = {
     chat: 'chat',
-    journal: 'journal',
+    log: 'log',
 } as const;
 
 export type EndStatsTab = (typeof END_STATS_TAB)[keyof typeof END_STATS_TAB];

@@ -2,12 +2,11 @@ import { inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { JournalLog, JournalLogPayload } from '@common/interface/socket-emit-payloads.interface';
+import { Log, LogPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
 
-export interface JournalLogEntry extends JournalLog {
+export interface LogEntry extends Log {
     id: number;
-    rawTime: string;
 }
 
 @Injectable({
@@ -15,21 +14,20 @@ export interface JournalLogEntry extends JournalLog {
 })
 export class LogsService {
     private readonly socketService = inject(SocketService);
-    private readonly journalLogReceived$ = new Subject<JournalLogPayload>();
+    private readonly logReceived$ = new Subject<LogPayload>();
     private gameId: string | null = null;
     private logCount = 0;
 
-    private readonly logsSignal = signal<JournalLogEntry[]>([]);
+    private readonly logsSignal = signal<LogEntry[]>([]);
     readonly logs = this.logsSignal.asReadonly();
 
     constructor() {
-        this.socketService.bindToSubject(SocketEvents.JournalLog, this.journalLogReceived$);
-        this.journalLogReceived$.pipe(takeUntilDestroyed()).subscribe((payload: JournalLogPayload) => {
-            const logEntry: JournalLogEntry = {
+        this.socketService.bindToSubject(SocketEvents.Log, this.logReceived$);
+        this.logReceived$.pipe(takeUntilDestroyed()).subscribe((payload: LogPayload) => {
+            const logEntry: LogEntry = {
                 id: this.logCount++,
                 text: payload.log.text,
                 playersInvolved: payload.log.playersInvolved,
-                rawTime: payload.log.time,
                 time: this.formatTimestamp(payload.log.time),
             };
             this.logsSignal.update((logs) => [...logs, logEntry]);
