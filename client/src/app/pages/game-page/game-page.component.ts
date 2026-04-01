@@ -192,7 +192,7 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    setupCombatEndHandler(): void {
+    private setupCombatEndHandler(): void {
         this.gameService.onCombatFinalResults$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: CombatFinalResultsPayload) => {
             this.popupMessageService.showDismissablePopup(data.message);
         });
