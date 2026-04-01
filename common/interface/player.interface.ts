@@ -27,7 +27,6 @@ export interface PlayerInfo {
     isVirtual: boolean;
 }
 
-
 export interface PlayerState {
     remainingHealth: number;
     remainingMoves: number;
@@ -37,6 +36,9 @@ export interface PlayerState {
     startingPoint?: Coordinate;
     hasLeftGame?: boolean;
     hasFlag: boolean;
+    hasCombatSanctuaryBonus?: boolean;
+    combatSanctuaryBonusValue?: number;
+    combatSanctuaryTurnsRemaining?: number;
 }
 
 export interface Player extends PlayerInfo {

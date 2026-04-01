@@ -16,4 +16,5 @@ export enum DomainEvents {
     SetDebugMode = 'SetDebugMode',
     StartGame = 'StartGame',
     DoorToggle = 'DoorToggle',
+    SanctuaryInteract = 'SanctuaryInteract',
 }

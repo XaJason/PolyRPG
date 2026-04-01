@@ -52,4 +52,24 @@ export class PlayerStateDto implements PlayerState {
     @IsBoolean({ message: 'hasFlag doit être un booléen.' })
     @Expose()
     hasFlag: boolean;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsBoolean({ message: 'hasCombatSanctuaryBonus doit être un booléen.' })
+    @Expose()
+    hasCombatSanctuaryBonus?: boolean;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsInt({ message: 'combatSanctuaryBonusValue doit être un entier.' })
+    @Min(0, { message: 'combatSanctuaryBonusValue doit être supérieur ou égal à 0.' })
+    @Expose()
+    combatSanctuaryBonusValue?: number;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsInt({ message: 'combatSanctuaryTurnsRemaining doit être un entier.' })
+    @Min(0, { message: 'combatSanctuaryTurnsRemaining doit être supérieur ou égal à 0.' })
+    @Expose()
+    combatSanctuaryTurnsRemaining?: number;
 }
