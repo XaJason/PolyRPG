@@ -75,13 +75,13 @@ export class GameCombatService {
         const time = new Date().toISOString();
         const involved = [attacker.name, targetPlayer.name];
 
-        this.socketEmitService.emitJournalLog(gameId, {
+        this.socketEmitService.emitLog(gameId, {
             log: { text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
 
         this.emitCombatDetails(gameId, attacker, targetPlayer);
 
-        this.socketEmitService.emitJournalLog(gameId, {
+        this.socketEmitService.emitLog(gameId, {
             log: { text: `Fin du combat: Victoire de ${attacker.name} contre ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
     }
@@ -98,17 +98,17 @@ export class GameCombatService {
 
         if (privateSockets.length === 0) return;
 
-        const dmg = targetPlayer.specs.health;
-        const atkVal = attacker.specs.attack;
-        const defVal = targetPlayer.specs.defense;
+        const damage = targetPlayer.specs.health;
+        const attackValue = attacker.specs.attack;
+        const defenseValue = targetPlayer.specs.defense;
 
-        const attackTxt = `Calcul détaillé attaque : base ${atkVal}, bonus 0, dé 0, malus 0, total ${atkVal}`;
-        const defTxt = `Calcul détaillé défense : base ${defVal}, bonus 0, dé 0, malus 0, total ${defVal}`;
-        const diffTxt = `Différence attaque (${atkVal}) - défense (${defVal}). Dégâts: ${dmg}`;
+        const attackText = `Calcul détaillé attaque : base ${attackValue}, bonus 0, dé 0, malus 0, total ${attackValue}`;
+        const defenseText = `Calcul détaillé défense : base ${defenseValue}, bonus 0, dé 0, malus 0, total ${defenseValue}`;
+        const differenceText = `Différence attaque (${attackValue}) - défense (${defenseValue}). Dégâts: ${damage}`;
 
-        this.socketEmitService.emitJournalLog(gameId, { log: { text: attackTxt, playersInvolved: involved, time } }, privateSockets);
-        this.socketEmitService.emitJournalLog(gameId, { log: { text: defTxt, playersInvolved: involved, time } }, privateSockets);
-        this.socketEmitService.emitJournalLog(gameId, { log: { text: diffTxt, playersInvolved: involved, time } }, privateSockets);
+        this.socketEmitService.emitLog(gameId, { log: { text: attackText, playersInvolved: involved, time } }, privateSockets);
+        this.socketEmitService.emitLog(gameId, { log: { text: defenseText, playersInvolved: involved, time } }, privateSockets);
+        this.socketEmitService.emitLog(gameId, { log: { text: differenceText, playersInvolved: involved, time } }, privateSockets);
     }
 
     private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {
@@ -143,7 +143,7 @@ export class GameCombatService {
         const currentTime = new Date().toISOString();
         const logText = `Fin de partie! Vainqueur: ${attacker.name}. Joueurs actifs: ${activePlayerNames}`;
 
-        this.socketEmitService.emitJournalLog(gameId, {
+        this.socketEmitService.emitLog(gameId, {
             log: { text: logText, playersInvolved: [], time: currentTime },
         });
         this.socketEmitService.emitGameOver(gameId, {

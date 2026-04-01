@@ -120,7 +120,7 @@ export class GameLogicService {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         }
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: currentPlayerId });
-        this.socketEmitService.emitJournalLog(game.id, {
+        this.socketEmitService.emitLog(game.id, {
             log: {
                 text: `Début du tour de ${currentPlayer.name}.`,
                 playersInvolved: [currentPlayer.name],
@@ -234,7 +234,7 @@ export class GameLogicService {
     ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
         if (leavingPlayer) {
-            this.socketEmitService.emitJournalLog(game.id, {
+            this.socketEmitService.emitLog(game.id, {
                 log: {
                     text: `${leavingPlayer.name} a abandonné la partie.`,
                     playersInvolved: [leavingPlayer.name],

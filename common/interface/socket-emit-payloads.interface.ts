@@ -1,11 +1,11 @@
-export interface JournalLog {
+export interface Log {
     text: string;
     playersInvolved: string[];
     time: string;
 }
 
-export interface JournalLogPayload {
-    log: JournalLog;
+export interface LogPayload {
+    log: Log;
 }
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
