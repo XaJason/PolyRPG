@@ -1,6 +1,8 @@
 <div
     id="player-card"
-    [ngClass]="{ 'team-0': player().team === teamEnum.Blue, 'team-1': player().team === teamEnum.Orange, 'current-player': isCurrentPlayer() }"
+    [class.team-0]="player().team === teamEnum.Blue"
+    [class.team-1]="player().team === teamEnum.Orange"
+    [class.current-player]="isCurrentPlayer()"
 >
     <img
         [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
