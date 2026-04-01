@@ -5,6 +5,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
+import { Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -19,6 +20,7 @@ export class GameStoreService {
     private readonly playersInCombat = signal<Player[] | null>(null);
     private readonly combatInfo = signal<CombatInfoPayload | null>(null);
     private readonly currentTime = signal<number>(Date.now());
+    readonly onCombatInfo$ = new Subject<CombatInfoPayload>();
 
     constructor() {
         setInterval(() => {
@@ -97,6 +99,7 @@ export class GameStoreService {
 
     setCombatInfo(info: CombatInfoPayload): void {
         this.combatInfo.set(info);
+        this.onCombatInfo$.next(info);
     }
 
     getCombatInfo(): Signal<CombatInfoPayload | null> {

@@ -30,6 +30,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
 import { MessagesComponent } from '@app/components/messages/messages.component';
+import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -46,6 +47,7 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
         GameTileAreaComponent,
         GameStatsComponent,
         MessagesComponent,
+        GameCombatModalComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -118,6 +120,18 @@ export class GamePageComponent implements OnInit {
         const hasRemainingActions = !!self && self?.state.remainingActions > 0;
         return this.canInteractDuringTurn() && hasRemainingActions && this.hasAttackableAdjacentEnemy();
     });
+
+    protected readonly isCombatActive = this.gameService.isCombatActive();
+
+    protected readonly isSelfInCombat = computed(
+        () =>
+            this.isCombatActive() &&
+            this.gameService
+                .getPlayersInCombat()()
+                ?.some((player) => {
+                    return player.id === this.selfPlayer()?.id;
+                }),
+    );
 
     protected readonly actionTargetTiles = computed(() => {
         const selfPosition = this.selfPlayer()?.state.position;
