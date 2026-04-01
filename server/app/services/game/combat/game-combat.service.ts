@@ -79,15 +79,14 @@ export class GameCombatService {
             log: { text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
 
-        this.emitCombatDetails(gameId, attacker, targetPlayer);
+        this.emitCombatDetails(gameId, attacker, targetPlayer, time);
 
         this.socketEmitService.emitLog(gameId, {
             log: { text: `Fin du combat: Victoire de ${attacker.name} contre ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
     }
 
-    private emitCombatDetails(gameId: string, attacker: Player, targetPlayer: Player): void {
-        const time = new Date().toISOString();
+    private emitCombatDetails(gameId: string, attacker: Player, targetPlayer: Player, time: string): void {
         const involved = [attacker.name, targetPlayer.name];
         const attackerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, attacker.id);
         const defenderSocketId = this.playerService.getSocketIdFromPlayerId(gameId, targetPlayer.id);
