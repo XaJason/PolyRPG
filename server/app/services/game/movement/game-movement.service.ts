@@ -13,6 +13,7 @@ import { MOVEMENTS } from '@common/constants';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
