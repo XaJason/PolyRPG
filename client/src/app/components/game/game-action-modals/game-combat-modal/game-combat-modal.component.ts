@@ -129,7 +129,7 @@ export class GameCombatModalComponent implements OnInit {
     }
 
     protected getDieIcon(dieFaces: number): DieIconName {
-        return dieFaces === OFFENSIVE_STYLE_DIE_FACES ? 'd6' : 'd4';
+        return dieFaces === BIG_DIE ? 'd6' : 'd4';
     }
 
     private getAttackDieFaces(combatInfo: PlayerCombatInfo): number {
