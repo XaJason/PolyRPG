@@ -276,18 +276,18 @@ export class GameCombatService {
     private async sendCombatResultNotification(game: Game, winner?: Player, loser?: Player, tie?: [Player, Player]): Promise<void> {
         if (tie) {
             for (const player of tie) {
-                this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, player.id), {
-                    message: COMBAT_TIE_MESSAGE,
-                });
+                await this.emitCombatFinalResultsToPlayer(game, player, COMBAT_TIE_MESSAGE);
             }
         } else if (winner && loser) {
-            this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, winner.id), {
-                message: COMBAT_WIN_MESSAGE,
-            });
-            this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, loser.id), {
-                message: buildCombatLossMessage(winner.name),
-            });
+            await this.emitCombatFinalResultsToPlayer(game, winner, COMBAT_WIN_MESSAGE);
+            await this.emitCombatFinalResultsToPlayer(game, loser, buildCombatLossMessage(winner.name));
         }
+    }
+
+    private async emitCombatFinalResultsToPlayer(game: Game, player: Player, message: string) {
+        this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, player.id), {
+            message,
+        });
     }
 
     private async handleAttackerVictory(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
