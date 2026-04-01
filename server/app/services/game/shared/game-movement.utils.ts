@@ -1,7 +1,9 @@
 import { MOVEMENTS } from '@common/constants';
+import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
 
 export function isCardinalDirection(direction: Coordinate): boolean {
@@ -24,6 +26,13 @@ export function getStartingPositions(map: GameMap): Coordinate[] {
     }
 
     return startingPositions;
+}
+
+export function getTargetPosition(player: Player, direction: Direction): Coordinate {
+    return {
+        x: player.state.position.x + MOVEMENTS[direction].x,
+        y: player.state.position.y + MOVEMENTS[direction].y,
+    };
 }
 
 export function isOutOfBounds(neighbor: Coordinate, rows: number, cols: number): boolean {
