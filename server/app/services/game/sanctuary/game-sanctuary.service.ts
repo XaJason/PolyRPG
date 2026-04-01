@@ -1,0 +1,179 @@
+import {
+    DOUBLE_OR_NOTHING_SUCCESS_RATE,
+    SANCTUARY_COOLDOWN_TURNS,
+    SANCTUARY_COMBAT_BONUS_PER_STACK,
+    SANCTUARY_COMBAT_BONUS_TURNS,
+    SANCTUARY_HEAL_PER_STACK,
+    SANCTUARY_INTERACTION_ACTION_COST,
+} from '@app/constants/game-sanctuary.constants';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { InternalEndTurnPayload, InternalSanctuaryInteractionPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { getTargetPosition, isOutOfBounds } from '@app/services/game/shared/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { getSanctuaryCoordinates } from '@app/utils/game-map-validation.utils';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class GameSanctuaryService {
+    private readonly logger = new Logger(GameSanctuaryService.name);
+
+    constructor(
+        private readonly gameStoreService: GameStoreService,
+        private readonly playerService: PlayerService,
+        private readonly eventEmitter: EventEmitter2,
+    ) {}
+
+    async handleSanctuaryInteraction(data: InternalSanctuaryInteractionPayload): Promise<void> {
+        if (!this.doesSocketMatchPlayer(data.gameId, data.playerId, data.socketId)) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const player = findPlayerById(data.playerId, game);
+        if (!player) return;
+        if (!this.canInteractWithSanctuary(game, player)) return;
+
+        const target = getTargetPosition(player, data.direction);
+        const resolved = this.resolveActiveSanctuaryAt(game, target);
+        if (!resolved) return;
+
+        player.state.remainingActions -= SANCTUARY_INTERACTION_ACTION_COST;
+
+        const effectMultiplier = this.resolveSanctuaryEffectMultiplier(data.mode);
+        this.applySanctuaryEffect(player, resolved.objectType, effectMultiplier);
+        this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
+
+        game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
+        await this.gameStoreService.updateGame(game);
+
+        const newMoves = computeReachableTiles(game, player);
+        if (newMoves.length === 0 && !hasUsableAction(game, player)) {
+            this.emitInternalEndTurn(game.id, player.id);
+        }
+    }
+
+    updateEndingPlayerCombatSanctuaryBonus(player: Player): void {
+        const bonus = player.state.combatSanctuaryBonus;
+        const remainingTurns = bonus?.turnsRemaining ?? 0;
+        const hasBonus = bonus?.isActive && remainingTurns > 0;
+        if (!hasBonus) return;
+
+        const newTurns = remainingTurns - 1;
+        if (newTurns <= 0) {
+            player.state.combatSanctuaryBonus = undefined;
+            return;
+        }
+
+        player.specs.attack -= bonus.value;
+        player.specs.defense -= bonus.value;
+        player.state.combatSanctuaryBonus = { ...bonus, turnsRemaining: newTurns };
+    }
+
+    decrementSanctuaryCooldowns(game: Game): void {
+        for (const row of game.gameMap.tiles) {
+            for (const tile of row) {
+                const mapObject = tile.object;
+                if (!mapObject) continue;
+
+                const isSanctuary = mapObject.type === MapObjectType.HealthSanctuary || mapObject.type === MapObjectType.CombatSanctuary;
+                if (!isSanctuary) continue;
+                if (mapObject.cooldown <= 0) continue;
+
+                mapObject.cooldown--;
+            }
+        }
+    }
+
+    private emitInternalEndTurn(gameId: string, playerId: string): void {
+        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
+        if (!socketId) return;
+
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
+            gameId,
+            playerId,
+            socketId,
+        } as InternalEndTurnPayload);
+    }
+
+    private resolveActiveSanctuaryAt(game: Game, target: Coordinate): { origin: Coordinate; objectType: MapObjectType } | null {
+        if (isOutOfBounds(target, game.gameMap.tiles.length, game.gameMap.tiles[0].length)) return null;
+
+        const tile = game.gameMap.tiles[target.x][target.y];
+        const sanctuaryObject = tile.object;
+        if (!sanctuaryObject || !this.isActiveSanctuaryObject(sanctuaryObject.type, sanctuaryObject.cooldown)) return null;
+
+        return { origin: sanctuaryObject.origin ?? target, objectType: sanctuaryObject.type };
+    }
+
+    private doesSocketMatchPlayer(gameId: string, playerId: string, socketId: string): boolean {
+        const info = this.playerService.getPlayerAndGameFromSocketId(socketId);
+        return !!info && info.gameId === gameId && info.playerId === playerId;
+    }
+
+    private isSanctuaryType(objectType: MapObjectType): boolean {
+        return objectType === MapObjectType.HealthSanctuary || objectType === MapObjectType.CombatSanctuary;
+    }
+
+    private canInteractWithSanctuary(game: Game, player: Player): boolean {
+        if (!player.state.position) return false;
+        const isRightTurn = isPlayerInTurn(player.id, game);
+        const hasEnoughActions = player.state.remainingActions >= SANCTUARY_INTERACTION_ACTION_COST;
+        return isRightTurn && hasEnoughActions;
+    }
+
+    private isActiveSanctuaryObject(objectType: MapObjectType, cooldown: number): boolean {
+        return this.isSanctuaryType(objectType) && cooldown <= 0;
+    }
+
+    private resolveSanctuaryEffectMultiplier(mode: SanctuaryInteractionMode): number {
+        if (mode === SanctuaryInteractionMode.Normal) return 1;
+        return Math.random() < DOUBLE_OR_NOTHING_SUCCESS_RATE ? 2 : 0;
+    }
+
+    private applySanctuaryEffect(player: Player, sanctuaryType: MapObjectType, effectMultiplier: number): void {
+        if (effectMultiplier <= 0) return;
+
+        if (sanctuaryType === MapObjectType.HealthSanctuary) {
+            const healedHealth = SANCTUARY_HEAL_PER_STACK * effectMultiplier;
+            player.state.remainingHealth = Math.min(player.specs.health, player.state.remainingHealth + healedHealth);
+            return;
+        }
+
+        const combatBonus = player.state.combatSanctuaryBonus;
+        const hasCombatBonus = combatBonus?.isActive && (combatBonus.turnsRemaining ?? 0) > 0;
+        if (hasCombatBonus) return;
+
+        const bonusValue = SANCTUARY_COMBAT_BONUS_PER_STACK * effectMultiplier;
+        player.specs.attack += bonusValue;
+        player.specs.defense += bonusValue;
+        player.state.combatSanctuaryBonus = {
+            isActive: true,
+            value: bonusValue,
+            turnsRemaining: SANCTUARY_COMBAT_BONUS_TURNS,
+        };
+    }
+
+    private setSanctuaryCooldown(game: Game, sanctuaryOrigin: Coordinate, cooldown: number): void {
+        const sanctuaryCoordinates = getSanctuaryCoordinates(sanctuaryOrigin);
+
+        for (const sanctuaryCoordinate of sanctuaryCoordinates) {
+            const sanctuaryTile = game.gameMap.tiles[sanctuaryCoordinate.x][sanctuaryCoordinate.y];
+            const sanctuaryObject = sanctuaryTile.object;
+            if (!sanctuaryObject || !this.isSanctuaryType(sanctuaryObject.type)) continue;
+
+            const currentOrigin = sanctuaryObject.origin ?? sanctuaryCoordinate;
+            if (currentOrigin.x !== sanctuaryOrigin.x || currentOrigin.y !== sanctuaryOrigin.y) continue;
+
+            sanctuaryObject.cooldown = cooldown;
+        }
+    }
+}

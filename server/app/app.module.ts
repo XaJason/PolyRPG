@@ -15,6 +15,7 @@ import { GameMapValidationService } from './services/game-map/validation/game-ma
 import { GameCombatService } from './services/game/combat/game-combat.service';
 import { GameLogicService } from './services/game/logic/game-logic.service';
 import { GameMovementService } from './services/game/movement/game-movement.service';
+import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
@@ -56,6 +57,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameStoreCleanerService,
         GameLogicService,
         GameMovementService,
+        GameSanctuaryService,
         GameCombatService,
         GameJoinService,
         PlayerService,

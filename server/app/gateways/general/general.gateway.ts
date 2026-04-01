@@ -3,11 +3,17 @@ import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.pay
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
-import { PlayerAttackPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { SanctuaryInteractionPayloadDto } from '@app/model/dto/socket/socket-sanctuary-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
-import { InternalSetDebugModePayload, InternalTeleportPayload, MessageSentPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import {
+    InternalSanctuaryInteractionPayload,
+    InternalSetDebugModePayload,
+    InternalTeleportPayload,
+    MessageSentPayload,
+} from '@app/model/schema/events/domain-event-payloads.interface';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
@@ -159,14 +165,14 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.StartGame)
-    handleStartGame(@ConnectedSocket() socket: Socket, @MessageBody() data: StartGamePayload): void {
+    handleStartGame(@MessageBody() data: StartGamePayload): void {
         this.emitInternalEvent(DomainEvents.StartGame, {
             gameId: data.gameId,
         });
     }
 
     @SubscribeMessage(SocketEvents.PlayerMove)
-    handlePlayerMove(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerMovePayloadDto): void {
+    handlePlayerMove(@MessageBody() data: PlayerMovePayloadDto): void {
         this.emitInternalEvent(DomainEvents.PlayerMove, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -175,12 +181,32 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.PlayerAttack)
-    handlePlayerAttack(@ConnectedSocket() socket: Socket, @MessageBody() data: PlayerAttackPayloadDto): void {
+    handlePlayerAttack(@MessageBody() data: PlayerActionPayloadDto): void {
         this.emitInternalEvent(DomainEvents.PlayerAttack, {
             gameId: data.gameId,
             playerId: data.playerId,
             direction: data.direction,
-        } as PlayerAttackPayloadDto);
+        } as PlayerActionPayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.DoorToggle)
+    handleDoorToggle(@MessageBody() data: PlayerActionPayloadDto): void {
+        this.emitInternalEvent(DomainEvents.DoorToggle, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+        } as PlayerActionPayloadDto);
+    }
+
+    @SubscribeMessage(SocketEvents.SanctuaryInteract)
+    handleSanctuaryInteract(@ConnectedSocket() socket: Socket, @MessageBody() data: SanctuaryInteractionPayloadDto): void {
+        this.emitInternalEvent(DomainEvents.SanctuaryInteract, {
+            gameId: data.gameId,
+            playerId: data.playerId,
+            direction: data.direction,
+            mode: data.mode,
+            socketId: socket.id,
+        } as InternalSanctuaryInteractionPayload);
     }
 
     @SubscribeMessage(SocketEvents.EndTurn)
