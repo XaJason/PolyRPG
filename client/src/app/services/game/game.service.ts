@@ -6,7 +6,7 @@ import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     EndTurnPayload,
-    PlayerAttackPayload,
+    PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
     SetDebugModePayload,
@@ -54,7 +54,7 @@ export class GameService {
         this.gameCommandService.playerMove(payload);
     }
 
-    playerAttack(payload: PlayerAttackPayload): void {
+    playerAttack(payload: PlayerActionPayload): void {
         this.gameCommandService.playerAttack(payload);
     }
 
