@@ -1,6 +1,5 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import {
-    BIG_DIE,
     buildCombatLossMessage,
     COMBAT_TIE_MESSAGE,
     COMBAT_WIN_MESSAGE,
@@ -8,7 +7,6 @@ import {
     POSTURE_BOOST,
     POSTURE_SELECTION_TIMEOUT_DELAY,
     SECOND_INTERVAL_MS,
-    SMALL_DIE,
 } from '@app/constants/game-combat.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
@@ -38,6 +36,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
+import { BIG_DIE, SMALL_DIE } from '@common/constants';
 
 interface PostureSelectionContext {
     playersInCombat: [string, string];

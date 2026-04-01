@@ -21,6 +21,9 @@ export const RANDOMIZING_FACTOR = 0.5;
 
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
 
+export const BIG_DIE = 6;
+export const SMALL_DIE = 4;
+
 export const MAX_FLAGS_PER_MAP = 1;
 
 export const MAP_SIZES_INFOS: MapSizesInfos = {

@@ -8,11 +8,9 @@ import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameCombatTimerComponent } from '@app/components/game/game-combat-timer/game-combat-timer.component';
+import { BIG_DIE, SMALL_DIE } from '@common/constants';
 
 // AI Declaration : AI was used to extract and format the stats from the payload
-
-const OFFENSIVE_STYLE_DIE_FACES = 6;
-const DEFENSIVE_STYLE_DIE_FACES = 4;
 
 interface CombatActorDisplayInfo {
     playerName: string;
@@ -135,11 +133,11 @@ export class GameCombatModalComponent implements OnInit {
     }
 
     private getAttackDieFaces(combatInfo: PlayerCombatInfo): number {
-        return combatInfo.player.specs.style === GameStyle.Offensive ? OFFENSIVE_STYLE_DIE_FACES : DEFENSIVE_STYLE_DIE_FACES;
+        return combatInfo.player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
     }
 
     private getDefenseDieFaces(combatInfo: PlayerCombatInfo): number {
-        return combatInfo.player.specs.style === GameStyle.Defensive ? OFFENSIVE_STYLE_DIE_FACES : DEFENSIVE_STYLE_DIE_FACES;
+        return combatInfo.player.specs.style === GameStyle.Defensive ? BIG_DIE : SMALL_DIE;
     }
 
     protected chooseCombatPosture(posture: CombatPosture): void {
