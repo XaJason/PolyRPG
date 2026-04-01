@@ -95,7 +95,7 @@ export class GameMovementService {
         if (!playerPosition) return;
 
         const targetPosition = getTargetPosition(currentPlayer, data.direction);
-        const tile = game.gameMap.tiles[targetPosition.y][targetPosition.x];
+        const tile = game.gameMap.tiles[targetPosition.x][targetPosition.y];
 
         if (tile.terrainType !== MapTerrainType.OpenDoor && tile.terrainType !== MapTerrainType.ClosedDoor) return;
         if (tile.object) return;
@@ -105,7 +105,7 @@ export class GameMovementService {
 
         currentPlayer.state.remainingActions--;
         tile.terrainType = tile.terrainType === MapTerrainType.OpenDoor ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
-        this.gameStoreService.updateGame(game);
+        await this.gameStoreService.updateGame(game);
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {

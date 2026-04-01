@@ -32,11 +32,11 @@ export interface SanctuaryInteractionResult {
 @Injectable()
 export class GameSanctuaryService {
     private readonly logger = new Logger(GameSanctuaryService.name);
-    private readonly eventEmitter: EventEmitter2;
 
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly playerService: PlayerService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     async handleSanctuaryInteraction(data: InternalSanctuaryInteractionPayload) {

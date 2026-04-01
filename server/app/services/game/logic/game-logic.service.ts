@@ -346,7 +346,7 @@ export class GameLogicService {
         if (!hasBonus) return;
 
         player.state.combatSanctuaryTurnsRemaining = remainingTurns - 1;
-        if (remainingTurns <= 0) {
+        if (player.state.combatSanctuaryTurnsRemaining <= 0) {
             player.state.hasCombatSanctuaryBonus = false;
             player.state.combatSanctuaryBonusValue = 0;
             player.state.combatSanctuaryTurnsRemaining = 0;
