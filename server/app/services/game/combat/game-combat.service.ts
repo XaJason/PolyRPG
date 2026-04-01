@@ -37,6 +37,8 @@ export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
     private readonly postureSelectionContexts = new Map<string, PostureSelectionContext>();
 
+    //GameCombatService has a lot of dependencies, but they are all necessary to handle the combat logic and
+    // its consequences on the game state, player states, and emitting the right events to the clients.
     // eslint-disable-next-line max-params
     constructor(
         private readonly gameStoreService: GameStoreService,
