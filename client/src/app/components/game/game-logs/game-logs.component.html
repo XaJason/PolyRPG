@@ -1,11 +1,11 @@
 <div class="content scroll-container" #logsContainer>
-    @for (log of logs(); track log.id) {
+    @for (log of logs(); track $index) {
     <article class="log-message" aria-live="polite">
         @if (log.playersInvolved && log.playersInvolved.length > 0) {
         <div class="log-players">{{ log.playersInvolved.join(', ') }}</div>
         }
         <div class="log-text">{{ log.text }}</div>
-        <time class="log-time" [attr.datetime]="log.time">{{ log.time }}</time>
+        <time class="log-time">{{ log.time }}</time>
     </article>
     }
 </div>

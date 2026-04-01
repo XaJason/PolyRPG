@@ -201,6 +201,7 @@ export class GamePageComponent implements OnInit {
             if (this.gameOverRedirectTimeoutId) {
                 this.gameOverRedirectTimeoutId.unsubscribe();
             }
+            this.logsService.reset();
         });
     }
 
