@@ -6,6 +6,7 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 import { isPlayerAtPosition } from './game-player-query.utils';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 
 export function isTileOccupied(position: Coordinate, players: Player[], excludePlayerId?: string, ignorePlayersWhoLeft = false): boolean {
     return players.some((player) => {
@@ -20,11 +21,20 @@ export function isTileOccupied(position: Coordinate, players: Player[], excludeP
 
 export function getTileMovementCost(game: Game, coordinate: Coordinate): number {
     const tiles = game.gameMap.tiles;
+    if (!isObjectPassable(tiles[coordinate.x][coordinate.y].object)) return -1;
     return TILE_MOVEMENT_COST[tiles[coordinate.x][coordinate.y].terrainType];
 }
 
 export function isTerrainPassable(terrain: MapTerrainType): boolean {
     return TILE_MOVEMENT_COST[terrain] !== -1;
+}
+
+export function isObjectPassable(mapObject: MapObject | undefined): boolean {
+    if (!mapObject) return true;
+
+    if (mapObject.type === MapObjectType.CombatSanctuary || mapObject.type === MapObjectType.HealthSanctuary) return false;
+
+    return true;
 }
 
 export function isCoordinatePassableByTerrain(game: Game, coordinate: Coordinate): boolean {
@@ -39,12 +49,8 @@ export function isTerrainTileFree(position: Coordinate, game: Game, players: Pla
 
     const tile = tiles[position.x][position.y];
     if (!tile) return false;
-    if (isImpassableObject(tile.object)) return false;
     if (!isTerrainPassable(tile.terrainType)) return false;
+    if (!isObjectPassable(tile.object)) return false;
 
     return !isTileOccupied(position, players, excludePlayerId, true);
-}
-
-function isImpassableObject(mapObject?: MapObject): boolean {
-    return !!mapObject;
 }
