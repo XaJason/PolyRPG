@@ -313,16 +313,25 @@ export class GameLogicService {
             return false;
         }
 
-        const winners = this.getWinningTeamPlayers(game, player.team);
-        const winnerPlayerIds = winners.map((winner) => winner.id);
-        if (winnerPlayerIds.length === 0) {
-            winnerPlayerIds.push(player.id);
-        }
+        const winnerPlayerIds = this.determineCtfWinnerIds(game, player);
 
         const fullGame = game as FullGame;
         this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
         this.cleanupGame(game.id);
         return true;
+    }
+
+    private determineCtfWinnerIds(game: Game, player: Player): string[] {
+        if (typeof player.team === 'undefined') {
+            return [player.id];
+        }
+
+        const winners = this.getWinningTeamPlayers(game, player.team);
+        if (winners.length === 0) {
+            return [player.id];
+        }
+
+        return winners.map((winner) => winner.id);
     }
 
     private getWinningTeamPlayers(game: Game, team?: TeamNumber): Player[] {

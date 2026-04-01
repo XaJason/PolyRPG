@@ -54,12 +54,9 @@ export class GameMovementService {
         player.state.position = newPos;
         player.state.remainingMoves -= movementCost;
         markVisitedTile(game, player, player.state.position);
-        const pickedUpFlag = this.tryPickUpFlag(game, player);
+        this.handleFlagPickup(game, player);
         const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
-        if (pickedUpFlag) {
-            this.socketEmitService.emitUpdateGame({ game });
-        }
 
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, data.playerId);
         if (socketId) {
@@ -89,16 +86,13 @@ export class GameMovementService {
 
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);
-        const pickedUpFlag = this.tryPickUpFlag(game, player);
+        this.handleFlagPickup(game, player);
         const newMoves = computeReachableTiles(game, player);
         await this.updatePlayer(player, game);
         this.socketEmitService.emitPlayerTeleported(data.gameId, {
             players: game.players,
             teleportedPlayerId: player.id,
         });
-        if (pickedUpFlag) {
-            this.socketEmitService.emitUpdateGame({ game });
-        }
         this.socketEmitService.emitMoves(data.socketId, { moves: newMoves });
     }
 
@@ -157,6 +151,12 @@ export class GameMovementService {
         player.state.hasFlag = true;
         delete tile.object;
         return true;
+    }
+
+    private handleFlagPickup(game: Game, player: Player): void {
+        if (this.tryPickUpFlag(game, player)) {
+            this.socketEmitService.emitUpdateGame({ game });
+        }
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {
