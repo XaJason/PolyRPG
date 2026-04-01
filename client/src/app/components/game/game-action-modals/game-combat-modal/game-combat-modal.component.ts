@@ -96,7 +96,7 @@ export class GameCombatModalComponent implements OnInit {
             title: `${attackerInfo.player.name} attaque ${defenderInfo.player.name}`,
             attacker,
             defender,
-            totalsDifference: Math.max(0, attacker.total - defender.total),
+            totalsDifference: attacker.total - defender.total,
         };
     }
 
