@@ -16,14 +16,24 @@
     &.current-player {
         background-color: colors.$tile-selected-background-color;
         @include mixins.border(colors.$tile-selected-background-color);
+
+        img {
+            @include mixins.border(colors.$tile-selected-background-color);
+        }
     }
 
     &.team-blue {
-        @include mixins.border(colors.$team-blue);
+        img {
+            background-color: colors.$team-blue;
+            @include mixins.border(colors.$team-blue);
+        }
     }
 
     &.team-orange {
-        @include mixins.border(colors.$team-orange);
+        img {
+            background-color: colors.$team-orange;
+            @include mixins.border(colors.$team-orange);
+        }
     }
 }
 
