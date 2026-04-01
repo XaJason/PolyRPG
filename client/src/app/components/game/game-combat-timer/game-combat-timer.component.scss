@@ -7,9 +7,7 @@
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    &.self-in-combat {
-        width: 4.5rem;
-    }
+    width: 4.5rem;
     height: 40px;
     padding: 0 constants.$space-xs 0 constants.$space-xs;
     background-color: colors.$stats-cube-background-color;

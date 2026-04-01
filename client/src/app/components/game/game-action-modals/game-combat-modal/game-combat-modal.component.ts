@@ -1,14 +1,13 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { GameService } from '@app/services/game/game.service';
-import { GameCombatInProgressPillComponent } from '@app/components/game/game-combat-in-progress-pill/game-combat-in-progress-pill.component';
 import { MatIconModule } from '@angular/material/icon';
 import { PlayerService } from '@app/services/player/player.service';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-// import { PlayerService } from '@app/services/player/player.service';
+import { GameCombatTimerComponent } from '@app/components/game/game-combat-timer/game-combat-timer.component';
 
 // AI Declaration : AI was used to extract and format the stats from the payload
 
@@ -37,7 +36,7 @@ interface CombatRoundDisplayInfo {
 
 @Component({
     selector: 'app-game-combat-modal',
-    imports: [PlayerGameInfoCardComponent, GameCombatInProgressPillComponent, MatIconModule],
+    imports: [PlayerGameInfoCardComponent, GameCombatTimerComponent, MatIconModule],
     templateUrl: './game-combat-modal.component.html',
     styleUrls: ['./game-combat-modal.component.scss'],
 })
