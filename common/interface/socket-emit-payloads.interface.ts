@@ -5,6 +5,7 @@ export interface Log {
 }
 
 export interface LogPayload {
+    gameId: string;
     log: Log;
 }
 import { Direction } from '@common/enum/direction.enum';
