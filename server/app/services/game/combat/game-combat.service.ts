@@ -48,6 +48,7 @@ export class GameCombatService {
         await this.gameStoreService.updateGame(game);
         this.emitCombatLogs(data.gameId, attacker, targetPlayer);
         await this.emitAttackUpdates(data.gameId, game, attacker, targetPlayer);
+        this.emitCombatEndLog(data.gameId, attacker, targetPlayer);
     }
 
     private cannotAttack(attacker: Player | null, playerId: string, game: Game): boolean {
@@ -80,7 +81,11 @@ export class GameCombatService {
         });
 
         this.emitCombatDetails(gameId, attacker, targetPlayer, time);
+    }
 
+    private emitCombatEndLog(gameId: string, attacker: Player, targetPlayer: Player): void {
+        const time = new Date().toISOString();
+        const involved = [attacker.name, targetPlayer.name];
         this.socketEmitService.emitLog(gameId, {
             log: { text: `Fin du combat: Victoire de ${attacker.name} contre ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
