@@ -6,6 +6,7 @@ import {
     PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    SanctuaryInteractionPayload,
     SetDebugModePayload,
     StartGamePayload,
     TeleportPayload,
@@ -28,6 +29,14 @@ export class GameCommandService {
 
     playerAttack(payload: PlayerActionPayload): void {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
+    }
+
+    toggleDoor(payload: PlayerActionPayload): void {
+        this.socketService.emit(SocketEvents.DoorToggle, payload);
+    }
+
+    interactWithSanctuary(payload: SanctuaryInteractionPayload): void {
+        this.socketService.emit(SocketEvents.SanctuaryInteract, payload);
     }
 
     endTurn(payload: EndTurnPayload): void {

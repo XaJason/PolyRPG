@@ -1,0 +1,36 @@
+<div class="modal-overlay">
+    <div class="modal-content card">
+        <h2 class="modal-title">Intéragir avec un sanctuaire</h2>
+
+        <div class="selection-section">
+            <h3 class="section-title">Sélectionner un comportement</h3>
+            <div class="options-grid">
+                <div
+                    class="option-box"
+                    [class.selected]="selectedMode === sanctuaryInteractionMode.Normal"
+                    (click)="selectMode(sanctuaryInteractionMode.Normal)"
+                >
+                    <mat-icon>check_circle</mat-icon>
+                    <div class="content">
+                        <span class="size-label">Normal</span>
+                    </div>
+                </div>
+                <div
+                    class="option-box"
+                    [class.selected]="selectedMode === sanctuaryInteractionMode.DoubleOrNothing"
+                    (click)="selectMode(sanctuaryInteractionMode.DoubleOrNothing)"
+                >
+                    <mat-icon>playing_cards</mat-icon>
+                    <div class="content">
+                        <span class="size-label">Double ou rien</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-confirm no" (click)="onCancel()">Annuler</button>
+            <button class="btn-confirm yes" (click)="onConfirm()">Confirmer</button>
+        </div>
+    </div>
+</div>

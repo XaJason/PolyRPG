@@ -11,6 +11,7 @@ import {
     PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    SanctuaryInteractionPayload,
     SetDebugModePayload,
     StartGamePayload,
     TeleportPayload,
@@ -47,7 +48,6 @@ export class GameService {
     readonly onCombatNextRound$ = this.gameSocketService.onCombatNextRound$;
     readonly onCombatEnded$ = this.gameSocketService.onCombatEnded$;
     readonly onCombatFinalResults$ = this.gameSocketService.onCombatFinalResults$;
-    readonly onCombatInfo$ = this.gameStoreService.onCombatInfo$;
 
     readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
     readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;
@@ -62,6 +62,14 @@ export class GameService {
 
     playerAttack(payload: PlayerActionPayload): void {
         this.gameCommandService.playerAttack(payload);
+    }
+
+    toggleDoor(payload: PlayerActionPayload): void {
+        this.gameCommandService.toggleDoor(payload);
+    }
+
+    interactWithSanctuary(payload: SanctuaryInteractionPayload): void {
+        this.gameCommandService.interactWithSanctuary(payload);
     }
 
     endTurn(payload: EndTurnPayload): void {
