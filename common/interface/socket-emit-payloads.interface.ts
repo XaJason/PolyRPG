@@ -1,3 +1,10 @@
+import { Direction } from '@common/enum/direction.enum';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Player } from '@common/interface/player.interface';
+import { Game } from './game.interface';
+import { PlayerInfo } from './player.interface';
+
 export interface Log {
     text: string;
     playersInvolved: string[];
@@ -8,13 +15,6 @@ export interface LogPayload {
     gameId: string;
     log: Log;
 }
-import { Direction } from '@common/enum/direction.enum';
-import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { Coordinate } from '@common/interface/coordinate.interface';
-import { Player } from '@common/interface/player.interface';
-import { Game } from './game.interface';
-import { PlayerInfo } from './player.interface';
-
 export interface JoinGameLobbyPayload {
     gameId: string;
 }
