@@ -12,6 +12,8 @@ export function rollDice(sides: number): number {
     return Math.floor(Math.random() * sides) + 1;
 }
 
+// AI use declaration
+// AI broke down initial function into small bits so limit size
 export function applyCombatRoundResults(attacker: Player, targetPlayer: Player, combatInfo: [PlayerCombatInfo, PlayerCombatInfo]): void {
     attacker.state.remainingHealth -= combatInfo[1].damageDealt;
     targetPlayer.state.remainingHealth -= combatInfo[0].damageDealt;
@@ -54,19 +56,19 @@ function calculateCombatDamage(combatInfo: [PlayerCombatInfo, PlayerCombatInfo])
         combatInfo[0].player.specs.attack +
             combatInfo[0].attackDieValue +
             combatInfo[0].attackPostureBonus -
-            combatInfo[0].iceMalus +
-            combatInfo[1].iceMalus -
-            (combatInfo[1].player.specs.defense + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus),
+            combatInfo[0].iceMalus -
+            (combatInfo[1].player.specs.defense + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus - combatInfo[1].iceMalus),
     );
     combatInfo[1].damageDealt = Math.max(
         0,
         combatInfo[1].player.specs.attack +
             combatInfo[1].attackDieValue +
-            combatInfo[1].attackPostureBonus +
-            combatInfo[0].iceMalus -
-            (combatInfo[1].iceMalus + combatInfo[0].player.specs.defense + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus),
+            combatInfo[1].attackPostureBonus -
+            combatInfo[1].iceMalus -
+            (combatInfo[0].player.specs.defense + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus - combatInfo[0].iceMalus),
     );
 }
+// End of AI use
 
 // This method initializes the information that will be sent to the client to display
 // the combat info

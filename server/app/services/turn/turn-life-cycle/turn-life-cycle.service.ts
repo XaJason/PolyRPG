@@ -12,6 +12,8 @@ import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-p
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 
+// AI use declaration
+// AI was used to refactor the turn lifecycle management into its own service to reduce the size of the GameLogicService.
 @Injectable()
 export class TurnLifecycleService {
     private turnManagers = new Map<string, TurnTimeService>();
@@ -24,16 +26,63 @@ export class TurnLifecycleService {
         private readonly gameSanctuaryService: GameSanctuaryService,
     ) {}
 
-    registerTurnManager(gameId: string, manager: TurnTimeService) {
-        this.turnManagers.set(gameId, manager);
+    initTimer(gameId: string): void {
+        const timer = new TurnTimeService(gameId, this.socketEmitService);
+        this.turnManagers.set(gameId, timer);
+
+        timer.phase$.subscribe((phase) => {
+            void this.handleTurnPhase(phase, gameId).catch((error) => {
+                const trace = error instanceof Error ? error.stack : undefined;
+                this.logger.error(`Turn phase error ${gameId}`, trace);
+                this.cleanup(gameId);
+            });
+        });
     }
 
-    cleanup(gameId: string) {
+    cleanup(gameId: string): void {
         this.turnManagers.get(gameId)?.destroy();
         this.turnManagers.delete(gameId);
     }
 
-    async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
+    async startTurn(game: Game): Promise<void> {
+        if (!this.resetCurrentTurnResources(game)) return;
+        await this.gameStoreService.updateGame(game);
+        this.startingTurnPhase(game);
+        this.turnManagers.get(game.id)?.startTurn();
+    }
+
+    endTurn(game: Game, playerId: string): void {
+        if (!isPlayerInTurn(playerId, game)) return;
+        this.turnManagers.get(game.id)?.endTurn();
+    }
+
+    endTurnTimer(gameId: string): void {
+        this.turnManagers.get(gameId)?.endTurn();
+    }
+
+    pause(gameId: string): void {
+        this.turnManagers.get(gameId)?.pause();
+    }
+
+    resume(gameId: string): void {
+        this.turnManagers.get(gameId)?.resume();
+    }
+
+    emitCurrentTurnMoves(game: Game): void {
+        const playerId = game.turnOrder[game.currentPlayerIndex];
+        const player = findPlayerById(playerId, game);
+        if (!player) return;
+
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, playerId);
+        if (!socketId) return;
+
+        const moves = computeReachableTiles(game, player);
+        this.socketEmitService.emitMoves(socketId, { moves });
+    }
+
+    private async handleTurnPhase(phase: TurnState, gameId: string): Promise<void> {
+        if (phase === TurnState.Starting) return;
+
         let game: FullGame;
         try {
             game = await this.gameStoreService.getFullGame(gameId);
@@ -43,9 +92,6 @@ export class TurnLifecycleService {
         }
 
         switch (phase) {
-            case TurnState.Starting:
-                this.startingTurnPhase(game);
-                break;
             case TurnState.Active:
                 this.activeTurnPhase(game);
                 break;
@@ -55,6 +101,8 @@ export class TurnLifecycleService {
         }
     }
 
+    // This method initializes the information that will be sent to the client to display
+    // the starting turn phase
     private startingTurnPhase(game: Game): void {
         const playerId = game.turnOrder[game.currentPlayerIndex];
         const player = findPlayerById(playerId, game);
@@ -62,7 +110,6 @@ export class TurnLifecycleService {
 
         const moves = computeReachableTiles(game, player);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, playerId);
-
         if (socketId) {
             this.socketEmitService.emitMoves(socketId, { moves });
         }
@@ -73,7 +120,6 @@ export class TurnLifecycleService {
     private activeTurnPhase(game: Game): void {
         const playerId = game.turnOrder[game.currentPlayerIndex];
         if (!playerId) return;
-
         this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId: playerId });
     }
 
@@ -82,7 +128,6 @@ export class TurnLifecycleService {
 
         const playerId = game.turnOrder[game.currentPlayerIndex];
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, playerId);
-
         if (socketId) {
             this.socketEmitService.emitMoves(socketId, { moves: [] });
         }
@@ -111,51 +156,18 @@ export class TurnLifecycleService {
         });
 
         this.socketEmitService.emitUpdateGame({ game });
-        this.turnManagers.get(game.id)?.startTurn();
-    }
-
-    async startTurn(game: Game): Promise<void> {
-        if (!this.resetCurrentTurnResources(game)) return;
-
-        await this.gameStoreService.updateGame(game);
-        this.turnManagers.get(game.id)?.startTurn();
-    }
-
-    endTurn(game: Game, playerId: string): void {
-        if (!isPlayerInTurn(playerId, game)) return;
-        this.turnManagers.get(game.id)?.endTurn();
-    }
-
-    pause(gameId: string) {
-        this.turnManagers.get(gameId)?.pause();
-    }
-
-    resume(gameId: string) {
-        this.turnManagers.get(gameId)?.resume();
-    }
-
-    emitCurrentTurnMoves(game: Game): void {
-        const playerId = game.turnOrder[game.currentPlayerIndex];
-        const player = findPlayerById(playerId, game);
-        if (!player) return;
-
-        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, playerId);
-        if (!socketId) return;
-
-        const moves = computeReachableTiles(game, player);
-        this.socketEmitService.emitMoves(socketId, { moves });
+        await this.startTurn(game);
     }
 
     private resetCurrentTurnResources(game: Game): boolean {
         const playerId = game.turnOrder[game.currentPlayerIndex];
         const player = findPlayerById(playerId, game);
         if (!player) return false;
-
         this.resetPlayerTurnResources(player);
         return true;
     }
 
-    private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>) {
+    private resetPlayerTurnResources(player: NonNullable<ReturnType<typeof findPlayerById>>): void {
         player.state.remainingMoves = player.specs.speed;
         player.state.remainingActions = 1;
     }
