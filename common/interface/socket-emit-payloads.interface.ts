@@ -6,6 +6,7 @@ import { Game } from './game.interface';
 import { PlayerInfo } from './player.interface';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { PlayerCombatInfo } from './player-combat-stats.interface';
+
 export interface JoinGameLobbyPayload {
     gameId: string;
 }

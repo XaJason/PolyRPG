@@ -32,27 +32,33 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player } from '@common/interface/player.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
+import { rollDice } from '@app/services/game/shared/game-combat.utils';
 import { BIG_DIE, SMALL_DIE } from '@common/constants';
 
 interface PostureSelectionContext {
     playersInCombat: [string, string];
-    attackerPosture: CombatPosture;
-    attackedPosture: CombatPosture;
+    attackerPosture: CombatPosture | null;
+    attackedPosture: CombatPosture | null;
     resolve: (() => void) | null;
-    forfeitWinnerId?: string; // Suggested by claude
+    round: number;
+
+    // AI suggested fields to have cleaner forfeit handling and avoid
+    // potential issues with intervals after timeouts/forfeits/exceptions
+    forfeitWinnerId?: string;
+    activeInterval: ReturnType<typeof setInterval> | null;
 }
 
 // Local constant to avoid restricted import
 const MILLISECONDS_PER_SECOND = 1000;
 
 @Injectable()
-export class GameCombatService {
+export class GameCombatService implements OnModuleDestroy {
     private readonly logger = new Logger(GameCombatService.name);
-    private postureSelectionContexts = new Map<string, PostureSelectionContext>();
+    private readonly postureSelectionContexts = new Map<string, PostureSelectionContext>();
 
     constructor(
         private readonly gameStoreService: GameStoreService,
@@ -60,6 +66,12 @@ export class GameCombatService {
         private readonly eventEmitter: EventEmitter2,
         private readonly playerService: PlayerService,
     ) {}
+
+    onModuleDestroy(): void {
+        for (const gameId of this.postureSelectionContexts.keys()) {
+            this.cleanupCombat(gameId);
+        }
+    }
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     async playerAttack(data: PlayerActionPayloadDto): Promise<void> {
@@ -88,9 +100,10 @@ export class GameCombatService {
 
             this.applyCombatRoundResult(attacker, targetPlayer, combatInfo);
             this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
+            currentContext.round++;
         }
 
-        this.postureSelectionContexts.delete(game.id);
+        this.cleanupCombat(game.id);
         await this.handleCombatOutcome(attacker, targetPlayer, game);
         this.socketEmitService.emitCombatEnded(game.id);
         this.socketEmitService.emitPlayerAttacked(game.id, { players: game.players });
@@ -111,7 +124,7 @@ export class GameCombatService {
         }
     }
 
-    // AI use declaration, claude gave this
+    // AI use declaration, method called by GameLogic to cleanup the combat context on mid fight give-ups
     handleGiveUpMidFight(gameId: string, playerId: string): void {
         const context = this.postureSelectionContexts.get(gameId);
         if (!context) return;
@@ -122,14 +135,14 @@ export class GameCombatService {
         context.resolve?.();
     }
 
-    // Given by claude
+    // AI generated function to handle forfeits
     private async handleForfeit(gameId: string, game: Game): Promise<boolean> {
         const context = this.postureSelectionContexts.get(gameId);
         if (!context) return true;
 
         if (!context.forfeitWinnerId) return false;
 
-        this.postureSelectionContexts.delete(gameId);
+        this.cleanupCombat(gameId);
         this.socketEmitService.emitCombatEnded(gameId);
 
         const winner = findPlayerById(context.forfeitWinnerId, game);
@@ -141,11 +154,21 @@ export class GameCombatService {
         return true;
     }
 
-    private getCombatInfo(attacker: Player, attacked: Player, context: PostureSelectionContext, game: Game): [PlayerCombatInfo, PlayerCombatInfo] {
-        const combatInfo: [PlayerCombatInfo, PlayerCombatInfo] = [null, null];
+    private cleanupCombat(gameId: string): void {
+        const context = this.postureSelectionContexts.get(gameId);
+        if (!context) return;
+        if (context.activeInterval !== null) {
+            clearInterval(context.activeInterval);
+            context.activeInterval = null;
+        }
+        this.postureSelectionContexts.delete(gameId);
+    }
 
-        combatInfo[0] = this.setupCombatInfo(game, attacker, context.attackerPosture);
-        combatInfo[1] = this.setupCombatInfo(game, attacked, context.attackedPosture);
+    private getCombatInfo(attacker: Player, attacked: Player, context: PostureSelectionContext, game: Game): [PlayerCombatInfo, PlayerCombatInfo] {
+        const combatInfo: [PlayerCombatInfo, PlayerCombatInfo] = [
+            this.setupCombatInfo(game, attacker, context.attackerPosture, context.round),
+            this.setupCombatInfo(game, attacked, context.attackedPosture, context.round),
+        ];
 
         if (game.debugMode) {
             combatInfo[0].attackDieValue = attacker.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
@@ -163,33 +186,31 @@ export class GameCombatService {
                 combatInfo[1].iceMalus -
                 (combatInfo[1].player.specs.defense + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus),
         );
-
         combatInfo[1].damageDealt = Math.max(
             0,
             combatInfo[1].player.specs.attack +
                 combatInfo[1].attackDieValue +
-                combatInfo[1].attackPostureBonus -
-                combatInfo[1].iceMalus +
+                combatInfo[1].attackPostureBonus +
                 combatInfo[0].iceMalus -
-                (combatInfo[0].player.specs.defense + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus),
+                (combatInfo[1].iceMalus + combatInfo[0].player.specs.defense + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus),
         );
 
         return combatInfo;
     }
 
-    private setupCombatInfo(game: Game, player: Player, posture: CombatPosture): PlayerCombatInfo {
-        const combatInfo: PlayerCombatInfo = {
+    // This method initializes the information that will be sent to the client to display
+    // the combat info
+    private setupCombatInfo(game: Game, player: Player, posture: CombatPosture, round: number): PlayerCombatInfo {
+        return {
             player,
-            attackDieValue:
-                player.specs.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1,
-            defenseDieValue:
-                player.specs.style === GameStyle.Offensive ? Math.floor(Math.random() * BIG_DIE) + 1 : Math.floor(Math.random() * SMALL_DIE) + 1,
-            attackPostureBonus: posture != null && posture === CombatPosture.Offensive ? POSTURE_BOOST : 0,
-            defensePostureBonus: posture != null && posture === CombatPosture.Defensive ? POSTURE_BOOST : 0,
+            round,
+            attackDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
+            defenseDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
+            attackPostureBonus: posture === CombatPosture.Offensive ? POSTURE_BOOST : 0,
+            defensePostureBonus: posture === CombatPosture.Defensive ? POSTURE_BOOST : 0,
             iceMalus: game.gameMap.tiles[player.state.position.x][player.state.position.y].terrainType === MapTerrainType.Ice ? ICE_MALUS : 0,
             damageDealt: 0,
         };
-        return combatInfo;
     }
 
     // AI refactored
@@ -198,7 +219,10 @@ export class GameCombatService {
             const context = this.postureSelectionContexts.get(gameId);
 
             context.resolve = () => {
-                clearInterval(interval);
+                if (context.activeInterval !== null) {
+                    clearInterval(context.activeInterval);
+                    context.activeInterval = null;
+                }
                 resolve();
             };
 
@@ -211,11 +235,11 @@ export class GameCombatService {
                 this.playerService.getSocketIdFromPlayerId(gameId, players[1]),
             ];
 
-            const interval = setInterval(() => {
+            context.activeInterval = setInterval(() => {
                 this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
                 remaining--;
                 if (remaining < 0) {
-                    clearInterval(interval);
+                    context.activeInterval = null;
                     resolve();
                 }
             }, SECOND_INTERVAL_MS);
@@ -245,6 +269,8 @@ export class GameCombatService {
                 attackerPosture: null,
                 attackedPosture: null,
                 resolve: null,
+                activeInterval: null,
+                round: 1,
             });
         }
 
@@ -349,6 +375,7 @@ export class GameCombatService {
                 endedAtMs: fullGame.endedAtMs,
             });
             this.gameStoreService.clearFinishedGame(game.id);
+            return true;
         }
         return false;
     }

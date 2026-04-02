@@ -8,4 +8,5 @@ export interface PlayerCombatInfo {
     defensePostureBonus: number;
     iceMalus: number;
     damageDealt: number;
+    round: number;
 }

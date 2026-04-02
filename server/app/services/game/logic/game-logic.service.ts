@@ -340,12 +340,12 @@ export class GameLogicService {
         this.turnManagers.get(game.id)?.startTurn();
     }
 
-    pauseTurn(gameId: string) {
-        this.turnManagers.get(gameId).pause();
+    private pauseTurn(gameId: string) {
+        this.turnManagers.get(gameId)?.pause();
     }
 
-    resumeTurn(gameId: string) {
-        this.turnManagers.get(gameId).resume();
+    private resumeTurn(gameId: string) {
+        this.turnManagers.get(gameId)?.resume();
     }
 
     private assignStartingPositions(game: FullGame): void {
