@@ -1,13 +1,3 @@
-export interface Log {
-    text: string;
-    playersInvolved: string[];
-    time: string;
-}
-
-export interface LogPayload {
-    gameId: string;
-    log: Log;
-}
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
