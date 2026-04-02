@@ -14,6 +14,7 @@ export enum DomainEvents {
     GiveUp = 'GiveUp',
     Teleport = 'Teleport',
     SetDebugMode = 'SetDebugMode',
+    FlagTransferred = 'FlagTransferred',
     StartGame = 'StartGame',
     DoorToggle = 'DoorToggle',
     SanctuaryInteract = 'SanctuaryInteract',
