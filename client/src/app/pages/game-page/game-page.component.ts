@@ -32,10 +32,13 @@ import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
 import { MessagesComponent } from '@app/components/messages/messages.component';
 import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
-import { CombatFinalResultsPayload } from '@common/interface/socket-emit-payloads.interface';
+import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Game } from '@common/interface/game.interface';
+// eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
+import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -53,6 +56,7 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
         GameStatsComponent,
         MessagesComponent,
         GameCombatModalComponent,
+        SanctuaryInteractionModalComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -74,7 +78,7 @@ export class GamePageComponent implements OnInit {
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
 
-    protected readonly showSanctuaryInteractionModal = signal(false);
+    protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
@@ -184,7 +188,7 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
 
             // Dismiss currently open modals
-            this.showSanctuaryInteractionModal.set(false);
+            this.showSanctuaryInteractionModal.set(null);
 
             const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
             const currentCountdown = this.countdown();
@@ -288,23 +292,31 @@ export class GamePageComponent implements OnInit {
 
     private emitAction(game: Game, direction: Direction, targetCoordinate: Coordinate): void {
         const self = this.selfPlayer();
-        if (!!!self) return;
+        if (self === null) return;
+
+        const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
 
         if (this.isDoorAt(targetCoordinate)) {
-            this.gameService.toggleDoor({
-                gameId: game.id,
-                playerId: self.id,
-                direction,
-            });
+            this.gameService.toggleDoor(payload);
         } else if (this.isSanctuaryAt(targetCoordinate)) {
-            this.showSanctuaryInteractionModal.set(true);
+            this.showSanctuaryInteractionModal.set(direction);
         } else {
-            this.gameService.playerAttack({
-                gameId: game.id,
-                playerId: self.id,
-                direction,
-            });
+            this.gameService.playerAttack(payload);
         }
+    }
+
+    protected confirmSanctuaryInteraction(mode: SanctuaryInteractionMode): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const direction = this.showSanctuaryInteractionModal();
+
+        if (game === null || self === null || direction === null) return;
+
+        const payload: SanctuaryInteractionPayload = { gameId: game.id, playerId: self.id, direction, mode };
+
+        this.gameService.interactWithSanctuary(payload);
+
+        this.showSanctuaryInteractionModal.set(null);
     }
 
     private hasInteractableTileNearby(): boolean {
