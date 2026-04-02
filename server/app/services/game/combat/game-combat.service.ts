@@ -1,5 +1,5 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import { buildCombatLossMessage, COMBAT_TIE_MESSAGE, COMBAT_WIN_MESSAGE } from '@app/constants/game-combat.constants';
+import { buildCombatLossMessage, COMBAT_ADVERSARY_LEFT_MESSAGE, COMBAT_TIE_MESSAGE, COMBAT_WIN_MESSAGE } from '@app/constants/game-combat.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
@@ -124,6 +124,8 @@ export class GameCombatService {
         } else {
             this.emitInternalEndTurn(gameId, winner.id);
         }
+
+        this.socketEmitService.emitCombatFinalResults(context.forfeitWinnerId, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
         return true;
     }
 
