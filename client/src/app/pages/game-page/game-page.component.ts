@@ -30,6 +30,9 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
 import { MessagesComponent } from '@app/components/messages/messages.component';
+import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
+import { GameType } from '@common/enum/game-type.enum';
+import { Game } from '@common/interface/game.interface';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -177,11 +180,17 @@ export class GamePageComponent implements OnInit {
     }
 
     private setupGameOverHandlers(): void {
-        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-            const gameId = this.game()?.id;
+
+            const game = this.game();
+            if (game === null) return;
+
+            this.displayGameOverNotification(game, winnerPlayerId);
+
+            const gameId = game.id;
             this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
                 if (!gameId) {
                     this.navigationService.goHome();
@@ -190,6 +199,14 @@ export class GamePageComponent implements OnInit {
                 this.navigationService.goToFinalStats(gameId);
             });
         });
+    }
+
+    private displayGameOverNotification(game: Game, winnerPlayerId: string) {
+        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+        const message =
+            game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
+
+        this.popupMessageService.showPopup(message);
     }
 
     private registerDestroyCleanup(): void {
