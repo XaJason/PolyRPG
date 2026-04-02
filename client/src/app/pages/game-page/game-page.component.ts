@@ -35,10 +35,12 @@ import { GameCombatModalComponent } from '@app/components/game/game-action-modal
 import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
-import { Game } from '@common/interface/game.interface';
 // eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
 import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
+import { GameType } from '@common/enum/game-type.enum';
+import { Game } from '@common/interface/game.interface';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -210,11 +212,17 @@ export class GamePageComponent implements OnInit {
     }
 
     private setupGameOverHandlers(): void {
-        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-            const gameId = this.game()?.id;
+
+            const game = this.game();
+            if (game === null) return;
+
+            this.displayGameOverNotification(game, winnerPlayerId);
+
+            const gameId = game.id;
             this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
                 if (!gameId) {
                     this.navigationService.goHome();
@@ -223,6 +231,14 @@ export class GamePageComponent implements OnInit {
                 this.navigationService.goToFinalStats(gameId);
             });
         });
+    }
+
+    private displayGameOverNotification(game: Game, winnerPlayerId: string) {
+        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+        const message =
+            game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
+
+        this.popupMessageService.showPopup(message);
     }
 
     private registerDestroyCleanup(): void {
