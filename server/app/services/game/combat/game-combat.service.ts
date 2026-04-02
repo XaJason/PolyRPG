@@ -84,6 +84,9 @@ export class GameCombatService {
         this.emitCombatDetails(gameId, attacker, targetPlayer, time);
     }
 
+    private emitCombatEndLog(gameId: string, attacker: Player, targetPlayer: Player): void {
+        const time = new Date().toISOString();
+        const involved = [attacker.name, targetPlayer.name];
         this.socketEmitService.emitLog(gameId, {
             log: { text: `Fin du combat: Victoire de ${attacker.name} contre ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
