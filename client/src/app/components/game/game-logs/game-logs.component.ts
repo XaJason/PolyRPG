@@ -1,5 +1,5 @@
 import { afterNextRender, Component, effect, ElementRef, inject, Injector, runInInjectionContext, viewChild } from '@angular/core';
-import { LogsService } from '@app/services/logs.service';
+import { LogsService } from '@app/services/logs/logs.service';
 
 @Component({
     selector: 'app-game-logs',
