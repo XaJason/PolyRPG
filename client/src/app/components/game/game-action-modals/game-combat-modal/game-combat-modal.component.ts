@@ -4,37 +4,13 @@ import { GameService } from '@app/services/game/game.service';
 import { MatIconModule } from '@angular/material/icon';
 import { PlayerService } from '@app/services/player/player.service';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
-import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameCombatTimerComponent } from '@app/components/game/game-combat-timer/game-combat-timer.component';
-import { BIG_DIE, SMALL_DIE } from '@common/constants';
-
-// AI Declaration : AI was used to extract and format the stats from the payload
-
-interface CombatActorDisplayInfo {
-    playerName: string;
-    actionLabel: string;
-    baseValue: number;
-    postureBonus: number;
-    dieFaces: number;
-    dieResult: number;
-    penalty: number;
-    total: number;
-}
-
-type DieIconName = 'd4' | 'd6';
-
-interface CombatRoundDisplayInfo {
-    title: string;
-    attacker: CombatActorDisplayInfo;
-    defender: CombatActorDisplayInfo;
-    totalsDifference: number;
-}
+import { GameCombatResultsComponent } from './game-combat-results/game-combat-results.component';
 
 @Component({
     selector: 'app-game-combat-modal',
-    imports: [PlayerGameInfoCardComponent, GameCombatTimerComponent, MatIconModule],
+    imports: [PlayerGameInfoCardComponent, GameCombatTimerComponent, GameCombatResultsComponent, MatIconModule],
     templateUrl: './game-combat-modal.component.html',
     styleUrls: ['./game-combat-modal.component.scss'],
 })
@@ -55,13 +31,6 @@ export class GameCombatModalComponent implements OnInit {
     protected readonly attackedPlayer = computed(() => this.playersInCombat()?.at(1));
     protected readonly selectedPosture = signal<CombatPosture | null>(null);
     protected readonly hasChosenPosture = computed(() => this.selectedPosture() !== null);
-    protected readonly combatRounds = computed<CombatRoundDisplayInfo[] | null>(() => {
-        const infoPayload = this.combatInfo();
-        if (!infoPayload) return null;
-
-        const [initiatorInfo, attackedInfo] = infoPayload.combatInfo;
-        return [this.createRoundDisplayInfo(initiatorInfo, attackedInfo), this.createRoundDisplayInfo(attackedInfo, initiatorInfo)];
-    });
 
     protected readonly currentRound = signal<number>(0);
 
@@ -81,63 +50,6 @@ export class GameCombatModalComponent implements OnInit {
     private onCombatEnded(): void {
         this.currentRound.set(0);
         this.selectedPosture.set(null);
-    }
-
-    protected formatSignedValue(value: number): string {
-        if (value > 0) return `+${value}`;
-        return `${value}`;
-    }
-
-    private createRoundDisplayInfo(attackerInfo: PlayerCombatInfo, defenderInfo: PlayerCombatInfo): CombatRoundDisplayInfo {
-        const attacker = this.buildAttackerDisplay(attackerInfo);
-        const defender = this.buildDefenderDisplay(defenderInfo);
-
-        return {
-            title: `${attackerInfo.player.name} attaque ${defenderInfo.player.name}`,
-            attacker,
-            defender,
-            totalsDifference: attacker.total - defender.total,
-        };
-    }
-
-    private buildAttackerDisplay(attackerInfo: PlayerCombatInfo): CombatActorDisplayInfo {
-        const penalty = attackerInfo.iceMalus;
-        return {
-            playerName: attackerInfo.player.name,
-            actionLabel: 'attaque',
-            baseValue: attackerInfo.player.specs.attack,
-            postureBonus: attackerInfo.attackPostureBonus,
-            dieFaces: this.getAttackDieFaces(attackerInfo),
-            dieResult: attackerInfo.attackDieValue,
-            penalty,
-            total: attackerInfo.player.specs.attack + attackerInfo.attackPostureBonus + attackerInfo.attackDieValue - penalty,
-        };
-    }
-
-    private buildDefenderDisplay(defenderInfo: PlayerCombatInfo): CombatActorDisplayInfo {
-        const penalty = defenderInfo.iceMalus;
-        return {
-            playerName: defenderInfo.player.name,
-            actionLabel: 'se défend',
-            baseValue: defenderInfo.player.specs.defense,
-            postureBonus: defenderInfo.defensePostureBonus,
-            dieFaces: this.getDefenseDieFaces(defenderInfo),
-            dieResult: defenderInfo.defenseDieValue,
-            penalty,
-            total: defenderInfo.player.specs.defense + defenderInfo.defensePostureBonus + defenderInfo.defenseDieValue - penalty,
-        };
-    }
-
-    protected getDieIcon(dieFaces: number): DieIconName {
-        return dieFaces === BIG_DIE ? 'd6' : 'd4';
-    }
-
-    private getAttackDieFaces(combatInfo: PlayerCombatInfo): number {
-        return combatInfo.player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
-    }
-
-    private getDefenseDieFaces(combatInfo: PlayerCombatInfo): number {
-        return combatInfo.player.specs.style === GameStyle.Defensive ? BIG_DIE : SMALL_DIE;
     }
 
     protected chooseCombatPosture(posture: CombatPosture): void {

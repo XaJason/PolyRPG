@@ -1,4 +1,3 @@
-<!-- AI Declaration: The statistics section template was created with the help of AI -->
 <div class="modal-overlay">
     <div class="modal-content card" [class.wide-modal]="!!combatInfo()">
         <span id="modal-title-block">
@@ -45,67 +44,8 @@
                     </button>
                 </div>
             </div>
-            @if (combatRounds(); as rounds) {
-            <div class="right-container">
-                <div class="section-title">Résultats de la ronde {{ currentRound() }}</div>
-                @for (round of rounds; track round.title) {
-                <div class="combat-round">
-                    <div class="combat-round-title">{{ round.title }}</div>
-                    <div class="combat-round-actors">
-                        <div class="combat-actor-card">
-                            <div class="combat-actor-title">{{ round.attacker.playerName }} {{ round.attacker.actionLabel }}</div>
-                            <div class="combat-stat-row">
-                                <span>Valeur de base:</span><strong>{{ round.attacker.baseValue }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Bonus de posture:</span><strong>{{ formatSignedValue(round.attacker.postureBonus) }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>
-                                    Résultat du dé
-                                    <mat-icon class="die-icon" [svgIcon]="getDieIcon(round.attacker.dieFaces)"></mat-icon>
-                                    :
-                                </span>
-                                <strong>{{ round.attacker.dieResult }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Pénalité:</span><strong>{{ formatSignedValue(round.attacker.penalty) }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Total:</span><strong>{{ round.attacker.total }}</strong>
-                            </div>
-                        </div>
-                        <div class="combat-actor-card">
-                            <div class="combat-actor-title">{{ round.defender.playerName }} {{ round.defender.actionLabel }}</div>
-                            <div class="combat-stat-row">
-                                <span>Valeur de base:</span><strong>{{ round.defender.baseValue }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Bonus de posture:</span><strong>{{ formatSignedValue(round.defender.postureBonus) }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>
-                                    Résultat du dé
-                                    <mat-icon class="die-icon" [svgIcon]="getDieIcon(round.defender.dieFaces)"></mat-icon>
-                                    :
-                                </span>
-                                <strong>{{ round.defender.dieResult }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Pénalité:</span><strong>{{ formatSignedValue(round.defender.penalty) }}</strong>
-                            </div>
-                            <div class="combat-stat-row">
-                                <span>Total:</span><strong>{{ round.defender.total }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="combat-round-difference combat-stat-row">
-                        <span>Différence des totaux:</span>
-                        <strong>{{ round.totalsDifference }}</strong>
-                    </div>
-                </div>
-                }
-            </div>
+            @if (combatInfo(); as combatInfo) {
+            <app-game-combat-results [combatInfo]="combatInfo" [currentRound]="currentRound()"></app-game-combat-results>
             }
         </div>
     </div>
