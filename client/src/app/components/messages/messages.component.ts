@@ -13,7 +13,7 @@ import { MessagesTab } from '@app/interfaces/messages-tab.interface';
 export class MessagesComponent {
     protected readonly tabs: readonly MessagesTab[] = [
         { label: 'CHAT', value: MessagesTabValue.Chat },
-        { label: 'LOG', value: MessagesTabValue.Log },
+        { label: 'JOURNAL', value: MessagesTabValue.Log },
     ];
 
     protected readonly tabValues = MessagesTabValue;
