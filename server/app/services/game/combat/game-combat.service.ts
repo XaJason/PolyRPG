@@ -23,6 +23,25 @@ import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorato
 // Local constant to avoid restricted import
 const MILLISECONDS_PER_SECOND = 1000;
 
+interface CombatBreakdown {
+    attackerName: string;
+    defenderName: string;
+    attackBase: number;
+    defenseBase: number;
+    attackTotal: number;
+    defenseTotal: number;
+    difference: number;
+    damage: number;
+}
+
+interface EmitPrivateCombatLogsParams {
+    gameId: string;
+    involved: string[];
+    time: string;
+    privateSockets: string[];
+    messages: string[];
+}
+
 @Injectable()
 export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
@@ -92,28 +111,103 @@ export class GameCombatService {
     }
 
     private emitCombatDetails(gameId: string, attacker: Player, targetPlayer: Player, time: string): void {
-        const involved = [attacker.name, targetPlayer.name];
-        const attackerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, attacker.id);
-        const defenderSocketId = this.playerService.getSocketIdFromPlayerId(gameId, targetPlayer.id);
-
-        const privateSockets: string[] = [];
-        if (attackerSocketId) privateSockets.push(attackerSocketId);
-        if (defenderSocketId) privateSockets.push(defenderSocketId);
-
+        const privateSockets = this.resolveCombatPrivateSockets(gameId, attacker.id, targetPlayer.id);
         if (privateSockets.length === 0) return;
 
-        const attackValue = attacker.specs.attack;
-        const defenseValue = targetPlayer.specs.defense;
-        const damage = Math.max(0, attackValue - defenseValue);
+        const firstPerspective = this.buildCombatBreakdown(attacker, targetPlayer);
+        const secondPerspective = this.buildCombatBreakdown(targetPlayer, attacker);
+        const messages = [
+            this.formatAttackLog(firstPerspective),
+            this.formatDefenseLog(firstPerspective),
+            this.formatAttackLog(secondPerspective),
+            this.formatDefenseLog(secondPerspective),
+            this.formatDifferenceLog(firstPerspective),
+            this.formatDifferenceLog(secondPerspective),
+            this.formatResultLog(firstPerspective),
+            this.formatResultLog(secondPerspective),
+        ];
 
-        // TODO: Replace with actual combat roll values when dice mechanics are implemented
-        const attackText = `Calcul détaillé attaque : base ${attackValue}, bonus 0, dé 0, malus 0, total ${attackValue}`;
-        const defenseText = `Calcul détaillé défense : base ${defenseValue}, bonus 0, dé 0, malus 0, total ${defenseValue}`;
-        const differenceText = `Différence attaque (${attackValue}) - défense (${defenseValue}). Dégâts: ${damage}`;
+        this.emitPrivateCombatLogs({
+            gameId,
+            involved: [attacker.name, targetPlayer.name],
+            time,
+            privateSockets,
+            messages,
+        });
+    }
 
-        this.socketEmitService.emitLog(gameId, { log: { text: attackText, playersInvolved: involved, time } }, privateSockets);
-        this.socketEmitService.emitLog(gameId, { log: { text: defenseText, playersInvolved: involved, time } }, privateSockets);
-        this.socketEmitService.emitLog(gameId, { log: { text: differenceText, playersInvolved: involved, time } }, privateSockets);
+    private resolveCombatPrivateSockets(gameId: string, attackerId: string, defenderId: string): string[] {
+        const sockets: string[] = [];
+        const attackerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, attackerId);
+        const defenderSocketId = this.playerService.getSocketIdFromPlayerId(gameId, defenderId);
+        if (attackerSocketId) sockets.push(attackerSocketId);
+        if (defenderSocketId) sockets.push(defenderSocketId);
+        return sockets;
+    }
+
+    private buildCombatBreakdown(attacker: Player, defender: Player): CombatBreakdown {
+        // TODO: Replace placeholder values when posture and dice mechanics are implemented.
+        const attackBase = attacker.specs.attack;
+        const defenseBase = defender.specs.defense;
+        const attackTotal = attackBase;
+        const defenseTotal = defenseBase;
+        const difference = attackTotal - defenseTotal;
+        const damage = Math.max(0, difference);
+
+        return {
+            attackerName: attacker.name,
+            defenderName: defender.name,
+            attackBase,
+            defenseBase,
+            attackTotal,
+            defenseTotal,
+            difference,
+            damage,
+        };
+    }
+
+    private formatAttackLog(breakdown: CombatBreakdown): string {
+        return [
+            `Calcul detaille pour attaque (${breakdown.attackerName}) :`,
+            `valeur de base ${breakdown.attackBase},`,
+            'bonus de posture 0, resultat de de 0, malus 0,',
+            `total ${breakdown.attackTotal}.`,
+        ].join(' ');
+    }
+
+    private formatDefenseLog(breakdown: CombatBreakdown): string {
+        return [
+            `Calcul detaille pour defense (${breakdown.defenderName}) :`,
+            `valeur de base ${breakdown.defenseBase},`,
+            'bonus de posture 0, resultat de de 0, malus 0,',
+            `total ${breakdown.defenseTotal}.`,
+        ].join(' ');
+    }
+
+    private formatDifferenceLog(breakdown: CombatBreakdown): string {
+        return [
+            `Difference ${breakdown.attackerName} attaque (${breakdown.attackTotal})`,
+            `- ${breakdown.defenderName} defense (${breakdown.defenseTotal})`,
+            `= ${breakdown.difference}.`,
+        ].join(' ');
+    }
+
+    private formatResultLog(breakdown: CombatBreakdown): string {
+        if (breakdown.damage > 0) {
+            return [`Resultat de l'attaque de ${breakdown.attackerName}`, `sur ${breakdown.defenderName} : degats ${breakdown.damage}.`].join(' ');
+        }
+
+        return [`Resultat de l'attaque de ${breakdown.attackerName}`, `sur ${breakdown.defenderName} : aucun degat.`].join(' ');
+    }
+
+    private emitPrivateCombatLogs(params: EmitPrivateCombatLogsParams): void {
+        for (const text of params.messages) {
+            this.socketEmitService.emitLog(
+                params.gameId,
+                { log: { text, playersInvolved: params.involved, time: params.time } },
+                params.privateSockets,
+            );
+        }
     }
 
     private async emitAttackUpdates(gameId: string, game: Game, attacker: Player, targetPlayer: Player): Promise<void> {

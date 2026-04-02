@@ -1,24 +1,29 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
 import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/shared/game.utils';
+import { markVisitedTile } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { markVisitedTile } from '@app/services/game/stats/game-stats-tracker.utils';
 import { MOVEMENTS } from '@common/constants';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 interface MovementResult {
     game: Game;
     shouldEndTurn: boolean;
     playerId: string;
+}
+
+interface DoorToggleContext {
+    player: Player;
+    tile: Game['gameMap']['tiles'][number][number];
 }
 
 @Injectable()
@@ -88,24 +93,38 @@ export class GameMovementService {
     async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getFullGame(data.gameId);
 
-        const player = findPlayerById(data.playerId, game);
-        if (!player || !isPlayerInTurn(data.playerId, game)) return;
+        const context = this.resolveDoorToggleContext(data, game);
+        if (!context) return;
 
-        const playerPosition = player.state.position;
-        if (!playerPosition) return;
+        context.player.state.remainingActions--;
+        const wasOpen = context.tile.terrainType === MapTerrainType.OpenDoor;
+        context.tile.terrainType = wasOpen ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
+        await this.gameStoreService.updateGame(game);
+
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `${context.player.name} a ${wasOpen ? 'ferme' : 'ouvert'} une porte.`,
+                playersInvolved: [context.player.name],
+                time: new Date().toISOString(),
+            },
+        });
+    }
+
+    private resolveDoorToggleContext(data: PlayerActionPayloadDto, game: Game): DoorToggleContext | null {
+        const player = findPlayerById(data.playerId, game);
+        if (!player || !isPlayerInTurn(data.playerId, game)) return null;
+        if (!player.state.position) return null;
+        if (player.state.remainingActions <= 0) return null;
 
         const targetPosition = getTargetPosition(player, data.direction);
         const tile = game.gameMap.tiles[targetPosition.x][targetPosition.y];
 
-        if (tile.terrainType !== MapTerrainType.OpenDoor && tile.terrainType !== MapTerrainType.ClosedDoor) return;
-        if (tile.object) return;
-        if (findPlayerByPosition(targetPosition, game) !== null) return;
+        const isDoor = tile.terrainType === MapTerrainType.OpenDoor || tile.terrainType === MapTerrainType.ClosedDoor;
+        if (!isDoor) return null;
+        if (tile.object) return null;
+        if (findPlayerByPosition(targetPosition, game) !== null) return null;
 
-        if (player.state.remainingActions <= 0) return;
-
-        player.state.remainingActions--;
-        tile.terrainType = tile.terrainType === MapTerrainType.OpenDoor ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
-        await this.gameStoreService.updateGame(game);
+        return { player, tile };
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {

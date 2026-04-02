@@ -6,17 +6,24 @@ import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.pay
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import {
     InternalEndTurnPayload,
+    InternalFlagTransferredPayload,
     InternalGiveUpPayload,
     InternalSanctuaryInteractionPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
-import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import {
+    ensurePlayerTrackedStatsInitialized,
+    ensureRuntimeStatsInitialized,
+    markVisitedTile,
+} from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -28,12 +35,6 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import {
-    ensurePlayerTrackedStatsInitialized,
-    ensureRuntimeStatsInitialized,
-    markVisitedTile,
-} from '@app/services/game/stats/game-stats-tracker.utils';
-import { FullGame } from '@app/model/schema/full-game.interface';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 
@@ -218,12 +219,27 @@ export class GameLogicService {
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
         if (game.turnOrder.length <= 1) {
-            this.cleanupGame(data.gameId);
-            this.socketEmitService.emitGameCancelled(data.gameId);
+            this.handleGameEndAfterGiveUp(game, data);
             return;
         }
 
         await this.handlePlayerGiveUp(game, data, leavingPlayer, wasCurrentPlayer);
+    }
+
+    private handleGameEndAfterGiveUp(game: FullGame, data: InternalGiveUpPayload): void {
+        const activePlayerNames = game.players
+            .filter((player) => player.id !== data.playerId && !player.state.hasLeftGame)
+            .map((player) => player.name);
+
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `Fin de partie. Joueurs actifs: ${activePlayerNames.join(', ')}`,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
+            },
+        });
+        this.cleanupGame(data.gameId);
+        this.socketEmitService.emitGameCancelled(data.gameId);
     }
 
     private async handlePlayerGiveUp(
@@ -298,6 +314,25 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitDebugInfo(data.gameId, {
             isDebugActive: game.debugMode,
+        });
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `${player.name} a ${game.debugMode ? 'active' : 'desactive'} le mode de debogage.`,
+                playersInvolved: [player.name],
+                time: new Date().toISOString(),
+            },
+        });
+    }
+
+    @OnEvent(DomainEvents.FlagTransferred, ON_EVENT_OPTIONS)
+    handleFlagTransferred(data: InternalFlagTransferredPayload): void {
+        const transferSource = data.fromPlayerName ? `${data.fromPlayerName} -> ` : '';
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `Transfert de drapeau: ${transferSource}${data.toPlayerName}.`,
+                playersInvolved: data.fromPlayerName ? [data.fromPlayerName, data.toPlayerName] : [data.toPlayerName],
+                time: new Date().toISOString(),
+            },
         });
     }
 

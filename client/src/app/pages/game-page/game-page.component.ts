@@ -18,8 +18,8 @@ import {
     PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
+import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameService } from '@app/services/game/game.service';
-import { LogsService } from '@app/services/logs/logs.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
