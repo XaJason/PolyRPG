@@ -126,7 +126,7 @@ export class GamePageComponent implements OnInit {
 
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
-        const hasRemainingActions = !!self && self?.state.remainingActions > 0;
+        const hasRemainingActions = !!self && self.state.remainingActions > 0;
         const hasInteractableObjectNearby = this.hasInteractableTileNearby();
         return this.canInteractDuringTurn() && hasRemainingActions && hasInteractableObjectNearby;
     });
@@ -134,11 +134,11 @@ export class GamePageComponent implements OnInit {
     protected readonly isCombatActive = this.gameService.isCombatActive();
 
     protected readonly isSelfInCombat = computed(() => {
-        const players = this.gameService.getPlayersInCombat()();
+        const playersInCombat = this.gameService.getPlayersInCombat();
 
         return (
             this.isCombatActive() &&
-            players?.some((player) => {
+            playersInCombat()?.some((player) => {
                 return player.id === this.selfPlayer()?.id;
             })
         );
