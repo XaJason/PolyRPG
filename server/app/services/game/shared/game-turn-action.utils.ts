@@ -3,6 +3,7 @@ import { MOVEMENTS } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { MapObject } from '@common/interface/tile.interface';
 
 const NON_INTERACTABLE_MAP_OBJECT_TYPES = new Set<MapObjectType>([MapObjectType.StartPoint]);
 
@@ -19,7 +20,16 @@ export function hasUsableAction(game: Game, player: Player): boolean {
 
     return adjacentTargets.some((target) => {
         const tile = game.gameMap.tiles[target.x]?.[target.y];
-        const objectType = tile?.object?.type;
-        return objectType !== undefined && !NON_INTERACTABLE_MAP_OBJECT_TYPES.has(objectType);
+        return isInteractableMapObject(tile?.object);
     });
+}
+
+function isInteractableMapObject(mapObject: MapObject | undefined): boolean {
+    if (!mapObject) return false;
+    if (NON_INTERACTABLE_MAP_OBJECT_TYPES.has(mapObject.type)) return false;
+
+    const isInactiveSanctuary =
+        (mapObject.type === MapObjectType.HealthSanctuary || mapObject.type === MapObjectType.CombatSanctuary) && mapObject.cooldown > 0;
+
+    return !isInactiveSanctuary;
 }

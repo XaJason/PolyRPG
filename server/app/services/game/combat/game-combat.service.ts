@@ -1,7 +1,7 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { PlayerAttackPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
@@ -13,13 +13,12 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
-import { MOVEMENTS } from '@common/constants';
-import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
 
 // Local constant to avoid restricted import
 const MILLISECONDS_PER_SECOND = 1000;
@@ -36,7 +35,7 @@ export class GameCombatService {
     ) {}
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
-    async playerAttack(data: PlayerAttackPayloadDto): Promise<void> {
+    async playerAttack(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getFullGame(data.gameId);
         const attacker = findPlayerById(data.playerId, game);
 
@@ -57,11 +56,8 @@ export class GameCombatService {
         return !attacker.state.remainingActions;
     }
 
-    private resolveTargetPlayer(attacker: Player, direction: PlayerAttackPayloadDto['direction'], game: Game): Player | null {
-        const targetPos: Coordinate = {
-            x: attacker.state.position.x + MOVEMENTS[direction].x,
-            y: attacker.state.position.y + MOVEMENTS[direction].y,
-        };
+    private resolveTargetPlayer(attacker: Player, direction: PlayerActionPayloadDto['direction'], game: Game): Player | null {
+        const targetPos = getTargetPosition(attacker, direction);
 
         return resolveCombatTarget(attacker, targetPos, game);
     }

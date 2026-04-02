@@ -8,6 +8,7 @@ export interface LogPayload {
     log: Log;
 }
 import { Direction } from '@common/enum/direction.enum';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Game } from './game.interface';
@@ -82,10 +83,14 @@ export interface PlayerMovePayload {
     direction: Direction;
 }
 
-export interface PlayerAttackPayload {
+export interface PlayerActionPayload {
     gameId: string;
     playerId: string;
     direction: Direction;
+}
+
+export interface SanctuaryInteractionPayload extends PlayerActionPayload {
+    mode: SanctuaryInteractionMode;
 }
 
 export interface EndTurnPayload {
