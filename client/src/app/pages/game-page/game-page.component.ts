@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -18,19 +19,18 @@ import {
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
+import { LogsService } from '@app/services/logs.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { LogsService } from '@app/services/logs.service';
-import { SocketEvents } from '@common/enum/socket-events.enum';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subscription, timer } from 'rxjs';
-import { MessagesComponent } from '@app/components/messages/messages.component';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -201,6 +201,8 @@ export class GamePageComponent implements OnInit {
             if (this.gameOverRedirectTimeoutId) {
                 this.gameOverRedirectTimeoutId.unsubscribe();
             }
+
+            this.logsService.reset();
         });
     }
 
