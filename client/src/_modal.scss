@@ -24,12 +24,17 @@
 
 .modal-content {
     max-width: 600px;
+
+    &.wide-modal {
+        max-width: 1000px;
+    }
+
     width: 90%;
-    padding: constants.$space-lg;
+    padding: constants.$space-md;
     animation: slideIn 0.3s ease;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: constants.$space-md;
 }
 
 .modal-title {
@@ -41,10 +46,16 @@
     text-shadow: 2px 2px 4px colors.$shade-dark-30;
 }
 
+.section-title {
+    color: colors.$text-color;
+    font-size: constants.$font-size-md;
+    font-weight: 600;
+    margin: 0;
+}
+
 .modal-actions {
     display: flex;
     gap: constants.$space-md;
-    padding-top: constants.$space-sm;
 }
 
 .btn-confirm {

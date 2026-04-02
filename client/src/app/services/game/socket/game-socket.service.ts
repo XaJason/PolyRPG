@@ -6,6 +6,10 @@ import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     ClosedGameRoomPayload,
+    CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
+    CombatInfoPayload,
+    CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
@@ -22,6 +26,7 @@ import {
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -43,6 +48,9 @@ export class GameSocketService {
     readonly onTurnStarted$ = new Subject<TurnStartedPayload>();
     readonly onPlayerMoved$ = new Subject<PlayerMovedPayload>();
     readonly onGameOver$ = new Subject<GameOverPayload>();
+    readonly onCombatNextRound$ = new Subject<void>();
+    readonly onCombatEnded$ = new Subject<void>();
+    readonly onCombatFinalResults$ = new Subject<CombatFinalResultsPayload>();
 
     constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -53,24 +61,32 @@ export class GameSocketService {
 
         this.setupSubscriptions();
 
-        this.destroyRef.onDestroy(() => {
-            this.socketService.unSubscribe(SocketEvents.PlayerJoined);
-            this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
-            this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
-            this.socketService.unSubscribe(SocketEvents.GameStateChanged);
-            this.socketService.unSubscribe(SocketEvents.LobbyNotification);
-            this.socketService.unSubscribe(SocketEvents.GameStarting);
-            this.socketService.unSubscribe(SocketEvents.GameStarted);
-            this.socketService.unSubscribe(SocketEvents.CountdownInfo);
-            this.socketService.unSubscribe(SocketEvents.TurnStarting);
-            this.socketService.unSubscribe(SocketEvents.TurnStarted);
-            this.socketService.unSubscribe(SocketEvents.PlayerMoved);
-            this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
-            this.socketService.unSubscribe(SocketEvents.DebugInfo);
-            this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
-            this.socketService.unSubscribe(SocketEvents.Moves);
-            this.socketService.unSubscribe(SocketEvents.GameOver);
-        });
+        this.destroyRef.onDestroy(() => this.unsubscribeAll());
+    }
+
+    private unsubscribeAll() {
+        this.socketService.unSubscribe(SocketEvents.PlayerJoined);
+        this.socketService.unSubscribe(SocketEvents.PlayerDisconnected);
+        this.socketService.unSubscribe(SocketEvents.ClosedGameRoom);
+        this.socketService.unSubscribe(SocketEvents.GameStateChanged);
+        this.socketService.unSubscribe(SocketEvents.LobbyNotification);
+        this.socketService.unSubscribe(SocketEvents.GameStarting);
+        this.socketService.unSubscribe(SocketEvents.GameStarted);
+        this.socketService.unSubscribe(SocketEvents.CountdownInfo);
+        this.socketService.unSubscribe(SocketEvents.TurnStarting);
+        this.socketService.unSubscribe(SocketEvents.TurnStarted);
+        this.socketService.unSubscribe(SocketEvents.PlayerMoved);
+        this.socketService.unSubscribe(SocketEvents.CombatInitialized);
+        this.socketService.unSubscribe(SocketEvents.CombatInfo);
+        this.socketService.unSubscribe(SocketEvents.CombatNextRound);
+        this.socketService.unSubscribe(SocketEvents.CombatCountdownInfo);
+        this.socketService.unSubscribe(SocketEvents.CombatEnded);
+        this.socketService.unSubscribe(SocketEvents.CombatFinalResults);
+        this.socketService.unSubscribe(SocketEvents.PlayerAttacked);
+        this.socketService.unSubscribe(SocketEvents.DebugInfo);
+        this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
+        this.socketService.unSubscribe(SocketEvents.Moves);
+        this.socketService.unSubscribe(SocketEvents.GameOver);
     }
 
     private setupSubscriptions(): void {
@@ -90,6 +106,12 @@ export class GameSocketService {
         this.setupCountdownInfoSubscription();
         this.setupPlayerMovedSubscription();
         this.setupPlayerAttackedSubscription();
+        this.setupCombatInitializedSubscription();
+        this.setupCombatInfoSubscription();
+        this.setupCombatNextRoundSubscription();
+        this.setupCombatCountdownInfoSubscription();
+        this.setupCombatEndedSubscription();
+        this.setupCombatFinalResultsSubscription();
         this.setupGameOverSubscription();
         this.setupMovesSubscription();
         this.setupDebugInfoSubscription();
@@ -164,6 +186,44 @@ export class GameSocketService {
         this.socketService.subscribe(SocketEvents.PlayerAttacked, (data: PlayerAttackedPayload) => {
             this.gameStore.updatePlayers(data.players);
         });
+    }
+
+    private setupCombatInitializedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatInitialized, (data: CombatInitializedPayload) => {
+            this.gameStore.setCombatActive(true);
+            this.gameStore.clearCombatInfo();
+            this.gameStore.setPlayersInCombat(data.playersInCombat);
+        });
+    }
+
+    private setupCombatInfoSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatInfo, (data: CombatInfoPayload) => {
+            this.gameStore.setCombatInfo(data);
+        });
+    }
+
+    private setupCombatNextRoundSubscription(): void {
+        this.socketService.bindToSubject(SocketEvents.CombatNextRound, this.onCombatNextRound$);
+    }
+
+    private setupCombatCountdownInfoSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatCountdownInfo, (data: CombatCountdownInfoPayload) => {
+            this.gameStore.setCombatCountdownValue(data.countdown);
+        });
+    }
+
+    private setupCombatEndedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.CombatEnded, () => {
+            this.gameStore.setCombatActive(false);
+            this.gameStore.clearCombatInfo();
+            this.gameStore.clearPlayersInCombat();
+            this.gameStore.resetCombatCountdown();
+        });
+        this.socketService.bindToSubject(SocketEvents.CombatEnded, this.onCombatEnded$);
+    }
+
+    private setupCombatFinalResultsSubscription(): void {
+        this.socketService.bindToSubject(SocketEvents.CombatFinalResults, this.onCombatFinalResults$);
     }
 
     private setupGameOverSubscription(): void {

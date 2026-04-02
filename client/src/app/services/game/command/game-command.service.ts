@@ -6,9 +6,11 @@ import {
     PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    SanctuaryInteractionPayload,
     SetDebugModePayload,
     StartGamePayload,
     TeleportPayload,
+    ChoosePosturePayload,
 } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable({
@@ -29,6 +31,14 @@ export class GameCommandService {
         this.socketService.emit(SocketEvents.PlayerAttack, payload);
     }
 
+    toggleDoor(payload: PlayerActionPayload): void {
+        this.socketService.emit(SocketEvents.DoorToggle, payload);
+    }
+
+    interactWithSanctuary(payload: SanctuaryInteractionPayload): void {
+        this.socketService.emit(SocketEvents.SanctuaryInteract, payload);
+    }
+
     endTurn(payload: EndTurnPayload): void {
         this.socketService.emit(SocketEvents.EndTurn, payload);
     }
@@ -43,5 +53,9 @@ export class GameCommandService {
 
     startGame(payload: StartGamePayload): void {
         this.socketService.emit(SocketEvents.StartGame, payload);
+    }
+
+    choosePosture(payload: ChoosePosturePayload): void {
+        this.socketService.emit(SocketEvents.ChoosePosture, payload);
     }
 }

@@ -1,8 +1,9 @@
-import { isCardinalDirection } from '@app/services/game/shared/game-movement.utils';
+import { getTargetPosition, isCardinalDirection } from '@app/services/game/shared/game-movement.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { findPlayerByPosition } from '@app/services/game/shared/game-player-query.utils';
+import { findPlayerByPosition, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 
 export function resolveCombatTarget(attacker: Player, targetLocation: Coordinate, game: Game): Player | null {
     const targetPlayer = findPlayerByPosition(targetLocation, game);
@@ -18,4 +19,15 @@ export function resolveCombatTarget(attacker: Player, targetLocation: Coordinate
     }
 
     return null;
+}
+
+export function cannotAttack(attacker: Player | null, playerId: string, game: Game): boolean {
+    if (!attacker) return true;
+    if (!isPlayerInTurn(playerId, game)) return true;
+    return !attacker.state.remainingActions;
+}
+
+export function resolveTargetPlayer(attacker: Player, direction: PlayerActionPayloadDto['direction'], game: Game): Player | null {
+    const targetPos = getTargetPosition(attacker, direction);
+    return resolveCombatTarget(attacker, targetPos, game);
 }

@@ -21,6 +21,10 @@ import {
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
+    CombatInitializedPayload,
+    CombatInfoPayload,
+    CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -178,5 +182,35 @@ export class SocketEmitService {
     emitGameCancelled(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
         this.getServer().to(roomName).emit(SocketEvents.GameCancelled);
+    }
+
+    emitCombatInitialized(gameId: string, data: CombatInitializedPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
+    }
+
+    emitCombatInfo(gameId: string, data: CombatInfoPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInfo, data);
+    }
+
+    emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
+        for (const socketId of socketIds) {
+            this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
+        }
+    }
+
+    emitCombatNextRound(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatNextRound);
+    }
+
+    emitCombatEnded(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatEnded);
+    }
+
+    emitCombatFinalResults(socketId: string, data: CombatFinalResultsPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
     }
 }

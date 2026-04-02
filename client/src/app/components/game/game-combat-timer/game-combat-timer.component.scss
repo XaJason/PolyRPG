@@ -1,0 +1,28 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+#combat-countdown {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    width: 4.5rem;
+    height: 2.5rem;
+    padding: 0 constants.$space-xs 0 constants.$space-xs;
+    background-color: colors.$stats-cube-background-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$stats-cube-background-color);
+
+    mat-icon {
+        min-width: 24px;
+        width: 24px;
+    }
+
+    span {
+        font-weight: 700;
+        font-size: constants.$font-size-md;
+        width: 100%;
+        text-align: center;
+    }
+}

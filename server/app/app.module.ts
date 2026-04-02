@@ -22,6 +22,7 @@ import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
+import { TurnLifecycleService } from './services/turn/turn-life-cycle/turn-life-cycle.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
@@ -63,6 +64,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         PlayerService,
         AvatarSelectionService,
         ChatMessageService,
+        TurnLifecycleService,
         Logger,
     ],
 })

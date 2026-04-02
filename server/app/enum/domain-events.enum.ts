@@ -12,9 +12,13 @@ export enum DomainEvents {
     PlayerAttack = 'PlayerAttack',
     EndTurn = 'EndTurn',
     GiveUp = 'GiveUp',
+    DisconnectMidFight = 'DisconnectMidFight',
     Teleport = 'Teleport',
     SetDebugMode = 'SetDebugMode',
     StartGame = 'StartGame',
+    ChoosePosture = 'ChoosePosture',
+    PauseTurn = 'PauseTurn',
+    ResumeTurn = 'ResumeTurn',
     DoorToggle = 'DoorToggle',
     SanctuaryInteract = 'SanctuaryInteract',
 }
