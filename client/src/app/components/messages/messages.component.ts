@@ -1,11 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameLogsComponent } from '@app/components/game/game-logs/game-logs.component';
-
-export enum MessagesTabValue {
-    Chat = 'chat',
-    Log = 'log',
-}
+import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
+import { MessagesTabValue } from '@app/enums/messages-tab-value.enum';
 
 interface MessagesTab {
     readonly label: string;
