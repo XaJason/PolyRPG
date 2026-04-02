@@ -32,13 +32,7 @@ export class GameCombatModalComponent implements OnInit {
     protected readonly selectedPosture = signal<CombatPosture | null>(null);
     protected readonly hasChosenPosture = computed(() => this.selectedPosture() !== null);
 
-    protected readonly currentRound = signal<number>(0);
-
     ngOnInit(): void {
-        this.gameService.onCombatInfo$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.currentRound.update((round) => round + 1);
-        });
-
         this.gameService.onCombatNextRound$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.onNextRound());
         this.gameService.onCombatEnded$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.onCombatEnded());
     }
@@ -48,7 +42,6 @@ export class GameCombatModalComponent implements OnInit {
     }
 
     private onCombatEnded(): void {
-        this.currentRound.set(0);
         this.selectedPosture.set(null);
     }
 

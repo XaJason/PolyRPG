@@ -34,7 +34,8 @@ interface CombatRoundDisplayInfo {
 })
 export class GameCombatResultsComponent {
     readonly combatInfo = input.required<CombatInfoPayload>();
-    readonly currentRound = input.required<number>();
+
+    protected readonly currentRound = computed(() => this.combatInfo().combatInfo[0].round);
 
     protected readonly combatRounds = computed<CombatRoundDisplayInfo[]>(() => {
         const [initiatorInfo, attackedInfo] = this.combatInfo().combatInfo;
