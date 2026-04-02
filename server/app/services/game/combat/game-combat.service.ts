@@ -100,9 +100,9 @@ export class GameCombatService {
 
         if (privateSockets.length === 0) return;
 
-        const damage = targetPlayer.specs.health;
         const attackValue = attacker.specs.attack;
         const defenseValue = targetPlayer.specs.defense;
+        const damage = Math.max(0, attackValue - defenseValue);
 
         const attackText = `Calcul détaillé attaque : base ${attackValue}, bonus 0, dé 0, malus 0, total ${attackValue}`;
         const defenseText = `Calcul détaillé défense : base ${defenseValue}, bonus 0, dé 0, malus 0, total ${defenseValue}`;
