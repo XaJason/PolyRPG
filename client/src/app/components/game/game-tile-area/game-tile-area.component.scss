@@ -54,6 +54,16 @@
                 object-fit: contain;
                 pointer-events: none;
             }
+
+            .tile-player {
+                opacity: 70%;
+                filter: grayscale(1);
+            }
+
+            .is-self {
+                opacity: 100%;
+                filter: grayscale(0);
+            }
         }
     }
 }
