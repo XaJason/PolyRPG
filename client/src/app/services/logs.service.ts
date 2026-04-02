@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 
 interface LogEntry extends Log {
     id: number;
+    playersLabel: string;
 }
 
 @Injectable({
@@ -31,6 +32,7 @@ export class LogsService {
                 id: this.logCount++,
                 ...payload.log,
                 time: this.formatTimestamp(payload.log.time),
+                playersLabel: payload.log.playersInvolved.join(', '),
             };
             this.logsSignal.update((logs) => [...logs, logEntry]);
         });
