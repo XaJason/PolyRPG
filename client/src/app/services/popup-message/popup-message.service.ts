@@ -14,15 +14,15 @@ const SNACKBAR_CONFIG: MatSnackBarConfig = {
 export class PopupMessageService {
     private snackBar = inject(MatSnackBar);
 
-    showPopup(message: string, config?: Partial<MatSnackBarConfig>) {
+    showPopup(message: string, config?: Partial<MatSnackBarConfig>): void {
         this.snackBar.open(message, '', { ...SNACKBAR_CONFIG, ...config });
     }
 
-    showDismissablePopup(message: string, config?: Partial<MatSnackBarConfig>) {
+    showDismissablePopup(message: string, config?: Partial<MatSnackBarConfig>): void {
         this.snackBar.open(message, 'OK', { ...SNACKBAR_CONFIG, ...config });
     }
 
-    dismissPopup() {
+    dismissPopup(): void {
         this.snackBar.dismiss();
     }
 }
