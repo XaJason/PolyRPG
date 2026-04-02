@@ -24,7 +24,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 import { MILLISECONDS_PER_SECOND } from '@common/constants';
@@ -34,7 +34,7 @@ import { getCombatInfo, applyCombatRoundResults } from './info/game-combat-info.
 import { respawnPlayer } from './respawn/game-combat-respawn.utils';
 
 @Injectable()
-export class GameCombatService implements OnModuleDestroy {
+export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
     private readonly postureSelectionContexts = new Map<string, PostureSelectionContext>();
 
@@ -44,12 +44,6 @@ export class GameCombatService implements OnModuleDestroy {
         private readonly eventEmitter: EventEmitter2,
         private readonly playerService: PlayerService,
     ) {}
-
-    onModuleDestroy(): void {
-        for (const gameId of this.postureSelectionContexts.keys()) {
-            this.cleanupCombat(gameId);
-        }
-    }
 
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     async playerAttack(data: PlayerActionPayloadDto): Promise<void> {
@@ -81,7 +75,7 @@ export class GameCombatService implements OnModuleDestroy {
             currentContext.round++;
         }
 
-        this.cleanupCombat(game.id);
+        this.postureSelectionContexts.delete(game.id);
         await this.handleCombatOutcome(attacker, targetPlayer, game);
         this.socketEmitService.emitCombatEnded(game.id);
         this.socketEmitService.emitPlayerAttacked(game.id, { players: game.players });
@@ -116,11 +110,11 @@ export class GameCombatService implements OnModuleDestroy {
     // AI generated function to handle forfeits
     private async handleForfeit(gameId: string, game: Game): Promise<boolean> {
         const context = this.postureSelectionContexts.get(gameId);
-        if (!context) return true;
 
+        if (!context) return true;
         if (!context.forfeitWinnerId) return false;
 
-        this.cleanupCombat(gameId);
+        this.postureSelectionContexts.delete(game.id);
         this.socketEmitService.emitCombatEnded(gameId);
 
         const winner = findPlayerById(context.forfeitWinnerId, game);
@@ -138,26 +132,13 @@ export class GameCombatService implements OnModuleDestroy {
         return true;
     }
 
-    private cleanupCombat(gameId: string): void {
-        const context = this.postureSelectionContexts.get(gameId);
-        if (!context) return;
-        if (context.activeInterval !== null) {
-            clearInterval(context.activeInterval);
-            context.activeInterval = null;
-        }
-        this.postureSelectionContexts.delete(gameId);
-    }
-
     // AI refactored
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
             const context = this.postureSelectionContexts.get(gameId);
 
             context.resolve = () => {
-                if (context.activeInterval !== null) {
-                    clearInterval(context.activeInterval);
-                    context.activeInterval = null;
-                }
+                clearInterval(interval);
                 resolve();
             };
 
@@ -170,17 +151,16 @@ export class GameCombatService implements OnModuleDestroy {
                 this.playerService.getSocketIdFromPlayerId(gameId, players[1]),
             ];
 
-            context.activeInterval = setInterval(() => {
+            const interval = setInterval(() => {
                 this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
                 remaining--;
                 if (remaining < 0) {
-                    context.activeInterval = null;
-                    resolve();
+                    context.resolve?.();
                 }
             }, MILLISECONDS_PER_SECOND);
 
             if (context.attackerPosture != null && context.attackedPosture != null) {
-                context.resolve();
+                context.resolve?.();
             }
         });
     }
@@ -192,7 +172,6 @@ export class GameCombatService implements OnModuleDestroy {
                 attackerPosture: null,
                 attackedPosture: null,
                 resolve: null,
-                activeInterval: null,
                 round: 1,
             });
         }

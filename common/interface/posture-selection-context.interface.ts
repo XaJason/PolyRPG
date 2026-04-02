@@ -7,8 +7,6 @@ export interface PostureSelectionContext {
     resolve: (() => void) | null;
     round: number;
 
-    // AI suggested fields to have cleaner forfeit handling and avoid
-    // potential issues with intervals after timeouts/forfeits/exceptions
+    // AI suggested fields to have cleaner forfeit handling
     forfeitWinnerId?: string;
-    activeInterval: ReturnType<typeof setInterval> | null;
 }
