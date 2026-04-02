@@ -24,6 +24,9 @@ export class LogsService {
     constructor() {
         this.socketService.bindToSubject(SocketEvents.Log, this.logReceived$);
         this.logReceived$.pipe(takeUntilDestroyed()).subscribe((payload: LogPayload) => {
+            if (!this.gameId || payload.gameId !== this.gameId) {
+                return;
+            }
             const logEntry: LogEntry = {
                 id: this.logCount++,
                 ...payload.log,
