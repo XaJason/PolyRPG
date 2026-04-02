@@ -3,11 +3,10 @@ import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.pay
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
-import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { SanctuaryInteractionPayloadDto } from '@app/model/dto/socket/socket-sanctuary-interaction.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
+import { SanctuaryInteractionPayloadDto } from '@app/model/dto/socket/socket-sanctuary-interaction.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
 import {
     InternalSanctuaryInteractionPayload,
@@ -19,7 +18,7 @@ import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
+import { ChoosePosturePayload, EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -239,12 +238,12 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.ChoosePosture)
-    handleChoosePosture(@MessageBody() data: ChoosePosturePayloadDto): void {
+    handleChoosePosture(@MessageBody() data: ChoosePosturePayload): void {
         this.emitInternalEvent(DomainEvents.ChoosePosture, {
             gameId: data.gameId,
             playerId: data.playerId,
             posture: data.posture,
-        } as ChoosePosturePayloadDto);
+        } as ChoosePosturePayload);
     }
 
     @SubscribeMessage(SocketEvents.SendMessage)

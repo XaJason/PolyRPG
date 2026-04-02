@@ -45,7 +45,7 @@ export function getCombatInfo(
 
 function applyDebugModeToCombatInfo(attacker: Player, combatInfo: [PlayerCombatInfo, PlayerCombatInfo]): void {
     combatInfo[0].attackDieValue = attacker.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
-    combatInfo[0].defenseDieValue = attacker.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
+    combatInfo[0].defenseDieValue = attacker.specs.style === GameStyle.Offensive ? SMALL_DIE : BIG_DIE;
     combatInfo[1].attackDieValue = 1;
     combatInfo[1].defenseDieValue = 1;
 }
@@ -77,7 +77,7 @@ export function setupCombatInfo(game: Game, player: Player, posture: CombatPostu
         player,
         round,
         attackDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
-        defenseDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
+        defenseDieValue: rollDice(player.specs.style === GameStyle.Offensive ? SMALL_DIE : BIG_DIE),
         attackPostureBonus: posture === CombatPosture.Offensive ? POSTURE_BOOST : 0,
         defensePostureBonus: posture === CombatPosture.Defensive ? POSTURE_BOOST : 0,
         iceMalus: game.gameMap.tiles[player.state.position.x][player.state.position.y].terrainType === MapTerrainType.Ice ? ICE_MALUS : 0,

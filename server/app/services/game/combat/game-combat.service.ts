@@ -7,14 +7,13 @@ import {
 } from '@app/constants/game-combat.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
+import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import {
+    DisconnectMidFightPayload,
     InternalEndTurnPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
-    DisconnectMidFightPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
-import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -22,16 +21,17 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { MILLISECONDS_PER_SECOND } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { PostureSelectionContext } from '@common/interface/posture-selection-context.interface';
+import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
-import { PostureSelectionContext } from '@common/interface/posture-selection-context.interface';
-import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
-import { getCombatInfo, applyCombatRoundResults } from './info/game-combat-info.utils';
+import { applyCombatRoundResults, getCombatInfo } from './info/game-combat-info.utils';
 import { respawnPlayer } from './respawn/game-combat-respawn.utils';
+import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
 
 @Injectable()
 export class GameCombatService {
@@ -51,11 +51,19 @@ export class GameCombatService {
         const attacker = findPlayerById(data.playerId, game);
 
         if (cannotAttack(attacker, data.playerId, game)) return;
-
         const targetPlayer = resolveTargetPlayer(attacker, data.direction, game);
+
         if (!targetPlayer) return;
         this.setupFight(game, attacker.id, targetPlayer.id);
 
+        await this.runCombatRounds(data, game, attacker, targetPlayer);
+        await this.handleCombatOutcome(attacker, targetPlayer, game);
+
+        this.socketEmitService.emitCombatEnded(game.id);
+        this.socketEmitService.emitPlayerAttacked(game.id, { players: game.players });
+    }
+
+    private async runCombatRounds(data: PlayerActionPayloadDto, game: FullGame, attacker: Player, targetPlayer: Player): Promise<void> {
         while (attacker.state.remainingHealth > 0 && targetPlayer.state.remainingHealth > 0) {
             const context = this.postureSelectionContexts.get(game.id);
             if (!context) break;
@@ -64,25 +72,22 @@ export class GameCombatService {
             context.attackedPosture = null;
 
             await this.waitForPosturesOrTimeout(data.gameId);
-
             if (await this.handleForfeit(data.gameId, game)) return;
 
             const currentContext = this.postureSelectionContexts.get(game.id);
+            if (!currentContext) break;
+
             const combatInfo = getCombatInfo(attacker, targetPlayer, currentContext, game);
 
             applyCombatRoundResults(attacker, targetPlayer, combatInfo);
             this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
             currentContext.round++;
         }
-
         this.postureSelectionContexts.delete(game.id);
-        await this.handleCombatOutcome(attacker, targetPlayer, game);
-        this.socketEmitService.emitCombatEnded(game.id);
-        this.socketEmitService.emitPlayerAttacked(game.id, { players: game.players });
     }
 
     @OnEvent(DomainEvents.ChoosePosture, ON_EVENT_OPTIONS)
-    choosePosture(data: ChoosePosturePayloadDto): void {
+    choosePosture(data: ChoosePosturePayload): void {
         const context = this.postureSelectionContexts.get(data.gameId);
         if (!context) return;
 
@@ -121,6 +126,11 @@ export class GameCombatService {
         if (!winner) return true;
 
         winner.state.numberOfBattlesWon++;
+        winner.stats.numberOfBattlesWon++;
+
+        const loser = game.players.find((p) => p.id === context.playersInCombat.find((id) => id !== context.forfeitWinnerId));
+        if (loser) loser.stats.numberOfBattlesLost++;
+
         await this.gameStoreService.updateGame(game);
         this.checkAndHandleVictory(winner, game);
 
@@ -136,6 +146,7 @@ export class GameCombatService {
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
             const context = this.postureSelectionContexts.get(gameId);
+            if (!context) return Promise.resolve();
 
             context.resolve = () => {
                 clearInterval(interval);
@@ -204,15 +215,15 @@ export class GameCombatService {
     private async sendCombatResultNotification(game: Game, winner?: Player, loser?: Player, tie?: [Player, Player]): Promise<void> {
         if (tie) {
             for (const player of tie) {
-                await this.emitCombatFinalResultsToPlayer(game, player, COMBAT_TIE_MESSAGE);
+                this.emitCombatFinalResultsToPlayer(game, player, COMBAT_TIE_MESSAGE);
             }
         } else if (winner && loser) {
-            await this.emitCombatFinalResultsToPlayer(game, winner, COMBAT_WIN_MESSAGE);
-            await this.emitCombatFinalResultsToPlayer(game, loser, buildCombatLossMessage(winner.name));
+            this.emitCombatFinalResultsToPlayer(game, winner, COMBAT_WIN_MESSAGE);
+            this.emitCombatFinalResultsToPlayer(game, loser, buildCombatLossMessage(winner.name));
         }
     }
 
-    private async emitCombatFinalResultsToPlayer(game: Game, player: Player, message: string) {
+    private emitCombatFinalResultsToPlayer(game: Game, player: Player, message: string) {
         this.socketEmitService.emitCombatFinalResults(this.playerService.getSocketIdFromPlayerId(game.id, player.id), {
             message,
         });

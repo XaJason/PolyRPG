@@ -273,10 +273,12 @@ export class GameStoreService {
                 playerId: playerInfo.playerId,
             });
         }
-        this.emitInternalEvent(DomainEvents.DisconnectMidFight, {
-            playerId: disconnectedPlayer.id,
-            gameId: game.id,
-        });
+        if (disconnectedPlayer && game.isStarted) {
+            this.emitInternalEvent(DomainEvents.DisconnectMidFight, {
+                playerId: disconnectedPlayer.id,
+                gameId: game.id,
+            });
+        }
     }
 
     // AI Declaration: The state bugs related to a player leaving were partially fixed by AI

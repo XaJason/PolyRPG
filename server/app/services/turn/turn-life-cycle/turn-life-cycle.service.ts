@@ -11,12 +11,14 @@ import { computeReachableTiles } from '@app/services/game/movement/reachability/
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { Subscription } from 'rxjs/internal/Subscription';
 
 // AI use declaration
 // AI was used to refactor the turn lifecycle management into its own service to reduce the size of the GameLogicService.
 @Injectable()
 export class TurnLifecycleService {
     private turnManagers = new Map<string, TurnTimeService>();
+    private subscriptions = new Map<string, Subscription>();
     private logger = new Logger(TurnLifecycleService.name);
 
     constructor(
@@ -30,16 +32,19 @@ export class TurnLifecycleService {
         const timer = new TurnTimeService(gameId, this.socketEmitService);
         this.turnManagers.set(gameId, timer);
 
-        timer.phase$.subscribe((phase) => {
+        const sub = timer.phase$.subscribe((phase) => {
             void this.handleTurnPhase(phase, gameId).catch((error) => {
                 const trace = error instanceof Error ? error.stack : undefined;
                 this.logger.error(`Turn phase error ${gameId}`, trace);
                 this.cleanup(gameId);
             });
         });
+        this.subscriptions.set(gameId, sub);
     }
 
     cleanup(gameId: string): void {
+        this.subscriptions.get(gameId)?.unsubscribe();
+        this.subscriptions.delete(gameId);
         this.turnManagers.get(gameId)?.destroy();
         this.turnManagers.delete(gameId);
     }
