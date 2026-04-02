@@ -1,7 +1,7 @@
 <div class="content scroll-container" #logsContainer>
     @for (log of logs(); track log.id) {
     <article class="log-message" aria-live="polite">
-        @if (log.playersInvolved && log.playersInvolved.length > 0) {
+        @if (log.playersInvolved.length) {
         <div class="log-players">{{ log.playersInvolved.join(', ') }}</div>
         }
         <div class="log-text">{{ log.text }}</div>
