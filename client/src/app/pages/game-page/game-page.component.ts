@@ -398,6 +398,11 @@ export class GamePageComponent implements OnInit {
     protected onKeyUp(event: KeyboardEvent): void {
         if (this.isTextInputFocused()) return;
 
+        if (event.key.toLowerCase() === DEBUG_MODE_TOGGLE_KEY) {
+            this.gameService.attemptDebugModeToggle();
+            return;
+        }
+
         const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
         if (!this.canInteractDuringTurn()) return;
@@ -412,14 +417,5 @@ export class GamePageComponent implements OnInit {
             playerId: self.id,
             direction,
         });
-    }
-
-    @HostListener('window:keydown', ['$event'])
-    protected onKeyDown(event: KeyboardEvent): void {
-        if (this.isTextInputFocused()) return;
-
-        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
-
-        this.gameService.attemptDebugModeToggle();
     }
 }
