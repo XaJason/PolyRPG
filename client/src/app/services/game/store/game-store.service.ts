@@ -1,6 +1,6 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -13,7 +13,7 @@ export class GameStoreService {
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
     private readonly countdownValue = signal<number>(0);
-    private readonly combatCountdownValue = signal<number>(0);
+    private readonly combatCountdownValue = signal<number>(POSTURE_SELECTION_TIMEOUT_DELAY);
     private readonly availableMoves = signal<Coordinate[]>([]);
     private readonly combatActive = signal<boolean>(false);
     private readonly playersInCombat = signal<Player[] | null>(null);
@@ -121,6 +121,10 @@ export class GameStoreService {
 
     clearPlayersInCombat(): void {
         this.playersInCombat.set(null);
+    }
+
+    resetCombatCountdown(): void {
+        this.combatCountdownValue.set(POSTURE_SELECTION_TIMEOUT_DELAY);
     }
 
     setDebugMode(isDebugMode: boolean): void {

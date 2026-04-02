@@ -217,6 +217,7 @@ export class GameSocketService {
             this.gameStore.setCombatActive(false);
             this.gameStore.clearCombatInfo();
             this.gameStore.clearPlayersInCombat();
+            this.gameStore.resetCombatCountdown();
         });
         this.socketService.bindToSubject(SocketEvents.CombatEnded, this.onCombatEnded$);
     }

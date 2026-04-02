@@ -1,4 +1,3 @@
-export const POSTURE_SELECTION_TIMEOUT_DELAY = 10;
 export const POSTURE_BOOST = 2;
 export const ICE_MALUS = 2;
 

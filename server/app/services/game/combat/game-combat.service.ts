@@ -1,10 +1,5 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import {
-    buildCombatLossMessage,
-    COMBAT_TIE_MESSAGE,
-    COMBAT_WIN_MESSAGE,
-    POSTURE_SELECTION_TIMEOUT_DELAY,
-} from '@app/constants/game-combat.constants';
+import { buildCombatLossMessage, COMBAT_TIE_MESSAGE, COMBAT_WIN_MESSAGE } from '@app/constants/game-combat.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { ChoosePosturePayloadDto } from '@app/model/dto/socket/socket-game-choose-posture.payload.dto';
@@ -27,7 +22,7 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { PostureSelectionContext } from '@common/interface/posture-selection-context.interface';
 import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
 import { getCombatInfo, applyCombatRoundResults } from './info/game-combat-info.utils';
