@@ -104,6 +104,7 @@ export class GameCombatService {
         const defenseValue = targetPlayer.specs.defense;
         const damage = Math.max(0, attackValue - defenseValue);
 
+        // TODO: Replace with actual combat roll values when dice mechanics are implemented
         const attackText = `Calcul détaillé attaque : base ${attackValue}, bonus 0, dé 0, malus 0, total ${attackValue}`;
         const defenseText = `Calcul détaillé défense : base ${defenseValue}, bonus 0, dé 0, malus 0, total ${defenseValue}`;
         const differenceText = `Différence attaque (${attackValue}) - défense (${defenseValue}). Dégâts: ${damage}`;
