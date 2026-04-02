@@ -6,6 +6,7 @@ import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.c
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { MessagesComponent } from '@app/components/messages/messages.component';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -19,7 +20,7 @@ import {
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
-import { LogsService } from '@app/services/logs/logs.service';
+import { LogsService } from '@app/services/logs.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
@@ -27,6 +28,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
@@ -201,6 +203,8 @@ export class GamePageComponent implements OnInit {
             if (this.gameOverRedirectTimeoutId) {
                 this.gameOverRedirectTimeoutId.unsubscribe();
             }
+
+            this.logsService.reset();
         });
     }
 
