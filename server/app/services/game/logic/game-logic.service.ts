@@ -14,7 +14,6 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
-import { GameCombatService } from '@app/services/game/combat/game-combat.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -50,7 +49,6 @@ export class GameLogicService {
         private readonly gameMovementService: GameMovementService,
         private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly gameJoinService: GameJoinService,
-        private readonly gameCombatService: GameCombatService,
         private readonly turnLifecycleService: TurnLifecycleService,
     ) {}
 
@@ -114,8 +112,6 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     async giveUp(data: InternalGiveUpPayload): Promise<void> {
-        this.gameCombatService.handleGiveUpMidFight(data.gameId, data.playerId);
-
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
         if (!socketId) return;
 

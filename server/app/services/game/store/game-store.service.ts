@@ -23,6 +23,7 @@ import {
     PlayerSocketDisconnectedPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import {
     applyPlayerDeparture,
@@ -253,8 +254,12 @@ export class GameStoreService {
             this.playerService.removePlayerSocket(payload.socketId);
             return;
         }
-        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
 
+        await this.handlePlayerDisconnected(payload.socketId, playerInfo, game);
+    }
+
+    private async handlePlayerDisconnected(socketId: string, playerInfo: PlayerSocketInfo, game: FullGame): Promise<void> {
+        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
         if (disconnectedPlayer?.isHost && !game.isStarted) {
             handleHostDisconnected(playerInfo.gameId, game.players, {
                 games: this.games,
@@ -263,11 +268,15 @@ export class GameStoreService {
             });
         } else {
             await this.handleNonHostDisconnected({
-                socketId: payload.socketId,
+                socketId,
                 gameId: playerInfo.gameId,
                 playerId: playerInfo.playerId,
             });
         }
+        this.emitInternalEvent(DomainEvents.DisconnectMidFight, {
+            playerId: disconnectedPlayer.id,
+            gameId: game.id,
+        });
     }
 
     // AI Declaration: The state bugs related to a player leaving were partially fixed by AI

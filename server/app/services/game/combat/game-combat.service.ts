@@ -12,11 +12,12 @@ import {
     InternalEndTurnPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
+    DisconnectMidFightPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { findPlayerById } from '@app/services/game/shared/game-player-query.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -101,13 +102,13 @@ export class GameCombatService implements OnModuleDestroy {
         }
     }
 
-    // AI use declaration, method called by GameLogic to cleanup the combat context on mid fight give-ups
-    handleGiveUpMidFight(gameId: string, playerId: string): void {
-        const context = this.postureSelectionContexts.get(gameId);
+    @OnEvent(DomainEvents.DisconnectMidFight, ON_EVENT_OPTIONS)
+    handleDisconnectMidFight(payload: DisconnectMidFightPayload): void {
+        const context = this.postureSelectionContexts.get(payload.gameId);
         if (!context) return;
-        if (!context.playersInCombat.includes(playerId)) return;
+        if (!context.playersInCombat.includes(payload.playerId)) return;
 
-        const opponentId = context.playersInCombat.find((id) => id !== playerId);
+        const opponentId = context.playersInCombat.find((id) => id !== payload.playerId);
         context.forfeitWinnerId = opponentId;
         context.resolve?.();
     }
@@ -128,6 +129,12 @@ export class GameCombatService implements OnModuleDestroy {
         winner.state.numberOfBattlesWon++;
         await this.gameStoreService.updateGame(game);
         this.checkAndHandleVictory(winner, game);
+
+        if (isPlayerInTurn(winner.id, game)) {
+            this.emitInternalResumeTurn(gameId);
+        } else {
+            this.emitInternalEndTurn(gameId, winner.id);
+        }
         return true;
     }
 

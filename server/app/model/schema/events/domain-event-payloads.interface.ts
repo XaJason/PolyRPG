@@ -53,6 +53,11 @@ export interface InternalGiveUpPayload {
     wasCurrentPlayer?: boolean;
 }
 
+export interface DisconnectMidFightPayload {
+    gameId: string;
+    playerId: string;
+}
+
 export interface InternalEndTurnPayload extends EndTurnPayload {
     socketId: string;
 }
