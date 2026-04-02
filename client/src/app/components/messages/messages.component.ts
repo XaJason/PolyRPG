@@ -2,11 +2,7 @@ import { Component, signal } from '@angular/core';
 import { GameLogsComponent } from '@app/components/game/game-logs/game-logs.component';
 import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { MessagesTabValue } from '@app/enums/messages-tab-value.enum';
-
-interface MessagesTab {
-    readonly label: string;
-    readonly value: MessagesTabValue;
-}
+import { MessagesTab } from '@app/interfaces/messages-tab.interface';
 
 @Component({
     selector: 'app-messages',
