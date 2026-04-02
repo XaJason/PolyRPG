@@ -10,23 +10,23 @@ import {
     InternalResumeTurnPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
-import { PostureSelectionContext } from '@common/interface/posture-selection-context.interface';
-import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
-import { getCombatInfo, applyCombatRoundResults } from './info/game-combat-info.utils';
+import { applyCombatRoundResults, getCombatInfo } from './info/game-combat-info.utils';
 import { respawnPlayer } from './respawn/game-combat-respawn.utils';
+import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
 
 @Injectable()
 export class GameCombatService {
