@@ -91,7 +91,7 @@ export class GameCombatService {
         const attackerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, attacker.id);
         const defenderSocketId = this.playerService.getSocketIdFromPlayerId(gameId, targetPlayer.id);
 
-        const privateSockets = [];
+        const privateSockets: string[] = [];
         if (attackerSocketId) privateSockets.push(attackerSocketId);
         if (defenderSocketId) privateSockets.push(defenderSocketId);
 
