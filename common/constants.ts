@@ -19,6 +19,8 @@ export const SOCKET_ID_HEADER = 'x-socket-id';
 
 export const RANDOMIZING_FACTOR = 0.5;
 
+export const MILLISECONDS_PER_SECOND = 1000;
+
 export const DEFAULT_TILE_TYPE: MapTerrainType = MapTerrainType.Ground;
 
 export const BIG_DIE = 6;

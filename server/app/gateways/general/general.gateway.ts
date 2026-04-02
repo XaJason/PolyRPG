@@ -239,7 +239,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     }
 
     @SubscribeMessage(SocketEvents.ChoosePosture)
-    handleChoosePosture(@ConnectedSocket() socket: Socket, @MessageBody() data: ChoosePosturePayloadDto): void {
+    handleChoosePosture(@MessageBody() data: ChoosePosturePayloadDto): void {
         this.emitInternalEvent(DomainEvents.ChoosePosture, {
             gameId: data.gameId,
             playerId: data.playerId,

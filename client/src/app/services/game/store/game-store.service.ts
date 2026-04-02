@@ -1,6 +1,6 @@
-const MILLISECONDS_PER_SECOND = 1000;
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
+import { MILLISECONDS_PER_SECOND } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';

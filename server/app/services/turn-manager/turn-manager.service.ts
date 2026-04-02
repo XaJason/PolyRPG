@@ -29,6 +29,7 @@ export class TurnManagerService {
 
     resume(): void {
         this.isPaused = false;
+        if (this.remainingOnPause == null) return;
         this.runTurnCountdown(this.remainingOnPause);
         this.remainingOnPause = null;
     }
