@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 
 @Injectable()
-export class TurnManagerService {
+export class TurnTimeService {
     private timerSubscription: Subscription;
     private phaseSubject = new BehaviorSubject<TurnState>(TurnState.Idle);
     private countdownSubject = new BehaviorSubject<number>(0);

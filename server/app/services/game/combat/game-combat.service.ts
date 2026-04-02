@@ -3,8 +3,6 @@ import {
     buildCombatLossMessage,
     COMBAT_TIE_MESSAGE,
     COMBAT_WIN_MESSAGE,
-    ICE_MALUS,
-    POSTURE_BOOST,
     POSTURE_SELECTION_TIMEOUT_DELAY,
 } from '@app/constants/game-combat.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
@@ -17,39 +15,22 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
-import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { findPlayerById } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
-import { CombatPosture } from '@common/enum/combat-posture.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
-import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
-import { rollDice } from '@app/services/game/shared/game-combat.utils';
-import { BIG_DIE, SMALL_DIE, MILLISECONDS_PER_SECOND } from '@common/constants';
-
-interface PostureSelectionContext {
-    playersInCombat: [string, string];
-    attackerPosture: CombatPosture | null;
-    attackedPosture: CombatPosture | null;
-    resolve: (() => void) | null;
-    round: number;
-
-    // AI suggested fields to have cleaner forfeit handling and avoid
-    // potential issues with intervals after timeouts/forfeits/exceptions
-    forfeitWinnerId?: string;
-    activeInterval: ReturnType<typeof setInterval> | null;
-}
+import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { PostureSelectionContext } from '@common/interface/posture-selection-context.interface';
+import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
+import { getCombatInfo, applyCombatRoundResults } from './info/game-combat-info.utils';
+import { respawnPlayer } from './respawn/game-combat-respawn.utils';
 
 @Injectable()
 export class GameCombatService implements OnModuleDestroy {
@@ -74,9 +55,9 @@ export class GameCombatService implements OnModuleDestroy {
         const game = await this.gameStoreService.getFullGame(data.gameId);
         const attacker = findPlayerById(data.playerId, game);
 
-        if (this.cannotAttack(attacker, data.playerId, game)) return;
+        if (cannotAttack(attacker, data.playerId, game)) return;
 
-        const targetPlayer = this.resolveTargetPlayer(attacker, data.direction, game);
+        const targetPlayer = resolveTargetPlayer(attacker, data.direction, game);
         if (!targetPlayer) return;
         this.setupFight(game, attacker.id, targetPlayer.id);
 
@@ -92,9 +73,9 @@ export class GameCombatService implements OnModuleDestroy {
             if (await this.handleForfeit(data.gameId, game)) return;
 
             const currentContext = this.postureSelectionContexts.get(game.id);
-            const combatInfo = this.getCombatInfo(attacker, targetPlayer, currentContext, game);
+            const combatInfo = getCombatInfo(attacker, targetPlayer, currentContext, game);
 
-            this.applyCombatRoundResult(attacker, targetPlayer, combatInfo);
+            applyCombatRoundResults(attacker, targetPlayer, combatInfo);
             this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
             currentContext.round++;
         }
@@ -160,55 +141,6 @@ export class GameCombatService implements OnModuleDestroy {
         this.postureSelectionContexts.delete(gameId);
     }
 
-    private getCombatInfo(attacker: Player, attacked: Player, context: PostureSelectionContext, game: Game): [PlayerCombatInfo, PlayerCombatInfo] {
-        const combatInfo: [PlayerCombatInfo, PlayerCombatInfo] = [
-            this.setupCombatInfo(game, attacker, context.attackerPosture, context.round),
-            this.setupCombatInfo(game, attacked, context.attackedPosture, context.round),
-        ];
-
-        if (game.debugMode) {
-            combatInfo[0].attackDieValue = attacker.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
-            combatInfo[0].defenseDieValue = attacker.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE;
-            combatInfo[1].attackDieValue = 1;
-            combatInfo[1].defenseDieValue = 1;
-        }
-
-        combatInfo[0].damageDealt = Math.max(
-            0,
-            combatInfo[0].player.specs.attack +
-                combatInfo[0].attackDieValue +
-                combatInfo[0].attackPostureBonus -
-                combatInfo[0].iceMalus +
-                combatInfo[1].iceMalus -
-                (combatInfo[1].player.specs.defense + combatInfo[1].defenseDieValue + combatInfo[1].defensePostureBonus),
-        );
-        combatInfo[1].damageDealt = Math.max(
-            0,
-            combatInfo[1].player.specs.attack +
-                combatInfo[1].attackDieValue +
-                combatInfo[1].attackPostureBonus +
-                combatInfo[0].iceMalus -
-                (combatInfo[1].iceMalus + combatInfo[0].player.specs.defense + combatInfo[0].defenseDieValue + combatInfo[0].defensePostureBonus),
-        );
-
-        return combatInfo;
-    }
-
-    // This method initializes the information that will be sent to the client to display
-    // the combat info
-    private setupCombatInfo(game: Game, player: Player, posture: CombatPosture, round: number): PlayerCombatInfo {
-        return {
-            player,
-            round,
-            attackDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
-            defenseDieValue: rollDice(player.specs.style === GameStyle.Offensive ? BIG_DIE : SMALL_DIE),
-            attackPostureBonus: posture === CombatPosture.Offensive ? POSTURE_BOOST : 0,
-            defensePostureBonus: posture === CombatPosture.Defensive ? POSTURE_BOOST : 0,
-            iceMalus: game.gameMap.tiles[player.state.position.x][player.state.position.y].terrainType === MapTerrainType.Ice ? ICE_MALUS : 0,
-            damageDealt: 0,
-        };
-    }
-
     // AI refactored
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
@@ -244,18 +176,6 @@ export class GameCombatService implements OnModuleDestroy {
                 context.resolve();
             }
         });
-    }
-
-    private cannotAttack(attacker: Player | null, playerId: string, game: Game): boolean {
-        if (!attacker) return true;
-        if (!isPlayerInTurn(playerId, game)) return true;
-        return !attacker.state.remainingActions;
-    }
-
-    private resolveTargetPlayer(attacker: Player, direction: PlayerActionPayloadDto['direction'], game: Game): Player | null {
-        const targetPos = getTargetPosition(attacker, direction);
-
-        return resolveCombatTarget(attacker, targetPos, game);
     }
 
     private setupFight(game: Game, attackerId: string, attackedId: string): void {
@@ -316,7 +236,7 @@ export class GameCombatService implements OnModuleDestroy {
         attacker.state.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesLost++;
-        this.respawnPlayer(targetPlayer, game);
+        respawnPlayer(targetPlayer, game);
         await this.gameStoreService.updateGame(game);
 
         if (this.checkAndHandleVictory(attacker, game)) {
@@ -336,7 +256,7 @@ export class GameCombatService implements OnModuleDestroy {
         targetPlayer.state.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesLost++;
-        this.respawnPlayer(attacker, game);
+        respawnPlayer(attacker, game);
         await this.gameStoreService.updateGame(game);
 
         if (this.checkAndHandleVictory(targetPlayer, game)) {
@@ -347,15 +267,10 @@ export class GameCombatService implements OnModuleDestroy {
     }
 
     private async handleBothDead(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
-        this.respawnPlayer(attacker, game);
-        this.respawnPlayer(targetPlayer, game);
+        respawnPlayer(attacker, game);
+        respawnPlayer(targetPlayer, game);
         await this.gameStoreService.updateGame(game);
         this.emitInternalEndTurn(game.id, attacker.id);
-    }
-
-    private respawnPlayer(player: Player, game: Game): void {
-        player.state.position = findRespawnPosition(player, game);
-        player.state.remainingHealth = player.specs.health;
     }
 
     private checkAndHandleVictory(player: Player, game: Game): boolean {
@@ -374,16 +289,6 @@ export class GameCombatService implements OnModuleDestroy {
             return true;
         }
         return false;
-    }
-
-    private applyCombatRoundResult(attacker: Player, targetPlayer: Player, combatInfo: [PlayerCombatInfo, PlayerCombatInfo]): void {
-        attacker.state.remainingHealth -= combatInfo[1].damageDealt;
-        targetPlayer.state.remainingHealth -= combatInfo[0].damageDealt;
-
-        attacker.stats.totalHealthLost += combatInfo[1].damageDealt;
-        attacker.stats.totalDamageDealt += combatInfo[0].damageDealt;
-        targetPlayer.stats.totalHealthLost += combatInfo[0].damageDealt;
-        targetPlayer.stats.totalDamageDealt += combatInfo[1].damageDealt;
     }
 
     private emitInternalEndTurn(gameId: string, playerId: string): void {
