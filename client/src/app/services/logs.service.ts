@@ -5,7 +5,7 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Log, LogPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
 
-export interface LogEntry extends Log {
+interface LogEntry extends Log {
     id: number;
 }
 
