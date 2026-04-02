@@ -19,7 +19,7 @@ import {
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
-import { LogsService } from '@app/services/logs.service';
+import { LogsService } from '@app/services/logs/logs.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
