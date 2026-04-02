@@ -7,6 +7,7 @@ import { FullGame } from '@app/model/schema/full-game.interface';
 import { findRespawnPosition } from '@app/services/game/combat/respawn/game-combat-respawn.utils';
 import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
@@ -18,7 +19,6 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
 
 // Local constant to avoid restricted import
 const MILLISECONDS_PER_SECOND = 1000;
@@ -97,9 +97,9 @@ export class GameCombatService {
 
         if (privateSockets.length === 0) return;
 
-        const damage = targetPlayer.specs.health;
         const attackValue = attacker.specs.attack;
         const defenseValue = targetPlayer.specs.defense;
+        const damage = Math.max(0, attackValue - defenseValue);
 
         const attackText = `Calcul détaillé attaque : base ${attackValue}, bonus 0, dé 0, malus 0, total ${attackValue}`;
         const defenseText = `Calcul détaillé défense : base ${defenseValue}, bonus 0, dé 0, malus 0, total ${defenseValue}`;
