@@ -2,7 +2,7 @@
     @for (log of logs(); track log.id) {
     <article class="log-message" aria-live="polite">
         @if (log.playersInvolved.length) {
-        <div class="log-players">{{ log.playersInvolved.join(', ') }}</div>
+        <div class="log-players">{{ log.playersLabel }}</div>
         }
         <div class="log-text">{{ log.text }}</div>
         <time class="log-time" [attr.datetime]="log.time">{{ log.time }}</time>
