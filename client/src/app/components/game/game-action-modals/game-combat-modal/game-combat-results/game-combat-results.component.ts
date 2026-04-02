@@ -58,7 +58,7 @@ export class GameCombatResultsComponent {
         return {
             title: `${attackerInfo.player.name} attaque ${defenderInfo.player.name}`,
             actors: [attacker, defender],
-            totalsDifference: attacker.total - defender.total,
+            totalsDifference: Math.max(0, attacker.total - defender.total),
         };
     }
 
