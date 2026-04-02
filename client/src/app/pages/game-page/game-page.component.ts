@@ -191,9 +191,7 @@ export class GamePageComponent implements OnInit {
             this.showSanctuaryInteractionModal.set(null);
 
             const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
-            const currentCountdown = this.countdown();
-            const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
-            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
+            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, PRE_TURN_DELAY_SECONDS), {
                 duration: PRE_TURN_NOTIFICATION_DURATION_MS,
             });
         });
