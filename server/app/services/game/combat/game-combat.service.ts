@@ -112,6 +112,9 @@ export class GameCombatService {
         this.postureSelectionContexts.delete(game.id);
         this.socketEmitService.emitCombatEnded(gameId);
 
+        const winnerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, context.forfeitWinnerId);
+        this.socketEmitService.emitCombatFinalResults(winnerSocketId, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
+
         const winner = findPlayerById(context.forfeitWinnerId, game);
         if (!winner) return true;
 
@@ -125,7 +128,6 @@ export class GameCombatService {
             this.emitInternalEndTurn(gameId, winner.id);
         }
 
-        this.socketEmitService.emitCombatFinalResults(context.forfeitWinnerId, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
         return true;
     }
 
