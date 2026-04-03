@@ -22,6 +22,11 @@ export function findRespawnPosition(player: Player, game: Game): Coordinate {
     return findNearestAvailableCoordinate(startPoint, game, player.id) ?? { ...startPoint };
 }
 
+export function respawnPlayer(player: Player, game: Game): void {
+    player.state.position = findRespawnPosition(player, game);
+    player.state.remainingHealth = player.specs.health;
+}
+
 function findNearestAvailableCoordinate(start: Coordinate, game: Game, ignoredPlayerId: string): Coordinate | null {
     const state: RespawnSearchState = {
         queue: [{ ...start }],

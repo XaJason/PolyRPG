@@ -42,6 +42,25 @@ header.scrollable {
     }
 }
 
+#combat-in-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    height: 40px;
+    padding: 0 constants.$space-xs 0 constants.$space-xs;
+    background-color: colors.$stats-cube-background-color;
+    border-radius: constants.$radius-sm;
+    @include mixins.border(colors.$stats-cube-background-color);
+
+    span {
+        font-weight: 700;
+        font-size: constants.$font-size-md;
+        width: 100%;
+        text-align: center;
+    }
+}
+
 #debug {
     display: flex;
     align-items: center;

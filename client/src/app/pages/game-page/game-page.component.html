@@ -1,3 +1,11 @@
+@if (isSelfInCombat()) {
+<app-game-combat-modal></app-game-combat-modal>
+} @if (showSanctuaryInteractionModal() !== null) {
+<app-sanctuary-interaction-modal
+    (confirm)="confirmSanctuaryInteraction($event)"
+    (cancel)="showSanctuaryInteractionModal.set(null)"
+></app-sanctuary-interaction-modal>
+}
 <app-game-nav-bar title="JEU"></app-game-nav-bar>
 <div class="page-content">
     <div class="sidebar">

@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MILLISECONDS_PER_SECOND } from '@common/constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
 import { Subject } from 'rxjs';
@@ -21,7 +22,7 @@ export class SocketService implements OnDestroy {
             upgrade: false,
             closeOnBeforeunload: true,
             reconnection: true,
-            reconnectionDelay: 1000,
+            reconnectionDelay: MILLISECONDS_PER_SECOND,
             reconnectionDelayMax: 5000,
             reconnectionAttempts: 5,
         });

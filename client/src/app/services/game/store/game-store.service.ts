@@ -1,9 +1,10 @@
-const MILLISECONDS_PER_SECOND = 1000;
 import { Injectable, Signal, computed, signal } from '@angular/core';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
+import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -12,7 +13,11 @@ export class GameStoreService {
     private readonly game = signal<Game | null>(null);
     private readonly currentTurnPlayerId = signal<string | null>(null);
     private readonly countdownValue = signal<number>(0);
+    private readonly combatCountdownValue = signal<number>(POSTURE_SELECTION_TIMEOUT_DELAY);
     private readonly availableMoves = signal<Coordinate[]>([]);
+    private readonly combatActive = signal<boolean>(false);
+    private readonly playersInCombat = signal<Player[] | null>(null);
+    private readonly combatInfo = signal<CombatInfoPayload | null>(null);
     private readonly currentTime = signal<number>(Date.now());
 
     constructor() {
@@ -54,8 +59,16 @@ export class GameStoreService {
         return this.availableMoves.asReadonly();
     }
 
+    getPlayersInCombat(): Signal<Player[] | null> {
+        return this.playersInCombat.asReadonly();
+    }
+
     getCountdown(): Signal<number> {
         return this.countdownValue.asReadonly();
+    }
+
+    getCombatCountdown(): Signal<number> {
+        return this.combatCountdownValue.asReadonly();
     }
 
     isDebugMode(): boolean {
@@ -74,8 +87,44 @@ export class GameStoreService {
         this.countdownValue.set(countdown);
     }
 
+    setCombatCountdownValue(countdown: number): void {
+        this.combatCountdownValue.set(countdown);
+    }
+
     setAvailableMoves(moves: Coordinate[]): void {
         this.availableMoves.set(moves);
+    }
+
+    setCombatInfo(info: CombatInfoPayload): void {
+        this.combatInfo.set(info);
+    }
+
+    getCombatInfo(): Signal<CombatInfoPayload | null> {
+        return this.combatInfo.asReadonly();
+    }
+
+    isCombatActive(): Signal<boolean> {
+        return this.combatActive.asReadonly();
+    }
+
+    setCombatActive(isActive: boolean): void {
+        this.combatActive.set(isActive);
+    }
+
+    setPlayersInCombat(players: Player[]): void {
+        this.playersInCombat.set(players);
+    }
+
+    clearCombatInfo(): void {
+        this.combatInfo.set(null);
+    }
+
+    clearPlayersInCombat(): void {
+        this.playersInCombat.set(null);
+    }
+
+    resetCombatCountdown(): void {
+        this.combatCountdownValue.set(POSTURE_SELECTION_TIMEOUT_DELAY);
     }
 
     setDebugMode(isDebugMode: boolean): void {

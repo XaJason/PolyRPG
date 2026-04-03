@@ -19,6 +19,8 @@ export class GameNavBarComponent extends NavBarComponent {
         return this.gameService.getGame()()?.debugMode;
     });
 
+    protected readonly isCombatInProgress = this.gameService.isCombatActive();
+
     protected onHomeClicked(): void {
         this.sessionLeaveService.leaveToHome();
     }
