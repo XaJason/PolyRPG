@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- TODO: Split this file into smaller files */
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
 import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
@@ -128,6 +127,11 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     async giveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.alreadyRemoved) {
+            await this.handleAlreadyRemovedGiveUp(data);
+            return;
+        }
+
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
         if (!socketId) return;
 
@@ -187,6 +191,27 @@ export class GameLogicService {
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
             await this.gameStoreService.updateGame(game);
+            this.turnLifecycleService.endTurnTimer(data.gameId);
+            return;
+        }
+
+        this.turnLifecycleService.emitCurrentTurnMoves(game);
+    }
+
+    private async handleAlreadyRemovedGiveUp(data: InternalGiveUpPayload): Promise<void> {
+        let game: FullGame | null;
+        try {
+            game = await this.gameStoreService.getFullGame(data.gameId);
+        } catch {
+            game = null;
+        }
+        if (!game) return;
+
+        if (this.cancelCtfGameIfTeamEliminated(game)) {
+            return;
+        }
+
+        if (data.wasCurrentPlayer) {
             this.turnLifecycleService.endTurnTimer(data.gameId);
             return;
         }
