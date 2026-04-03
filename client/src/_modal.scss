@@ -95,6 +95,44 @@
     }
 }
 
+.option-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: constants.$space-sm;
+    padding: 1.5rem constants.$space-md;
+    background-color: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    border-radius: constants.$radius-sm;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: constants.$font-size-sm;
+    transition: all 0.3s ease;
+    @include mixins.border(colors.$tile-background-color);
+
+    mat-icon {
+        font-size: constants.$font-size-xl;
+        width: constants.$font-size-xl;
+        height: constants.$font-size-xl;
+    }
+
+    &:hover {
+        background-color: color.scale(colors.$tile-background-color, $lightness: 20%);
+        box-shadow: 0 0 constants.$space-sm color.scale(colors.$tile-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+        @include mixins.border(color.scale(colors.$tile-background-color, $lightness: 20%));
+        transform: translateY(-2px);
+    }
+
+    &.selected {
+        background-color: colors.$tile-selected-background-color;
+        color: colors.$tile-selected-text-color;
+        @include mixins.border(colors.$tile-selected-background-color);
+        box-shadow: 0 0 constants.$space-md color.scale(colors.$tile-selected-background-color, $lightness: 30%, $alpha: -30%, $saturation: 30%);
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
