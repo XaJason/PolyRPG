@@ -96,7 +96,6 @@ export class GameCombatService {
         const involved = [attacker.name, targetPlayer.name];
 
         this.socketEmitService.emitLog(gameId, {
-        this.socketEmitService.emitLog(gameId, {
             log: { text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`, playersInvolved: involved, time },
         });
 
@@ -243,7 +242,6 @@ export class GameCombatService {
         const currentTime = new Date().toISOString();
         const logText = `Fin de partie! Vainqueur: ${attacker.name}. Joueurs actifs: ${activePlayerNames}`;
 
-        this.socketEmitService.emitLog(gameId, {
         this.socketEmitService.emitLog(gameId, {
             log: { text: logText, playersInvolved: [], time: currentTime },
         });
