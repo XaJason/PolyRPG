@@ -158,13 +158,17 @@ export class GameSanctuaryService {
 
         const player = interactionInfo.player;
         const sanctuaryType = interactionInfo.sanctuaryType;
+        let hasWon = false;
 
         if (sanctuaryType === MapObjectType.HealthSanctuary) {
             const healedHealth = SANCTUARY_HEAL_PER_STACK * effectMultiplier;
+            hasWon = healedHealth !== 0;
+
             const remainingHealthBeforeBonus = player.state.remainingHealth;
             player.state.remainingHealth = Math.min(player.specs.health, player.state.remainingHealth + healedHealth);
             const healedHealthPoints = player.state.remainingHealth - remainingHealthBeforeBonus;
-            this.emitSanctuaryInteractionResultMessage(healedHealth !== 0, healedHealthPoints, interactionInfo);
+
+            this.emitSanctuaryInteractionResultMessage(hasWon, healedHealthPoints, interactionInfo);
             return;
         }
 
@@ -173,6 +177,8 @@ export class GameSanctuaryService {
         if (hasCombatBonus) return;
 
         const bonusValue = SANCTUARY_COMBAT_BONUS_PER_STACK * effectMultiplier;
+        hasWon = bonusValue !== 0;
+
         player.specs.attack += bonusValue;
         player.specs.defense += bonusValue;
         player.state.combatSanctuaryBonus = {
@@ -180,10 +186,10 @@ export class GameSanctuaryService {
             value: bonusValue,
             turnsRemaining: SANCTUARY_COMBAT_BONUS_TURNS,
         };
-        this.emitSanctuaryInteractionResultMessage(bonusValue !== 0, bonusValue, interactionInfo);
+        this.emitSanctuaryInteractionResultMessage(hasWon, bonusValue, interactionInfo);
     }
 
-    private emitSanctuaryInteractionResultMessage(hasWon: boolean, extraPoints: number, interactionInfo: SanctuaryInteractionInfo) {
+    private emitSanctuaryInteractionResultMessage(hasWon: boolean, gainedValue: number, interactionInfo: SanctuaryInteractionInfo) {
         const player = interactionInfo.player;
 
         const playerSocketId = this.playerService.getSocketIdFromPlayerId(interactionInfo.game.id, player.id);
@@ -192,7 +198,7 @@ export class GameSanctuaryService {
 
         switch (interactionInfo.sanctuaryType) {
             case MapObjectType.HealthSanctuary:
-                message = buildHealthSanctuaryInteractionMessage(hasWon, extraPoints);
+                message = buildHealthSanctuaryInteractionMessage(hasWon, gainedValue);
                 break;
             case MapObjectType.CombatSanctuary:
                 message = buildCombatSanctuaryInteractionMessage(hasWon);

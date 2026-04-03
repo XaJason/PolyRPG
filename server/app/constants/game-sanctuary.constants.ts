@@ -8,8 +8,8 @@ export const DOUBLE_OR_NOTHING_SUCCESS_RATE = 0.5;
 export const buildHealthSanctuaryInteractionMessage = (hasWon: boolean, addedHealth: number): string => {
     if (hasWon) {
         return addedHealth > 0
-            ? `Vous avez gagné ${addedHealth} points de vie!`
-            : `Vous avez gagné des points de vie, mais vous êtes avez déjà toutes vos vies.`;
+            ? `Vous avez gagné ${addedHealth} point${addedHealth > 1 ? `s` : ''} de vie!`
+            : `Vous avez gagné des points de vie, mais vous avez déjà toutes vos vies.`;
     } else {
         return `Vous n'avez pas gagné de points de vie.`;
     }

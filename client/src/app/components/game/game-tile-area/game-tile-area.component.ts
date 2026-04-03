@@ -111,7 +111,7 @@ export class GameTileAreaComponent implements OnDestroy {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         const player = this.playerKeys().get(this.coordinateKey(x, y, columns));
 
-        if (!player) return null;
+        if (player === undefined) return null;
 
         const avatarUrl = `assets/avatars/cropped/avatar${player.avatarIndex}.png`;
         const isSelf = this.playerService.getPlayer()?.id === player.id;
