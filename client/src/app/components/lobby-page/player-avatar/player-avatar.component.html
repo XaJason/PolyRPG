@@ -1,10 +1,21 @@
-<div id="player-container">
+<div id="player-container" [class.virtual-player]="player().isVirtual">
     <img id="avatar-image" [src]="avatarUrl()" alt="Avatar du joueur" />
     @if (player().isHost) {
     <mat-icon id="host-icon" aria-label="Hôte">crown</mat-icon>
     }
-    <span id="name">{{ player().name }} @if (isMe()) {<span class="bold">(TOI)</span>} </span>
-    @if (canKick()) {
+    <span id="name">
+        {{ player().name }}
+        @if (player().isVirtual) {
+        <span class="virtual-badge">JV</span>
+        } @if (isMe()) {
+        <span class="bold">(TOI)</span>
+        }
+    </span>
+    @if (canRemoveVirtual()) {
+    <button class="icon-button" type="button" (click)="onRemoveVirtualClicked()">
+        <mat-icon>person_cancel</mat-icon>
+    </button>
+    } @if (canKick()) {
     <button class="icon-button" type="button" (click)="onKickClicked()">
         <mat-icon>person_cancel</mat-icon>
     </button>

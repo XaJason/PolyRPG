@@ -21,7 +21,7 @@ import { PopupMessageService } from '@app/services/popup-message/popup-message.s
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { LobbyPageComponent } from './lobby-page.component';
 
 const mockPlayer: Player = { id: 'player-1' } as Player;
@@ -39,13 +39,14 @@ describe('LobbyPageComponent', () => {
     beforeEach(() => {
         chatServiceSpy = jasmine.createSpyObj('ChatService', ['initialize']);
 
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['startGame'], {
+        gameServiceSpy = jasmine.createSpyObj('GameService', ['startGame', 'addVirtualPlayerToGame'], {
             onGameStateChanged$: new Subject(),
             onLobbyNotification$: new Subject(),
             onClosedGame$: new Subject(),
             onGameStarted$: new Subject(),
             onGameReady$: new Subject(),
         });
+        gameServiceSpy.addVirtualPlayerToGame.and.returnValue(of({} as Player));
 
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['getLobbyId', 'updateLobby'], {
             lobby$: new BehaviorSubject<GameInfo | null>(null),
