@@ -168,6 +168,7 @@ export class GamePageComponent implements OnInit {
         this.setupTurnSubscriptions();
         this.setupCombatEndHandler();
         this.setupGameOverHandlers();
+        this.setupActionResultMessageHandler();
         this.registerDestroyCleanup();
         this.emitGameJoined();
     }
@@ -230,6 +231,12 @@ export class GamePageComponent implements OnInit {
                 }
                 this.navigationService.goToFinalStats(gameId);
             });
+        });
+    }
+
+    setupActionResultMessageHandler(): void {
+        this.gameService.onActionResultMessage$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
+            this.popupMessageService.showPopup(message);
         });
     }
 

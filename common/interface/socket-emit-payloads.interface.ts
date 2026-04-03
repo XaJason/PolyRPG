@@ -86,6 +86,10 @@ export interface SanctuaryInteractionPayload extends PlayerActionPayload {
     mode: SanctuaryInteractionMode;
 }
 
+export interface ActionResultMessagePayload {
+    message: string;
+}
+
 export interface EndTurnPayload {
     gameId: string;
     playerId: string;

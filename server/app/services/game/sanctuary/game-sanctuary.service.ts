@@ -5,6 +5,8 @@ import {
     SANCTUARY_COMBAT_BONUS_TURNS,
     SANCTUARY_HEAL_PER_STACK,
     SANCTUARY_INTERACTION_ACTION_COST,
+    buildHealthSanctuaryInteractionMessage,
+    buildCombatSanctuaryInteractionMessage,
 } from '@app/constants/game-sanctuary.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { InternalEndTurnPayload, InternalSanctuaryInteractionPayload } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -14,6 +16,7 @@ import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-p
 import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { getSanctuaryCoordinates } from '@app/utils/game-map-validation.utils';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -24,6 +27,14 @@ import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+type SanctuaryType = MapObjectType.CombatSanctuary | MapObjectType.HealthSanctuary;
+
+interface SanctuaryInteractionInfo {
+    game: Game;
+    player: Player;
+    sanctuaryType: SanctuaryType;
+}
+
 @Injectable()
 export class GameSanctuaryService {
     private readonly logger = new Logger(GameSanctuaryService.name);
@@ -32,6 +43,7 @@ export class GameSanctuaryService {
         private readonly gameStoreService: GameStoreService,
         private readonly playerService: PlayerService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly socketEmitService: SocketEmitService,
     ) {}
 
     async handleSanctuaryInteraction(data: InternalSanctuaryInteractionPayload): Promise<void> {
@@ -49,7 +61,9 @@ export class GameSanctuaryService {
         player.state.remainingActions -= SANCTUARY_INTERACTION_ACTION_COST;
 
         const effectMultiplier = this.resolveSanctuaryEffectMultiplier(data.mode);
-        this.applySanctuaryEffect(player, resolved.objectType, effectMultiplier);
+
+        const interactionInfo: SanctuaryInteractionInfo = { game, player, sanctuaryType: resolved.objectType as SanctuaryType };
+        this.applySanctuaryEffect(interactionInfo, effectMultiplier);
         this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
 
         game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
@@ -139,12 +153,18 @@ export class GameSanctuaryService {
         return Math.random() < DOUBLE_OR_NOTHING_SUCCESS_RATE ? 2 : 0;
     }
 
-    private applySanctuaryEffect(player: Player, sanctuaryType: MapObjectType, effectMultiplier: number): void {
+    private applySanctuaryEffect(interactionInfo: SanctuaryInteractionInfo, effectMultiplier: number): void {
         if (effectMultiplier <= 0) return;
+
+        const player = interactionInfo.player;
+        const sanctuaryType = interactionInfo.sanctuaryType;
 
         if (sanctuaryType === MapObjectType.HealthSanctuary) {
             const healedHealth = SANCTUARY_HEAL_PER_STACK * effectMultiplier;
+            const remainingHealthBeforeBonus = player.state.remainingHealth;
             player.state.remainingHealth = Math.min(player.specs.health, player.state.remainingHealth + healedHealth);
+            const healedHealthPoints = player.state.remainingHealth - remainingHealthBeforeBonus;
+            this.emitSanctuaryInteractionResultMessage(healedHealth !== 0, healedHealthPoints, interactionInfo);
             return;
         }
 
@@ -160,6 +180,28 @@ export class GameSanctuaryService {
             value: bonusValue,
             turnsRemaining: SANCTUARY_COMBAT_BONUS_TURNS,
         };
+        this.emitSanctuaryInteractionResultMessage(bonusValue !== 0, bonusValue, interactionInfo);
+    }
+
+    private emitSanctuaryInteractionResultMessage(hasWon: boolean, extraPoints: number, interactionInfo: SanctuaryInteractionInfo) {
+        const player = interactionInfo.player;
+
+        const playerSocketId = this.playerService.getSocketIdFromPlayerId(interactionInfo.game.id, player.id);
+
+        let message = '';
+
+        switch (interactionInfo.sanctuaryType) {
+            case MapObjectType.HealthSanctuary:
+                message = buildHealthSanctuaryInteractionMessage(hasWon, extraPoints);
+                break;
+            case MapObjectType.CombatSanctuary:
+                message = buildCombatSanctuaryInteractionMessage(hasWon);
+                break;
+            default:
+                return;
+        }
+
+        this.socketEmitService.emitActionResultMessage(playerSocketId, { message });
     }
 
     private setSanctuaryCooldown(game: Game, sanctuaryOrigin: Coordinate, cooldown: number): void {
