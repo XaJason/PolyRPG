@@ -12,6 +12,7 @@ import {
     GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/constants/game-store.errors.constants';
+import { VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
@@ -36,12 +37,14 @@ import {
     unregisterPlayerSockets,
     updateTurnOrder,
 } from '@app/services/game/store/helpers/game-store-state.helper';
+import { buildVirtualPlayerInfo } from '@app/services/game/store/helpers/virtual-player.helper';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { GameStyle } from '@common/enum/game-style.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -198,6 +201,24 @@ export class GameStoreService {
         this.socketEmitService.emitAvatarTaken(gameId, { avatarIndex: player.avatarIndex });
 
         return player;
+    }
+
+    async addVirtualPlayerToGame(gameId: string, style: GameStyle, requesterSocketId: string): Promise<Player> {
+        const game = await this.getFullGame(gameId);
+        const requesterSocketInfo = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
+        const requesterPlayerId = requesterSocketInfo?.gameId === gameId ? requesterSocketInfo.playerId : null;
+        const requesterPlayer = game.players.find((player) => player.id === requesterPlayerId);
+
+        if (!requesterPlayer?.isHost) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
+        }
+
+        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, style);
+        if (!virtualPlayerInfo) {
+            return Promise.reject({ type: ErrorType.Conflict, message: VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } as ErrorSchema);
+        }
+
+        return this.addPlayerToGame(virtualPlayerInfo, gameId);
     }
 
     async removePlayerFromGame(gameId: string, playerId: string, requesterSocketId: string): Promise<void> {
