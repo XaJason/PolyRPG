@@ -12,7 +12,6 @@ import {
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
