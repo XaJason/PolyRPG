@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ChatService } from '@app/services/chat/chat.service';
+import { LogsService } from '@app/services/game-logs/logs.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -10,6 +11,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 })
 export class SessionCleanupService {
     private readonly chatService = inject(ChatService);
+    private readonly logsService = inject(LogsService);
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
@@ -27,6 +29,7 @@ export class SessionCleanupService {
 
     private resetSession(): void {
         this.chatService.reset();
+        this.logsService.reset();
         this.playerService.reset();
         this.lobbyService.reset();
         this.socketService.disconnect();

@@ -15,6 +15,7 @@ export enum DomainEvents {
     DisconnectMidFight = 'DisconnectMidFight',
     Teleport = 'Teleport',
     SetDebugMode = 'SetDebugMode',
+    FlagTransferred = 'FlagTransferred',
     StartGame = 'StartGame',
     ChoosePosture = 'ChoosePosture',
     PauseTurn = 'PauseTurn',

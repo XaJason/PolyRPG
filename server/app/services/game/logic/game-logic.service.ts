@@ -5,6 +5,7 @@ import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/soc
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import {
     InternalEndTurnPayload,
+    InternalFlagTransferredPayload,
     InternalGiveUpPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
@@ -12,24 +13,26 @@ import {
     InternalSetDebugModePayload,
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import {
+    ensurePlayerTrackedStatsInitialized,
+    ensureRuntimeStatsInitialized,
+    markVisitedTile,
+} from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { Injectable, Logger } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { FullGame } from '@app/model/schema/full-game.interface';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { RANDOMIZING_FACTOR } from '@common/constants';
-import {
-    markVisitedTile,
-    ensurePlayerTrackedStatsInitialized,
-    ensureRuntimeStatsInitialized,
-} from '@app/services/game/stats/game-stats-tracker.utils';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 // AI Declaration: Service was refactored and broken down into TurnLifecycleService with AI
@@ -118,17 +121,51 @@ export class GameLogicService {
         const game = await this.gameStoreService.getFullGame(data.gameId);
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
+        const leavingPlayer = findPlayerById(data.playerId, game);
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
         if (game.turnOrder.length <= 1) {
-            this.turnLifecycleService.cleanup(data.gameId);
-            this.socketEmitService.emitGameCancelled(data.gameId);
+            this.handleGameEndAfterGiveUp(game, data);
             return;
         }
 
+        await this.handlePlayerGiveUp(game, data, leavingPlayer, wasCurrentPlayer);
+    }
+
+    private handleGameEndAfterGiveUp(game: FullGame, data: InternalGiveUpPayload): void {
+        const activePlayerNames = game.players
+            .filter((player) => player.id !== data.playerId && !player.state.hasLeftGame)
+            .map((player) => player.name);
+
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `Fin de partie. Joueurs actifs: ${activePlayerNames.join(', ')}`,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
+            },
+        });
+        this.turnLifecycleService.cleanup(data.gameId);
+        this.socketEmitService.emitGameCancelled(data.gameId);
+    }
+
+    private async handlePlayerGiveUp(
+        game: Game,
+        data: InternalGiveUpPayload,
+        leavingPlayer: Player | null,
+        wasCurrentPlayer: boolean,
+    ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
+        if (leavingPlayer) {
+            this.socketEmitService.emitLog(game.id, {
+                log: {
+                    text: `${leavingPlayer.name} a abandonné la partie.`,
+                    playersInvolved: [leavingPlayer.name],
+                    time: new Date().toISOString(),
+                },
+            });
+        }
 
         if (wasCurrentPlayer) {
             game.currentPlayerIndex = game.currentPlayerIndex % game.turnOrder.length;
@@ -167,6 +204,25 @@ export class GameLogicService {
         game.debugMode = data.debugMode;
         await this.gameStoreService.updateGame(game);
         this.socketEmitService.emitDebugInfo(data.gameId, { isDebugActive: game.debugMode });
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `${player.name} a ${game.debugMode ? 'activé' : 'désactivé'} le mode de débogage.`,
+                playersInvolved: [player.name],
+                time: new Date().toISOString(),
+            },
+        });
+    }
+
+    @OnEvent(DomainEvents.FlagTransferred, ON_EVENT_OPTIONS)
+    handleFlagTransferred(data: InternalFlagTransferredPayload): void {
+        const transferSource = data.fromPlayerName ? `${data.fromPlayerName} -> ` : '';
+        this.socketEmitService.emitLog(data.gameId, {
+            log: {
+                text: `Transfert de drapeau: ${transferSource}${data.toPlayerName}.`,
+                playersInvolved: data.fromPlayerName ? [data.fromPlayerName, data.toPlayerName] : [data.toPlayerName],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
