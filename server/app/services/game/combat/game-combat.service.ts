@@ -19,11 +19,13 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
+import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player } from '@common/interface/player.interface';
 import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { buildDetailedCombatLogs } from './info/game-combat-logs.utils';
 import { applyCombatRoundResults, getCombatInfo } from './info/game-combat-info.utils';
 import { respawnPlayer } from './respawn/game-combat-respawn.utils';
 import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
@@ -51,6 +53,7 @@ export class GameCombatService {
         if (!targetPlayer) return;
 
         this.setupFight(game, attacker.id, targetPlayer.id);
+        this.emitCombatStartLog(game.id, attacker, targetPlayer);
 
         await this.runCombatRounds(data, game, attacker, targetPlayer);
         await this.handleCombatOutcome(attacker, targetPlayer, game);
@@ -76,6 +79,7 @@ export class GameCombatService {
             const combatInfo = getCombatInfo(attacker, targetPlayer, currentContext, game);
             applyCombatRoundResults(attacker, targetPlayer, combatInfo);
             this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
+            this.emitPrivateCombatRoundLogs(data.gameId, attacker, targetPlayer, combatInfo);
             currentContext.round++;
         }
 
@@ -135,6 +139,8 @@ export class GameCombatService {
 
         await this.gameStoreService.updateGame(game);
         this.checkAndHandleVictory(winner, game);
+
+        this.emitCombatResultLogs(gameId, winner.name, loser?.name ?? '', `${winner.name} gagne le combat (abandon de l'adversaire).`);
 
         if (isPlayerInTurn(winner.id, game)) {
             this.emitInternalResumeTurn(gameId);
@@ -206,18 +212,21 @@ export class GameCombatService {
         if (targetPlayer.state.remainingHealth <= 0 && attacker.state.remainingHealth > 0) {
             await this.handleAttackerVictory(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, attacker, targetPlayer);
+            this.emitCombatResultLogs(game.id, attacker.name, targetPlayer.name, `${attacker.name} gagne le combat contre ${targetPlayer.name}.`);
             return;
         }
 
         if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth > 0) {
             await this.handleTargetVictory(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, targetPlayer, attacker);
+            this.emitCombatResultLogs(game.id, targetPlayer.name, attacker.name, `${targetPlayer.name} gagne le combat contre ${attacker.name}.`);
             return;
         }
 
         if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth <= 0) {
             await this.handleBothDead(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, undefined, undefined, [attacker, targetPlayer]);
+            this.emitCombatResultLogs(game.id, attacker.name, targetPlayer.name, 'Le combat se termine en egalite.');
             return;
         }
 
@@ -297,6 +306,15 @@ export class GameCombatService {
             fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
+        const activePlayerNames = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame).map((currentPlayer) => currentPlayer.name);
+        this.socketEmitService.emitLog(game.id, {
+            log: {
+                text: `Fin de partie! Vainqueur: ${player.name}. Joueurs actifs: ${activePlayerNames.join(', ')}`,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
+            },
+        });
+
         this.socketEmitService.emitGameOver(game.id, {
             winnerPlayerId: player.id,
             durationInSeconds: fullGame.stats.durationInSeconds,
@@ -327,5 +345,72 @@ export class GameCombatService {
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, {
             gameId,
         } as InternalResumeTurnPayload);
+    }
+
+    private emitCombatStartLog(gameId: string, attacker: Player, targetPlayer: Player): void {
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: `Debut du combat entre ${attacker.name} et ${targetPlayer.name}.`,
+                playersInvolved: [attacker.name, targetPlayer.name],
+                time: new Date().toISOString(),
+            },
+        });
+    }
+
+    private emitCombatResultLogs(gameId: string, attackerName: string, defenderName: string, resultText: string): void {
+        const playersInvolved = defenderName ? [attackerName, defenderName] : [attackerName];
+        const time = new Date().toISOString();
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: 'Fin du combat.',
+                playersInvolved,
+                time,
+            },
+        });
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: `Resultat du combat: ${resultText}`,
+                playersInvolved,
+                time,
+            },
+        });
+    }
+
+    private emitPrivateCombatRoundLogs(
+        gameId: string,
+        attacker: Player,
+        targetPlayer: Player,
+        combatInfo: [PlayerCombatInfo, PlayerCombatInfo],
+    ): void {
+        const attackerInfo = combatInfo[0];
+        const defenderInfo = combatInfo[1];
+        const detailedLogs = buildDetailedCombatLogs(attacker, targetPlayer, attackerInfo, defenderInfo);
+        const privateSocketIds = this.resolveCombatSocketIds(gameId, attacker.id, targetPlayer.id);
+        this.emitPrivateLogs(gameId, [attacker.name, targetPlayer.name], detailedLogs, privateSocketIds);
+    }
+
+    private resolveCombatSocketIds(gameId: string, attackerId: string, targetPlayerId: string): string[] {
+        return [
+            this.playerService.getSocketIdFromPlayerId(gameId, attackerId),
+            this.playerService.getSocketIdFromPlayerId(gameId, targetPlayerId),
+        ].filter((socketId): socketId is string => !!socketId);
+    }
+
+    private emitPrivateLogs(gameId: string, playersInvolved: string[], detailedLogs: string[], privateSocketIds: string[]): void {
+        if (!privateSocketIds.length) return;
+
+        for (const detailedLog of detailedLogs) {
+            this.socketEmitService.emitLog(
+                gameId,
+                {
+                    log: {
+                        text: detailedLog,
+                        playersInvolved,
+                        time: new Date().toISOString(),
+                    },
+                },
+                privateSocketIds,
+            );
+        }
     }
 }
