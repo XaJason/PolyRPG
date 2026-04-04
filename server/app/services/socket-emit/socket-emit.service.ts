@@ -5,6 +5,10 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
     ClosedGameRoomPayload,
+    CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
+    CombatInfoPayload,
+    CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
@@ -22,10 +26,6 @@ import {
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
-    CombatInitializedPayload,
-    CombatInfoPayload,
-    CombatCountdownInfoPayload,
-    CombatFinalResultsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 

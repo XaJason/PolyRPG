@@ -41,29 +41,29 @@ function buildCombatTotals(attackerInfo: PlayerCombatInfo, defenderInfo: PlayerC
 
 function formatAttackLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul detaille pour attaque (${playerName}) :`,
+        `Calcul detaillé pour attaque (${playerName}) :`,
         `valeur de base ${info.player.specs.attack},`,
         `bonus de posture ${info.attackPostureBonus},`,
-        `resultat de de ${info.attackDieValue},`,
+        `résultat de de ${info.attackDieValue},`,
         `malus ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }
 
 function formatDefenseLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul detaille pour defense (${playerName}) :`,
+        `Calcul detaillé pour défense (${playerName}) :`,
         `valeur de base ${info.player.specs.defense},`,
         `bonus de posture ${info.defensePostureBonus},`,
-        `resultat de de ${info.defenseDieValue},`,
+        `résultat de de ${info.defenseDieValue},`,
         `malus ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }
 
 function formatDifferenceLog(attackerName: string, attackTotal: number, defenderName: string, defenseTotal: number): string {
-    return `Difference ${attackerName} attaque (${attackTotal}) - ${defenderName} defense (${defenseTotal}) = ${attackTotal - defenseTotal}.`;
+    return `Différence ${attackerName} attaque (${attackTotal}) - ${defenderName} défense (${defenseTotal}) = ${attackTotal - defenseTotal}.`;
 }
 
 function formatResultLog(attackerName: string, defenderName: string, damage: number): string {
-    const resultText = damage > 0 ? `${damage} degat(s)` : 'aucun degat';
-    return `Resultat de l'attaque de ${attackerName} sur ${defenderName} : ${resultText}.`;
+    const resultText = damage > 0 ? `${damage} dégât(s)` : 'aucun dégât';
+    return `Résultat de l'attaque de ${attackerName} sur ${defenderName} : ${resultText}.`;
 }

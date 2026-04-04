@@ -25,8 +25,8 @@ import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.int
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { buildDetailedCombatLogs } from './info/game-combat-logs.utils';
 import { applyCombatRoundResults, getCombatInfo } from './info/game-combat-info.utils';
+import { buildDetailedCombatLogs } from './info/game-combat-logs.utils';
 import { respawnPlayer } from './respawn/game-combat-respawn.utils';
 import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
 
@@ -122,9 +122,7 @@ export class GameCombatService {
         this.socketEmitService.emitCombatEnded(gameId);
 
         const winnerSocketId = this.playerService.getSocketIdFromPlayerId(gameId, context.forfeitWinnerId);
-        if (winnerSocketId) {
-            this.socketEmitService.emitCombatFinalResults(winnerSocketId, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
-        }
+        if (winnerSocketId) this.socketEmitService.emitCombatFinalResults(winnerSocketId, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
 
         const winner = findPlayerById(context.forfeitWinnerId, game);
         if (!winner) return true;
@@ -133,14 +131,13 @@ export class GameCombatService {
         winner.stats.numberOfBattlesWon++;
 
         const loser = game.players.find((p) => p.id === context.playersInCombat.find((id) => id !== context.forfeitWinnerId));
-        if (loser) {
-            loser.stats.numberOfBattlesLost++;
-        }
+        if (loser) loser.stats.numberOfBattlesLost++;
 
         await this.gameStoreService.updateGame(game);
         this.checkAndHandleVictory(winner, game);
 
         this.emitCombatResultLogs(gameId, winner.name, loser?.name ?? '', `${winner.name} gagne le combat (abandon de l'adversaire).`);
+        if (winner.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) this.emitGameOverLog(game, winner);
 
         if (isPlayerInTurn(winner.id, game)) {
             this.emitInternalResumeTurn(gameId);
@@ -213,6 +210,7 @@ export class GameCombatService {
             await this.handleAttackerVictory(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, attacker, targetPlayer);
             this.emitCombatResultLogs(game.id, attacker.name, targetPlayer.name, `${attacker.name} gagne le combat contre ${targetPlayer.name}.`);
+            if (attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) this.emitGameOverLog(game, attacker);
             return;
         }
 
@@ -220,6 +218,7 @@ export class GameCombatService {
             await this.handleTargetVictory(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, targetPlayer, attacker);
             this.emitCombatResultLogs(game.id, targetPlayer.name, attacker.name, `${targetPlayer.name} gagne le combat contre ${attacker.name}.`);
+            if (targetPlayer.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) this.emitGameOverLog(game, targetPlayer);
             return;
         }
 
@@ -306,15 +305,6 @@ export class GameCombatService {
             fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
-        const activePlayerNames = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame).map((currentPlayer) => currentPlayer.name);
-        this.socketEmitService.emitLog(game.id, {
-            log: {
-                text: `Fin de partie! Vainqueur: ${player.name}. Joueurs actifs: ${activePlayerNames.join(', ')}`,
-                playersInvolved: activePlayerNames,
-                time: new Date().toISOString(),
-            },
-        });
-
         this.socketEmitService.emitGameOver(game.id, {
             winnerPlayerId: player.id,
             durationInSeconds: fullGame.stats.durationInSeconds,
@@ -369,9 +359,20 @@ export class GameCombatService {
         });
         this.socketEmitService.emitLog(gameId, {
             log: {
-                text: `Resultat du combat: ${resultText}`,
+                text: `Résultat du combat: ${resultText}`,
                 playersInvolved,
                 time,
+            },
+        });
+    }
+    private emitGameOverLog(game: Game, winner: Player): void {
+        const activePlayerNames = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame).map((currentPlayer) => currentPlayer.name);
+        const text = `Fin de partie! Vainqueur: ${winner.name}. Joueurs actifs: ${activePlayerNames.join(', ')}`;
+        this.socketEmitService.emitLog(game.id, {
+            log: {
+                text,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
             },
         });
     }

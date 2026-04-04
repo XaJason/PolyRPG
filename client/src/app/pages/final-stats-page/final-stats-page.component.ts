@@ -15,8 +15,8 @@ import {
     SortDirection,
 } from '@app/constants/final-stats-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
-import { GameService } from '@app/services/game/game.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
+import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
