@@ -150,7 +150,7 @@ export class GameSanctuaryService {
     }
 
     private getSanctuaryLabel(objectType: MapObjectType): string {
-        if (objectType === MapObjectType.HealthSanctuary) return 'sanctuaire de sante';
+        if (objectType === MapObjectType.HealthSanctuary) return 'sanctuaire de santé';
         return 'sanctuaire de combat';
     }
 
@@ -172,7 +172,7 @@ export class GameSanctuaryService {
 
         this.socketEmitService.emitLog(params.gameId, {
             log: {
-                text: `${params.playerName} a utilise un ${sanctuaryLabel} (${effectLabel}).`,
+                text: `${params.playerName} a utilisé un ${sanctuaryLabel} (${effectLabel}).`,
                 playersInvolved: [params.playerName],
                 time: new Date().toISOString(),
             },

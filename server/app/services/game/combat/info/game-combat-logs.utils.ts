@@ -41,20 +41,20 @@ function buildCombatTotals(attackerInfo: PlayerCombatInfo, defenderInfo: PlayerC
 
 function formatAttackLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul detaillé pour attaque (${playerName}) :`,
+        `Calcul détaillé pour attaque (${playerName}) :`,
         `valeur de base ${info.player.specs.attack},`,
         `bonus de posture ${info.attackPostureBonus},`,
-        `résultat de de ${info.attackDieValue},`,
+        `résultat de dé ${info.attackDieValue},`,
         `malus ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }
 
 function formatDefenseLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul detaillé pour défense (${playerName}) :`,
+        `Calcul détaillé pour défense (${playerName}) :`,
         `valeur de base ${info.player.specs.defense},`,
         `bonus de posture ${info.defensePostureBonus},`,
-        `résultat de de ${info.defenseDieValue},`,
+        `résultat de dé ${info.defenseDieValue},`,
         `malus ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }

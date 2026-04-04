@@ -206,7 +206,7 @@ export class GameLogicService {
         this.socketEmitService.emitDebugInfo(data.gameId, { isDebugActive: game.debugMode });
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `${player.name} a ${game.debugMode ? 'active' : 'desactive'} le mode de debogage.`,
+                text: `${player.name} a ${game.debugMode ? 'activé' : 'désactivé'} le mode de débogage.`,
                 playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },

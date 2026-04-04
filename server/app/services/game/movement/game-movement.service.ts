@@ -103,7 +103,7 @@ export class GameMovementService {
 
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `${context.player.name} a ${wasOpen ? 'ferme' : 'ouvert'} une porte.`,
+                text: `${context.player.name} a ${wasOpen ? 'fermé' : 'ouvert'} une porte.`,
                 playersInvolved: [context.player.name],
                 time: new Date().toISOString(),
             },

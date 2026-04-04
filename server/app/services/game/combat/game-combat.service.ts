@@ -225,7 +225,7 @@ export class GameCombatService {
         if (attacker.state.remainingHealth <= 0 && targetPlayer.state.remainingHealth <= 0) {
             await this.handleBothDead(attacker, targetPlayer, game);
             await this.sendCombatResultNotification(game, undefined, undefined, [attacker, targetPlayer]);
-            this.emitCombatResultLogs(game.id, attacker.name, targetPlayer.name, 'Le combat se termine en egalite.');
+            this.emitCombatResultLogs(game.id, attacker.name, targetPlayer.name, 'Le combat se termine en égalité.');
             return;
         }
 
@@ -340,7 +340,7 @@ export class GameCombatService {
     private emitCombatStartLog(gameId: string, attacker: Player, targetPlayer: Player): void {
         this.socketEmitService.emitLog(gameId, {
             log: {
-                text: `Debut du combat entre ${attacker.name} et ${targetPlayer.name}.`,
+                text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`,
                 playersInvolved: [attacker.name, targetPlayer.name],
                 time: new Date().toISOString(),
             },

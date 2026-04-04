@@ -122,7 +122,7 @@ export class TurnLifecycleService {
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: playerId });
         this.socketEmitService.emitLog(game.id, {
             log: {
-                text: `Debut du tour de ${player.name}.`,
+                text: `Début du tour de ${player.name}.`,
                 playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },
