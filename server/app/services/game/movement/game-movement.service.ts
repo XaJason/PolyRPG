@@ -13,6 +13,7 @@ import { MOVEMENTS } from '@common/constants';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { Tile } from '@common/interface/tile.interface';
 import { Injectable } from '@nestjs/common';
 
 interface MovementResult {
@@ -23,7 +24,7 @@ interface MovementResult {
 
 interface DoorToggleContext {
     player: Player;
-    tile: Game['gameMap']['tiles'][number][number];
+    tile: Tile;
 }
 
 @Injectable()
