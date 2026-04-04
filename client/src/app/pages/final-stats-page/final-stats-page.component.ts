@@ -16,6 +16,7 @@ import {
 } from '@app/constants/final-stats-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { GameService } from '@app/services/game/game.service';
+import { LogsService } from '@app/services/game-logs/logs.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
@@ -49,6 +50,7 @@ interface SortState {
 })
 export class FinalStatsPageComponent implements OnInit {
     private readonly gameService = inject(GameService);
+    private readonly logsService = inject(LogsService);
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
@@ -133,6 +135,8 @@ export class FinalStatsPageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
+
+        this.logsService.initialize(game.id);
     }
 
     protected setActiveTab(tab: EndStatsTab): void {
