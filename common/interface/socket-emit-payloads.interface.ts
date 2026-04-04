@@ -4,6 +4,8 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Game } from './game.interface';
 import { PlayerInfo } from './player.interface';
+import { CombatPosture } from '@common/enum/combat-posture.enum';
+import { PlayerCombatInfo } from './player-combat-stats.interface';
 
 export interface Log {
     text: string;
@@ -161,4 +163,31 @@ export interface GameOverPayload {
     winnerPlayerId: string;
     durationInSeconds: number;
     endedAtMs?: number;
+}
+
+export interface ChoosePosturePayload {
+    gameId: string;
+    playerId: string;
+    posture: CombatPosture;
+}
+
+// Server events
+
+export interface CombatInitializedPayload {
+    //[Attacker, Attacked]
+    playersInCombat: [Player, Player];
+}
+
+export interface CombatInfoPayload {
+    // [Damage dealt to attacked, damage dealt to attacker]
+    combatInfo: [PlayerCombatInfo, PlayerCombatInfo];
+    players: Player[];
+}
+
+export interface CombatCountdownInfoPayload {
+    countdown: number;
+}
+
+export interface CombatFinalResultsPayload {
+    message: string;
 }

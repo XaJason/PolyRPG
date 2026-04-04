@@ -1,0 +1,52 @@
+<div class="modal-overlay">
+    <div class="modal-content card" [class.wide-modal]="!!combatInfo()">
+        <span id="modal-title-block">
+            <span class="title">{{ initiatorPlayer()?.name }} vs {{ attackedPlayer()?.name }}</span>
+            <app-game-combat-timer></app-game-combat-timer>
+        </span>
+        <div class="modal-container">
+            <div class="left-container">
+                <div class="section-title">Choisis ta posture</div>
+                <div class="player-stats">
+                    @if (initiatorPlayer(); as initPlayer;) {
+                    <app-player-game-info-card [player]="initPlayer"></app-player-game-info-card>
+                    <div id="versus">vs</div>
+                    } @if (attackedPlayer(); as attackPlayer;) {
+                    <app-player-game-info-card [player]="attackPlayer"></app-player-game-info-card>
+                    }
+                </div>
+                <div class="position-buttons">
+                    <button
+                        class="position-button"
+                        [class.selected]="selectedPosture() === combatPosture.Offensive"
+                        [class.disabled]="hasChosenPosture()"
+                        [disabled]="hasChosenPosture()"
+                        (click)="chooseCombatPosture(combatPosture.Offensive)"
+                    >
+                        <div>Combattant</div>
+                        <div class="position-button-content">
+                            <mat-icon>swords</mat-icon>
+                            +2
+                        </div>
+                    </button>
+                    <button
+                        class="position-button"
+                        [class.selected]="selectedPosture() === combatPosture.Defensive"
+                        [class.disabled]="hasChosenPosture()"
+                        [disabled]="hasChosenPosture()"
+                        (click)="chooseCombatPosture(combatPosture.Defensive)"
+                    >
+                        <div>Tank</div>
+                        <div class="position-button-content">
+                            <mat-icon>health_cross</mat-icon>
+                            +2
+                        </div>
+                    </button>
+                </div>
+            </div>
+            @if (combatInfo(); as combatInfo) {
+            <app-game-combat-results [combatInfo]="combatInfo"></app-game-combat-results>
+            }
+        </div>
+    </div>
+</div>

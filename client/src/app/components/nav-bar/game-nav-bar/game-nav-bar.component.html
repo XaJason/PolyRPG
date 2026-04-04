@@ -11,6 +11,10 @@
             <span id="debug">
                 <span>DEBUG</span>
             </span>
+            } @if (isCombatInProgress()) {
+            <span id="combat-in-progress">
+                <span>COMBAT EN COURS</span>
+            </span>
             }
             <span id="countdown">
                 <mat-icon>timer</mat-icon>

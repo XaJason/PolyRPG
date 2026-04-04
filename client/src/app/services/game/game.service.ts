@@ -5,10 +5,13 @@ import { CreateGameResponse } from '@common/interface/create-game-response.inter
 import { Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
+    ChoosePosturePayload,
+    CombatInfoPayload,
     EndTurnPayload,
     PlayerActionPayload,
     PlayerKickPayload,
     PlayerMovePayload,
+    SanctuaryInteractionPayload,
     SetDebugModePayload,
     StartGamePayload,
     TeleportPayload,
@@ -42,6 +45,9 @@ export class GameService {
     readonly onTurnStarted$ = this.gameSocketService.onTurnStarted$;
     readonly onPlayerMoved$ = this.gameSocketService.onPlayerMoved$;
     readonly onGameOver$ = this.gameSocketService.onGameOver$;
+    readonly onCombatNextRound$ = this.gameSocketService.onCombatNextRound$;
+    readonly onCombatEnded$ = this.gameSocketService.onCombatEnded$;
+    readonly onCombatFinalResults$ = this.gameSocketService.onCombatFinalResults$;
 
     readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
     readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;
@@ -56,6 +62,14 @@ export class GameService {
 
     playerAttack(payload: PlayerActionPayload): void {
         this.gameCommandService.playerAttack(payload);
+    }
+
+    toggleDoor(payload: PlayerActionPayload): void {
+        this.gameCommandService.toggleDoor(payload);
+    }
+
+    interactWithSanctuary(payload: SanctuaryInteractionPayload): void {
+        this.gameCommandService.interactWithSanctuary(payload);
     }
 
     endTurn(payload: EndTurnPayload): void {
@@ -86,8 +100,24 @@ export class GameService {
         return this.gameStoreService.getAvailableMoves();
     }
 
+    isCombatActive(): Signal<boolean> {
+        return this.gameStoreService.isCombatActive();
+    }
+
+    getPlayersInCombat(): Signal<Player[] | null> {
+        return this.gameStoreService.getPlayersInCombat();
+    }
+
+    getCombatInfo(): Signal<CombatInfoPayload | null> {
+        return this.gameStoreService.getCombatInfo();
+    }
+
     getCountdown(): Signal<number> {
         return this.gameStoreService.getCountdown();
+    }
+
+    getCombatCountdown(): Signal<number> {
+        return this.gameStoreService.getCombatCountdown();
     }
 
     getDuration(): Signal<number> {
@@ -113,6 +143,10 @@ export class GameService {
 
     startGame(payload: StartGamePayload): void {
         this.gameCommandService.startGame(payload);
+    }
+
+    choosePosture(payload: ChoosePosturePayload): void {
+        this.gameCommandService.choosePosture(payload);
     }
 
     addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {

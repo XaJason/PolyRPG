@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,8 +30,16 @@ import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subscription, timer } from 'rxjs';
+import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
+// eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
+import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -47,6 +56,8 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
         GameTileAreaComponent,
         GameStatsComponent,
         MessagesComponent,
+        GameCombatModalComponent,
+        SanctuaryInteractionModalComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -69,6 +80,8 @@ export class GamePageComponent implements OnInit {
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
 
+    protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
+
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
 
     protected readonly isCurrentPlayerMe = computed(
@@ -89,13 +102,11 @@ export class GamePageComponent implements OnInit {
         return game.players.find((p) => p.id === self.id) ?? null;
     });
     protected readonly availableMoves = this.gameService.getAvailableMoves();
-
     protected readonly displayedTurnPlayerName = computed(() => {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
     });
 
     protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
-
     protected readonly isSelfInTurn = computed(() => {
         return this.currentTurnPlayerId() === this.selfPlayer()?.id;
     });
@@ -117,8 +128,22 @@ export class GamePageComponent implements OnInit {
 
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
-        const hasRemainingActions = !!self && self?.state.remainingActions > 0;
-        return this.canInteractDuringTurn() && hasRemainingActions && this.hasAttackableAdjacentEnemy();
+        const hasRemainingActions = !!self && self.state.remainingActions > 0;
+        const hasInteractableObjectNearby = this.hasInteractableTileNearby();
+        return this.canInteractDuringTurn() && hasRemainingActions && hasInteractableObjectNearby;
+    });
+
+    protected readonly isCombatActive = this.gameService.isCombatActive();
+
+    protected readonly isSelfInCombat = computed(() => {
+        const playersInCombat = this.gameService.getPlayersInCombat();
+
+        return (
+            this.isCombatActive() &&
+            playersInCombat()?.some((player) => {
+                return player.id === this.selfPlayer()?.id;
+            })
+        );
     });
 
     protected readonly actionTargetTiles = computed(() => {
@@ -127,8 +152,8 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
-            this.hasEnemyAt(coordinate),
+        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter(
+            (coordinate) => this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate),
         );
     });
 
@@ -143,6 +168,7 @@ export class GamePageComponent implements OnInit {
         this.chatService.initialize(gameId);
         this.logsService.initialize(gameId);
         this.setupTurnSubscriptions();
+        this.setupCombatEndHandler();
         this.setupGameOverHandlers();
         this.registerDestroyCleanup();
         this.emitGameJoined();
@@ -165,10 +191,11 @@ export class GamePageComponent implements OnInit {
             this.isPreTurnNotificationVisible.set(true);
             this.isActionTargetSelectionActive.set(false);
 
+            // Dismiss currently open modals
+            this.showSanctuaryInteractionModal.set(null);
+
             const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
-            const currentCountdown = this.countdown();
-            const countdown = currentCountdown > 0 ? currentCountdown : PRE_TURN_DELAY_SECONDS;
-            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown), {
+            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, PRE_TURN_DELAY_SECONDS), {
                 duration: PRE_TURN_NOTIFICATION_DURATION_MS,
             });
         });
@@ -177,6 +204,12 @@ export class GamePageComponent implements OnInit {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
             this.popupMessageService.dismissPopup();
+        });
+    }
+
+    private setupCombatEndHandler(): void {
+        this.gameService.onCombatFinalResults$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: CombatFinalResultsPayload) => {
+            this.popupMessageService.showDismissablePopup(data.message);
         });
     }
 
@@ -205,12 +238,10 @@ export class GamePageComponent implements OnInit {
             this.logsService.reset();
         });
     }
-
     protected getPlayerFromId(playerId: string): Player | null {
         const currentGame = this.game();
         return currentGame ? findPlayerById(playerId, currentGame) : null;
     }
-
     protected onEndTurnClick(): void {
         const game = this.game();
         if (!game) return;
@@ -228,7 +259,6 @@ export class GamePageComponent implements OnInit {
             playerId,
         });
     }
-
     protected onExecuteActionClick(): void {
         if (!this.canExecuteAction()) {
             return;
@@ -240,25 +270,60 @@ export class GamePageComponent implements OnInit {
     protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
         const game = this.game();
         const self = this.selfPlayer();
-        const direction = this.getAttackDirectionToTargetTile(targetCoordinate);
+        const direction = this.getDirectionForAdjacentTargetTile(targetCoordinate);
 
         const isActionReady = !!game && !!self && direction !== null;
-        const canAttack = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
+        const canDoAction = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
 
-        if (!canAttack) {
+        if (!canDoAction) {
             return;
         }
 
         this.isActionTargetSelectionActive.set(false);
-
-        this.gameService.playerAttack({
-            gameId: game.id,
-            playerId: self.id,
-            direction,
-        });
+        this.emitAction(game, direction, targetCoordinate);
     }
 
-    private hasAttackableAdjacentEnemy(): boolean {
+    private getDirectionForAdjacentTargetTile(targetCoordinate: Coordinate): Direction | null {
+        const selfPosition = this.selfPlayer()?.state.position;
+        if (!selfPosition) return null;
+        return (
+            ATTACK_DIRECTIONS.find((candidateDirection) => {
+                const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, candidateDirection);
+                return adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y;
+            }) ?? null
+        );
+    }
+
+    private emitAction(game: Game, direction: Direction, targetCoordinate: Coordinate): void {
+        const self = this.selfPlayer();
+        if (self === null) return;
+
+        const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
+
+        if (this.isDoorAt(targetCoordinate)) {
+            this.gameService.toggleDoor(payload);
+        } else if (this.isSanctuaryAt(targetCoordinate)) {
+            this.showSanctuaryInteractionModal.set(direction);
+        } else {
+            this.gameService.playerAttack(payload);
+        }
+    }
+
+    protected confirmSanctuaryInteraction(mode: SanctuaryInteractionMode): void {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const direction = this.showSanctuaryInteractionModal();
+
+        if (game === null || self === null || direction === null) return;
+
+        const payload: SanctuaryInteractionPayload = { gameId: game.id, playerId: self.id, direction, mode };
+
+        this.gameService.interactWithSanctuary(payload);
+
+        this.showSanctuaryInteractionModal.set(null);
+    }
+
+    private hasInteractableTileNearby(): boolean {
         const game = this.game();
         const self = this.selfPlayer();
         const selfPosition = self?.state.position;
@@ -268,7 +333,7 @@ export class GamePageComponent implements OnInit {
 
         for (const direction of ATTACK_DIRECTIONS) {
             const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            if (this.hasEnemyAt(targetCoordinate)) {
+            if (this.hasEnemyAt(targetCoordinate) || this.isDoorAt(targetCoordinate) || this.isSanctuaryAt(targetCoordinate)) {
                 return true;
             }
         }
@@ -276,20 +341,28 @@ export class GamePageComponent implements OnInit {
         return false;
     }
 
-    private getAttackDirectionToTargetTile(targetCoordinate: Coordinate): Direction | null {
-        const selfPosition = this.selfPlayer()?.state.position;
-        if (!selfPosition || !this.hasEnemyAt(targetCoordinate)) {
-            return null;
+    private isDoorAt(position: Coordinate): boolean {
+        const self = this.selfPlayer();
+        const game = this.game();
+        if (!self || !game) {
+            return false;
         }
 
-        for (const direction of ATTACK_DIRECTIONS) {
-            const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            if (adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y) {
-                return direction;
-            }
+        const terrainAtPosition = game.gameMap.tiles.at(position.x)?.at(position.y)?.terrainType;
+        return terrainAtPosition === MapTerrainType.OpenDoor || terrainAtPosition === MapTerrainType.ClosedDoor;
+    }
+
+    private isSanctuaryAt(position: Coordinate): boolean {
+        const self = this.selfPlayer();
+        const game = this.game();
+        if (!self || !game) {
+            return false;
         }
 
-        return null;
+        const objectAtPosition = game.gameMap.tiles.at(position.x)?.at(position.y)?.object;
+        return (
+            !!objectAtPosition && (objectAtPosition.type === MapObjectType.CombatSanctuary || objectAtPosition.type === MapObjectType.HealthSanctuary)
+        );
     }
 
     private hasEnemyAt(targetCoordinate: Coordinate): boolean {
