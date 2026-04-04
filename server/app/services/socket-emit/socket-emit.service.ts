@@ -5,12 +5,17 @@ import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     AvatarPayload,
     ClosedGameRoomPayload,
+    CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
+    CombatInfoPayload,
+    CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
     LobbyNotificationPayload,
+    LogPayload,
     MovesPayload,
     PlayerAttackedPayload,
     PlayerJoinedPayload,
@@ -21,10 +26,6 @@ import {
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
-    CombatInitializedPayload,
-    CombatInfoPayload,
-    CombatCountdownInfoPayload,
-    CombatFinalResultsPayload,
 } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -182,6 +183,22 @@ export class SocketEmitService {
     emitGameCancelled(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
         this.getServer().to(roomName).emit(SocketEvents.GameCancelled);
+    }
+
+    emitLog(gameId: string, data: Omit<LogPayload, 'gameId'>, explicitSocketIds?: string[]): void {
+        const server = this.getServer();
+        const payload: LogPayload = { gameId, ...data };
+        if (explicitSocketIds && explicitSocketIds.length > 0) {
+            const [firstSocketId, ...remainingSocketIds] = explicitSocketIds;
+            let emitter = server.to(firstSocketId);
+            for (const socketId of remainingSocketIds) {
+                emitter = emitter.to(socketId);
+            }
+            emitter.emit(SocketEvents.Log, payload);
+        } else {
+            const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+            server.to(roomName).emit(SocketEvents.Log, payload);
+        }
     }
 
     emitCombatInitialized(gameId: string, data: CombatInitializedPayload): void {

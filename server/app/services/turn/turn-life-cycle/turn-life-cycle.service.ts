@@ -1,16 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { GameStoreService } from '@app/services/game/store/game-store.service';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { PlayerService } from '@app/services/player/player.service';
-import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service';
-import { TurnState } from '@common/enum/turn-state.enum';
-import { Game } from '@common/interface/game.interface';
+import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
+import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import { ErrorSchema } from '@app/model/schema/error.interface';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { TurnState } from '@common/enum/turn-state.enum';
+import { Game } from '@common/interface/game.interface';
+import { Injectable, Logger } from '@nestjs/common';
 import { Subscription } from 'rxjs/internal/Subscription';
 
 // AI use declaration
@@ -120,6 +120,13 @@ export class TurnLifecycleService {
         }
 
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: playerId });
+        this.socketEmitService.emitLog(game.id, {
+            log: {
+                text: `Début du tour de ${player.name}.`,
+                playersInvolved: [player.name],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     private activeTurnPhase(game: Game): void {

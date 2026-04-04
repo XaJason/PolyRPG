@@ -62,21 +62,15 @@ export function markVisitedTile(game: FullGame, player: Player, position?: Coord
     if (!position) return;
     ensureRuntimeStatsInitialized(game);
 
-    const total = game.totalTraversableTiles ?? 0;
+    const total = game.totalTraversableTiles;
     const tileKey = keyOf(position);
 
-    if (!game.visitedTilesByPlayer) {
-        game.visitedTilesByPlayer = new Map<string, Set<string>>();
-    }
     let set = game.visitedTilesByPlayer.get(player.id);
     if (!set) {
         set = new Set<string>();
         game.visitedTilesByPlayer.set(player.id, set);
     }
     set.add(tileKey);
-    if (!game.globalVisitedTiles) {
-        game.globalVisitedTiles = new Set<string>();
-    }
     game.globalVisitedTiles.add(tileKey);
 
     const playerVisited = set.size;

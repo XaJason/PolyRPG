@@ -46,6 +46,12 @@ export interface InternalSetDebugModePayload extends SetDebugModePayload {
     socketId: string;
 }
 
+export interface InternalFlagTransferredPayload {
+    gameId: string;
+    toPlayerName: string;
+    fromPlayerName?: string;
+}
+
 export interface InternalGiveUpPayload {
     gameId: string;
     playerId: string;

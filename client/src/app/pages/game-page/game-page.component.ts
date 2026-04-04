@@ -3,9 +3,11 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
+import { MessagesComponent } from '@app/components/messages/messages.component';
 import { GameNavBarComponent } from '@app/components/nav-bar/game-nav-bar/game-nav-bar.component';
 import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-card/player-game-info-card.component';
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
@@ -18,27 +20,26 @@ import {
     PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
+import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { SocketEvents } from '@common/enum/socket-events.enum';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
-import { Coordinate } from '@common/interface/coordinate.interface';
-import { Player } from '@common/interface/player.interface';
-import { Subscription, timer } from 'rxjs';
-import { MessagesComponent } from '@app/components/messages/messages.component';
-import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
-import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { SocketEvents } from '@common/enum/socket-events.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
+import { Subscription, timer } from 'rxjs';
 // eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
 import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
-import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -68,6 +69,7 @@ export class GamePageComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
     private readonly popupMessageService = inject(PopupMessageService);
     private readonly socketService = inject(SocketService);
+    private readonly logsService = inject(LogsService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private gameOverRedirectTimeoutId?: Subscription;
@@ -162,7 +164,9 @@ export class GamePageComponent implements OnInit {
             this.navigationService.goHome();
             return;
         }
-        this.chatService.initialize(this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID);
+        const gameId = this.gameService.getGame()()?.id ?? DEFAULT_LOBBY_ID;
+        this.chatService.initialize(gameId);
+        this.logsService.initialize(gameId);
         this.setupTurnSubscriptions();
         this.setupCombatEndHandler();
         this.setupGameOverHandlers();
