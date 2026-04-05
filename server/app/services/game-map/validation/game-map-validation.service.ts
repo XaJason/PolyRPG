@@ -14,6 +14,8 @@ import {
     ERROR_NO_FLAG,
     ERROR_UNEXPECTED_FLAGS,
     ERROR_TOO_MANY_FLAGS,
+    ERROR_NO_OBJECT_ON_DOOR,
+    ERROR_SIDE_BY_SIDE_DOORS,
 } from '@app/constants/game-map-validation.constants';
 import {
     getGameMapSizeError,
@@ -71,9 +73,7 @@ export class GameMapValidationService {
             messages.push(ERROR_MAP_NOT_CONNECTED);
         }
 
-        if (!this.isDoorPlacementValid(gameMap.tiles)) {
-            messages.push(ERROR_INVALID_DOOR_PLACEMENT);
-        }
+        this.validateDoorsPlacement(messages, gameMap.tiles);
 
         this.validateObjectTiles(messages, gameMap);
 
@@ -218,27 +218,41 @@ export class GameMapValidationService {
         return true;
     }
 
-    isDoorPlacementValid(gameMap: Tile[][]): boolean {
-        return gameMap.every((row, y) =>
+    validateDoorsPlacement(messages: string[], gameMap: Tile[][]) {
+        gameMap.every((row, y) =>
             row.every((tile, x) => {
                 const isDoorTile = tile.terrainType === MapTerrainType.ClosedDoor || tile.terrainType === MapTerrainType.OpenDoor;
                 if (!isDoorTile) return true;
 
-                if (tile.object) return false;
+                if (tile.object) {
+                    messages.push(ERROR_NO_OBJECT_ON_DOOR);
+                    return false;
+                }
 
-                return this.isValidDoorPlacement(gameMap, { x, y });
+                return this.validateDoorLocation(messages, gameMap, { x, y });
             }),
         );
     }
 
-    private isValidDoorPlacement(gameMap: Tile[][], coordinate: Coordinate): boolean {
+    private validateDoorLocation(messages: string[], gameMap: Tile[][], coordinate: Coordinate): boolean {
         const horizontalAdjacentTiles = getHorizontalAdjacentCoordinates(coordinate);
         const verticalAdjacentTiles = getVerticalAdjacentCoordinates(coordinate);
 
-        const isWall = (adjacent: Coordinate) =>
-            isCoordinateInMap(gameMap, adjacent) && gameMap[adjacent.y][adjacent.x].terrainType === MapTerrainType.Wall;
-        const horizontalWalls = horizontalAdjacentTiles.filter(isWall);
-        const verticalWalls = verticalAdjacentTiles.filter(isWall);
+        const isTile = (terrainType: MapTerrainType) => (adjacent: Coordinate) =>
+            isCoordinateInMap(gameMap, adjacent) && gameMap[adjacent.y][adjacent.x].terrainType === terrainType;
+
+        const horizontalOpenDoor = horizontalAdjacentTiles.filter(isTile(MapTerrainType.OpenDoor));
+        const verticalOpenDoor = verticalAdjacentTiles.filter(isTile(MapTerrainType.OpenDoor));
+        const horizontalClosedDoor = horizontalAdjacentTiles.filter(isTile(MapTerrainType.ClosedDoor));
+        const verticalClosedDoor = verticalAdjacentTiles.filter(isTile(MapTerrainType.ClosedDoor));
+
+        if (horizontalOpenDoor.length + horizontalClosedDoor.length > 0 || verticalOpenDoor.length + verticalClosedDoor.length > 0) {
+            messages.push(ERROR_SIDE_BY_SIDE_DOORS);
+            return false;
+        }
+
+        const horizontalWalls = horizontalAdjacentTiles.filter(isTile(MapTerrainType.Wall));
+        const verticalWalls = verticalAdjacentTiles.filter(isTile(MapTerrainType.Wall));
 
         const isTerrainTile = (adjacent: Coordinate) =>
             isCoordinateInMap(gameMap, adjacent) && this.isLandTile(gameMap[adjacent.y][adjacent.x].terrainType);
@@ -247,7 +261,11 @@ export class GameMapValidationService {
 
         const isValidHorizontalPlacement = horizontalWalls.length === 2 && verticalTerrain.length === 2;
         const isValidVerticalPlacement = verticalWalls.length === 2 && horizontalTerrain.length === 2;
-        return isValidHorizontalPlacement || isValidVerticalPlacement;
+
+        if (isValidHorizontalPlacement || isValidVerticalPlacement) return true;
+
+        messages.push(ERROR_INVALID_DOOR_PLACEMENT);
+        return false;
     }
 
     validateSanctuaryPlacement(mapTileObjects: ExtendedMapObject[], gameMap: Tile[][], sanctuaryLimit: number): string | void {
