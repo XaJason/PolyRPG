@@ -48,6 +48,7 @@ export class GameService {
     readonly onCombatNextRound$ = this.gameSocketService.onCombatNextRound$;
     readonly onCombatEnded$ = this.gameSocketService.onCombatEnded$;
     readonly onCombatFinalResults$ = this.gameSocketService.onCombatFinalResults$;
+    readonly onActionResultMessage$ = this.gameSocketService.onActionResultMessage$;
 
     readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
     readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;

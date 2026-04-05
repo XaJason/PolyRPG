@@ -20,7 +20,10 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
+import { GameMapUtils } from '@app/utils/game-map.utils';
 import { GameType } from '@common/enum/game-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
@@ -113,10 +116,25 @@ export class FinalStatsPageComponent implements OnInit {
     });
 
     protected readonly usedSanctuariesPercentage = computed(() => {
+        const map = this.game()?.gameMap;
+        if (map === undefined) return;
+
+        if (
+            !GameMapUtils.containsObjectType(map, MapObjectType.CombatSanctuary) &&
+            !GameMapUtils.containsObjectType(map, MapObjectType.HealthSanctuary)
+        )
+            return;
+
         return this.readGameNumericStat(this.game(), 'usedSanctuariesPercentage', 'usedShrinesPercentage');
     });
 
     protected readonly manipulatedDoorsPercentage = computed(() => {
+        const map = this.game()?.gameMap;
+        if (map === undefined) return;
+
+        if (!GameMapUtils.containsTerrainType(map, MapTerrainType.ClosedDoor) && !GameMapUtils.containsTerrainType(map, MapTerrainType.OpenDoor))
+            return;
+
         return this.readGameNumericStat(this.game(), 'manipulatedDoorsPercentage', 'usedDoorsPercentage');
     });
 

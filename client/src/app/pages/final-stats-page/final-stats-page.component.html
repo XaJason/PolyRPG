@@ -95,7 +95,11 @@
                 </div>
                 <div class="global-stat-row">
                     <span>Sanctuaires utilisés au moins une fois</span>
+                    @if (usedSanctuariesPercentage() !== undefined) {
                     <strong>{{ usedSanctuariesPercentage() | number: '1.0-2' }}%</strong>
+                    } @else {
+                    <strong>--</strong>
+                    }
                 </div>
                 <div class="global-stat-row">
                     <span>Tuiles visitées par au moins un joueur</span>
@@ -103,7 +107,11 @@
                 </div>
                 <div class="global-stat-row">
                     <span>Portes manipulées au moins une fois</span>
+                    @if (manipulatedDoorsPercentage() !== undefined) {
                     <strong>{{ manipulatedDoorsPercentage() | number: '1.0-2' }}%</strong>
+                    } @else {
+                    <strong>--</strong>
+                    }
                 </div>
                 @if (hasCtfGlobalStat()) {
                 <div class="global-stat-row">

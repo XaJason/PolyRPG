@@ -37,9 +37,11 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
-import { Subscription, timer } from 'rxjs';
 // eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
 import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
+import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
+import { GameType } from '@common/enum/game-type.enum';
+import { Subscription, timer } from 'rxjs';
 const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
 const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
 const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
@@ -170,6 +172,7 @@ export class GamePageComponent implements OnInit {
         this.setupTurnSubscriptions();
         this.setupCombatEndHandler();
         this.setupGameOverHandlers();
+        this.setupActionResultMessageHandler();
         this.registerDestroyCleanup();
         this.emitGameJoined();
     }
@@ -214,11 +217,17 @@ export class GamePageComponent implements OnInit {
     }
 
     private setupGameOverHandlers(): void {
-        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
             if (this.gameOverRedirectTimeoutId) {
                 return;
             }
-            const gameId = this.game()?.id;
+
+            const game = this.game();
+            if (game === null) return;
+
+            this.displayGameOverNotification(game, winnerPlayerId);
+
+            const gameId = game.id;
             this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
                 if (!gameId) {
                     this.navigationService.goHome();
@@ -227,6 +236,20 @@ export class GamePageComponent implements OnInit {
                 this.navigationService.goToFinalStats(gameId);
             });
         });
+    }
+
+    setupActionResultMessageHandler(): void {
+        this.gameService.onActionResultMessage$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
+            this.popupMessageService.showPopup(message);
+        });
+    }
+
+    private displayGameOverNotification(game: Game, winnerPlayerId: string) {
+        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+        const message =
+            game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
+
+        this.popupMessageService.showPopup(message);
     }
 
     private registerDestroyCleanup(): void {
@@ -402,6 +425,11 @@ export class GamePageComponent implements OnInit {
     protected onKeyUp(event: KeyboardEvent): void {
         if (this.isTextInputFocused()) return;
 
+        if (event.key.toLowerCase() === DEBUG_MODE_TOGGLE_KEY) {
+            this.gameService.attemptDebugModeToggle();
+            return;
+        }
+
         const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
         if (!this.canInteractDuringTurn()) return;
@@ -416,14 +444,5 @@ export class GamePageComponent implements OnInit {
             playerId: self.id,
             direction,
         });
-    }
-
-    @HostListener('window:keydown', ['$event'])
-    protected onKeyDown(event: KeyboardEvent): void {
-        if (this.isTextInputFocused()) return;
-
-        if (event.key.toLowerCase() !== DEBUG_MODE_TOGGLE_KEY) return;
-
-        this.gameService.attemptDebugModeToggle();
     }
 }

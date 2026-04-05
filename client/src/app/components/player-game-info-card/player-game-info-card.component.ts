@@ -18,6 +18,7 @@ export class PlayerGameInfoCardComponent {
     readonly player = input.required<Player>();
     readonly currentPlayerId = input<string | null>(null);
     readonly isCurrentTurnPlayable = input(true);
+    readonly displayPlayerHealth = input(false);
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
