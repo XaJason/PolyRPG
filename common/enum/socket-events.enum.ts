@@ -58,6 +58,7 @@ export enum SocketEvents {
     GameOver = 'gameOver',
     GameCancelled = 'gameCancelled',
     Moves = 'moves',
+    Log = 'log',
     CombatInitialized = 'combatInitialized',
     CombatInfo = 'combatInfo',
     CombatNextRound = 'combatNextRound',
