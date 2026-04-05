@@ -56,13 +56,11 @@
             }
 
             .tile-player {
-                opacity: 70%;
-                filter: grayscale(1);
+                transform: scale(0.75);
             }
 
             .is-self {
-                opacity: 100%;
-                filter: grayscale(0);
+                transform: scale(1);
             }
         }
     }
