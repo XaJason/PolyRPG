@@ -6,6 +6,8 @@ import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
 import {
     FlagDroppedPayload,
     FlagTransferRequestPayload,
@@ -13,6 +15,8 @@ import {
     FlagTransferResponsePayload,
     FlagTransferredPayload,
 } from '@common/interface/socket-emit-payloads.interface';
+
+const EMPTY_PLAYERS: readonly Player[] = [];
 
 @Injectable({
     providedIn: 'root',
@@ -23,37 +27,62 @@ export class GameCtfService {
     private readonly socketService = inject(SocketService);
 
     private readonly game = this.gameStore.getGame();
+    private readonly isCtfGame = computed<boolean>(() => this.game()?.gameMap.gameType === GameType.Ctf);
+    private readonly players = computed<readonly Player[]>(() => this.game()?.players ?? EMPTY_PLAYERS);
+    private readonly pendingTransfer = computed(() => this.game()?.pendingFlagTransfer ?? null);
+    private readonly selfName = computed<string | null>(() => {
+        const selfId = this.playerService.getPlayer()?.id;
+        if (!selfId) return null;
+
+        const selfPlayer = this.players().find((player) => player.id === selfId);
+        return selfPlayer?.name ?? null;
+    });
+
+    private flagTilesCache: Game['gameMap']['tiles'] | null = null;
+    private flagPositionCache: Coordinate | null = null;
 
     readonly flagPosition = computed<Coordinate | null>(() => {
-        const game = this.game();
-        if (!game || game.gameMap.gameType !== GameType.Ctf) return null;
+        if (!this.isCtfGame()) {
+            this.flagTilesCache = null;
+            this.flagPositionCache = null;
+            return null;
+        }
 
-        for (let x = 0; x < game.gameMap.tiles.length; x++) {
-            for (let y = 0; y < game.gameMap.tiles[x].length; y++) {
-                const tile = game.gameMap.tiles[x][y];
-                if (tile.object?.type !== MapObjectType.Flag) continue;
+        const tiles = this.game()?.gameMap.tiles;
+        if (!tiles) return null;
 
-                return { x, y };
+        if (tiles === this.flagTilesCache) {
+            return this.flagPositionCache;
+        }
+
+        let nextFlagPosition: Coordinate | null = null;
+        for (let x = 0; x < tiles.length && !nextFlagPosition; x++) {
+            const row = tiles[x];
+            for (let y = 0; y < row.length; y++) {
+                if (row[y].object?.type !== MapObjectType.Flag) continue;
+
+                nextFlagPosition = this.buildStableFlagCoordinate(x, y);
+                break;
             }
         }
 
-        return null;
+        this.flagTilesCache = tiles;
+        this.flagPositionCache = nextFlagPosition;
+        return nextFlagPosition;
     });
 
     readonly flagHolderName = computed<string | null>(() => {
-        const game = this.game();
-        if (!game || game.gameMap.gameType !== GameType.Ctf) return null;
+        if (!this.isCtfGame()) return null;
 
-        const holder = game.players.find((player) => player.state.hasFlag && !player.state.hasLeftGame);
+        const holder = this.players().find((player) => player.state.hasFlag && !player.state.hasLeftGame);
         return holder?.name ?? null;
     });
 
     readonly pendingIncomingTransfer = computed<FlagTransferRequestedPayload | null>(() => {
-        const game = this.game();
-        if (!game || game.gameMap.gameType !== GameType.Ctf) return null;
+        if (!this.isCtfGame()) return null;
 
-        const pendingTransfer = game.pendingFlagTransfer;
-        const selfName = this.resolveSelfName();
+        const pendingTransfer = this.pendingTransfer();
+        const selfName = this.selfName();
         if (!pendingTransfer || !selfName || pendingTransfer.targetName !== selfName) {
             return null;
         }
@@ -65,11 +94,10 @@ export class GameCtfService {
     });
 
     readonly movementBlocked = computed<boolean>(() => {
-        const game = this.game();
-        if (!game || game.gameMap.gameType !== GameType.Ctf) return false;
+        if (!this.isCtfGame()) return false;
 
-        const pendingTransfer = game.pendingFlagTransfer;
-        const selfName = this.resolveSelfName();
+        const pendingTransfer = this.pendingTransfer();
+        const selfName = this.selfName();
         if (!pendingTransfer || !selfName) return false;
 
         return pendingTransfer.initiatorName === selfName;
@@ -102,10 +130,6 @@ export class GameCtfService {
         void payload;
     }
 
-    onMovementBlocked(): void {
-        // Movement blocking is derived from pending transfer state.
-    }
-
     onFlagTransferred(payload: FlagTransferredPayload): void {
         void payload;
     }
@@ -125,12 +149,12 @@ export class GameCtfService {
         this.socketService.emit(SocketEvents.RespondFlagTransfer, payload);
     }
 
-    private resolveSelfName(): string | null {
-        const selfId = this.playerService.getPlayer()?.id;
-        const game = this.game();
-        if (!selfId || !game) return null;
+    private buildStableFlagCoordinate(x: number, y: number): Coordinate {
+        const cachedCoordinate = this.flagPositionCache;
+        if (cachedCoordinate && cachedCoordinate.x === x && cachedCoordinate.y === y) {
+            return cachedCoordinate;
+        }
 
-        const self = game.players.find((player) => player.id === selfId);
-        return self?.name ?? null;
+        return { x, y };
     }
 }

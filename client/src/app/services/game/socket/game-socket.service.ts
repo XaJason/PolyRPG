@@ -137,7 +137,6 @@ export class GameSocketService {
     private setupGameStateChangedSubscription(): void {
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
             this.gameStore.preserveTurnOrderAndSetGame(data.game);
-            this.gameCtfService.onMovementBlocked();
             this.onGameStateChanged$.next(data);
         });
     }
