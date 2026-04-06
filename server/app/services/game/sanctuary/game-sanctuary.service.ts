@@ -91,12 +91,12 @@ export class GameSanctuaryService {
 
         const newTurns = remainingTurns - 1;
         if (newTurns <= 0) {
+            player.specs.attack -= bonus.value;
+            player.specs.defense -= bonus.value;
             player.state.combatSanctuaryBonus = undefined;
             return;
         }
 
-        player.specs.attack -= bonus.value;
-        player.specs.defense -= bonus.value;
         player.state.combatSanctuaryBonus = { ...bonus, turnsRemaining: newTurns };
     }
 
