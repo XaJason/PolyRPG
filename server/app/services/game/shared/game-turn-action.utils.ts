@@ -5,7 +5,7 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 
-const NON_INTERACTABLE_MAP_OBJECT_TYPES = new Set<MapObjectType>([MapObjectType.StartPoint]);
+const NON_INTERACTABLE_MAP_OBJECT_TYPES = new Set<MapObjectType>([MapObjectType.StartPoint, MapObjectType.Flag]);
 
 export function hasUsableAction(game: Game, player: Player): boolean {
     if (player.state.remainingActions <= 0) return false;
