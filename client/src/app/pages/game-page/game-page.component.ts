@@ -1,8 +1,9 @@
 /* eslint-disable max-lines */
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { FlagTransferModalComponent } from '@app/components/game/game-action-modals/flag-transfer-modal/flag-transfer-modal.component';
 import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
@@ -61,6 +62,7 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
         GameStatsComponent,
         MessagesComponent,
         GameCombatModalComponent,
+        FlagTransferModalComponent,
         SanctuaryInteractionModalComponent,
     ],
     templateUrl: './game-page.component.html',
@@ -81,10 +83,12 @@ export class GamePageComponent implements OnInit {
 
     protected readonly game = this.gameService.getGame();
     protected readonly countdown = this.gameService.getCountdown();
+    protected readonly turnTimeRemaining = this.countdown;
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
     protected readonly movementBlocked = this.gameCtfService.movementBlocked;
+    protected readonly pendingFlagTransferRequest = toSignal(this.gameCtfService.pendingIncomingTransfer$, { initialValue: null });
 
     protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
@@ -124,6 +128,7 @@ export class GamePageComponent implements OnInit {
 
         return this.playersById().get(selfId) ?? null;
     });
+    protected readonly localPlayerName = computed(() => this.selfPlayer()?.name ?? null);
 
     private readonly adjacentPlayersByCoordinate = computed(() => {
         const game = this.game();
@@ -335,6 +340,14 @@ export class GamePageComponent implements OnInit {
         this.emitAction(game, direction, targetCoordinate);
     }
 
+    protected onAcceptFlagTransfer(): void {
+        this.gameCtfService.acceptFlagTransfer();
+    }
+
+    protected onRefuseFlagTransfer(): void {
+        this.gameCtfService.refuseFlagTransfer();
+    }
+
     private getDirectionForAdjacentTargetTile(targetCoordinate: Coordinate): Direction | null {
         const selfPosition = this.selfPlayer()?.state.position;
         if (!selfPosition) return null;
@@ -507,6 +520,9 @@ export class GamePageComponent implements OnInit {
 
         const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
+
+        // Block initiator movement while a transfer is pending
+        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName()) return;
         if (!this.canInteractDuringTurn()) return;
 
         const game = this.game();

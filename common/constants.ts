@@ -27,6 +27,7 @@ export const BIG_DIE = 6;
 export const SMALL_DIE = 4;
 
 export const POSTURE_SELECTION_TIMEOUT_DELAY = 10;
+export const TURN_DURATION_SECONDS = 30;
 
 export const MAX_FLAGS_PER_MAP = 1;
 

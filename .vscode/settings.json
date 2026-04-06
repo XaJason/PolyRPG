@@ -50,6 +50,7 @@
         "player-creation-page",
         "home-button",
         "retry-join-modal",
-        "game"
+        "game",
+        "ctf"
     ]
 }

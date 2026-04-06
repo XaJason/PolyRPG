@@ -62,6 +62,14 @@
                 ></app-game-tile-area>
             </div>
         </div>
+        @if (pendingFlagTransferRequest()) {
+        <app-flag-transfer-modal
+            [transfer]="pendingFlagTransferRequest()!"
+            [timeRemaining]="turnTimeRemaining()"
+            (accept)="onAcceptFlagTransfer()"
+            (refuse)="onRefuseFlagTransfer()"
+        ></app-flag-transfer-modal>
+        }
         <div id="game-buttons">
             <button
                 class="large-icon-button"
