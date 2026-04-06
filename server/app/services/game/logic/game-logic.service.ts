@@ -34,7 +34,7 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { RANDOMIZING_FACTOR } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
-import { Game } from '@common/interface/game.interface';
+import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
@@ -284,6 +284,7 @@ export class GameLogicService {
         if (!responderInfo || responderInfo.gameId !== data.gameId) return;
 
         const game = await this.gameStoreService.getFullGame(data.gameId);
+        const pendingTransfer = game.pendingFlagTransfer ?? null;
         const responder = findPlayerById(responderInfo.playerId, game);
         if (!responder) return;
 
@@ -291,6 +292,12 @@ export class GameLogicService {
         if (!hasUpdatedTransferState) return;
 
         await this.gameStoreService.updateGame(game);
+        if (!data.accepted || !pendingTransfer) return;
+
+        const transferWinnerCandidate = this.resolveTransferWinnerCandidate(game, pendingTransfer);
+        if (!transferWinnerCandidate) return;
+
+        this.resolveCtfFlagReturnWin(game, transferWinnerCandidate.id);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
@@ -382,6 +389,11 @@ export class GameLogicService {
         }
 
         return winners.map((winner) => winner.id);
+    }
+
+    private resolveTransferWinnerCandidate(game: Game, pendingTransfer: PendingFlagTransfer): Player | null {
+        const winnerName = pendingTransfer.direction === 'offer' ? pendingTransfer.targetName : pendingTransfer.initiatorName;
+        return game.players.find((player) => player.name === winnerName && player.state.hasLeftGame !== true) ?? null;
     }
 
     private getWinningTeamPlayers(game: Game, team?: TeamNumber): Player[] {
