@@ -8,7 +8,7 @@
 }
 <app-game-nav-bar title="JEU"></app-game-nav-bar>
 <div class="page-content">
-    <div class="sidebar">
+    <div class="sidebar players-sidebar">
         <div class="sidebar-content">
             <div class="scroll-container">
                 <div class="card column">
@@ -36,6 +36,14 @@
                     </div>
                 </div>
             </div>
+            @if (pendingFlagTransferRequest()) {
+            <app-flag-transfer-modal
+                [transfer]="pendingFlagTransferRequest()!"
+                [timeRemaining]="turnTimeRemaining()"
+                (accept)="onAcceptFlagTransfer()"
+                (refuse)="onRefuseFlagTransfer()"
+            ></app-flag-transfer-modal>
+            }
         </div>
     </div>
 
@@ -62,14 +70,6 @@
                 ></app-game-tile-area>
             </div>
         </div>
-        @if (pendingFlagTransferRequest()) {
-        <app-flag-transfer-modal
-            [transfer]="pendingFlagTransferRequest()!"
-            [timeRemaining]="turnTimeRemaining()"
-            (accept)="onAcceptFlagTransfer()"
-            (refuse)="onRefuseFlagTransfer()"
-        ></app-flag-transfer-modal>
-        }
         <div id="game-buttons">
             <button
                 class="large-icon-button"

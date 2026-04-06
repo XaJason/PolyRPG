@@ -84,6 +84,17 @@ app-messages {
     }
 }
 
+.players-sidebar {
+    .sidebar-content {
+        justify-content: flex-start;
+    }
+
+    app-flag-transfer-modal {
+        width: 100%;
+        flex-shrink: 0;
+    }
+}
+
 .inline-button-group {
     display: flex;
     gap: constants.$space-sm;

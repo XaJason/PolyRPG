@@ -1,4 +1,3 @@
-// Scratchpad: Uses player name (`name`), game id (`id`), and shared pending transfer state (`pendingFlagTransfer`).
 import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
 import { findNearestTile, isFreeForFlagDrop } from '@app/services/game/shared/game-nearest-tile.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
