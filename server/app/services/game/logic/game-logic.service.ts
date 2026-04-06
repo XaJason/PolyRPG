@@ -6,7 +6,8 @@ import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/soc
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import {
     InternalEndTurnPayload,
-    InternalFlagTransferredPayload,
+    InternalFlagTransferRequestPayload,
+    InternalFlagTransferResponsePayload,
     InternalGiveUpPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
@@ -15,6 +16,7 @@ import {
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
@@ -54,6 +56,7 @@ export class GameLogicService {
         private readonly playerService: PlayerService,
         private readonly gameMovementService: GameMovementService,
         private readonly gameSanctuaryService: GameSanctuaryService,
+        private readonly gameCtfService: GameCtfService,
         private readonly gameJoinService: GameJoinService,
         private readonly turnLifecycleService: TurnLifecycleService,
         private readonly winnerService: WinnerService,
@@ -137,6 +140,10 @@ export class GameLogicService {
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(data.playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
         const leavingPlayer = findPlayerById(data.playerId, game);
+
+        if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+        }
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
@@ -256,16 +263,34 @@ export class GameLogicService {
         });
     }
 
-    @OnEvent(DomainEvents.FlagTransferred, ON_EVENT_OPTIONS)
-    handleFlagTransferred(data: InternalFlagTransferredPayload): void {
-        const transferSource = data.fromPlayerName ? `${data.fromPlayerName} -> ` : '';
-        this.socketEmitService.emitLog(data.gameId, {
-            log: {
-                text: `Transfert de drapeau: ${transferSource}${data.toPlayerName}.`,
-                playersInvolved: data.fromPlayerName ? [data.fromPlayerName, data.toPlayerName] : [data.toPlayerName],
-                time: new Date().toISOString(),
-            },
-        });
+    @OnEvent(DomainEvents.RequestFlagTransfer, ON_EVENT_OPTIONS)
+    async handleRequestFlagTransfer(data: InternalFlagTransferRequestPayload): Promise<void> {
+        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!requesterInfo || requesterInfo.gameId !== data.gameId) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const initiator = findPlayerById(requesterInfo.playerId, game);
+        if (!initiator) return;
+
+        const hasUpdatedTransferState = this.gameCtfService.initiateTransfer(game, initiator.name, data.targetPlayerName);
+        if (!hasUpdatedTransferState) return;
+
+        await this.gameStoreService.updateGame(game);
+    }
+
+    @OnEvent(DomainEvents.RespondFlagTransfer, ON_EVENT_OPTIONS)
+    async handleRespondFlagTransfer(data: InternalFlagTransferResponsePayload): Promise<void> {
+        const responderInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!responderInfo || responderInfo.gameId !== data.gameId) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const responder = findPlayerById(responderInfo.playerId, game);
+        if (!responder) return;
+
+        const hasUpdatedTransferState = this.gameCtfService.resolveTransferResponse(game, responder.name, data.accepted);
+        if (!hasUpdatedTransferState) return;
+
+        await this.gameStoreService.updateGame(game);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)

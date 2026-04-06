@@ -1,5 +1,7 @@
 import {
     EndTurnPayload,
+    FlagTransferRequestPayload,
+    FlagTransferResponsePayload,
     SanctuaryInteractionPayload,
     SendMessagePayload,
     SetDebugModePayload,
@@ -86,4 +88,12 @@ export interface InternalPauseTurnPayload {
 
 export interface InternalResumeTurnPayload {
     gameId: string;
+}
+
+export interface InternalFlagTransferRequestPayload extends FlagTransferRequestPayload {
+    socketId: string;
+}
+
+export interface InternalFlagTransferResponsePayload extends FlagTransferResponsePayload {
+    socketId: string;
 }

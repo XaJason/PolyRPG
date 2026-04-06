@@ -10,9 +10,9 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MOVEMENTS } from '@common/constants';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
@@ -42,6 +42,7 @@ export class GameMovementService {
         const player = findPlayerById(data.playerId, game);
 
         if (!player || player.state.remainingMoves < 0 || !isPlayerInTurn(data.playerId, game)) return null;
+        if (game.pendingFlagTransfer?.initiatorName === player.name) return null;
 
         const movement = MOVEMENTS[data.direction];
         const newPos = { x: player.state.position.x + movement.x, y: player.state.position.y + movement.y };

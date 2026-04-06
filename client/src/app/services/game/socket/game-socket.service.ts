@@ -1,10 +1,12 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
+    ActionResultMessagePayload,
     ClosedGameRoomPayload,
     CombatCountdownInfoPayload,
     CombatFinalResultsPayload,
@@ -12,6 +14,9 @@ import {
     CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
+    FlagDroppedPayload,
+    FlagTransferRequestedPayload,
+    FlagTransferredPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -22,7 +27,6 @@ import {
     PlayerJoinedPayload,
     PlayerMovedPayload,
     PlayerTeleportedPayload,
-    ActionResultMessagePayload,
     TurnStartedPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
@@ -35,6 +39,7 @@ export class GameSocketService {
     private readonly socketService = inject(SocketService);
     private readonly playerService = inject(PlayerService);
     private readonly gameStore = inject(GameStoreService);
+    private readonly gameCtfService = inject(GameCtfService);
     private readonly gameId = inject(GAME_ID, { optional: true });
     private readonly destroyRef = inject(DestroyRef);
 
@@ -89,6 +94,10 @@ export class GameSocketService {
         this.socketService.unSubscribe(SocketEvents.PlayerTeleported);
         this.socketService.unSubscribe(SocketEvents.Moves);
         this.socketService.unSubscribe(SocketEvents.GameOver);
+        this.socketService.unSubscribe(SocketEvents.FlagTransferRequested);
+        this.socketService.unSubscribe(SocketEvents.FlagTransferred);
+        this.socketService.unSubscribe(SocketEvents.FlagTransferRefused);
+        this.socketService.unSubscribe(SocketEvents.FlagDropped);
     }
 
     private setupSubscriptions(): void {
@@ -119,12 +128,41 @@ export class GameSocketService {
         this.setupDebugInfoSubscription();
         this.setupPlayerTeleportedSubscription();
         this.setupActionResultMessageSubscription();
+        this.setupFlagTransferRequestedSubscription();
+        this.setupFlagTransferredSubscription();
+        this.setupFlagTransferRefusedSubscription();
+        this.setupFlagDroppedSubscription();
     }
 
     private setupGameStateChangedSubscription(): void {
         this.socketService.subscribe(SocketEvents.GameStateChanged, (data: GameStateChangedPayload) => {
             this.gameStore.preserveTurnOrderAndSetGame(data.game);
+            this.gameCtfService.onMovementBlocked();
             this.onGameStateChanged$.next(data);
+        });
+    }
+
+    private setupFlagTransferRequestedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.FlagTransferRequested, (data: FlagTransferRequestedPayload) => {
+            this.gameCtfService.onFlagTransferRequested(data);
+        });
+    }
+
+    private setupFlagTransferredSubscription(): void {
+        this.socketService.subscribe(SocketEvents.FlagTransferred, (data: FlagTransferredPayload) => {
+            this.gameCtfService.onFlagTransferred(data);
+        });
+    }
+
+    private setupFlagTransferRefusedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.FlagTransferRefused, () => {
+            this.gameCtfService.onFlagTransferRefused();
+        });
+    }
+
+    private setupFlagDroppedSubscription(): void {
+        this.socketService.subscribe(SocketEvents.FlagDropped, (data: FlagDroppedPayload) => {
+            this.gameCtfService.onFlagDropped(data);
         });
     }
 

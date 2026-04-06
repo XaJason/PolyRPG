@@ -21,6 +21,7 @@ import {
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -66,6 +67,7 @@ const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 })
 export class GamePageComponent implements OnInit {
     private readonly chatService = inject(ChatService);
+    private readonly gameCtfService = inject(GameCtfService);
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
@@ -81,6 +83,7 @@ export class GamePageComponent implements OnInit {
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
+    protected readonly movementBlocked = this.gameCtfService.movementBlocked;
 
     protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
@@ -114,7 +117,7 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly canInteractDuringTurn = computed(() => {
-        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
+        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible() && !this.movementBlocked();
     });
 
     protected readonly canEndTurn = computed(() => {
@@ -155,7 +158,8 @@ export class GamePageComponent implements OnInit {
         }
 
         return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter(
-            (coordinate) => this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate),
+            (coordinate) =>
+                this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate) || this.hasTransferTargetAt(coordinate),
         );
     });
 
@@ -244,7 +248,7 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    private displayGameOverNotification(game: Game, winnerPlayerId: string) {
+    private displayGameOverNotification(game: Game, winnerPlayerId?: string) {
         const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
         const message =
             game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
@@ -320,11 +324,14 @@ export class GamePageComponent implements OnInit {
         if (self === null) return;
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
+        const transferTargetName = this.getTransferTargetNameAt(targetCoordinate);
 
         if (this.isDoorAt(targetCoordinate)) {
             this.gameService.toggleDoor(payload);
         } else if (this.isSanctuaryAt(targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
+        } else if (transferTargetName) {
+            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
         } else {
             this.gameService.playerAttack(payload);
         }
@@ -354,7 +361,12 @@ export class GamePageComponent implements OnInit {
 
         for (const direction of ATTACK_DIRECTIONS) {
             const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            if (this.hasEnemyAt(targetCoordinate) || this.isDoorAt(targetCoordinate) || this.isSanctuaryAt(targetCoordinate)) {
+            if (
+                this.hasEnemyAt(targetCoordinate) ||
+                this.isDoorAt(targetCoordinate) ||
+                this.isSanctuaryAt(targetCoordinate) ||
+                this.hasTransferTargetAt(targetCoordinate)
+            ) {
                 return true;
             }
         }
@@ -407,6 +419,34 @@ export class GamePageComponent implements OnInit {
             const isEnemyAtPosition = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
             return isEnemyAtPosition && player.id !== self.id && !player.state.hasLeftGame;
         });
+    }
+
+    private hasTransferTargetAt(targetCoordinate: Coordinate): boolean {
+        return this.getTransferTargetNameAt(targetCoordinate) !== null;
+    }
+
+    private getTransferTargetNameAt(targetCoordinate: Coordinate): string | null {
+        const self = this.selfPlayer();
+        const game = this.game();
+        if (!self || !game || game.gameMap.gameType !== GameType.Ctf) {
+            return null;
+        }
+
+        const transferTarget = game.players.find((player) => {
+            const playerPosition = player.state.position;
+            if (!playerPosition) return false;
+            if (player.id === self.id || player.state.hasLeftGame) return false;
+
+            const isSameTeam = self.team !== undefined && player.team !== undefined && self.team === player.team;
+            if (!isSameTeam) return false;
+
+            const isPlayerAtTarget = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
+            if (!isPlayerAtTarget) return false;
+
+            return self.state.hasFlag !== player.state.hasFlag;
+        });
+
+        return transferTarget?.name ?? null;
     }
 
     private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {

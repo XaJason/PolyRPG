@@ -11,6 +11,7 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
@@ -36,9 +37,6 @@ import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targe
 export class GameCombatService {
     private readonly logger = new Logger(GameCombatService.name);
     private readonly postureSelectionContexts = new Map<string, PostureSelectionContext>();
-
-    //GameCombatService has a lot of dependencies, but they are all necessary to handle the combat logic and
-    // its consequences on the game state, player states, and emitting the right events to the clients.
     // eslint-disable-next-line max-params
     constructor(
         private readonly gameStoreService: GameStoreService,
@@ -46,8 +44,8 @@ export class GameCombatService {
         private readonly eventEmitter: EventEmitter2,
         private readonly winnerService: WinnerService,
         private readonly playerService: PlayerService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
-
     @OnEvent(DomainEvents.PlayerAttack, ON_EVENT_OPTIONS)
     async playerAttack(data: PlayerActionPayloadDto): Promise<void> {
         const game = await this.gameStoreService.getFullGame(data.gameId);
@@ -237,7 +235,6 @@ export class GameCombatService {
 
         this.emitInternalResumeTurn(game.id);
     }
-
     private async sendCombatResultNotification(game: Game, winner?: Player, loser?: Player, tie?: [Player, Player]): Promise<void> {
         if (tie) {
             for (const player of tie) {
@@ -258,11 +255,11 @@ export class GameCombatService {
 
         this.socketEmitService.emitCombatFinalResults(socketId, { message });
     }
-
     private async handleAttackerVictory(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
         attacker.state.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesLost++;
+        this.dropFlagIfNeeded(targetPlayer, game);
         respawnPlayer(targetPlayer, game);
         await this.gameStoreService.updateGame(game);
 
@@ -283,6 +280,7 @@ export class GameCombatService {
         targetPlayer.state.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesLost++;
+        this.dropFlagIfNeeded(attacker, game);
         respawnPlayer(attacker, game);
         await this.gameStoreService.updateGame(game);
 
@@ -294,12 +292,19 @@ export class GameCombatService {
     }
 
     private async handleBothDead(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
+        this.dropFlagIfNeeded(attacker, game);
+        this.dropFlagIfNeeded(targetPlayer, game);
         respawnPlayer(attacker, game);
         respawnPlayer(targetPlayer, game);
         await this.gameStoreService.updateGame(game);
         this.emitInternalEndTurn(game.id, attacker.id);
     }
 
+    private dropFlagIfNeeded(player: Player, game: Game): void {
+        if (!player.state.hasFlag || !player.state.position) return;
+
+        this.gameCtfService.dropFlag(game, player.state.position, player.name, 'combat');
+    }
     private checkAndHandleVictory(player: Player, game: Game): boolean {
         if (game.gameMap.gameType === GameType.Classic && player.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
             const fullGame = game as FullGame;
@@ -321,15 +326,11 @@ export class GameCombatService {
     }
 
     private emitInternalPauseTurn(gameId: string): void {
-        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.PauseTurn, {
-            gameId,
-        } as InternalPauseTurnPayload);
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.PauseTurn, { gameId } as InternalPauseTurnPayload);
     }
 
     private emitInternalResumeTurn(gameId: string): void {
-        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, {
-            gameId,
-        } as InternalResumeTurnPayload);
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, { gameId } as InternalResumeTurnPayload);
     }
 
     private emitCombatStartLog(gameId: string, attacker: Player, targetPlayer: Player): void {

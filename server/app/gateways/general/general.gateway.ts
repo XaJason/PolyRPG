@@ -3,12 +3,15 @@ import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.pay
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
 import { SetDebugModePayLoadDto } from '@app/model/dto/socket/socket-debug-mode.payload.dto';
+import { FlagTransferRequestPayloadDto, FlagTransferResponsePayloadDto } from '@app/model/dto/socket/socket-flag-transfer.payload.dto';
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payload.dto';
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { SanctuaryInteractionPayloadDto } from '@app/model/dto/socket/socket-sanctuary-interaction.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
 import {
+    InternalFlagTransferRequestPayload,
+    InternalFlagTransferResponsePayload,
     InternalSanctuaryInteractionPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
@@ -207,6 +210,24 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             mode: data.mode,
             socketId: socket.id,
         } as InternalSanctuaryInteractionPayload);
+    }
+
+    @SubscribeMessage(SocketEvents.RequestFlagTransfer)
+    handleRequestFlagTransfer(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferRequestPayloadDto): void {
+        this.emitInternalEvent(DomainEvents.RequestFlagTransfer, {
+            gameId: data.gameId,
+            targetPlayerName: data.targetPlayerName,
+            socketId: socket.id,
+        } as InternalFlagTransferRequestPayload);
+    }
+
+    @SubscribeMessage(SocketEvents.RespondFlagTransfer)
+    handleRespondFlagTransfer(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferResponsePayloadDto): void {
+        this.emitInternalEvent(DomainEvents.RespondFlagTransfer, {
+            gameId: data.gameId,
+            accepted: data.accepted,
+            socketId: socket.id,
+        } as InternalFlagTransferResponsePayload);
     }
 
     @SubscribeMessage(SocketEvents.EndTurn)

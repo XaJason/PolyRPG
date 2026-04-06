@@ -22,4 +22,6 @@ export enum DomainEvents {
     ResumeTurn = 'ResumeTurn',
     DoorToggle = 'DoorToggle',
     SanctuaryInteract = 'SanctuaryInteract',
+    RequestFlagTransfer = 'RequestFlagTransfer',
+    RespondFlagTransfer = 'RespondFlagTransfer',
 }

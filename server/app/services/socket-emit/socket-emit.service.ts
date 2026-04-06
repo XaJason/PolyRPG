@@ -3,6 +3,7 @@ import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
+    ActionResultMessagePayload,
     AvatarPayload,
     ClosedGameRoomPayload,
     CombatCountdownInfoPayload,
@@ -11,6 +12,10 @@ import {
     CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
+    FlagDroppedPayload,
+    FlagTransferRefusedPayload,
+    FlagTransferRequestedPayload,
+    FlagTransferredPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -23,7 +28,6 @@ import {
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     ReceiveMessagePayload,
-    ActionResultMessagePayload,
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
@@ -234,5 +238,23 @@ export class SocketEmitService {
 
     emitActionResultMessage(socketId: string, data: ActionResultMessagePayload): void {
         this.generalGateway.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
+    }
+
+    emitFlagTransferRequested(socketId: string, data: FlagTransferRequestedPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.FlagTransferRequested, data);
+    }
+
+    emitFlagTransferred(gameId: string, data: FlagTransferredPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.FlagTransferred, data);
+    }
+
+    emitFlagTransferRefused(socketId: string, data: FlagTransferRefusedPayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.FlagTransferRefused, data);
+    }
+
+    emitFlagDropped(gameId: string, data: FlagDroppedPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.FlagDropped, data);
     }
 }

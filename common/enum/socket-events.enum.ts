@@ -42,6 +42,8 @@ export enum SocketEvents {
     ChoosePosture = 'choosePosture',
     DoorToggle = 'doorToggle',
     SanctuaryInteract = 'sanctuaryInteract',
+    RequestFlagTransfer = 'requestFlagTransfer',
+    RespondFlagTransfer = 'respondFlagTransfer',
 
     // Game Server Events
     GameStarting = 'gameStarting',
@@ -66,4 +68,8 @@ export enum SocketEvents {
     CombatEnded = 'combatEnded',
     CombatFinalResults = 'combatFinalResults',
     ActionResultMessage = 'actionResultMessage',
+    FlagTransferRequested = 'flagTransferRequested',
+    FlagTransferred = 'flagTransferred',
+    FlagTransferRefused = 'flagTransferRefused',
+    FlagDropped = 'flagDropped',
 }
