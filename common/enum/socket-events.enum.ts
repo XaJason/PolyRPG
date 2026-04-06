@@ -68,8 +68,4 @@ export enum SocketEvents {
     CombatEnded = 'combatEnded',
     CombatFinalResults = 'combatFinalResults',
     ActionResultMessage = 'actionResultMessage',
-    FlagTransferRequested = 'flagTransferRequested',
-    FlagTransferred = 'flagTransferred',
-    FlagTransferRefused = 'flagTransferRefused',
-    FlagDropped = 'flagDropped',
 }

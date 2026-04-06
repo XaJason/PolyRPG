@@ -22,7 +22,7 @@ export class TurnLifecycleService {
     private subscriptions = new Map<string, Subscription>();
     private logger = new Logger(TurnLifecycleService.name);
 
-    // eslint-disable-next-line max-params
+    // eslint-disable-next-line max-params -- Lifecycle orchestration spans movement, sanctuary, socket emissions, and CTF flow services.
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,

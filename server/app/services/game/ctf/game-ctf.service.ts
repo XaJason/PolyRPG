@@ -1,20 +1,13 @@
 import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
 import { findNearestTile, isFreeForFlagDrop } from '@app/services/game/shared/game-nearest-tile.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { FlagTransferDirection, Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import {
-    FlagDropCause,
-    FlagDroppedPayload,
-    FlagTransferredPayload,
-    FlagTransferRefusedPayload,
-    FlagTransferRequestedPayload,
-} from '@common/interface/socket-emit-payloads.interface';
+import { FlagDropCause } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
 interface TransferParticipants {
@@ -30,10 +23,7 @@ interface TransferInitiationContext {
 
 @Injectable()
 export class GameCtfService {
-    constructor(
-        private readonly socketEmitService: SocketEmitService,
-        private readonly playerService: PlayerService,
-    ) {}
+    constructor(private readonly socketEmitService: SocketEmitService) {}
 
     dropFlag(game: Game, origin: Coordinate, droppedByPlayerName: string, cause: FlagDropCause): boolean {
         if (game.gameMap.gameType !== GameType.Ctf) return false;
@@ -66,15 +56,6 @@ export class GameCtfService {
             direction: transferContext.direction,
         } satisfies PendingFlagTransfer;
 
-        const targetSocketId = this.playerService.getSocketIdFromPlayerId(game.id, transferContext.target.id);
-        if (targetSocketId) {
-            const payload: FlagTransferRequestedPayload = {
-                initiatorName: transferContext.initiator.name,
-                direction: transferContext.direction,
-            };
-            this.socketEmitService.emitFlagTransferRequested(targetSocketId, payload);
-        }
-
         return true;
     }
 
@@ -96,12 +77,7 @@ export class GameCtfService {
         transferParticipants.newHolder.state.hasFlag = true;
         game.pendingFlagTransfer = null;
 
-        const payload: FlagTransferredPayload = {
-            newHolderName: transferParticipants.newHolder.name,
-            previousHolderName: transferParticipants.previousHolder.name,
-        };
-        this.socketEmitService.emitFlagTransferred(game.id, payload);
-        this.emitFlagTransferredLog(game.id, payload.previousHolderName, payload.newHolderName);
+        this.emitFlagTransferredLog(game.id, transferParticipants.previousHolder.name, transferParticipants.newHolder.name);
 
         return true;
     }
@@ -111,15 +87,6 @@ export class GameCtfService {
         if (!pendingTransfer) return false;
 
         game.pendingFlagTransfer = null;
-
-        const initiator = this.findPlayerByName(game, pendingTransfer.initiatorName);
-        if (!initiator) return true;
-
-        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, initiator.id);
-        if (!socketId) return true;
-
-        const payload: FlagTransferRefusedPayload = {};
-        this.socketEmitService.emitFlagTransferRefused(socketId, payload);
         return true;
     }
 
@@ -165,12 +132,6 @@ export class GameCtfService {
     }
 
     private emitFlagDropped(gameId: string, dropPosition: Coordinate, droppedByPlayerName: string, cause: FlagDropCause): void {
-        const payload: FlagDroppedPayload = {
-            position: { ...dropPosition },
-            droppedByPlayerName,
-            cause,
-        };
-        this.socketEmitService.emitFlagDropped(gameId, payload);
         this.socketEmitService.emitLog(gameId, {
             log: {
                 text: buildFlagDroppedLogMessage(droppedByPlayerName, cause),

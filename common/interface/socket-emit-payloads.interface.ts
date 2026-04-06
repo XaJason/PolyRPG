@@ -2,7 +2,6 @@ import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { FlagTransferDirection } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Game } from './game.interface';
 import { PlayerCombatInfo } from './player-combat-stats.interface';
@@ -208,22 +207,4 @@ export interface CombatCountdownInfoPayload {
 
 export interface CombatFinalResultsPayload {
     message: string;
-}
-
-export interface FlagTransferRequestedPayload {
-    initiatorName: string;
-    direction: FlagTransferDirection;
-}
-
-export interface FlagTransferredPayload {
-    newHolderName: string;
-    previousHolderName: string;
-}
-
-export interface FlagTransferRefusedPayload {}
-
-export interface FlagDroppedPayload {
-    position: Coordinate;
-    droppedByPlayerName: string;
-    cause: FlagDropCause;
 }

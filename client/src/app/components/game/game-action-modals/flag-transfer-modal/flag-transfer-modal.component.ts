@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TURN_DURATION_SECONDS } from '@common/constants';
-import { FlagTransferRequestedPayload } from '@common/interface/socket-emit-payloads.interface';
+import { PendingFlagTransfer } from '@common/interface/game.interface';
 
 const LOW_TIME_WARNING_RATIO = 0.25;
 
@@ -13,7 +13,7 @@ const LOW_TIME_WARNING_RATIO = 0.25;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FlagTransferModalComponent {
-    readonly transfer = input.required<FlagTransferRequestedPayload>();
+    readonly transfer = input.required<PendingFlagTransfer>();
     readonly timeRemaining = input.required<number>();
 
     readonly accept = output<void>();

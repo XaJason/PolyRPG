@@ -4,12 +4,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
+import { PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import {
-    FlagTransferRequestPayload,
-    FlagTransferRequestedPayload,
-    FlagTransferResponsePayload,
-} from '@common/interface/socket-emit-payloads.interface';
+import { FlagTransferRequestPayload, FlagTransferResponsePayload } from '@common/interface/socket-emit-payloads.interface';
 
 const EMPTY_PLAYERS: readonly Player[] = [];
 
@@ -33,7 +30,7 @@ export class GameCtfService {
         return selfPlayer?.name ?? null;
     });
 
-    readonly pendingIncomingTransfer = computed<FlagTransferRequestedPayload | null>(() => {
+    readonly pendingIncomingTransfer = computed<PendingFlagTransfer | null>(() => {
         if (!this.isCtfGame()) return null;
 
         const pendingTransfer = this.pendingTransfer();
@@ -42,10 +39,7 @@ export class GameCtfService {
             return null;
         }
 
-        return {
-            initiatorName: pendingTransfer.initiatorName,
-            direction: pendingTransfer.direction,
-        };
+        return pendingTransfer;
     });
 
     readonly movementBlocked = computed<boolean>(() => {

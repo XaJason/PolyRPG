@@ -12,10 +12,6 @@ import {
     CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
-    FlagDroppedPayload,
-    FlagTransferRefusedPayload,
-    FlagTransferRequestedPayload,
-    FlagTransferredPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -147,7 +143,7 @@ export class SocketEmitService {
     }
 
     emitMoves(socketId: string, data: MovesPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.Moves, data);
+        this.getServer().to(socketId).emit(SocketEvents.Moves, data);
     }
 
     emitTurnStarted(gameId: string, data: TurnStartedPayload): void {
@@ -217,8 +213,9 @@ export class SocketEmitService {
     }
 
     emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
+        const server = this.getServer();
         for (const socketId of socketIds) {
-            this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
+            server.to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
         }
     }
 
@@ -233,28 +230,10 @@ export class SocketEmitService {
     }
 
     emitCombatFinalResults(socketId: string, data: CombatFinalResultsPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
+        this.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
     }
 
     emitActionResultMessage(socketId: string, data: ActionResultMessagePayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
-    }
-
-    emitFlagTransferRequested(socketId: string, data: FlagTransferRequestedPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.FlagTransferRequested, data);
-    }
-
-    emitFlagTransferred(gameId: string, data: FlagTransferredPayload): void {
-        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.FlagTransferred, data);
-    }
-
-    emitFlagTransferRefused(socketId: string, data: FlagTransferRefusedPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.FlagTransferRefused, data);
-    }
-
-    emitFlagDropped(gameId: string, data: FlagDroppedPayload): void {
-        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
-        this.getServer().to(roomName).emit(SocketEvents.FlagDropped, data);
+        this.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
     }
 }
