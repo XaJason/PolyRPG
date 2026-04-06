@@ -54,6 +54,14 @@
                 object-fit: contain;
                 pointer-events: none;
             }
+
+            .tile-player {
+                transform: scale(0.75);
+            }
+
+            .is-self {
+                transform: scale(1);
+            }
         }
     }
 }

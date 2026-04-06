@@ -13,8 +13,14 @@
             {{ player().name }}
             @if (isMe()) {<span class="bold">(TOI)</span>}
         </div>
-        <div id="player-battles-won">
+        @if (displayPlayerHealth()) {
+        <div class="player-stats-row">
+            {{ player().state.remainingHealth }} {{ player().state.remainingHealth === 1 ? 'vie restante' : 'vies restantes' }}
+        </div>
+        } @else {
+        <div class="player-stats-row">
             {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat gagné' : 'combats gagnés' }}
         </div>
+        }
     </span>
 </div>

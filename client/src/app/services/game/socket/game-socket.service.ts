@@ -22,6 +22,7 @@ import {
     PlayerJoinedPayload,
     PlayerMovedPayload,
     PlayerTeleportedPayload,
+    ActionResultMessagePayload,
     TurnStartedPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';
@@ -51,6 +52,7 @@ export class GameSocketService {
     readonly onCombatNextRound$ = new Subject<void>();
     readonly onCombatEnded$ = new Subject<void>();
     readonly onCombatFinalResults$ = new Subject<CombatFinalResultsPayload>();
+    readonly onActionResultMessage$ = new Subject<ActionResultMessagePayload>();
 
     constructor() {
         const playerId = this.playerService.getPlayer()?.id;
@@ -116,6 +118,7 @@ export class GameSocketService {
         this.setupMovesSubscription();
         this.setupDebugInfoSubscription();
         this.setupPlayerTeleportedSubscription();
+        this.setupActionResultMessageSubscription();
     }
 
     private setupGameStateChangedSubscription(): void {
@@ -168,6 +171,10 @@ export class GameSocketService {
         this.socketService.subscribe(SocketEvents.PlayerTeleported, (data: PlayerTeleportedPayload) => {
             this.gameStore.updatePlayers(data.players);
         });
+    }
+
+    private setupActionResultMessageSubscription(): void {
+        this.socketService.bindToSubject(SocketEvents.ActionResultMessage, this.onActionResultMessage$);
     }
 
     private setupPlayerMovedSubscription(): void {

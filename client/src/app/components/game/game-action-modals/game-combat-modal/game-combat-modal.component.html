@@ -9,10 +9,10 @@
                 <div class="section-title">Choisis ta posture</div>
                 <div class="player-stats">
                     @if (initiatorPlayer(); as initPlayer;) {
-                    <app-player-game-info-card [player]="initPlayer"></app-player-game-info-card>
+                    <app-player-game-info-card [player]="initPlayer" [displayPlayerHealth]="true"></app-player-game-info-card>
                     <div id="versus">vs</div>
                     } @if (attackedPlayer(); as attackPlayer;) {
-                    <app-player-game-info-card [player]="attackPlayer"></app-player-game-info-card>
+                    <app-player-game-info-card [player]="attackPlayer" [displayPlayerHealth]="true"></app-player-game-info-card>
                     }
                 </div>
                 <div class="position-buttons">

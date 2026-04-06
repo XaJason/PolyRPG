@@ -4,6 +4,7 @@ import { Component, computed, HostListener, inject, input, OnDestroy, output } f
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -12,6 +13,11 @@ import { MapObject } from '@common/interface/tile.interface';
 
 const TILE_INFO_MODEL_MARGIN_PX = 16;
 const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
+
+interface PlayerTileInfo {
+    avatarUrl: string;
+    isSelf: boolean;
+}
 
 // AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
 @Component({
@@ -22,6 +28,7 @@ const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
 })
 export class GameTileAreaComponent implements OnDestroy {
     private readonly gameService = inject(GameService);
+    private readonly playerService = inject(PlayerService);
     private readonly overlay = inject(Overlay);
     private readonly dialog = inject(Dialog);
 
@@ -100,10 +107,16 @@ export class GameTileAreaComponent implements OnDestroy {
         return this.getObjectTextureUrl(tile.object, { x, y });
     }
 
-    protected getPlayerIconAt(x: number, y: number): string | null {
+    protected getPlayerTileInfoAt(x: number, y: number): PlayerTileInfo | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         const player = this.playerKeys().get(this.coordinateKey(x, y, columns));
-        return player ? `assets/avatars/cropped/avatar${player.avatarIndex}.png` : null;
+
+        if (player === undefined) return null;
+
+        const avatarUrl = `assets/avatars/cropped/avatar${player.avatarIndex}.png`;
+        const isSelf = this.playerService.getPlayer()?.id === player.id;
+
+        return { avatarUrl, isSelf };
     }
 
     private coordinateKey(x: number, y: number, columns: number): number {

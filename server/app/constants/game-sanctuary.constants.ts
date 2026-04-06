@@ -4,3 +4,16 @@ export const SANCTUARY_COMBAT_BONUS_PER_STACK = 1;
 export const SANCTUARY_COOLDOWN_TURNS = 2;
 export const SANCTUARY_COMBAT_BONUS_TURNS = 2;
 export const DOUBLE_OR_NOTHING_SUCCESS_RATE = 0.5;
+
+export const buildHealthSanctuaryInteractionMessage = (hasWon: boolean, addedHealth: number): string => {
+    if (hasWon) {
+        return addedHealth > 0
+            ? `Vous avez gagné ${addedHealth} point${addedHealth > 1 ? `s` : ''} de vie!`
+            : `Vous avez gagné des points de vie, mais vous avez déjà toutes vos vies.`;
+    } else {
+        return `Vous n'avez pas gagné de points de vie.`;
+    }
+};
+
+export const buildCombatSanctuaryInteractionMessage = (hasWon: boolean): string =>
+    hasWon ? `Vous n'avez pas gagné de bonus d'attaque ou de défense.` : `Vous avez gagné un bonus de +1 d'attaque et de défense!`;

@@ -23,6 +23,7 @@ import {
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     ReceiveMessagePayload,
+    ActionResultMessagePayload,
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
@@ -229,5 +230,9 @@ export class SocketEmitService {
 
     emitCombatFinalResults(socketId: string, data: CombatFinalResultsPayload): void {
         this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
+    }
+
+    emitActionResultMessage(socketId: string, data: ActionResultMessagePayload): void {
+        this.generalGateway.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
     }
 }
