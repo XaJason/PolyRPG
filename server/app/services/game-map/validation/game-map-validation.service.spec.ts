@@ -40,7 +40,9 @@ import {
     ERROR_INVALID_FLAG_PLACEMENT,
     ERROR_INVALID_SANCTUARY_TILES,
     ERROR_INVALID_SANCTUARY_TILE_TYPE,
+    ERROR_INVALID_DOOR_PLACEMENT,
     ERROR_MAP_NOT_CONNECTED,
+    ERROR_NO_OBJECT_ON_DOOR,
     ERROR_TOO_MANY_FLAGS,
     ERROR_UNEXPECTED_FLAGS,
 } from '@app/constants/game-map-validation.constants';
@@ -524,7 +526,11 @@ describe('GameMapValidationService', () => {
     describe('areDoorsPlacementValid', () => {
         it('should return true when there are no doors', () => {
             const mapWithoutDoors = GROUND_MAP;
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithoutDoors)).toBe(true);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithoutDoors);
+
+            expect(messages).toEqual([]);
         });
 
         it.each([[MapTerrainType.ClosedDoor], [MapTerrainType.OpenDoor]])(
@@ -532,7 +538,11 @@ describe('GameMapValidationService', () => {
             (doorType: MapTerrainType) => {
                 const mapWithProperDoor = buildTileMatrixFromTerrainTypeArray(BASE_DOOR_MAP);
                 mapWithProperDoor[1][2].terrainType = doorType;
-                expect(gameMapValidationService.isDoorPlacementValid(mapWithProperDoor)).toBe(true);
+                const messages: string[] = [];
+
+                gameMapValidationService.validateDoorsPlacement(messages, mapWithProperDoor);
+
+                expect(messages).toEqual([]);
             },
         );
 
@@ -544,7 +554,11 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Wall, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithVerticalDoor)).toBe(true);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithVerticalDoor);
+
+            expect(messages).toEqual([]);
         });
 
         it('should return false when a door has an object on it', () => {
@@ -556,7 +570,11 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
             mapWithInvalidDoor[1][2].object = { type: MapObjectType.Flag, cooldown: 0 };
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithInvalidDoor)).toBe(false);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithInvalidDoor);
+
+            expect(messages).toContain(ERROR_NO_OBJECT_ON_DOOR);
         });
 
         it('should return false when a door is not between walls', () => {
@@ -567,7 +585,11 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithBadDoor)).toBe(false);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithBadDoor);
+
+            expect(messages).toContain(ERROR_INVALID_DOOR_PLACEMENT);
         });
 
         it('should return false when a door is on the edge of the grid', () => {
@@ -578,7 +600,11 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.ClosedDoor],
             ]);
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithEdgeDoor)).toBe(false);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithEdgeDoor);
+
+            expect(messages).toContain(ERROR_INVALID_DOOR_PLACEMENT);
         });
 
         it('should return false when a door has non-terrain tiles next to it on the perpendicular axis', () => {
@@ -589,7 +615,11 @@ describe('GameMapValidationService', () => {
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
                 [MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground, MapTerrainType.Ground],
             ]);
-            expect(gameMapValidationService.isDoorPlacementValid(mapWithBadAdjacentTiles)).toBe(false);
+            const messages: string[] = [];
+
+            gameMapValidationService.validateDoorsPlacement(messages, mapWithBadAdjacentTiles);
+
+            expect(messages).toContain(ERROR_INVALID_DOOR_PLACEMENT);
         });
     });
 
