@@ -10,5 +10,5 @@ export const ERROR_INVALID_FLAG_PLACEMENT =
 export const ERROR_NO_FLAG = 'Un drapeau doit être présent pour le type de jeu Capture du Drapeau.';
 export const ERROR_TOO_MANY_FLAGS = "Il ne peut y avoir qu'un seul drapeau pour le type de jeu Capture du Drapeau.";
 export const ERROR_UNEXPECTED_FLAGS = 'Les drapeaux ne sont pas autorisés pour ce type de jeu.';
-export const ERROR_NO_OBJECT_ON_DOOR = "Il ne peut pas y avoir d'objets sur une porte";
-export const ERROR_SIDE_BY_SIDE_DOORS = 'Il ne peut pas y avoir de portes côte à côte';
+export const ERROR_NO_OBJECT_ON_DOOR = "Il ne peut pas y avoir d'objets sur une porte.";
+export const ERROR_SIDE_BY_SIDE_DOORS = 'Il ne peut pas y avoir de portes côte à côte.';
