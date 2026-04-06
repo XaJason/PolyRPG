@@ -1,5 +1,4 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -48,7 +47,6 @@ export class GameCtfService {
             direction: pendingTransfer.direction,
         };
     });
-    readonly pendingIncomingTransfer$ = toObservable(this.pendingIncomingTransfer);
 
     readonly movementBlocked = computed<boolean>(() => {
         if (!this.isCtfGame()) return false;

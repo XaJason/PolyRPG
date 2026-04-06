@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { FlagTransferModalComponent } from '@app/components/game/game-action-modals/flag-transfer-modal/flag-transfer-modal.component';
 import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
@@ -88,7 +88,7 @@ export class GamePageComponent implements OnInit {
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
     protected readonly movementBlocked = this.gameCtfService.movementBlocked;
-    protected readonly pendingFlagTransferRequest = toSignal(this.gameCtfService.pendingIncomingTransfer$, { initialValue: null });
+    protected readonly pendingFlagTransferRequest = this.gameCtfService.pendingIncomingTransfer;
 
     protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
