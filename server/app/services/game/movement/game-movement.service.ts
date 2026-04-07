@@ -55,19 +55,14 @@ export class GameMovementService {
         player.state.remainingMoves -= movementCost;
         markVisitedTile(game, player, player.state.position);
         this.handleFlagPickup(game, player);
-        const newMoves = computeReachableTiles(game, player);
         this.socketEmitService.emitPlayerMoved(data.gameId, { players: game.players });
-
-        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, data.playerId);
-        if (socketId) {
-            this.socketEmitService.emitMoves(socketId, { moves: newMoves });
-        }
+        const newMovesCount = this.emitNewMoves(player, game);
 
         await this.updatePlayer(player, game);
 
         return {
             game,
-            shouldEndTurn: newMoves.length === 0 && !hasUsableAction(game, player),
+            shouldEndTurn: newMovesCount === 0 && !hasUsableAction(game, player),
             playerId: data.playerId,
         };
     }
@@ -87,13 +82,12 @@ export class GameMovementService {
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);
         this.handleFlagPickup(game, player);
-        const newMoves = computeReachableTiles(game, player);
         await this.updatePlayer(player, game);
         this.socketEmitService.emitPlayerTeleported(data.gameId, {
             players: game.players,
             teleportedPlayerId: player.id,
         });
-        this.socketEmitService.emitMoves(data.socketId, { moves: newMoves });
+        this.emitNewMoves(player, game);
     }
 
     async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
@@ -114,6 +108,8 @@ export class GameMovementService {
                 time: new Date().toISOString(),
             },
         });
+
+        this.emitNewMoves(context.player, game);
     }
 
     private resolveDoorToggleContext(data: PlayerActionPayloadDto, game: Game): DoorToggleContext | null {
@@ -157,6 +153,14 @@ export class GameMovementService {
         if (this.tryPickUpFlag(game, player)) {
             this.socketEmitService.emitUpdateGame({ game });
         }
+
+    private emitNewMoves(player: Player, game: Game): number {
+        const newMoves = computeReachableTiles(game, player);
+        const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
+        if (!socketId) return 0;
+
+        this.socketEmitService.emitMoves(socketId, { moves: newMoves });
+        return newMoves.length;
     }
 
     private async updatePlayer(player: Player, game: Game): Promise<void> {
