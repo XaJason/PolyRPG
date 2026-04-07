@@ -1,6 +1,5 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
-import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
@@ -16,6 +15,7 @@ import {
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { GameCtfWinService } from '@app/services/game/ctf/game-ctf-win.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
@@ -28,13 +28,12 @@ import {
     markVisitedTile,
 } from '@app/services/game/stats/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
-import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { RANDOMIZING_FACTOR } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
-import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
+import { Game } from '@common/interface/game.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
@@ -57,9 +56,9 @@ export class GameLogicService {
         private readonly gameMovementService: GameMovementService,
         private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly gameCtfService: GameCtfService,
+        private readonly gameCtfWinService: GameCtfWinService,
         private readonly gameJoinService: GameJoinService,
         private readonly turnLifecycleService: TurnLifecycleService,
-        private readonly winnerService: WinnerService,
     ) {}
 
     @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
@@ -95,7 +94,7 @@ export class GameLogicService {
         const result = await this.gameMovementService.handlePlayerMove(data);
         if (!result) return;
 
-        if (this.resolveCtfFlagReturnWin(result.game, result.playerId)) {
+        if (this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
             return;
         }
 
@@ -148,7 +147,7 @@ export class GameLogicService {
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
 
-        if (this.cancelCtfGameIfTeamEliminated(game)) {
+        if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
             return;
         }
 
@@ -212,7 +211,7 @@ export class GameLogicService {
         }
         if (!game) return;
 
-        if (this.cancelCtfGameIfTeamEliminated(game)) {
+        if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
             return;
         }
 
@@ -226,10 +225,11 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
     async teleport(data: InternalTeleportPayload): Promise<void> {
-        await this.gameMovementService.handleTeleport(data);
-
-        const game = await this.gameStoreService.getGame(data.gameId);
-        this.resolveCtfFlagReturnWin(game, data.playerId);
+        const result = await this.gameMovementService.handleTeleport(data);
+        if (!result) return;
+        if (result.shouldEndTurn) {
+            this.turnLifecycleService.endTurn(result.game, result.playerId);
+        }
     }
 
     @OnEvent(DomainEvents.DoorToggle, ON_EVENT_OPTIONS)
@@ -294,10 +294,10 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
         if (!data.accepted || !pendingTransfer) return;
 
-        const transferWinnerCandidate = this.resolveTransferWinnerCandidate(game, pendingTransfer);
+        const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
         if (!transferWinnerCandidate) return;
 
-        this.resolveCtfFlagReturnWin(game, transferWinnerCandidate.id);
+        this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
@@ -308,11 +308,6 @@ export class GameLogicService {
     @OnEvent(DomainEvents.ResumeTurn, ON_EVENT_OPTIONS)
     resumeTurnHandler(data: InternalResumeTurnPayload): void {
         this.turnLifecycleService.resume(data.gameId);
-    }
-
-    private cleanupGame(gameId: string): void {
-        this.turnLifecycleService.cleanup(gameId);
-        this.gameJoinService.cleanupGameJoin(gameId);
     }
 
     private assignStartingPositions(game: FullGame): void {
@@ -347,89 +342,5 @@ export class GameLogicService {
             const team: TeamNumber = index < half ? 0 : 1;
             player.team = team;
         });
-    }
-
-    private resolveCtfFlagReturnWin(game: Game, playerId: string): boolean {
-        if (game.gameMap.gameType !== GameType.Ctf) {
-            return false;
-        }
-
-        const player = findPlayerById(playerId, game);
-        if (!player) {
-            return false;
-        }
-
-        const position = player.state.position;
-        const startingPoint = player.state.startingPoint;
-        if (!player.state.hasFlag || !position || !startingPoint) {
-            return false;
-        }
-
-        const isAtStartingPoint = position.x === startingPoint.x && position.y === startingPoint.y;
-        if (!isAtStartingPoint) {
-            return false;
-        }
-
-        const winnerPlayerIds = this.determineCtfWinnerIds(game, player);
-
-        const fullGame = game as FullGame;
-        this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
-        this.cleanupGame(game.id);
-        return true;
-    }
-
-    private determineCtfWinnerIds(game: Game, player: Player): string[] {
-        if (typeof player.team === 'undefined') {
-            return [player.id];
-        }
-
-        const winners = this.getWinningTeamPlayers(game, player.team);
-        if (winners.length === 0) {
-            return [player.id];
-        }
-
-        return winners.map((winner) => winner.id);
-    }
-
-    private resolveTransferWinnerCandidate(game: Game, pendingTransfer: PendingFlagTransfer): Player | null {
-        const winnerName = pendingTransfer.direction === 'offer' ? pendingTransfer.targetName : pendingTransfer.initiatorName;
-        return game.players.find((player) => player.name === winnerName && player.state.hasLeftGame !== true) ?? null;
-    }
-
-    private getWinningTeamPlayers(game: Game, team?: TeamNumber): Player[] {
-        if (team === undefined) {
-            return [findPlayerById(game.turnOrder[game.currentPlayerIndex], game)].filter((player): player is Player => !!player);
-        }
-
-        return game.players.filter((player) => player.team === team && player.state.hasLeftGame !== true);
-    }
-
-    private cancelCtfGameIfTeamEliminated(game: Game): boolean {
-        if (!game.isStarted || game.gameMap.gameType !== GameType.Ctf) {
-            return false;
-        }
-
-        const activePlayers = game.players.filter((player) => player.state.hasLeftGame !== true);
-        const hasTeamZeroPlayer = activePlayers.some((player) => player.team === 0);
-        const hasTeamOnePlayer = activePlayers.some((player) => player.team === 1);
-
-        if (hasTeamZeroPlayer && hasTeamOnePlayer) {
-            return false;
-        }
-
-        for (const player of activePlayers) {
-            const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
-            if (!socketId) {
-                continue;
-            }
-            this.socketEmitService.emitClosedGameRoom(socketId, game.id, {
-                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
-            });
-        }
-
-        this.socketEmitService.emitGameCancelled(game.id);
-        this.gameStoreService.clearFinishedGame(game.id);
-        this.cleanupGame(game.id);
-        return true;
     }
 }

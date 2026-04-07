@@ -67,17 +67,17 @@ export class GameMovementService {
         };
     }
 
-    async handleTeleport(data: InternalTeleportPayload): Promise<void> {
+    async handleTeleport(data: InternalTeleportPayload): Promise<MovementResult | null> {
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
-        if (!requesterInfo || requesterInfo.playerId !== data.playerId) return;
-        if (requesterInfo.gameId !== data.gameId) return;
+        if (!requesterInfo || requesterInfo.playerId !== data.playerId) return null;
+        if (requesterInfo.gameId !== data.gameId) return null;
 
         const game = await this.gameStoreService.getFullGame(data.gameId);
-        if (!game.debugMode) return;
+        if (!game.debugMode) return null;
 
         const player = findPlayerById(requesterInfo.playerId, game);
-        if (!player || !isPlayerInTurn(player.id, game)) return;
-        if (!isTerrainTileFree(data.destination, game, game.players)) return;
+        if (!player || !isPlayerInTurn(player.id, game)) return null;
+        if (!isTerrainTileFree(data.destination, game, game.players)) return null;
 
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);
@@ -87,7 +87,13 @@ export class GameMovementService {
             players: game.players,
             teleportedPlayerId: player.id,
         });
-        this.emitNewMoves(player, game);
+        const newMovesCount = this.emitNewMoves(player, game);
+
+        return {
+            game,
+            shouldEndTurn: newMovesCount === 0 && !hasUsableAction(game, player),
+            playerId: player.id,
+        };
     }
 
     async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
