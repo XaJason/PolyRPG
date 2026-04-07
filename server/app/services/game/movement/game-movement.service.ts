@@ -153,6 +153,7 @@ export class GameMovementService {
         if (this.tryPickUpFlag(game, player)) {
             this.socketEmitService.emitUpdateGame({ game });
         }
+    }
 
     private emitNewMoves(player: Player, game: Game): number {
         const newMoves = computeReachableTiles(game, player);
