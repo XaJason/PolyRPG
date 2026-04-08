@@ -171,9 +171,7 @@ export class GamePageComponent implements OnInit {
         this.logsService.initialize(gameId);
         this.setupTurnSubscriptions();
         this.setupCombatEndHandler();
-        this.setupGameOverHandlers();
         this.setupActionResultMessageHandler();
-        this.registerDestroyCleanup();
         this.emitGameJoined();
     }
 
@@ -208,6 +206,9 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
             this.popupMessageService.dismissPopup();
         });
+
+        this.setupGameOverHandlers();
+        this.registerDestroyCleanup();
     }
 
     private setupCombatEndHandler(): void {

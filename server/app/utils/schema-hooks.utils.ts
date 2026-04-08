@@ -6,13 +6,13 @@ export const setupSchemaHooks = (schema: Schema, socketEmit: SocketEmitService):
         socketEmit.emitGameMapUpdate();
     });
 
-    const queryMethods = ['updateOne', 'findOneAndUpdate', 'deleteOne'] as const;
+    const queryMethods = ['save', 'updateOne', 'findOneAndUpdate', 'deleteOne'] as const;
 
-    queryMethods.forEach((method) => {
+    for (const method of queryMethods) {
         schema.post(method, () => {
             socketEmit.emitGameMapUpdate();
         });
-    });
+    }
 
     return schema;
 };
