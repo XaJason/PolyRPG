@@ -203,7 +203,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     protected getStatArray(value: number, attribute: keyof PlayerSpecs, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
-        const array = [];
+        const array: StatSegment[] = [];
         const hasBonus = this.selectedBonus === attribute;
         const baseValue = hasBonus ? value - 2 : value;
 
