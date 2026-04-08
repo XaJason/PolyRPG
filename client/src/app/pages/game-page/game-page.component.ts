@@ -101,7 +101,7 @@ export class GamePageComponent implements OnInit {
         const game = this.game();
         const self = this.playerService.getPlayer();
         if (!game || !self) return null;
-        return game.players.find((p) => p.id === self.id) ?? null;
+        return game.players.find((player) => player.id === self.id) ?? null;
     });
     protected readonly availableMoves = this.gameService.getAvailableMoves();
     protected readonly displayedTurnPlayerName = computed(() => {
