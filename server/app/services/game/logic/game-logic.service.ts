@@ -28,11 +28,11 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
-import { RANDOMIZING_FACTOR } from '@common/constants';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { shuffleArray } from '@app/utils/array.utils';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 // AI Declaration: Service was refactored and broken down into TurnLifecycleService with AI
@@ -237,7 +237,7 @@ export class GameLogicService {
 
     private assignStartingPositions(game: FullGame): void {
         const availablePositions = getStartingPositions(game.gameMap);
-        const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const shuffledPositions = shuffleArray(availablePositions);
 
         for (let i = 0; i < game.players.length; i++) {
             game.players[i].state.startingPoint = shuffledPositions[i];

@@ -11,8 +11,10 @@ import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 
-const TILE_INFO_MODEL_MARGIN_PX = 16;
-const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
+const TILE_INFO_MODAL_CONFIG = {
+    marginPx: 16,
+    panelClass: 'tile-info-modal-panel',
+} as const;
 
 interface PlayerTileInfo {
     avatarUrl: string;
@@ -145,7 +147,7 @@ export class GameTileAreaComponent implements OnDestroy {
         this.tileInfoDialogRef = this.dialog.open(TileInfoModalComponent, {
             data: position,
             hasBackdrop: false,
-            panelClass: TILE_INFO_MODAL_PANEL_CLASS,
+            panelClass: TILE_INFO_MODAL_CONFIG.panelClass,
             positionStrategy,
         });
 
@@ -160,7 +162,7 @@ export class GameTileAreaComponent implements OnDestroy {
 
         const target = event.target;
         if (!(target instanceof Element)) return;
-        if (target.closest(`.${TILE_INFO_MODAL_PANEL_CLASS}`)) return;
+        if (target.closest(`.${TILE_INFO_MODAL_CONFIG.panelClass}`)) return;
 
         this.tileInfoDialogRef.close();
     }
@@ -171,17 +173,17 @@ export class GameTileAreaComponent implements OnDestroy {
             .position()
             .flexibleConnectedTo(tileElement)
             .withPositions(this.getTileInfoPositions())
-            .withViewportMargin(TILE_INFO_MODEL_MARGIN_PX)
+            .withViewportMargin(TILE_INFO_MODAL_CONFIG.marginPx)
             .withPush(true);
     }
 
     private getTileInfoPositions(): ConnectedPosition[] {
         return [
             { originX: 'center', originY: 'center', overlayX: 'start', overlayY: 'top' },
-            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODAL_CONFIG.marginPx / 2 },
         ];
     }
 

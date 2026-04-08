@@ -3,11 +3,12 @@ import { FullGame } from '@app/model/schema/full-game.interface';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
+import { MAP_SIZES_INFOS } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
+import { shuffleArray } from '@app/utils/array.utils';
 
 export interface InitialGameContext {
     gameId: string;
@@ -129,7 +130,7 @@ export function assignStartingPointToPlayer(game: FullGame, player: Player): voi
     const availablePositions = startingPositions.filter((point: Coordinate) => !takenKeys.has(`${point.x},${point.y}`));
     if (availablePositions.length === 0) return;
 
-    const shuffledPositions = [...availablePositions].sort(() => Math.random() - RANDOMIZING_FACTOR);
+    const shuffledPositions = shuffleArray(availablePositions);
     player.state.startingPoint = shuffledPositions[0];
 }
 

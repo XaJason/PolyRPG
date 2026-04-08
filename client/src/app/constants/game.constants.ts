@@ -1,6 +1,7 @@
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { TILE_MOVEMENT_COST } from '@common/constants';
+import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
@@ -9,6 +10,12 @@ export const DEBUG_MODE_TOGGLE_KEY = 'm';
 export const GAME_OVER_REDIRECT_DELAY_MS = 2000;
 export const PRE_TURN_DELAY_SECONDS = 3;
 export const PRE_TURN_NOTIFICATION_DURATION_MS = 3000;
+
+export const ATTACK_DIRECTIONS: readonly Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
+export const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
+export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
+export const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
+export const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 
 export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
     [MapTerrainType.Ground]: {
