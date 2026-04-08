@@ -60,7 +60,7 @@ export class GameCtfService {
             gameId: game.id,
             targetPlayerName,
         };
-        this.socketService.emit(SocketEvents.RequestFlagTransfer, payload);
+        this.socketService.emit(SocketEvents.FlagTransferRequest, payload);
     }
 
     acceptFlagTransfer(): void {
@@ -79,6 +79,6 @@ export class GameCtfService {
             gameId: game.id,
             accepted,
         };
-        this.socketService.emit(SocketEvents.RespondFlagTransfer, payload);
+        this.socketService.emit(SocketEvents.FlagTransferResponse, payload);
     }
 }

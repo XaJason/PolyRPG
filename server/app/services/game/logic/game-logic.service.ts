@@ -263,8 +263,8 @@ export class GameLogicService {
         });
     }
 
-    @OnEvent(DomainEvents.RequestFlagTransfer, ON_EVENT_OPTIONS)
-    async handleRequestFlagTransfer(data: InternalFlagTransferRequestPayload): Promise<void> {
+    @OnEvent(DomainEvents.FlagTransferRequest, ON_EVENT_OPTIONS)
+    async handleFlagTransferRequest(data: InternalFlagTransferRequestPayload): Promise<void> {
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!requesterInfo || requesterInfo.gameId !== data.gameId) return;
 
@@ -278,8 +278,8 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
     }
 
-    @OnEvent(DomainEvents.RespondFlagTransfer, ON_EVENT_OPTIONS)
-    async handleRespondFlagTransfer(data: InternalFlagTransferResponsePayload): Promise<void> {
+    @OnEvent(DomainEvents.FlagTransferResponse, ON_EVENT_OPTIONS)
+    async handleFlagTransferResponse(data: InternalFlagTransferResponsePayload): Promise<void> {
         const responderInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!responderInfo || responderInfo.gameId !== data.gameId) return;
 

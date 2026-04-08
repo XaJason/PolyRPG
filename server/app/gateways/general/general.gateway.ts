@@ -212,18 +212,18 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         } as InternalSanctuaryInteractionPayload);
     }
 
-    @SubscribeMessage(SocketEvents.RequestFlagTransfer)
-    handleRequestFlagTransfer(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferRequestPayloadDto): void {
-        this.emitInternalEvent(DomainEvents.RequestFlagTransfer, {
+    @SubscribeMessage(SocketEvents.FlagTransferRequest)
+    handleFlagTransferRequest(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferRequestPayloadDto): void {
+        this.emitInternalEvent(DomainEvents.FlagTransferRequest, {
             gameId: data.gameId,
             targetPlayerName: data.targetPlayerName,
             socketId: socket.id,
         } as InternalFlagTransferRequestPayload);
     }
 
-    @SubscribeMessage(SocketEvents.RespondFlagTransfer)
-    handleRespondFlagTransfer(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferResponsePayloadDto): void {
-        this.emitInternalEvent(DomainEvents.RespondFlagTransfer, {
+    @SubscribeMessage(SocketEvents.FlagTransferResponse)
+    handleFlagTransferResponse(@ConnectedSocket() socket: Socket, @MessageBody() data: FlagTransferResponsePayloadDto): void {
+        this.emitInternalEvent(DomainEvents.FlagTransferResponse, {
             gameId: data.gameId,
             accepted: data.accepted,
             socketId: socket.id,
