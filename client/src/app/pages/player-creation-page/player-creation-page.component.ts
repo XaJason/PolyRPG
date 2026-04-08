@@ -70,7 +70,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected usernameError: string = '';
     protected readonly maxUserNameLength: number = MAX_PLAYER_NAME_LENGTH;
 
-    protected readonly gameId: string | null = this.queryParams.get('gameId');
+    private readonly gameId: string | null = this.queryParams.get('gameId');
     protected readonly mapId: string | null = this.queryParams.get('mapId');
 
     protected readonly isJoiner: boolean = this.gameId !== null;

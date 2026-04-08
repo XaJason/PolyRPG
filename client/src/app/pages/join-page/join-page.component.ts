@@ -26,7 +26,7 @@ export class JoinPageComponent implements OnInit {
 
     protected hoveredGame: string | null = null;
     protected games: GameInfo[] = [];
-    protected availableGames: Map<string, string> = new Map();
+    private readonly availableGames: Map<string, string> = new Map();
 
     ngOnInit(): void {
         this.loadGames();

@@ -77,7 +77,7 @@ export class GamePageComponent implements OnInit {
     private gameOverRedirectTimeoutId?: Subscription;
 
     protected readonly game = this.gameService.getGame();
-    protected readonly countdown = this.gameService.getCountdown();
+    private readonly countdown = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
