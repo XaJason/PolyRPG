@@ -6,6 +6,7 @@ import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-p
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TurnTimeFactoryService } from '@app/services/turn/turn-time/turn-time.factory.service';
 import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
@@ -21,15 +22,18 @@ export class TurnLifecycleService {
     private subscriptions = new Map<string, Subscription>();
     private logger = new Logger(TurnLifecycleService.name);
 
+    // This service orchestrates turn flow and coordinates multiple domain services by design.
+    // eslint-disable-next-line max-params
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
         private readonly gameSanctuaryService: GameSanctuaryService,
+        private readonly turnTimeFactoryService: TurnTimeFactoryService,
     ) {}
 
     initTimer(gameId: string): void {
-        const timer = new TurnTimeService(gameId, this.socketEmitService);
+        const timer = this.turnTimeFactoryService.create(gameId);
         this.turnManagers.set(gameId, timer);
 
         const sub = timer.phase$.subscribe((phase) => {
