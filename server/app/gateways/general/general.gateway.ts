@@ -18,7 +18,7 @@ import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import { ChoosePosturePayload, EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
+import { AvatarSelection, ChoosePosturePayload, EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -39,15 +39,12 @@ const gatewayCorsOrigins = corsOrigins ? corsOrigins.split(',').map((origin) => 
 export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
-    private readonly socketToAvatarMap = new Map<string, { gameId: string; avatarIndex: number }>();
+    private readonly socketToAvatarMap = new Map<string, AvatarSelection>();
     private readonly logger = new Logger(GeneralGateway.name);
 
     constructor(private readonly eventEmitter: EventEmitter2) {}
 
-    private matchesAvatarSelection(
-        currentSelection: { gameId: string; avatarIndex: number } | undefined,
-        candidateSelection: AvatarUpdatePayloadDto,
-    ): boolean {
+    private matchesAvatarSelection(currentSelection: AvatarSelection | undefined, candidateSelection: AvatarUpdatePayloadDto): boolean {
         if (!currentSelection) return false;
 
         const sameGame = currentSelection.gameId === candidateSelection.gameId;
