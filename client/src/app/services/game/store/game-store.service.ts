@@ -26,7 +26,7 @@ export class GameStoreService {
         }, MILLISECONDS_PER_SECOND);
     }
 
-    readonly currentTurnPlayer = computed(() => {
+    private readonly currentTurnPlayerSignal = computed(() => {
         const game = this.game();
         const playerId = this.currentTurnPlayerId();
         if (!game || !playerId) return null;
@@ -34,7 +34,7 @@ export class GameStoreService {
         return findPlayerById(playerId, game);
     });
 
-    readonly currentPlayerCount = computed(() => {
+    private readonly currentPlayerCountSignal = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
     });
@@ -53,6 +53,14 @@ export class GameStoreService {
 
     getCurrentTurnPlayerId(): Signal<string | null> {
         return this.currentTurnPlayerId.asReadonly();
+    }
+
+    getCurrentTurnPlayer(): Signal<Player | null> {
+        return this.currentTurnPlayerSignal;
+    }
+
+    getCurrentPlayerCount(): Signal<number> {
+        return this.currentPlayerCountSignal;
     }
 
     getAvailableMoves(): Signal<Coordinate[]> {

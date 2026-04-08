@@ -50,8 +50,8 @@ export class GameService {
     readonly onCombatFinalResults$ = this.gameSocketService.onCombatFinalResults$;
     readonly onActionResultMessage$ = this.gameSocketService.onActionResultMessage$;
 
-    readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
-    readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;
+    readonly currentTurnPlayer = this.gameStoreService.getCurrentTurnPlayer();
+    readonly currentPlayerCount = this.gameStoreService.getCurrentPlayerCount();
 
     kickPlayer(payload: PlayerKickPayload): void {
         this.gameCommandService.kickPlayer(payload);
