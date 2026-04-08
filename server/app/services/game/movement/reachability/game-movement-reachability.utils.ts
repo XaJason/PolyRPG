@@ -56,7 +56,7 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
         const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
         if (isOutOfBounds(neighbor, rows, cols)) continue;
         if (!isCoordinatePassableByTerrain(game, neighbor)) continue;
-        if (isTileOccupied(neighbor, game.players, player.id)) continue;
+        if (isTileOccupied(neighbor, { players: game.players, excludePlayerId: player.id })) continue;
 
         const newCost = cost + getTileMovementCost(game, neighbor);
         if (newCost > player.state.remainingMoves) continue;

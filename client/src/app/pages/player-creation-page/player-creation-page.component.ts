@@ -281,7 +281,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
                 }),
             )
             .subscribe({
-                next: ({ game, myId }) => this.finalizeNavigation(game, game.id, myId),
+                next: ({ game, myId }) => this.finalizeNavigation(game, myId),
                 error: (err) => this.handleApiError(err),
             });
     }
@@ -296,24 +296,25 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
                 }),
             )
             .subscribe({
-                next: ({ game, myId }) => this.finalizeNavigation(game, game.id, myId),
+                next: ({ game, myId }) => this.finalizeNavigation(game, myId),
                 error: (err) => this.handleApiError(err),
             });
     }
 
-    private finalizeNavigation(game: GameInfo, gameId: string, myId: string): void {
+    private finalizeNavigation(game: GameInfo, myId: string): void {
         const me = game.players.find((p) => p.id === myId);
+        const roomId = game.id;
 
         if (me) {
             this.hasCreatedOrJoined = true;
             this.playerService.setPlayer(me);
             this.lobbyService.setLobby(game);
             this.socketService.join(SocketEvents.JoinGameRoom, {
-                gameId,
+                gameId: roomId,
                 playerId: myId,
             });
-            this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId });
-            this.navigationService.goToLobby(gameId);
+            this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId: roomId });
+            this.navigationService.goToLobby(roomId);
         } else {
             this.popupMessageService.showPopup(PLAYER_NOT_FOUND_MESSAGE);
             this.navigationService.goHome();

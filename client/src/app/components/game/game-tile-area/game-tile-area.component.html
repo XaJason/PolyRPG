@@ -4,18 +4,18 @@
         @for (column of row; track $index; let y = $index) {
         <div
             class="tile-cell"
-            (contextmenu)="handleRightClick($event, x, y)"
-            [class.tile-action-target]="isActionModeActive() && isActionTargetAt(x, y)"
-            (click)="onTileClick(x, y)"
+            (contextmenu)="handleRightClick($event, { x, y })"
+            [class.tile-action-target]="isActionModeActive() && isActionTargetAt({ x, y })"
+            (click)="onTileClick({ x, y })"
         >
             <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
-            @if (getObjectOverlayUrl(x, y); as objectUrl) {
+            @if (getObjectOverlayUrl({ x, y }); as objectUrl) {
             <img class="tile-base tile-overlay tile-object" [src]="objectUrl" alt="Object" />
-            } @if (getPlayerTileInfoAt(x, y); as playerTileInfo) {
+            } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
             <img class="tile-base tile-overlay tile-player" [src]="playerTileInfo.avatarUrl" alt="Player" [class.is-self]="playerTileInfo.isSelf" />
-            } @if (isPossibleMoveAt(x, y)) {
+            } @if (isPossibleMoveAt({ x, y })) {
             <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
-            } @if (isActionModeActive() && isActionTargetAt(x, y)) {
+            } @if (isActionModeActive() && isActionTargetAt({ x, y })) {
             <div class="tile-base tile-overlay tile-action-target-overlay"></div>
             }
         </div>

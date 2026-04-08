@@ -73,7 +73,7 @@ export class GameMovementService {
 
         const player = findPlayerById(requesterInfo.playerId, game);
         if (!player || !isPlayerInTurn(player.id, game)) return;
-        if (!isTerrainTileFree(data.destination, game, game.players)) return;
+        if (!isTerrainTileFree(data.destination, { game, players: game.players })) return;
 
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);

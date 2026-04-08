@@ -70,5 +70,5 @@ function isCoordinateAvailable(coordinate: Coordinate, game: Game, ignoredPlayer
         return false;
     }
 
-    return !isTileOccupied(coordinate, game.players, ignoredPlayerId);
+    return !isTileOccupied(coordinate, { players: game.players, excludePlayerId: ignoredPlayerId });
 }

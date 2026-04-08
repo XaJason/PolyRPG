@@ -1,6 +1,7 @@
 import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
 import { GameMap, gameMapSchema } from '@app/model/database/game-map';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -18,7 +19,6 @@ import { GameMovementService } from './services/game/movement/game-movement.serv
 import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
-import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
