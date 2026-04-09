@@ -13,4 +13,5 @@ export interface FullGame extends Game {
     usedSanctuaryOrigins?: Set<string>;
     totalDoors?: number;
     manipulatedDoorPositions?: Set<string>;
+    distinctFlagHolderIds?: Set<string>;
 }
