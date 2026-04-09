@@ -24,11 +24,16 @@
     overflow-wrap: break-word;
     user-select: text;
 
-    .log-user {
-        font-weight: 600;
-        text-transform: uppercase;
-        color: colors.$button-selected-text-color;
+    .log-header {
         margin-bottom: constants.$space-sm;
+    }
+
+    .log-players {
+        color: colors.$button-selected-text-color;
+
+        strong {
+            font-weight: 700;
+        }
     }
 
     .log-text {
