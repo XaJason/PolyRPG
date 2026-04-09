@@ -44,6 +44,7 @@ function initializeRuntimeSetsIfMissing(game: FullGame): void {
     if (!game.globalVisitedTiles) game.globalVisitedTiles = new Set();
     if (!game.usedSanctuaryOrigins) game.usedSanctuaryOrigins = new Set();
     if (!game.manipulatedDoorPositions) game.manipulatedDoorPositions = new Set();
+    if (!game.distinctFlagHolderIds) game.distinctFlagHolderIds = new Set();
 }
 
 function hasComputedMapTotals(game: FullGame): boolean {
@@ -144,4 +145,10 @@ export function markDoorManipulated(game: FullGame, doorPosition: Coordinate): v
 
     // Must stay integer to satisfy DTO validators (IsInt)
     game.stats.usedDoorsPercentage = total > 0 ? Math.round((manipulated / total) * PERCENTAGE_FACTOR) : 0;
+}
+
+export function recordFlagHolder(game: FullGame, playerId: string): void {
+    ensureRuntimeStatsInitialized(game);
+    game.distinctFlagHolderIds.add(playerId);
+    game.stats.flagHoldersCount = game.distinctFlagHolderIds.size;
 }
