@@ -18,7 +18,7 @@ import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
-import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/services/player/player-errors.utils';
+import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/utils/player/player-errors.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, validateDto } from '@app/utils/dto-utils';
 import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';

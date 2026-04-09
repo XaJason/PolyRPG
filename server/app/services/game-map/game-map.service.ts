@@ -11,9 +11,9 @@ import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { FullGameMap } from '@app/model/schema/full-game-map.interface';
-import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { escapeRegExp, toDto, toDtos, validateDto } from '@app/utils/dto-utils';
+import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/utils/game-map/game-map-errors.utils';
 import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -35,7 +35,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
             return toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu.', 'Failed to fetch game maps.', error);
+            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu.', error);
         }
     }
 
@@ -46,7 +46,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             return toDto(GameMapDto, gameMap);
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu.', `Failed to fetch game map by id: ${id}.`, error);
+            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu.', error);
         }
     }
 
@@ -56,11 +56,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
             return toDto(GameMapDto, gameMap);
         } catch (error) {
-            return this.rejectUserFacingError(
-                'Échec de la récupération de la carte de jeu par nom.',
-                `Failed to fetch game map by name: ${name}.`,
-                error,
-            );
+            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu par nom.', error);
         }
     }
 
@@ -105,11 +101,7 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
         } catch (error) {
-            return this.rejectUserFacingError(
-                "Échec de l'insertion de la carte de jeu.",
-                `Failed to insert game map with name: ${createGameMap.name}.`,
-                error,
-            );
+            return this.rejectUserFacingError("Échec de l'insertion de la carte de jeu.", error);
         }
     }
 
@@ -124,7 +116,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la suppression de la carte de jeu.', `Failed to delete game map by id: ${id}.`, error);
+            return this.rejectUserFacingError('Échec de la suppression de la carte de jeu.', error);
         }
     }
 
@@ -137,11 +129,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError(
-                'Échec de la modification de la visibilité de la carte de jeu.',
-                `Failed to update visibility for game map id: ${id}.`,
-                error,
-            );
+            return this.rejectUserFacingError('Échec de la modification de la visibilité de la carte de jeu.', error);
         }
     }
 
@@ -188,7 +176,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la modification de la carte de jeu.', `Failed to update game map id: ${gameMap.id}.`, error);
+            return this.rejectUserFacingError('Échec de la modification de la carte de jeu.', error);
         }
     }
 
@@ -202,11 +190,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError(
-                "Échec de la définition de l'image de prévisualisation.",
-                `Failed to set preview image for game map id: ${gameMapPreview.id}.`,
-                error,
-            );
+            return this.rejectUserFacingError("Échec de la définition de l'image de prévisualisation.", error);
         }
     }
 
@@ -225,11 +209,7 @@ export class GameMapService {
 
             return toDto(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
-            return this.rejectUserFacingError(
-                "Échec de la récupération de l'image de prévisualisation.",
-                `Failed to fetch preview image for game map id: ${id}.`,
-                error,
-            );
+            return this.rejectUserFacingError("Échec de la récupération de l'image de prévisualisation.", error);
         }
     }
 
@@ -249,17 +229,13 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return this.rejectUserFacingError(
-                'Échec de la récupération des cartes de jeu par filtre.',
-                'Failed to fetch game maps by filters.',
-                error,
-            );
+            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu par filtre.', error);
         }
     }
 
-    private rejectUserFacingError(userMessageFr: string, internalMessageEn: string, error: unknown): Promise<never> {
+    private rejectUserFacingError(userMessageFr: string, error: unknown): Promise<never> {
         const details = error instanceof Error ? error.message : String(error);
-        this.logger.error(`${internalMessageEn} Details: ${details}`);
+        this.logger.error(`${userMessageFr} Détails: ${details}`);
         return Promise.reject(userMessageFr);
     }
 }

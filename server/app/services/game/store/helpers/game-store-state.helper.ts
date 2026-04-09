@@ -1,7 +1,7 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
-import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { shuffleArray } from '@app/utils/array.utils';

@@ -1,14 +1,14 @@
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
-import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnTimeFactoryService } from '@app/services/turn/turn-time/turn-time.factory.service';
 import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
@@ -168,7 +168,7 @@ export class TurnLifecycleService {
 
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
             if (error.type !== ErrorType.NotFound) {
-                this.logger.error(`Failed to update game ${game.id}: ${error.message}`);
+                this.logger.error(`Échec de la mise à jour de la partie ${game.id}: ${error.message}`);
                 this.cleanup(game.id);
             }
         });

@@ -1,5 +1,5 @@
-import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
-import { findPlayerByPosition } from '@app/services/game/shared/game-player-query.utils';
+import { resolveCombatTarget } from '@app/utils/game/game-combat-targeting.utils';
+import { findPlayerByPosition } from '@app/utils/game/game-player-query.utils';
 import { MOVEMENTS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';

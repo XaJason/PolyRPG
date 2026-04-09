@@ -1,11 +1,11 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
-import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
-import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/shared/game.utils';
-import { markVisitedTile } from '@app/services/game/stats/game-stats-tracker.utils';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
+import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';

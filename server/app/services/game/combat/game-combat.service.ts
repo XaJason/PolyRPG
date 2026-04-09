@@ -12,13 +12,17 @@ import {
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
-import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { applyCombatRoundResults, getCombatInfo } from '@app/utils/game/game-combat-info.utils';
+import { buildDetailedCombatLogs } from '@app/utils/game/game-combat-logs.utils';
+import { respawnPlayer } from '@app/utils/game/game-combat-respawn.utils';
+import { cannotAttack, resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
@@ -28,10 +32,6 @@ import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.int
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { applyCombatRoundResults, getCombatInfo } from './info/game-combat-info.utils';
-import { buildDetailedCombatLogs } from './info/game-combat-logs.utils';
-import { respawnPlayer } from './respawn/game-combat-respawn.utils';
-import { cannotAttack, resolveTargetPlayer } from './targeting/game-combat-targeting.utils';
 
 @Injectable()
 export class GameCombatService {

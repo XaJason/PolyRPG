@@ -1,5 +1,5 @@
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { isTerrainPassable } from '@app/services/game/shared/game.utils';
+import { isTerrainPassable } from '@app/utils/game/game.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player, PlayerStats } from '@common/interface/player.interface';
 

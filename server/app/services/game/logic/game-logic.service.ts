@@ -20,13 +20,9 @@ import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import {
-    ensurePlayerTrackedStatsInitialized,
-    ensureRuntimeStatsInitialized,
-    markVisitedTile,
-} from '@app/services/game/stats/game-stats-tracker.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';

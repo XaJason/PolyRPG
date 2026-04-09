@@ -1,6 +1,6 @@
 import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
-import { findNearestTile, isFreeForFlagDrop } from '@app/services/game/shared/game-nearest-tile.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { findNearestTile, isFreeForFlagDrop } from '@app/utils/game/game-nearest-tile.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';

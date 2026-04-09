@@ -1,4 +1,4 @@
-import { findNearestTile, isFreeForRespawn } from '@app/services/game/shared/game-nearest-tile.utils';
+import { findNearestTile, isFreeForRespawn } from '@app/utils/game/game-nearest-tile.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
