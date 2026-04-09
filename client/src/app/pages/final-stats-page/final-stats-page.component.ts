@@ -185,7 +185,7 @@ export class FinalStatsPageComponent implements OnInit {
     private toPlayerStatsRow(player: Player): PlayerStatsRow {
         const wins = this.readPlayerNumericStat(player, 'numberOfBattlesWon', 'wins', 'totalWins');
         const defeats = this.readPlayerNumericStat(player, 'numberOfBattlesLost', 'defeats', 'totalDefeats');
-        const combats = wins + defeats;
+        const combats = this.readPlayerNumericStat(player, 'numberOfBattles', wins + defeats);
 
         return {
             id: player.id,
