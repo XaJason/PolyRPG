@@ -1,4 +1,5 @@
 import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
+import { buildCtfFlagReturnWinLogMessage } from '@app/constants/game-ctf.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
@@ -46,6 +47,7 @@ export class GameCtfWinService {
         }
 
         const winnerPlayerIds = this.determineCtfWinnerIds(game, player);
+        this.emitCtfFlagReturnWinLog(game, winnerPlayerIds);
 
         const fullGame = game as FullGame;
         this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
@@ -106,6 +108,24 @@ export class GameCtfWinService {
         }
 
         return game.players.filter((player) => player.team === team && !player.state.hasLeftGame);
+    }
+
+    private emitCtfFlagReturnWinLog(game: Game, winnerPlayerIds: string[]): void {
+        const activePlayers = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame);
+        const activePlayerNames = activePlayers.map((currentPlayer) => currentPlayer.name);
+        const winnerNames = activePlayers
+            .filter((currentPlayer) => winnerPlayerIds.includes(currentPlayer.id))
+            .map((currentPlayer) => currentPlayer.name);
+
+        const text = buildCtfFlagReturnWinLogMessage(winnerNames, activePlayerNames);
+
+        this.socketEmitService.emitLog(game.id, {
+            log: {
+                text,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     private cleanupGame(gameId: string): void {
