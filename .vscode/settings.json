@@ -51,6 +51,7 @@
         "home-button",
         "retry-join-modal",
         "game",
-        "ctf"
+        "ctf",
+        "virtual-players"
     ]
 }
