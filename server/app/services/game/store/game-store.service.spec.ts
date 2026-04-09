@@ -12,7 +12,7 @@
  * SocketEmitService is mocked to suppress real WebSocket broadcasts and assert exact call
  * signatures.
  *
- * EDGE CASES:
+ * CORE GUARD SCENARIOS:
  * - Game full: a join attempt at max capacity must reject before player creation so no orphaned
  *   player object is created.
  * - Game already started: a join attempt must reject immediately so the caller can offer retry

@@ -8,13 +8,15 @@
  * notation to simulate incoming socket payloads without depending on SocketService
  * binding behaviour.
  *
+ * CORE SCENARIOS:
+ * - joinLobbyRoom when already connected: emits JoinGameLobbyRoom immediately
+ *   and still subscribes to future reconnections.
+ * - joinLobbyRoom when not connected: does not emit immediately and waits for
+ *   the next isConnected$ true emission.
+ *
  * EDGE CASES:
  * - connect() called twice: must call disconnect() first to prevent duplicate
  *   subscription handlers from accumulating across reconnections.
- * - joinLobbyRoom when already connected: must emit JoinGameLobbyRoom immediately
- *   in addition to subscribing to future reconnections.
- * - joinLobbyRoom when not connected: must NOT emit immediately, only on the next
- *   isConnected$ true emission.
  * - AvatarTaken duplicate: must not add the same avatarIndex twice to the taken list.
  * - AvatarReleased absent entry: must not modify the list when the released avatar
  *   is not currently in it.
@@ -65,7 +67,7 @@ describe('AvatarSelectionService', () => {
         service = TestBed.inject(AvatarSelectionService);
     });
 
-    describe('Constructor', () => {
+    describe('Service bootstrap', () => {
         it('should create', () => {
             expect(service).toBeTruthy();
         });
@@ -77,7 +79,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('connect()', () => {
+    describe('Connection orchestration (connect)', () => {
         it('should call disconnect() before setting up new subscriptions', () => {
             const spy = spyOn(service, 'disconnect').and.callThrough();
             service.connect('game-1');
@@ -140,7 +142,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('TakenAvatars socket payload', () => {
+    describe('State sync from TakenAvatars payload', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should update takenAvatars$ when takenAvatarsPayloadSubject emits', () => {
@@ -170,7 +172,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('AvatarTaken socket event', () => {
+    describe('Incremental add from AvatarTaken event', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should add the avatar to takenAvatars$ when it is not already present', () => {
@@ -191,7 +193,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('AvatarReleased socket event', () => {
+    describe('Incremental remove from AvatarReleased event', () => {
         beforeEach(() => {
             service.connect('game-1');
             service['takenAvatarsPayloadSubject'].next({ takenAvatars: [VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3] });
@@ -214,7 +216,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('getTakenAvatars()', () => {
+    describe('Snapshot accessor (getTakenAvatars)', () => {
         it('should return an empty array before any connection', () => {
             expect(service.getTakenAvatars()).toEqual([]);
         });
@@ -226,7 +228,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('takeAvatar()', () => {
+    describe('Outgoing AvatarTaken emission (takeAvatar)', () => {
         it('should emit AvatarTaken with the gameId and avatarIndex after connect', () => {
             service.connect('game-1');
             service.takeAvatar(VALID_AVATAR_INDEX_1);
@@ -250,7 +252,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('releaseAvatar()', () => {
+    describe('Outgoing AvatarReleased emission (releaseAvatar)', () => {
         it('should emit AvatarReleased with the gameId and avatarIndex after connect', () => {
             service.connect('game-1');
             service.releaseAvatar(VALID_AVATAR_INDEX_1);
@@ -274,7 +276,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('isAvatarTaken()', () => {
+    describe('Membership query (isAvatarTaken)', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should return true when the avatar is in the taken list', () => {
@@ -292,7 +294,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('disconnect()', () => {
+    describe('Teardown and reset (disconnect)', () => {
         beforeEach(() => service.connect('game-1'));
 
         it('should reset takenAvatars$ to an empty array', () => {
