@@ -21,9 +21,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -34,7 +34,7 @@ describe('EditorPageComponent', () => {
     let component: EditorPageComponent;
     let editorServiceSpy: jasmine.SpyObj<EditorService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
 
     const mockGameMap = {
         id: 'test-id-123',
@@ -60,14 +60,14 @@ describe('EditorPageComponent', () => {
         editorServiceSpy.reinitializeMap.and.returnValue(['Initial Name', 'Initial Description']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToAdmin']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup', 'dismissPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show', 'dismissAll']);
 
         TestBed.configureTestingModule({
             providers: [
                 EditorPageComponent,
                 { provide: EditorService, useValue: editorServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 {
                     provide: ActivatedRoute,
                     useValue: { snapshot: { data: { editorData: mockGameMap } } },
@@ -133,7 +133,7 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(navigationServiceSpy.goToAdmin).toHaveBeenCalled();
         });
 
@@ -167,11 +167,11 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
-            const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
-            expect(popupMessage).toContain('Le nom doit être unique');
-            expect(popupMessage).toContain('La description est requise');
-            expect(popupMessage).toContain('Pas assez de terrain');
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
+            const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
+            expect(notification.description).toContain('Le nom doit être unique');
+            expect(notification.description).toContain('La description est requise');
+            expect(notification.description).toContain('Pas assez de terrain');
         });
 
         it('should display single error message from server', () => {
@@ -186,9 +186,9 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
-            const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
-            expect(popupMessage).toContain('Le nom existe déjà');
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
+            const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
+            expect(notification.description).toContain('Le nom existe déjà');
         });
 
         it('should display unknown error for empty error response', () => {
@@ -203,9 +203,9 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
-            const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
-            expect(popupMessage).toContain('inconnue');
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
+            const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
+            expect(notification.description).toContain('inconnue');
         });
 
         it('should display error for NotFound response', () => {
@@ -220,9 +220,9 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
-            const popupMessage = popupMessageServiceSpy.showPopup.calls.mostRecent().args[0];
-            expect(popupMessage).toContain('Niveau non trouvé');
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
+            const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
+            expect(notification.description).toContain('Niveau non trouvé');
         });
     });
 
@@ -233,7 +233,7 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(editorServiceSpy.saveMap).not.toHaveBeenCalled();
         });
 
@@ -243,7 +243,7 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.dismissAll).toHaveBeenCalled();
+            expect(notificationServiceSpy.dismissAll).toHaveBeenCalled();
         });
 
         it('should trim inputs before validation', () => {
