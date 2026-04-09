@@ -1,6 +1,8 @@
 <section class="toast" [class]="'toast-' + notification().level" [class.toast-leaving]="notification().isLeaving" role="status" aria-live="polite">
     <div class="content">
-        <div class="title">{{ notification().title }}</div>
+        <div class="title">
+            <mat-icon>{{ notification().level }}</mat-icon> {{ notification().title }}
+        </div>
         @if (notification().description) {
         <div class="description">{{ notification().description }}</div>
         }

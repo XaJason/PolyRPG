@@ -70,9 +70,16 @@ $toast-exit-duration: 250ms;
 }
 
 .title {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-xs;
     font-size: constants.$font-size-md;
     overflow-wrap: anywhere;
     font-weight: 700;
+
+    mat-icon {
+        flex-shrink: 0;
+    }
 }
 
 .description {

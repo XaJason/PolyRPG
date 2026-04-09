@@ -1,9 +1,10 @@
 import { Component, input, output } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { NotificationToast } from '@app/interfaces/notification.interface';
 
 @Component({
     selector: 'app-notification-toast',
-    imports: [],
+    imports: [MatIconModule],
     templateUrl: './notification-toast.component.html',
     styleUrl: './notification-toast.component.scss',
 })
