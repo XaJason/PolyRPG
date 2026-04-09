@@ -189,9 +189,8 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter(
-            (coordinate) =>
-                this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate) || this.hasTransferTargetAt(coordinate),
+        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+            this.isValidActionTarget(coordinate),
         );
     });
 
@@ -430,6 +429,10 @@ export class GamePageComponent implements OnInit {
 
     private hasTransferTargetAt(targetCoordinate: Coordinate): boolean {
         return this.getTransferTargetNameAt(targetCoordinate) !== null;
+    }
+
+    private isValidActionTarget(coordinate: Coordinate): boolean {
+        return this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate) || this.hasTransferTargetAt(coordinate);
     }
 
     private getTransferTargetNameAt(targetCoordinate: Coordinate): string | null {

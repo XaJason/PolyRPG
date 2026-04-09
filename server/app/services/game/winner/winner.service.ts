@@ -1,10 +1,8 @@
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { MILLISECONDS_PER_SECOND } from '@common/constants';
 import { Injectable, Logger } from '@nestjs/common';
-
-// Local constant to avoid restricted import
-const MILLISECONDS_PER_SECOND = 1000;
 
 @Injectable()
 export class WinnerService {
