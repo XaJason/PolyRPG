@@ -13,3 +13,7 @@ export const buildFlagPickedUpLogMessage = (playerName: string): string => {
 export const buildFlagTransferredLogMessage = (previousHolderName: string, newHolderName: string): string => {
     return `Transfert de drapeau: ${previousHolderName} -> ${newHolderName}.`;
 };
+
+export const buildCtfFlagReturnWinLogMessage = (winnerNames: string[], activePlayerNames: string[]): string => {
+    return `Fin de partie CTF, drapeau récupéré! Vainqueur(s): ${winnerNames.join(', ')}. Joueurs actifs: ${activePlayerNames.join(', ')}`;
+};

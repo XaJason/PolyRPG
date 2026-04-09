@@ -1,4 +1,5 @@
 import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
+import { buildCtfFlagReturnWinLogMessage } from '@app/constants/game-ctf.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
@@ -116,7 +117,7 @@ export class GameCtfWinService {
             .filter((currentPlayer) => winnerPlayerIds.includes(currentPlayer.id))
             .map((currentPlayer) => currentPlayer.name);
 
-        const text = `Fin de partie CTF, drapeau récupéré! Vainqueur(s): ${winnerNames.join(', ')}. Joueurs actifs: ${activePlayerNames.join(', ')}`;
+        const text = buildCtfFlagReturnWinLogMessage(winnerNames, activePlayerNames);
 
         this.socketEmitService.emitLog(game.id, {
             log: {
