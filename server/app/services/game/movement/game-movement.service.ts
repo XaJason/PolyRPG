@@ -136,7 +136,7 @@ export class GameMovementService {
     }
 
     private tryPickUpFlag(game: Game, player: Player): boolean {
-        if (game.gameMap.gameType !== GameType.Ctf || player.state.hasFlag !== false) {
+        if (game.gameMap.gameType !== GameType.Ctf || player.state.hasFlag) {
             return false;
         }
 

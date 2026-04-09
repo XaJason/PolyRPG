@@ -1,20 +1,20 @@
 import { isOutOfBounds } from '@app/services/game/shared/game-movement.utils';
 import { TILE_MOVEMENT_COST } from '@common/constants';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 import { isPlayerAtPosition } from './game-player-query.utils';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 
-export interface TileOccupancyOptions {
+interface TileOccupancyOptions {
     players: Player[];
     excludePlayerId?: string;
     ignorePlayersWhoLeft?: boolean;
 }
 
-export interface TerrainTileFreeOptions {
+interface TerrainTileFreeOptions {
     game: Game;
     players: Player[];
     excludePlayerId?: string;

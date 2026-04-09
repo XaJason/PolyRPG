@@ -55,7 +55,7 @@ export class GameCtfWinService {
 
     resolveTransferWinnerCandidate(game: Game, pendingTransfer: PendingFlagTransfer): Player | null {
         const winnerName = pendingTransfer.direction === 'offer' ? pendingTransfer.targetName : pendingTransfer.initiatorName;
-        return game.players.find((player) => player.name === winnerName && player.state.hasLeftGame !== true) ?? null;
+        return game.players.find((player) => player.name === winnerName && !player.state.hasLeftGame) ?? null;
     }
 
     cancelGameIfTeamEliminated(game: Game): boolean {
@@ -63,7 +63,7 @@ export class GameCtfWinService {
             return false;
         }
 
-        const activePlayers = game.players.filter((player) => player.state.hasLeftGame !== true);
+        const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
         const hasTeamZeroPlayer = activePlayers.some((player) => player.team === 0);
         const hasTeamOnePlayer = activePlayers.some((player) => player.team === 1);
 
@@ -105,7 +105,7 @@ export class GameCtfWinService {
             return [findPlayerById(game.turnOrder[game.currentPlayerIndex], game)].filter((player): player is Player => !!player);
         }
 
-        return game.players.filter((player) => player.team === team && player.state.hasLeftGame !== true);
+        return game.players.filter((player) => player.team === team && !player.state.hasLeftGame);
     }
 
     private cleanupGame(gameId: string): void {

@@ -1,8 +1,6 @@
 /** AI Usage Declaration: Real-time avatar selection */
 import { NgOptimizedImage } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -15,9 +13,6 @@ import {
     MAX_AVATAR_ID,
     MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_SPECS,
-    PLAYER_CREATION_ERROR_MESSAGES,
-    PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
-    PLAYER_NOT_FOUND_MESSAGE,
     RANDOM_NAME_PREFIXES,
     RANDOM_NAME_SUFFIXES,
     RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER,
@@ -25,22 +20,12 @@ import {
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
-import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
-import { GameService } from '@app/services/game/game.service';
-import { LobbyService } from '@app/services/lobby/lobby.service';
-import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
-import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
-import { SocketService } from '@app/services/socket/socket.service';
+import { PlayerCreationFlowService } from '@app/services/player-creation/player-creation-flow.service';
 import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
-import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Game, GameInfo } from '@common/interface/game.interface';
-import { Player, PlayerInfo, PlayerSpecs } from '@common/interface/player.interface';
+import { PlayerInfo, PlayerSpecs } from '@common/interface/player.interface';
 import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
-import { map, switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'app-player-creation-page',
@@ -53,15 +38,8 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private readonly bonusAttributeOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
 
     private readonly route = inject(ActivatedRoute);
+    private readonly playerCreationFlowService = inject(PlayerCreationFlowService);
     private readonly queryParams = this.route.snapshot.queryParamMap;
-    private navigationService = inject(NavigationService);
-    private gameService = inject(GameService);
-    private avatarSelectionService = inject(AvatarSelectionService);
-    private playerService = inject(PlayerService);
-    private lobbyService = inject(LobbyService);
-    private popupMessageService = inject(PopupMessageService);
-    private socketService = inject(SocketService);
-    private sessionLeaveService = inject(SessionLeaveService);
     private readonly destroyRef = inject(DestroyRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
@@ -113,26 +91,22 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
         if (!this.isJoiner || !this.gameId) return;
 
-        this.avatarSelectionService.connect(this.gameId);
-        const takenAvatars$ = this.avatarSelectionService.takenAvatars$;
-        takenAvatars$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((avatars) => {
-            this.takenAvatars.clear();
-            avatars.forEach((avatar) => this.takenAvatars.add(avatar));
-        });
-
-        const onClosedGame$ = this.gameService.onClosedGame$;
-        onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
-            this.sessionLeaveService.leaveToHome(payload.reason);
-        });
-
-        this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => this.handleGameStateChange(payload));
+        this.playerCreationFlowService.initializeJoinerSession(
+            this.gameId,
+            this.destroyRef,
+            (avatars) => {
+                this.takenAvatars.clear();
+                avatars.forEach((avatar) => this.takenAvatars.add(avatar));
+            },
+            (payload) => this.handleGameStateChange(payload),
+        );
     }
 
     private handleGameStateChange(payload: GameStateChangedPayload): void {
         const game = payload.game;
 
         if (game.isStarted) {
-            this.sessionLeaveService.leaveToHome(GAME_STARTED_KICK_MESSAGE);
+            this.playerCreationFlowService.leaveToHome(GAME_STARTED_KICK_MESSAGE);
             return;
         }
 
@@ -150,18 +124,14 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.releaseSelectedAvatarIfNeeded();
-        this.avatarSelectionService.disconnect();
+        this.playerCreationFlowService.cleanupJoinerSession(this.isJoiner, this.hasCreatedOrJoined, this.currentStats.avatarIndex);
     }
 
     protected selectAvatar(avatarId: number): void {
         if (this.isAvatarUnavailable(avatarId) || this.currentStats.avatarIndex === avatarId) return;
 
         if (this.isJoiner) {
-            if (this.currentStats.avatarIndex >= MIN_AVATAR_ID) {
-                this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
-            }
-            this.avatarSelectionService.takeAvatar(avatarId);
+            this.playerCreationFlowService.syncAvatarSelection(this.currentStats.avatarIndex, avatarId);
         }
 
         this.currentStats.avatarIndex = avatarId;
@@ -270,65 +240,20 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private handleCreateGame(mapIdFromUrl: string): void {
-        this.gameService
-            .createGame(this.currentStats, mapIdFromUrl)
-            .pipe(
-                switchMap((response) => {
-                    const myId = response.player.id;
-                    const gameId = response.gameId;
-
-                    return this.gameService.getGameById(gameId).pipe(map((game) => ({ game, myId })));
-                }),
-            )
-            .subscribe({
-                next: ({ game, myId }) => this.finalizeNavigation(game, myId),
-                error: (err) => this.handleApiError(err),
-            });
+        this.playerCreationFlowService.createGame(this.currentStats, mapIdFromUrl).subscribe({
+            next: ({ game, myId }) => this.handleNavigationSuccess(game, myId),
+            error: (err) => this.playerCreationFlowService.showPlayerCreationError(err),
+        });
     }
 
     private handleJoinGame(gameIdFromUrl: string): void {
-        this.gameService
-            .addPlayerToGame(gameIdFromUrl, this.currentStats)
-            .pipe(
-                switchMap((newPlayer: Player) => {
-                    const myId = newPlayer.id;
-                    return this.gameService.getGameById(gameIdFromUrl).pipe(map((game: GameInfo) => ({ game, myId })));
-                }),
-            )
-            .subscribe({
-                next: ({ game, myId }) => this.finalizeNavigation(game, myId),
-                error: (err) => this.handleApiError(err),
-            });
+        this.playerCreationFlowService.joinGame(gameIdFromUrl, this.currentStats).subscribe({
+            next: ({ game, myId }) => this.handleNavigationSuccess(game, myId),
+            error: (err) => this.playerCreationFlowService.showPlayerCreationError(err),
+        });
     }
 
-    private finalizeNavigation(game: GameInfo, myId: string): void {
-        const me = game.players.find((p) => p.id === myId);
-        const roomId = game.id;
-
-        if (me) {
-            this.hasCreatedOrJoined = true;
-            this.playerService.setPlayer(me);
-            this.lobbyService.setLobby(game);
-            this.socketService.join(SocketEvents.JoinGameRoom, {
-                gameId: roomId,
-                playerId: myId,
-            });
-            this.socketService.join(SocketEvents.JoinGameLobbyRoom, { gameId: roomId });
-            this.navigationService.goToLobby(roomId);
-        } else {
-            this.popupMessageService.showPopup(PLAYER_NOT_FOUND_MESSAGE);
-            this.navigationService.goHome();
-        }
-    }
-
-    private handleApiError(error: HttpErrorResponse): void {
-        const errorType = error.error?.type as ErrorType;
-        const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
-        this.popupMessageService.showPopup(message);
-    }
-
-    private releaseSelectedAvatarIfNeeded(): void {
-        if (!this.isJoiner || this.hasCreatedOrJoined || this.currentStats.avatarIndex < MIN_AVATAR_ID) return;
-        this.avatarSelectionService.releaseAvatar(this.currentStats.avatarIndex);
+    private handleNavigationSuccess(game: GameInfo, myId: string): void {
+        this.hasCreatedOrJoined = this.playerCreationFlowService.finalizeNavigation(game, myId);
     }
 }

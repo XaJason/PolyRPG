@@ -151,8 +151,8 @@ export class GameCtfService {
         if (!this.arePlayersOnSameTeam(initiator, target)) return null;
         if (!this.arePlayersAdjacent(initiator, target)) return null;
 
-        const initiatorHasFlag = initiator.state.hasFlag === true;
-        const targetHasFlag = target.state.hasFlag === true;
+        const initiatorHasFlag = initiator.state.hasFlag;
+        const targetHasFlag = target.state.hasFlag;
         if (initiatorHasFlag === targetHasFlag) return null;
 
         return {

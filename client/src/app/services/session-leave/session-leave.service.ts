@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { timer } from 'rxjs';
+import { POST_NAVIGATION_POPUP_DELAY_MS } from '@app/constants/session-leave.constants';
 import { RoutePath } from '@app/enums/routes.enum';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { timer } from 'rxjs';
 
 type LeaveDestination = RoutePath.JoinGame | RoutePath.Home;
-const POST_NAVIGATION_POPUP_DELAY_MS = 0;
 
 @Injectable({
     providedIn: 'root',

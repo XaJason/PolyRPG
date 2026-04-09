@@ -10,7 +10,7 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 
-export interface InitialGameContext {
+interface InitialGameContext {
     gameId: string;
     gameMap: GameMap;
     previewImage: string;
@@ -23,7 +23,7 @@ interface StoreRuntimeDependencies {
     socketEmitService: SocketEmitService;
 }
 
-export interface PlayerDepartureResult {
+interface PlayerDepartureResult {
     shouldDisableDebugMode: boolean;
 }
 

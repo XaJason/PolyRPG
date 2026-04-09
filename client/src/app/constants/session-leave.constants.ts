@@ -1,0 +1,1 @@
+export const POST_NAVIGATION_POPUP_DELAY_MS = 0;
