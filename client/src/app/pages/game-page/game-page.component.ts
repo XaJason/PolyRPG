@@ -50,6 +50,8 @@ import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from
 import { GameType } from '@common/enum/game-type.enum';
 import { Subscription, timer } from 'rxjs';
 
+const EMPTY_PLAYER_MAP = new Map<string, Player>();
+
 @Component({
     selector: 'app-game-page',
     imports: [
@@ -81,7 +83,7 @@ export class GamePageComponent implements OnInit {
     private gameOverRedirectTimeoutId?: Subscription;
 
     protected readonly game = this.gameService.getGame();
-    private readonly countdown = this.gameService.getCountdown();
+    protected readonly turnTimeRemaining = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
@@ -98,7 +100,7 @@ export class GamePageComponent implements OnInit {
 
     protected readonly playerTurnText = computed(() => {
         if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
-        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
+        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.turnTimeRemaining());
         if (this.isCurrentPlayerMe()) return PLAYER_TURN_SELF_TEXT;
         return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
     });

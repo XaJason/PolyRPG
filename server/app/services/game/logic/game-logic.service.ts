@@ -335,7 +335,7 @@ export class GameLogicService {
             return;
         }
 
-        const shuffledPlayers = [...game.players].sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const shuffledPlayers = shuffleArray(game.players);
         const half = shuffledPlayers.length / 2;
 
         shuffledPlayers.forEach((player, index) => {
