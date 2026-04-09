@@ -14,11 +14,14 @@ import { ChatMessageService } from './services/chat-message/chat-message.service
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
+import { GameCtfWinService } from './services/game/ctf/game-ctf-win.service';
+import { GameCtfService } from './services/game/ctf/game-ctf.service';
 import { GameLogicService } from './services/game/logic/game-logic.service';
 import { GameMovementService } from './services/game/movement/game-movement.service';
 import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
+import { WinnerService } from './services/game/winner/winner.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
@@ -61,8 +64,11 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameMovementService,
         GameSanctuaryService,
         GameCombatService,
+        GameCtfWinService,
+        GameCtfService,
         GameJoinService,
         PlayerService,
+        WinnerService,
         AvatarSelectionService,
         ChatMessageService,
         TurnLifecycleService,

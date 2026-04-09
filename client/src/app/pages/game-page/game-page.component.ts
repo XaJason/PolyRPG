@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
+import { FlagTransferModalComponent } from '@app/components/game/game-action-modals/flag-transfer-modal/flag-transfer-modal.component';
 import { GameCombatModalComponent } from '@app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component';
 import { GameStatsComponent } from '@app/components/game/game-stats/game-stats.component';
 import { GameTileAreaComponent } from '@app/components/game/game-tile-area/game-tile-area.component';
@@ -26,6 +27,7 @@ import {
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -59,6 +61,7 @@ import { Subscription, timer } from 'rxjs';
         GameStatsComponent,
         MessagesComponent,
         GameCombatModalComponent,
+        FlagTransferModalComponent,
         SanctuaryInteractionModalComponent,
     ],
     templateUrl: './game-page.component.html',
@@ -66,6 +69,7 @@ import { Subscription, timer } from 'rxjs';
 })
 export class GamePageComponent implements OnInit {
     private readonly chatService = inject(ChatService);
+    private readonly gameCtfService = inject(GameCtfService);
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
@@ -81,6 +85,8 @@ export class GamePageComponent implements OnInit {
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
+    protected readonly movementBlocked = this.gameCtfService.movementBlocked;
+    protected readonly pendingFlagTransferRequest = this.gameCtfService.pendingIncomingTransfer;
 
     protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
@@ -97,15 +103,42 @@ export class GamePageComponent implements OnInit {
         return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
     });
 
-    protected readonly selfPlayer = computed(() => {
-        const game = this.game();
-        const self = this.playerService.getPlayer();
-        if (!game || !self) return null;
-        return game.players.find((player) => player.id === self.id) ?? null;
-    });
     protected readonly availableMoves = this.gameService.getAvailableMoves();
     protected readonly displayedTurnPlayerName = computed(() => {
         return this.gameService.currentTurnPlayer()?.name ?? '?';
+    });
+
+    private readonly playersById = computed(() => {
+        const game = this.game();
+        if (!game) return EMPTY_PLAYER_MAP;
+
+        const playersById = new Map<string, Player>();
+        for (const player of game.players) {
+            playersById.set(player.id, player);
+        }
+
+        return playersById;
+    });
+
+    protected readonly selfPlayer = computed(() => {
+        const selfId = this.playerService.getPlayer()?.id;
+        if (!selfId) return null;
+
+        return this.playersById().get(selfId) ?? null;
+    });
+    protected readonly localPlayerName = computed(() => this.selfPlayer()?.name ?? null);
+
+    private readonly adjacentPlayersByCoordinate = computed(() => {
+        const game = this.game();
+        const self = this.selfPlayer();
+        const selfPosition = self?.state.position;
+
+        if (!game || !self || !selfPosition) {
+            return EMPTY_PLAYER_MAP;
+        }
+
+        const adjacentCoordinateKeys = this.buildAdjacentCoordinateKeys(selfPosition);
+        return this.buildAdjacentPlayersByCoordinate(game, self, adjacentCoordinateKeys);
     });
 
     protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
@@ -114,7 +147,7 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly canInteractDuringTurn = computed(() => {
-        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible();
+        return this.isSelfInTurn() && !this.isPreTurnNotificationVisible() && !this.movementBlocked();
     });
 
     protected readonly canEndTurn = computed(() => {
@@ -154,8 +187,8 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter(
-            (coordinate) => this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate),
+        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+            this.isValidActionTarget(coordinate),
         );
     });
 
@@ -245,7 +278,7 @@ export class GamePageComponent implements OnInit {
         });
     }
 
-    private displayGameOverNotification(game: Game, winnerPlayerId: string) {
+    private displayGameOverNotification(game: Game, winnerPlayerId?: string) {
         const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
         const message =
             game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
@@ -305,6 +338,14 @@ export class GamePageComponent implements OnInit {
         this.emitAction(game, direction, targetCoordinate);
     }
 
+    protected onAcceptFlagTransfer(): void {
+        this.gameCtfService.acceptFlagTransfer();
+    }
+
+    protected onRefuseFlagTransfer(): void {
+        this.gameCtfService.refuseFlagTransfer();
+    }
+
     private getDirectionForAdjacentTargetTile(targetCoordinate: Coordinate): Direction | null {
         const selfPosition = this.selfPlayer()?.state.position;
         if (!selfPosition) return null;
@@ -321,11 +362,14 @@ export class GamePageComponent implements OnInit {
         if (self === null) return;
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
+        const transferTargetName = this.getTransferTargetNameAt(targetCoordinate);
 
         if (this.isDoorAt(targetCoordinate)) {
             this.gameService.toggleDoor(payload);
         } else if (this.isSanctuaryAt(targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
+        } else if (transferTargetName) {
+            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
         } else {
             this.gameService.playerAttack(payload);
         }
@@ -346,27 +390,12 @@ export class GamePageComponent implements OnInit {
     }
 
     private hasInteractableTileNearby(): boolean {
-        const game = this.game();
-        const self = this.selfPlayer();
-        const selfPosition = self?.state.position;
-        if (!game || !self || !selfPosition) {
-            return false;
-        }
-
-        for (const direction of ATTACK_DIRECTIONS) {
-            const targetCoordinate = this.getCoordinateForDirection(selfPosition, direction);
-            if (this.hasEnemyAt(targetCoordinate) || this.isDoorAt(targetCoordinate) || this.isSanctuaryAt(targetCoordinate)) {
-                return true;
-            }
-        }
-
-        return false;
+        return this.actionTargetTiles().length > 0;
     }
 
     private isDoorAt(position: Coordinate): boolean {
-        const self = this.selfPlayer();
         const game = this.game();
-        if (!self || !game) {
+        if (!game) {
             return false;
         }
 
@@ -375,9 +404,8 @@ export class GamePageComponent implements OnInit {
     }
 
     private isSanctuaryAt(position: Coordinate): boolean {
-        const self = this.selfPlayer();
         const game = this.game();
-        if (!self || !game) {
+        if (!game) {
             return false;
         }
 
@@ -389,20 +417,84 @@ export class GamePageComponent implements OnInit {
 
     private hasEnemyAt(targetCoordinate: Coordinate): boolean {
         const self = this.selfPlayer();
-        const game = this.game();
-        if (!self || !game) {
+        const targetPlayer = this.getAdjacentPlayerAt(targetCoordinate);
+        if (!self || !targetPlayer) {
             return false;
         }
 
-        return game.players.some((player) => {
+        const isSameTeam = self.team !== undefined && targetPlayer.team !== undefined && self.team === targetPlayer.team;
+        return !isSameTeam;
+    }
+
+    private hasTransferTargetAt(targetCoordinate: Coordinate): boolean {
+        return this.getTransferTargetNameAt(targetCoordinate) !== null;
+    }
+
+    private isValidActionTarget(coordinate: Coordinate): boolean {
+        const isActionnablePlayer = this.hasEnemyAt(coordinate) || this.hasTransferTargetAt(coordinate);
+        const isActionnableTile = this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate);
+
+        return isActionnablePlayer || isActionnableTile;
+    }
+
+    private getTransferTargetNameAt(targetCoordinate: Coordinate): string | null {
+        const self = this.selfPlayer();
+        const game = this.game();
+        if (!self || !game || game.gameMap.gameType !== GameType.Ctf) {
+            return null;
+        }
+
+        const transferTarget = this.getAdjacentPlayerAt(targetCoordinate);
+        if (!transferTarget || !this.isEligibleTransferTarget(self, transferTarget)) {
+            return null;
+        }
+
+        return transferTarget?.name ?? null;
+    }
+
+    private buildAdjacentCoordinateKeys(selfPosition: Coordinate): Set<string> {
+        const adjacentCoordinateKeys = new Set<string>();
+        for (const direction of ATTACK_DIRECTIONS) {
+            const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, direction);
+            adjacentCoordinateKeys.add(this.buildCoordinateKey(adjacentCoordinate));
+        }
+
+        return adjacentCoordinateKeys;
+    }
+
+    private buildAdjacentPlayersByCoordinate(game: Game, self: Player, adjacentCoordinateKeys: Set<string>): Map<string, Player> {
+        const playersByCoordinate = new Map<string, Player>();
+        for (const player of game.players) {
             const playerPosition = player.state.position;
-            if (!playerPosition) {
-                return false;
+            if (!playerPosition || player.id === self.id || player.state.hasLeftGame) {
+                continue;
             }
 
-            const isEnemyAtPosition = playerPosition.x === targetCoordinate.x && playerPosition.y === targetCoordinate.y;
-            return isEnemyAtPosition && player.id !== self.id && !player.state.hasLeftGame;
-        });
+            const coordinateKey = this.buildCoordinateKey(playerPosition);
+            if (adjacentCoordinateKeys.has(coordinateKey)) {
+                playersByCoordinate.set(coordinateKey, player);
+            }
+        }
+
+        return playersByCoordinate;
+    }
+
+    private isEligibleTransferTarget(self: Player, transferTarget: Player): boolean {
+        const isSameTeam = self.team !== undefined && transferTarget.team !== undefined && self.team === transferTarget.team;
+        if (!isSameTeam) {
+            return false;
+        }
+
+        return self.state.hasFlag !== transferTarget.state.hasFlag;
+    }
+
+    private getAdjacentPlayerAt(targetCoordinate: Coordinate): Player | null {
+        const coordinateKey = this.buildCoordinateKey(targetCoordinate);
+        return this.adjacentPlayersByCoordinate().get(coordinateKey) ?? null;
+    }
+
+    private buildCoordinateKey(position: Coordinate): string {
+        return `${position.x}:${position.y}`;
     }
 
     private getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
@@ -433,6 +525,9 @@ export class GamePageComponent implements OnInit {
 
         const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
+
+        // Block initiator movement while a transfer is pending
+        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName()) return;
         if (!this.canInteractDuringTurn()) return;
 
         const game = this.game();

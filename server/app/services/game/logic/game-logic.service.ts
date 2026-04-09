@@ -5,7 +5,8 @@ import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/soc
 import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import {
     InternalEndTurnPayload,
-    InternalFlagTransferredPayload,
+    InternalFlagTransferRequestPayload,
+    InternalFlagTransferResponsePayload,
     InternalGiveUpPayload,
     InternalPauseTurnPayload,
     InternalResumeTurnPayload,
@@ -14,6 +15,8 @@ import {
     InternalTeleportPayload,
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { GameCtfWinService } from '@app/services/game/ctf/game-ctf-win.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
@@ -28,11 +31,12 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
+import { shuffleArray } from '@app/utils/array.utils';
+import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
-import { Player } from '@common/interface/player.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
-import { shuffleArray } from '@app/utils/array.utils';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
 // AI Declaration: Service was refactored and broken down into TurnLifecycleService with AI
@@ -51,6 +55,8 @@ export class GameLogicService {
         private readonly playerService: PlayerService,
         private readonly gameMovementService: GameMovementService,
         private readonly gameSanctuaryService: GameSanctuaryService,
+        private readonly gameCtfService: GameCtfService,
+        private readonly gameCtfWinService: GameCtfWinService,
         private readonly gameJoinService: GameJoinService,
         private readonly turnLifecycleService: TurnLifecycleService,
     ) {}
@@ -65,6 +71,7 @@ export class GameLogicService {
         for (const player of game.players) {
             ensurePlayerTrackedStatsInitialized(player);
         }
+        this.assignTeamsForGameMode(game);
 
         this.assignStartingPositions(game);
         for (const player of game.players) {
@@ -86,6 +93,11 @@ export class GameLogicService {
     async playerMove(data: PlayerMovePayloadDto): Promise<void> {
         const result = await this.gameMovementService.handlePlayerMove(data);
         if (!result) return;
+
+        if (this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
+            return;
+        }
+
         if (result.shouldEndTurn) {
             this.turnLifecycleService.endTurn(result.game, result.playerId);
         }
@@ -115,6 +127,11 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.GiveUp, ON_EVENT_OPTIONS)
     async giveUp(data: InternalGiveUpPayload): Promise<void> {
+        if (data.alreadyRemoved) {
+            await this.handleAlreadyRemovedGiveUp(data);
+            return;
+        }
+
         const socketId = this.playerService.getSocketIdFromPlayerId(data.gameId, data.playerId);
         if (!socketId) return;
 
@@ -123,8 +140,16 @@ export class GameLogicService {
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
         const leavingPlayer = findPlayerById(data.playerId, game);
 
+        if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+        }
+
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
         await this.gameStoreService.removePlayerFromGame(data.gameId, data.playerId, socketId);
+
+        if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
+            return;
+        }
 
         if (game.turnOrder.length <= 1) {
             this.handleGameEndAfterGiveUp(game, data);
@@ -177,9 +202,34 @@ export class GameLogicService {
         this.turnLifecycleService.emitCurrentTurnMoves(game);
     }
 
+    private async handleAlreadyRemovedGiveUp(data: InternalGiveUpPayload): Promise<void> {
+        let game: FullGame | null;
+        try {
+            game = await this.gameStoreService.getFullGame(data.gameId);
+        } catch {
+            game = null;
+        }
+        if (!game) return;
+
+        if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
+            return;
+        }
+
+        if (data.wasCurrentPlayer) {
+            this.turnLifecycleService.endTurnTimer(data.gameId);
+            return;
+        }
+
+        this.turnLifecycleService.emitCurrentTurnMoves(game);
+    }
+
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
     async teleport(data: InternalTeleportPayload): Promise<void> {
-        await this.gameMovementService.handleTeleport(data);
+        const result = await this.gameMovementService.handleTeleport(data);
+        if (!result) return;
+        if (result.shouldEndTurn) {
+            this.turnLifecycleService.endTurn(result.game, result.playerId);
+        }
     }
 
     @OnEvent(DomainEvents.DoorToggle, ON_EVENT_OPTIONS)
@@ -213,16 +263,41 @@ export class GameLogicService {
         });
     }
 
-    @OnEvent(DomainEvents.FlagTransferred, ON_EVENT_OPTIONS)
-    handleFlagTransferred(data: InternalFlagTransferredPayload): void {
-        const transferSource = data.fromPlayerName ? `${data.fromPlayerName} -> ` : '';
-        this.socketEmitService.emitLog(data.gameId, {
-            log: {
-                text: `Transfert de drapeau: ${transferSource}${data.toPlayerName}.`,
-                playersInvolved: data.fromPlayerName ? [data.fromPlayerName, data.toPlayerName] : [data.toPlayerName],
-                time: new Date().toISOString(),
-            },
-        });
+    @OnEvent(DomainEvents.FlagTransferRequest, ON_EVENT_OPTIONS)
+    async handleFlagTransferRequest(data: InternalFlagTransferRequestPayload): Promise<void> {
+        const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!requesterInfo || requesterInfo.gameId !== data.gameId) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const initiator = findPlayerById(requesterInfo.playerId, game);
+        if (!initiator) return;
+
+        const hasUpdatedTransferState = this.gameCtfService.initiateTransfer(game, initiator.name, data.targetPlayerName);
+        if (!hasUpdatedTransferState) return;
+
+        await this.gameStoreService.updateGame(game);
+    }
+
+    @OnEvent(DomainEvents.FlagTransferResponse, ON_EVENT_OPTIONS)
+    async handleFlagTransferResponse(data: InternalFlagTransferResponsePayload): Promise<void> {
+        const responderInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
+        if (!responderInfo || responderInfo.gameId !== data.gameId) return;
+
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const pendingTransfer = game.pendingFlagTransfer ?? null;
+        const responder = findPlayerById(responderInfo.playerId, game);
+        if (!responder) return;
+
+        const hasUpdatedTransferState = this.gameCtfService.resolveTransferResponse(game, responder.name, data.accepted);
+        if (!hasUpdatedTransferState) return;
+
+        await this.gameStoreService.updateGame(game);
+        if (!data.accepted || !pendingTransfer) return;
+
+        const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
+        if (!transferWinnerCandidate) return;
+
+        this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
@@ -249,5 +324,23 @@ export class GameLogicService {
             const p = shuffledPositions[i];
             delete game.gameMap.tiles[p.x][p.y].object;
         }
+    }
+
+    // AI Declaration: Assign random teams generated with the help of AI
+    private assignTeamsForGameMode(game: FullGame): void {
+        if (game.gameMap.gameType !== GameType.Ctf) {
+            game.players.forEach((player) => {
+                delete player.team;
+            });
+            return;
+        }
+
+        const shuffledPlayers = [...game.players].sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const half = shuffledPlayers.length / 2;
+
+        shuffledPlayers.forEach((player, index) => {
+            const team: TeamNumber = index < half ? 0 : 1;
+            player.team = team;
+        });
     }
 }

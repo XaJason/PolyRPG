@@ -1,0 +1,30 @@
+<div class="flag-transfer-modal card">
+    <div class="flag-transfer-header">
+        <span class="flag-transfer-title">
+            <mat-icon>flag</mat-icon>
+            <span>Transfert de drapeau</span>
+        </span>
+        <span class="timer-label">{{ timeRemaining() }}s</span>
+    </div>
+
+    @if (transfer().direction === 'offer') {
+    <p class="transfer-description">{{ transfer().initiatorName }} souhaite vous donner le drapeau.</p>
+    } @else {
+    <p class="transfer-description">{{ transfer().initiatorName }} vous demande de lui donner le drapeau.</p>
+    }
+
+    <div class="countdown-track">
+        <div class="countdown-fill" [class.low-time]="isLowTime()" [style.width.%]="(timeRemaining() / turnDurationSeconds) * 100"></div>
+    </div>
+
+    <div class="transfer-actions">
+        <button class="large-icon-button" (click)="onAccept()">
+            <mat-icon>check_circle</mat-icon>
+            <span>Accepter</span>
+        </button>
+        <button class="large-icon-button" (click)="onRefuse()">
+            <mat-icon>cancel</mat-icon>
+            <span>Refuser</span>
+        </button>
+    </div>
+</div>

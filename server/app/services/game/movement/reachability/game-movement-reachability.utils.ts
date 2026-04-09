@@ -20,7 +20,7 @@ export function computeReachableTiles(game: Game, player: Player): Coordinate[] 
 
     const start = player.state.position;
 
-    if (!start || !start.x || !start.y) return [];
+    if (!start || start.x === undefined || start.y === undefined) return [];
 
     const tiles = game.gameMap.tiles;
     const state: ReachabilityState = {
@@ -68,7 +68,7 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
 }
 
 function initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
-    if (!start.x || !start.y) throw new Error('Invalid start coordinate');
+    if (start.x === undefined || start.y === undefined) throw new Error('Invalid start coordinate');
     const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
     costMap[start.x][start.y] = 0;
     return costMap;

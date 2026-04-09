@@ -42,6 +42,8 @@ export enum SocketEvents {
     ChoosePosture = 'choosePosture',
     DoorToggle = 'doorToggle',
     SanctuaryInteract = 'sanctuaryInteract',
+    FlagTransferRequest = 'flagTransferRequest',
+    FlagTransferResponse = 'flagTransferResponse',
 
     // Game Server Events
     GameStarting = 'gameStarting',

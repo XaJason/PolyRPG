@@ -3,6 +3,7 @@ import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
+    ActionResultMessagePayload,
     AvatarPayload,
     ClosedGameRoomPayload,
     CombatCountdownInfoPayload,
@@ -23,7 +24,6 @@ import {
     PlayerMovedPayload,
     PlayerTeleportedPayload,
     ReceiveMessagePayload,
-    ActionResultMessagePayload,
     TakenAvatarsPayload,
     TurnStartedPayload,
     TurnStartingPayload,
@@ -143,7 +143,7 @@ export class SocketEmitService {
     }
 
     emitMoves(socketId: string, data: MovesPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.Moves, data);
+        this.getServer().to(socketId).emit(SocketEvents.Moves, data);
     }
 
     emitTurnStarted(gameId: string, data: TurnStartedPayload): void {
@@ -213,8 +213,9 @@ export class SocketEmitService {
     }
 
     emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
+        const server = this.getServer();
         for (const socketId of socketIds) {
-            this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
+            server.to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
         }
     }
 
@@ -229,10 +230,10 @@ export class SocketEmitService {
     }
 
     emitCombatFinalResults(socketId: string, data: CombatFinalResultsPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
+        this.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
     }
 
     emitActionResultMessage(socketId: string, data: ActionResultMessagePayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
+        this.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
     }
 }

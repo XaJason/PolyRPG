@@ -1,5 +1,6 @@
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
@@ -22,14 +23,14 @@ export class TurnLifecycleService {
     private subscriptions = new Map<string, Subscription>();
     private logger = new Logger(TurnLifecycleService.name);
 
-    // This service orchestrates turn flow and coordinates multiple domain services by design.
-    // eslint-disable-next-line max-params
+    // eslint-disable-next-line max-params -- Lifecycle orchestration spans movement, sanctuary, socket emissions, and CTF flow services.
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
         private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly turnTimeFactoryService: TurnTimeFactoryService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
 
     initTimer(gameId: string): void {
@@ -140,6 +141,7 @@ export class TurnLifecycleService {
     }
 
     private async endingTurnPhase(game: Game): Promise<void> {
+        this.gameCtfService.resolveTransferRefused(game);
         this.socketEmitService.emitTurnEnded(game.id);
 
         const playerId = game.turnOrder[game.currentPlayerIndex];

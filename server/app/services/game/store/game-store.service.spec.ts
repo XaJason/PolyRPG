@@ -54,6 +54,7 @@ import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { updateTurnOrder } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';
@@ -151,6 +152,12 @@ describe('GameStoreService', () => {
                         emitClosedGameRoom: jest.fn(),
                         emitClosedGameRoomToLobby: jest.fn(),
                         emitDebugInfo: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameCtfService,
+                    useValue: {
+                        dropFlag: jest.fn(),
                     },
                 },
             ],

@@ -181,6 +181,7 @@ export class GameService {
         if (!game || !selfPlayer) return;
         if (!this.isDebugMode()) return;
         if (this.gameStoreService.getCurrentTurnPlayerId()() !== selfPlayer.id) return;
+        if (game.pendingFlagTransfer?.initiatorName === selfPlayer.name) return;
         if (!isFreeTerrainTile(position, game)) return;
 
         this.teleport({
