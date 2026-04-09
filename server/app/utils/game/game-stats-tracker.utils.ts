@@ -122,9 +122,8 @@ export function markVisitedTile(game: FullGame, player: Player, position?: Coord
     const playerVisited = set.size;
     const globalVisited = game.globalVisitedTiles.size;
 
-    // Must stay integer to satisfy DTO validators (IsInt)
-    player.stats.visitedTilesPercentage = total > 0 ? Math.round((playerVisited / total) * PERCENTAGE_FACTOR) : 0;
-    game.stats.globalVisitedTilesPercentage = total > 0 ? Math.round((globalVisited / total) * PERCENTAGE_FACTOR) : 0;
+    player.stats.visitedTilesPercentage = total > 0 ? (playerVisited / total) * PERCENTAGE_FACTOR : 0;
+    game.stats.globalVisitedTilesPercentage = total > 0 ? (globalVisited / total) * PERCENTAGE_FACTOR : 0;
 }
 
 export function markSanctuaryUsed(game: FullGame, sanctuaryOrigin: Coordinate): void {
@@ -134,8 +133,7 @@ export function markSanctuaryUsed(game: FullGame, sanctuaryOrigin: Coordinate): 
     game.usedSanctuaryOrigins.add(keyOf(sanctuaryOrigin));
     const used = game.usedSanctuaryOrigins.size;
 
-    // Must stay integer to satisfy DTO validators (IsInt)
-    game.stats.usedSanctuariesPercentage = total > 0 ? Math.round((used / total) * PERCENTAGE_FACTOR) : 0;
+    game.stats.usedSanctuariesPercentage = total > 0 ? (used / total) * PERCENTAGE_FACTOR : 0;
 }
 
 export function markDoorManipulated(game: FullGame, doorPosition: Coordinate): void {
@@ -145,8 +143,7 @@ export function markDoorManipulated(game: FullGame, doorPosition: Coordinate): v
     game.manipulatedDoorPositions.add(keyOf(doorPosition));
     const manipulated = game.manipulatedDoorPositions.size;
 
-    // Must stay integer to satisfy DTO validators (IsInt)
-    game.stats.usedDoorsPercentage = total > 0 ? Math.round((manipulated / total) * PERCENTAGE_FACTOR) : 0;
+    game.stats.usedDoorsPercentage = total > 0 ? (manipulated / total) * PERCENTAGE_FACTOR : 0;
 }
 
 export function recordFlagHolder(game: FullGame, playerId: string): void {
