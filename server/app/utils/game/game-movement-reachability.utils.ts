@@ -1,5 +1,5 @@
-import { isOutOfBounds } from '@app/services/game/shared/game-movement.utils';
-import { getTileMovementCost, isCoordinatePassableByTerrain, isTileOccupied } from '@app/services/game/shared/game.utils';
+import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
+import { getTileMovementCost, isCoordinatePassableByTerrain, isTileOccupied } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -56,7 +56,7 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
         const neighbor: Coordinate = { x: position.x + direction.x, y: position.y + direction.y };
         if (isOutOfBounds(neighbor, rows, cols)) continue;
         if (!isCoordinatePassableByTerrain(game, neighbor)) continue;
-        if (isTileOccupied(neighbor, game.players, player.id)) continue;
+        if (isTileOccupied(neighbor, { players: game.players, excludePlayerId: player.id })) continue;
 
         const newCost = cost + getTileMovementCost(game, neighbor);
         if (newCost > player.state.remainingMoves) continue;
@@ -68,7 +68,7 @@ function processNeighbors(node: ReachabilityQueueNode, game: Game, player: Playe
 }
 
 function initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
-    if (start.x === undefined || start.y === undefined) throw new Error('Invalid start coordinate');
+    if (start.x === undefined || start.y === undefined) throw new Error('Coordonnées de départ invalides');
     const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
     costMap[start.x][start.y] = 0;
     return costMap;

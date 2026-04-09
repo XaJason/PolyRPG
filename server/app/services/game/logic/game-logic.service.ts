@@ -20,18 +20,14 @@ import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import {
-    ensurePlayerTrackedStatsInitialized,
-    ensureRuntimeStatsInitialized,
-    markVisitedTile,
-} from '@app/services/game/stats/game-stats-tracker.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
-import { RANDOMIZING_FACTOR } from '@common/constants';
+import { shuffleArray } from '@app/utils/array.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
@@ -312,7 +308,7 @@ export class GameLogicService {
 
     private assignStartingPositions(game: FullGame): void {
         const availablePositions = getStartingPositions(game.gameMap);
-        const shuffledPositions = availablePositions.sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const shuffledPositions = shuffleArray(availablePositions);
 
         for (let i = 0; i < game.players.length; i++) {
             game.players[i].state.startingPoint = shuffledPositions[i];
@@ -335,7 +331,7 @@ export class GameLogicService {
             return;
         }
 
-        const shuffledPlayers = [...game.players].sort(() => Math.random() - RANDOMIZING_FACTOR);
+        const shuffledPlayers = shuffleArray(game.players);
         const half = shuffledPlayers.length / 2;
 
         shuffledPlayers.forEach((player, index) => {

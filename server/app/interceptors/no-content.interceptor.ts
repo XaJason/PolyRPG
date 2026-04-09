@@ -11,7 +11,7 @@ export class NoContentInterceptor implements NestInterceptor {
             map((data) => {
                 const response = context.switchToHttp().getResponse<Response>();
                 const isEmptyArray = Array.isArray(data) && data.length === 0;
-                const isEmpty = data === null || typeof data === 'undefined' || isEmptyArray;
+                const isEmpty = data == null || isEmptyArray;
 
                 if (!isEmpty) return data;
 

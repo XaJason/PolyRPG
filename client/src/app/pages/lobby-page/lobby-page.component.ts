@@ -44,7 +44,7 @@ export class LobbyPageComponent implements OnInit {
 
     private readonly lobby = toSignal(this.lobby$);
 
-    protected readonly navbarButtons = computed(() => {
+    protected readonly navbarButtons = computed<NavBarButton[]>(() => {
         const lobby = this.lobby();
         if (!lobby || !this.playerService.isHost()) {
             return [];

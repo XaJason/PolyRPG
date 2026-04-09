@@ -9,6 +9,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
+import { SocketEmitModule } from './modules/socket-emit/socket-emit.module';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapService } from './services/game-map/game-map.service';
@@ -23,9 +24,9 @@ import { GameStoreCleanerService } from './services/game/store/cleaner/game-stor
 import { GameStoreService } from './services/game/store/game-store.service';
 import { WinnerService } from './services/game/winner/winner.service';
 import { PlayerService } from './services/player/player.service';
-import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from './services/turn/turn-life-cycle/turn-life-cycle.service';
+import { TurnTimeFactoryService } from './services/turn/turn-time/turn-time.factory.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
@@ -71,6 +72,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         AvatarSelectionService,
         ChatMessageService,
         TurnLifecycleService,
+        TurnTimeFactoryService,
         Logger,
     ],
 })

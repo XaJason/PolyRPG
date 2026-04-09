@@ -8,7 +8,7 @@ export class Base64ImageValidator implements ValidatorConstraintInterface {
     }
 
     defaultMessage() {
-        return `La valeur n'est pas une chaine d'image encodee en base64 valide.`;
+        return "La valeur n'est pas une chaîne d'image encodée en base64 valide.";
     }
 }
 

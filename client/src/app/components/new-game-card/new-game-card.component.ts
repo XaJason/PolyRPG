@@ -21,7 +21,7 @@ export class NewGameCardComponent {
     readonly leave = output<void>();
     readonly select = output<string>();
 
-    protected readonly isJoinGame = computed(() => this.gameInfo() !== null);
+    private readonly isJoinGame = computed(() => this.gameInfo() !== null);
     protected readonly overlayIcon = computed(() => (this.isJoinGame() ? 'play_arrow' : 'add_circle'));
     protected readonly overlayText = computed(() => (this.isJoinGame() ? 'Rejoindre la partie' : 'Créer une partie'));
 

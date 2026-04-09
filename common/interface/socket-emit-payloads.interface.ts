@@ -43,10 +43,12 @@ export interface TakenAvatarsPayload {
     takenAvatars: number[];
 }
 
-export interface AvatarUpdatePayload {
+export interface AvatarSelection {
     avatarIndex: number;
     gameId: string;
 }
+
+export interface AvatarUpdatePayload extends AvatarSelection {}
 
 export interface AvatarPayload {
     avatarIndex: number;
