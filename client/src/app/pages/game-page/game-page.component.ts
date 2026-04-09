@@ -424,7 +424,7 @@ export class GamePageComponent implements OnInit {
             return false;
         }
 
-        const isSameTeam = self.team !== undefined && targetPlayer.team !== undefined && self.team === targetPlayer.team;
+        const isSameTeam = self.team !== undefined && self.team === targetPlayer.team;
         return !isSameTeam;
     }
 
@@ -482,7 +482,7 @@ export class GamePageComponent implements OnInit {
     }
 
     private isEligibleTransferTarget(self: Player, transferTarget: Player): boolean {
-        const isSameTeam = self.team !== undefined && transferTarget.team !== undefined && self.team === transferTarget.team;
+        const isSameTeam = self.team !== undefined && self.team === transferTarget.team;
         if (!isSameTeam) {
             return false;
         }

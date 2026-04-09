@@ -1,7 +1,7 @@
 import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { findNearestTile, isFreeForFlagDrop } from '@app/utils/game/game-nearest-tile.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -101,7 +101,7 @@ export class GameCtfService {
     }
 
     private arePlayersOnSameTeam(firstPlayer: Player, secondPlayer: Player): boolean {
-        return firstPlayer.team !== undefined && secondPlayer.team !== undefined && firstPlayer.team === secondPlayer.team;
+        return firstPlayer.team !== undefined && firstPlayer.team === secondPlayer.team;
     }
 
     private resolveFlagDropPlayer(game: Game, droppedByPlayerName: string): Player | null {

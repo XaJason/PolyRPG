@@ -57,7 +57,7 @@ describe('SocketEmitService', () => {
         if (exceptSocketId) {
             expect(mockServer.except).toHaveBeenCalledWith(exceptSocketId);
         }
-        if (typeof payload === 'undefined') {
+        if (payload === undefined) {
             expect(mockServer.emit).toHaveBeenCalledWith(event);
             return;
         }

@@ -59,7 +59,7 @@ function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTa
         });
 
         if (!adjacentPlayer) return false;
-        if (adjacentPlayer.team === undefined || adjacentPlayer.team !== player.team) return false;
+        if (adjacentPlayer.team !== player.team) return false;
 
         const adjacentHasFlag = adjacentPlayer.state.hasFlag;
         return adjacentHasFlag !== playerHasFlag;

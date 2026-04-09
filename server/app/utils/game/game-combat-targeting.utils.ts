@@ -9,7 +9,7 @@ export function resolveCombatTarget(attacker: Player, targetLocation: Coordinate
     const targetPlayer = findPlayerByPosition(targetLocation, game);
     if (!targetPlayer || targetPlayer.id === attacker.id) return null;
 
-    const areSameTeam = attacker.team !== undefined && targetPlayer.team !== undefined && attacker.team === targetPlayer.team;
+    const areSameTeam = attacker.team !== undefined && attacker.team === targetPlayer.team;
     if (areSameTeam) return null;
 
     const attackDirection: Coordinate = {
