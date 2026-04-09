@@ -1,5 +1,6 @@
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { isTerrainPassable } from '@app/utils/game/game.utils';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player, PlayerStats } from '@common/interface/player.interface';
 
@@ -25,29 +26,61 @@ function keyOf(pos: Coordinate): string {
     return `${pos.x},${pos.y}`;
 }
 
-export function ensureRuntimeStatsInitialized(game: FullGame): void {
-    if (!game.stats) {
-        game.stats = {
-            durationInSeconds: 0,
-            usedSanctuariesPercentage: 0,
-            usedDoorsPercentage: 0,
-            flagHoldersCount: 0,
-            globalVisitedTilesPercentage: 0,
-        };
-    }
+function initializeGameStatsIfMissing(game: FullGame): void {
+    if (game.stats) return;
+
+    game.stats = {
+        durationInSeconds: 0,
+        usedSanctuariesPercentage: 0,
+        usedDoorsPercentage: 0,
+        flagHoldersCount: 0,
+        globalVisitedTilesPercentage: 0,
+    };
+}
+
+function initializeRuntimeSetsIfMissing(game: FullGame): void {
     if (!game.visitedTilesByPlayer) game.visitedTilesByPlayer = new Map();
     if (!game.globalVisitedTiles) game.globalVisitedTiles = new Set();
+    if (!game.usedSanctuaryOrigins) game.usedSanctuaryOrigins = new Set();
+}
 
-    if (typeof game.totalTraversableTiles === 'number') return;
+function hasComputedMapTotals(game: FullGame): boolean {
+    return typeof game.totalTraversableTiles === 'number' && typeof game.totalSanctuaries === 'number';
+}
 
+function computeMapTotals(game: FullGame): { traversableCount: number; sanctuaryCount: number } {
     const tiles = game.gameMap.tiles;
-    let count = 0;
-    for (const column of tiles) {
-        for (const tile of column) {
-            if (isTerrainPassable(tile.terrainType)) count++;
+    let traversableCount = 0;
+    const sanctuaryOrigins = new Set<string>();
+
+    for (let x = 0; x < tiles.length; x++) {
+        for (let y = 0; y < tiles[x].length; y++) {
+            const tile = tiles[x][y];
+            if (isTerrainPassable(tile.terrainType)) traversableCount++;
+
+            const object = tile.object;
+            const isSanctuary = object?.type === MapObjectType.CombatSanctuary || object?.type === MapObjectType.HealthSanctuary;
+            if (!isSanctuary) continue;
+
+            const origin = object.origin ?? { x, y };
+            sanctuaryOrigins.add(keyOf(origin));
         }
     }
-    game.totalTraversableTiles = count;
+
+    return {
+        traversableCount,
+        sanctuaryCount: sanctuaryOrigins.size,
+    };
+}
+
+export function ensureRuntimeStatsInitialized(game: FullGame): void {
+    initializeGameStatsIfMissing(game);
+    initializeRuntimeSetsIfMissing(game);
+    if (hasComputedMapTotals(game)) return;
+
+    const { traversableCount, sanctuaryCount } = computeMapTotals(game);
+    game.totalTraversableTiles = traversableCount;
+    game.totalSanctuaries = sanctuaryCount;
 }
 
 export function ensurePlayerTrackedStatsInitialized(player: Player): void {
@@ -79,4 +112,15 @@ export function markVisitedTile(game: FullGame, player: Player, position?: Coord
     // Must stay integer to satisfy DTO validators (IsInt)
     player.stats.visitedTilesPercentage = total > 0 ? Math.round((playerVisited / total) * PERCENTAGE_FACTOR) : 0;
     game.stats.globalVisitedTilesPercentage = total > 0 ? Math.round((globalVisited / total) * PERCENTAGE_FACTOR) : 0;
+}
+
+export function markSanctuaryUsed(game: FullGame, sanctuaryOrigin: Coordinate): void {
+    ensureRuntimeStatsInitialized(game);
+
+    const total = game.totalSanctuaries ?? 0;
+    game.usedSanctuaryOrigins.add(keyOf(sanctuaryOrigin));
+    const used = game.usedSanctuaryOrigins.size;
+
+    // Must stay integer to satisfy DTO validators (IsInt)
+    game.stats.usedSanctuariesPercentage = total > 0 ? Math.round((used / total) * PERCENTAGE_FACTOR) : 0;
 }
