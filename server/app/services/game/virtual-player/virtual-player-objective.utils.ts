@@ -1,4 +1,4 @@
-import { findNearestFreeCoordinate, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost, findNearestFreeCoordinate, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
@@ -39,20 +39,13 @@ export function findNearestEnemy(game: Game, player: Player): Player | null {
         return null;
     }
 
-    const enemies = game.players.filter((candidate) => isEnemyPlayer(game, player, candidate) && !!candidate.state.position);
-    enemies.sort((left, right) => {
-        const leftPosition = left.state.position;
-        const rightPosition = right.state.position;
-        if (!leftPosition || !rightPosition) {
-            return 0;
-        }
+    const nearestEnemyContext: NearestEnemyContext = {
+        game,
+        player,
+        playerPosition,
+    };
 
-        const leftDistance = getManhattanDistance(playerPosition, leftPosition);
-        const rightDistance = getManhattanDistance(playerPosition, rightPosition);
-        return leftDistance - rightDistance;
-    });
-
-    return enemies[0] ?? null;
+    return findNearestEnemyWithWeightedDistance(nearestEnemyContext);
 }
 
 export function isEnemyPlayer(game: Game, player: Player, candidate: Player): boolean {
@@ -127,12 +120,15 @@ function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder
         excludePlayerId: player.id,
         ignorePlayersWhoLeft: true,
     });
-    const interceptTarget = occupied ? (findNearestFreeCoordinate(game, holderStartingPoint, player.id) ?? holderStartingPoint) : holderStartingPoint;
+    const nearestFreeInterceptTarget = occupied ? findNearestFreeCoordinate(game, holderStartingPoint, player.id) : holderStartingPoint;
+    if (!nearestFreeInterceptTarget) {
+        return { mode: 'engage-enemy', target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
+    }
 
     return {
         mode: 'defensive-intercept',
-        target: interceptTarget,
-        shouldHoldPosition: !!player.state.position && areCoordinatesEqual(player.state.position, interceptTarget),
+        target: nearestFreeInterceptTarget,
+        shouldHoldPosition: !!player.state.position && areCoordinatesEqual(player.state.position, nearestFreeInterceptTarget),
     };
 }
 
@@ -181,4 +177,58 @@ function getMapObjectAtCoordinate(game: Game, coordinate: Coordinate) {
     const row = game.gameMap.tiles[coordinate.x];
     const tile = row?.[coordinate.y];
     return tile?.object;
+}
+
+interface NearestEnemyContext {
+    game: Game;
+    player: Player;
+    playerPosition: Coordinate;
+}
+
+interface EnemyDistanceCandidate {
+    enemy: Player;
+    weightedDistance: number;
+    manhattanDistance: number;
+}
+
+function findNearestEnemyWithWeightedDistance(nearestEnemyContext: NearestEnemyContext): Player | null {
+    const { game, player, playerPosition } = nearestEnemyContext;
+
+    const candidates = game.players
+        .filter((candidate) => isEnemyPlayer(game, player, candidate) && !!candidate.state.position)
+        .map((enemy) => buildEnemyDistanceCandidate(game, player, playerPosition, enemy));
+
+    candidates.sort((left, right) => compareEnemyDistanceCandidate(left, right));
+    return candidates[0]?.enemy ?? null;
+}
+
+function buildEnemyDistanceCandidate(game: Game, player: Player, playerPosition: Coordinate, enemy: Player): EnemyDistanceCandidate {
+    const enemyPosition = enemy.state.position;
+    if (!enemyPosition) {
+        return {
+            enemy,
+            weightedDistance: Number.POSITIVE_INFINITY,
+            manhattanDistance: Number.POSITIVE_INFINITY,
+        };
+    }
+
+    const weightedDistance =
+        computeWeightedPathCost(game, playerPosition, enemyPosition, {
+            excludePlayerId: player.id,
+            allowOccupiedTarget: true,
+        }) ?? Number.POSITIVE_INFINITY;
+
+    return {
+        enemy,
+        weightedDistance,
+        manhattanDistance: getManhattanDistance(playerPosition, enemyPosition),
+    };
+}
+
+function compareEnemyDistanceCandidate(left: EnemyDistanceCandidate, right: EnemyDistanceCandidate): number {
+    if (left.weightedDistance !== right.weightedDistance) {
+        return left.weightedDistance - right.weightedDistance;
+    }
+
+    return left.manhattanDistance - right.manhattanDistance;
 }

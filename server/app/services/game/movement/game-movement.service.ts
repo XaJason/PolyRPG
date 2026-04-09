@@ -1,15 +1,15 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
-import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
-import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
-import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -167,7 +167,7 @@ export class GameMovementService {
     private emitNewMoves(player: Player, game: Game): number {
         const newMoves = computeReachableTiles(game, player);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
-        if (!socketId) return 0;
+        if (!socketId) return newMoves.length;
 
         this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         return newMoves.length;

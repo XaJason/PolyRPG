@@ -1,4 +1,9 @@
-import { SANCTUARY_HEAL_PER_STACK } from '@app/constants/game-sanctuary.constants';
+import {
+    isDoorToggleCandidate,
+    resolveSanctuaryCommand,
+    selectAttackDirection,
+    selectAttackDirectionForTarget,
+} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import {
     VirtualObjective,
     countAdjacentEnemies,
@@ -7,22 +12,24 @@ import {
     isFlagAt,
     resolveVirtualObjective,
 } from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { findNextDirectionTowards, getManhattanDistance, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
-import { isTileOccupied } from '@app/utils/game/game.utils';
+import {
+    WeightedPathCostOptions,
+    computeWeightedPathCost,
+    computeWeightedPathCostFromPlayer,
+    listMovableDirections,
+} from '@app/utils/game/game-virtual-player-path.utils';
+import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
-import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
 const DEFAULT_ENEMY_DISTANCE = 5;
+const UNREACHABLE_OBJECTIVE_DISTANCE = 1000;
 const OBJECTIVE_DISTANCE_WEIGHT = 4;
 const OBJECTIVE_PRIORITY_WEIGHT = 2;
 const RETURN_FLAG_WEIGHT = 3;
@@ -31,11 +38,7 @@ const DEFENSIVE_ADJACENT_PENALTY = 6;
 const OFFENSIVE_ADJACENT_BONUS = 2;
 const ENEMY_DISTANCE_PENALTY = 1;
 const FLAG_CAPTURE_BONUS = 50;
-
-interface AdjacentEnemyOption {
-    direction: Direction;
-    player: Player;
-}
+const NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN = 0;
 
 interface MovementScoreContext {
     game: Game;
@@ -43,6 +46,40 @@ interface MovementScoreContext {
     objective: VirtualObjective;
     nearestEnemy: Player | null;
     defensiveProfile: boolean;
+}
+
+interface MoveCandidate {
+    direction: Direction;
+    score: number;
+    objectiveCost: number;
+}
+
+interface DoorCandidate {
+    direction: Direction;
+    objectiveCost: number;
+}
+
+interface TraversalContext {
+    game: Game;
+    player: Player;
+    objective: VirtualObjective;
+    defensiveProfile: boolean;
+}
+
+interface MoveCandidateSelectionContext {
+    context: TraversalContext;
+    movableDirections: Direction[];
+}
+
+interface MoveCandidateEvaluationContext {
+    scoreContext: MovementScoreContext;
+    direction: Direction;
+}
+
+interface TraversalSelectionContext {
+    objective: VirtualObjective;
+    moveCandidate: MoveCandidate | null;
+    doorCandidate: DoorCandidate | null;
 }
 
 export function selectVirtualCommand(game: Game, player: Player): VirtualAction {
@@ -69,12 +106,17 @@ function selectOffensiveCommand(game: Game, player: Player, objective: VirtualOb
         return sanctuaryCommand;
     }
 
-    const moveDirection = selectMovementDirection(game, player, objective, false);
-    if (moveDirection !== null) {
-        return { type: 'move', direction: moveDirection };
+    const traversalAction = resolveTraversalAction({
+        game,
+        player,
+        objective,
+        defensiveProfile: false,
+    });
+    if (traversalAction) {
+        return traversalAction;
     }
 
-    return resolveFallbackCommand(game, player, objective.target);
+    return { type: 'end-turn' };
 }
 
 function resolvePrioritizedOffensiveAttack(game: Game, player: Player, objective: VirtualObjective): Direction | null {
@@ -109,94 +151,203 @@ function selectDefensiveCommand(game: Game, player: Player, objective: VirtualOb
         return sanctuaryCommand;
     }
 
-    const moveDirection = selectMovementDirection(game, player, objective, true);
-    if (moveDirection !== null) {
-        return { type: 'move', direction: moveDirection };
+    const traversalAction = resolveTraversalAction({
+        game,
+        player,
+        objective,
+        defensiveProfile: true,
+    });
+    if (traversalAction) {
+        return traversalAction;
     }
 
     if (player.state.remainingActions > 0 && attackDirection !== null) {
         return { type: 'attack', direction: attackDirection };
     }
 
-    return resolveFallbackCommand(game, player, objective.target);
-}
-
-function resolveFallbackCommand(game: Game, player: Player, objectiveTarget: Coordinate | null): VirtualAction {
-    const doorDirection = resolveDoorDirection(game, player, objectiveTarget);
-    if (doorDirection !== null) {
-        return { type: 'door', direction: doorDirection };
-    }
-
     return { type: 'end-turn' };
 }
 
-function selectMovementDirection(game: Game, player: Player, objective: VirtualObjective, defensiveProfile: boolean): Direction | null {
-    if (player.state.remainingMoves < 0) {
-        return null;
-    }
+function resolveTraversalAction(context: TraversalContext): VirtualAction | null {
+    const movableDirections = listMovableDirections(context.game, context.player);
+    const moveCandidate = resolveBestMoveCandidate({ context, movableDirections });
+    const doorCandidate = resolveBestDoorCandidate(context.game, context.player, context.objective);
 
-    const movableDirections = listMovableDirections(game, player);
-    if (movableDirections.length === 0) {
-        return null;
-    }
-
-    const pathDirection = resolvePathDirection(game, player, objective, movableDirections);
-    if (pathDirection !== null) {
-        return pathDirection;
-    }
-
-    const nearestEnemy = findNearestEnemy(game, player);
-    return resolveBestScoredDirection({ game, player, objective, nearestEnemy, defensiveProfile }, movableDirections);
+    return resolveBestTraversalAction({
+        objective: context.objective,
+        moveCandidate,
+        doorCandidate,
+    });
 }
 
-function resolvePathDirection(game: Game, player: Player, objective: VirtualObjective, movableDirections: Direction[]): Direction | null {
-    if (!objective.target) {
+function resolveBestMoveCandidate(selectionContext: MoveCandidateSelectionContext): MoveCandidate | null {
+    const { context, movableDirections } = selectionContext;
+    if (context.player.state.remainingMoves < 0 || movableDirections.length === 0) {
         return null;
     }
 
-    const allowOccupiedTarget = objective.mode === 'chase-flag-holder';
-    const pathDirection = findNextDirectionTowards(game, player, objective.target, allowOccupiedTarget);
-    const shouldPrioritizePath =
-        objective.mode === 'return-flag' ||
-        objective.mode === 'capture-flag' ||
-        objective.mode === 'chase-flag-holder' ||
-        objective.mode === 'defensive-intercept';
+    const nearestEnemy = findNearestEnemy(context.game, context.player);
+    const scoreContext: MovementScoreContext = {
+        game: context.game,
+        player: context.player,
+        objective: context.objective,
+        nearestEnemy,
+        defensiveProfile: context.defensiveProfile,
+    };
 
-    if (!pathDirection || !movableDirections.includes(pathDirection) || !shouldPrioritizePath) {
-        return null;
-    }
-
-    return pathDirection;
-}
-
-function resolveBestScoredDirection(scoreContext: MovementScoreContext, movableDirections: Direction[]): Direction | null {
-    let bestDirection: Direction | null = null;
-    let bestScore = Number.NEGATIVE_INFINITY;
-
+    let bestCandidate: MoveCandidate | null = null;
     for (const direction of movableDirections) {
-        const score = scoreMovementOption(scoreContext, direction);
-        if (score > bestScore) {
-            bestScore = score;
-            bestDirection = direction;
+        const moveCandidate = buildMoveCandidate({ scoreContext, direction });
+        if (!bestCandidate || isMoveCandidateBetter(moveCandidate, bestCandidate, context.objective.mode)) {
+            bestCandidate = moveCandidate;
         }
     }
 
-    return bestDirection;
+    return bestCandidate;
 }
 
-function scoreMovementOption(scoreContext: MovementScoreContext, direction: Direction): number {
-    const { game, player, objective, nearestEnemy, defensiveProfile } = scoreContext;
+function buildMoveCandidate(evaluationContext: MoveCandidateEvaluationContext): MoveCandidate {
+    const { scoreContext, direction } = evaluationContext;
+    const nextPosition = getTargetPosition(scoreContext.player, direction);
+    const objectiveCost = resolveObjectiveCostAfterMove(scoreContext.game, scoreContext.player, scoreContext.objective, nextPosition);
+    const score = scoreMovementOption(scoreContext, nextPosition, objectiveCost);
 
-    const nextPosition = getTargetPosition(player, direction);
-    const distanceToObjective = objective.target ? getManhattanDistance(nextPosition, objective.target) : 0;
-    const distanceToEnemy = nearestEnemy?.state.position ? getManhattanDistance(nextPosition, nearestEnemy.state.position) : DEFAULT_ENEMY_DISTANCE;
-    const adjacentEnemies = countAdjacentEnemies(game, player, nextPosition);
+    return {
+        direction,
+        score,
+        objectiveCost,
+    };
+}
+
+function isMoveCandidateBetter(candidate: MoveCandidate, currentBest: MoveCandidate, objectiveMode: VirtualObjective['mode']): boolean {
+    const prioritizeObjectivePath = shouldPrioritizeObjectivePath(objectiveMode);
+    if (prioritizeObjectivePath) {
+        if (candidate.objectiveCost !== currentBest.objectiveCost) {
+            return candidate.objectiveCost < currentBest.objectiveCost;
+        }
+
+        return candidate.score > currentBest.score;
+    }
+
+    if (candidate.score !== currentBest.score) {
+        return candidate.score > currentBest.score;
+    }
+
+    return candidate.objectiveCost < currentBest.objectiveCost;
+}
+
+function resolveObjectiveCostAfterMove(game: Game, player: Player, objective: VirtualObjective, nextPosition: Coordinate): number {
+    if (!objective.target) {
+        return 0;
+    }
+
+    const immediateMovementCost = getTileMovementCost(game, nextPosition);
+    if (immediateMovementCost < 0) {
+        return Number.POSITIVE_INFINITY;
+    }
+
+    const weightedPathOptions: WeightedPathCostOptions = {
+        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+    };
+    const remainingCost = computeWeightedPathCost(game, nextPosition, objective.target, {
+        excludePlayerId: player.id,
+        allowOccupiedTarget: weightedPathOptions.allowOccupiedTarget,
+        openedDoorCoordinate: weightedPathOptions.openedDoorCoordinate,
+    });
+    if (remainingCost === null) {
+        return Number.POSITIVE_INFINITY;
+    }
+
+    return immediateMovementCost + remainingCost;
+}
+
+function resolveBestDoorCandidate(game: Game, player: Player, objective: VirtualObjective): DoorCandidate | null {
+    if (player.state.remainingActions <= 0 || !objective.target) {
+        return null;
+    }
+
+    let bestCandidate: DoorCandidate | null = null;
+    for (const direction of ACTIONABLE_DIRECTIONS) {
+        const targetPosition = getTargetPosition(player, direction);
+        if (!isDoorToggleCandidate(game, player, targetPosition)) {
+            continue;
+        }
+
+        const weightedPathOptions: WeightedPathCostOptions = {
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+            openedDoorCoordinate: targetPosition,
+        };
+        const objectiveCost = computeWeightedPathCostFromPlayer(game, player, objective.target, weightedPathOptions);
+        if (objectiveCost === null) {
+            continue;
+        }
+
+        const doorCandidate: DoorCandidate = {
+            direction,
+            objectiveCost,
+        };
+
+        if (!bestCandidate || doorCandidate.objectiveCost < bestCandidate.objectiveCost) {
+            bestCandidate = doorCandidate;
+        }
+    }
+
+    return bestCandidate;
+}
+
+function resolveBestTraversalAction(selectionContext: TraversalSelectionContext): VirtualAction | null {
+    const { objective, moveCandidate, doorCandidate } = selectionContext;
+    if (!moveCandidate && !doorCandidate) {
+        return null;
+    }
+
+    if (!doorCandidate && moveCandidate) {
+        return { type: 'move', direction: moveCandidate.direction };
+    }
+
+    if (!moveCandidate && doorCandidate) {
+        return { type: 'door', direction: doorCandidate.direction };
+    }
+
+    const bestMove = moveCandidate as MoveCandidate;
+    const bestDoor = doorCandidate as DoorCandidate;
+    if (shouldPickDoorAction(objective.mode, bestMove.objectiveCost, bestDoor.objectiveCost)) {
+        return { type: 'door', direction: bestDoor.direction };
+    }
+
+    return { type: 'move', direction: bestMove.direction };
+}
+
+function shouldPickDoorAction(objectiveMode: VirtualObjective['mode'], moveCost: number, doorCost: number): boolean {
+    if (!Number.isFinite(moveCost) && Number.isFinite(doorCost)) {
+        return true;
+    }
+
+    if (shouldPrioritizeObjectivePath(objectiveMode)) {
+        return doorCost < moveCost;
+    }
+
+    return doorCost + NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN < moveCost;
+}
+
+function shouldPrioritizeObjectivePath(mode: VirtualObjective['mode']): boolean {
+    return mode === 'return-flag' || mode === 'capture-flag' || mode === 'chase-flag-holder' || mode === 'defensive-intercept';
+}
+
+function allowsOccupiedObjectiveTarget(mode: VirtualObjective['mode']): boolean {
+    return mode === 'chase-flag-holder' || mode === 'engage-enemy';
+}
+
+function scoreMovementOption(scoreContext: MovementScoreContext, nextPosition: Coordinate, objectiveCost: number): number {
+    const distanceToObjective = Number.isFinite(objectiveCost) ? objectiveCost : UNREACHABLE_OBJECTIVE_DISTANCE;
+    const distanceToEnemy = resolveWeightedEnemyDistance(scoreContext, nextPosition);
+    const adjacentEnemies = countAdjacentEnemies(scoreContext.game, scoreContext.player, nextPosition);
 
     let score = 0;
     score -= distanceToObjective * OBJECTIVE_DISTANCE_WEIGHT;
-    score -= getObjectivePriorityPenalty(objective.mode, distanceToObjective);
+    score -= getObjectivePriorityPenalty(scoreContext.objective.mode, distanceToObjective);
 
-    if (defensiveProfile && objective.mode !== 'defensive-intercept') {
+    if (scoreContext.defensiveProfile && scoreContext.objective.mode !== 'defensive-intercept') {
         score += distanceToEnemy * DEFENSIVE_DISTANCE_WEIGHT;
         score -= adjacentEnemies * DEFENSIVE_ADJACENT_PENALTY;
     } else {
@@ -204,11 +355,25 @@ function scoreMovementOption(scoreContext: MovementScoreContext, direction: Dire
         score += adjacentEnemies * OFFENSIVE_ADJACENT_BONUS;
     }
 
-    if (!player.state.hasFlag && isFlagAt(game, nextPosition)) {
+    if (!scoreContext.player.state.hasFlag && isFlagAt(scoreContext.game, nextPosition)) {
         score += FLAG_CAPTURE_BONUS;
     }
 
     return score;
+}
+
+function resolveWeightedEnemyDistance(scoreContext: MovementScoreContext, nextPosition: Coordinate): number {
+    const enemyPosition = scoreContext.nearestEnemy?.state.position;
+    if (!enemyPosition) {
+        return DEFAULT_ENEMY_DISTANCE;
+    }
+
+    const enemyPathCost = computeWeightedPathCost(scoreContext.game, nextPosition, enemyPosition, {
+        excludePlayerId: scoreContext.player.id,
+        allowOccupiedTarget: true,
+    });
+
+    return enemyPathCost ?? DEFAULT_ENEMY_DISTANCE;
 }
 
 function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToObjective: number): number {
@@ -221,131 +386,4 @@ function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToO
     }
 
     return 0;
-}
-
-function selectAttackDirection(game: Game, player: Player): Direction | null {
-    if (player.state.remainingActions <= 0) {
-        return null;
-    }
-
-    const adjacentEnemies = getAdjacentEnemies(game, player);
-    if (adjacentEnemies.length === 0) {
-        return null;
-    }
-
-    const enemyFlagHolder = findEnemyFlagHolder(game, player);
-    adjacentEnemies.sort((left, right) => compareEnemyPriority(left, right, enemyFlagHolder?.id));
-
-    return adjacentEnemies[0].direction;
-}
-
-function compareEnemyPriority(left: AdjacentEnemyOption, right: AdjacentEnemyOption, flagHolderId?: string): number {
-    const leftFlagPriority = left.player.id === flagHolderId ? 1 : 0;
-    const rightFlagPriority = right.player.id === flagHolderId ? 1 : 0;
-    if (leftFlagPriority !== rightFlagPriority) {
-        return rightFlagPriority - leftFlagPriority;
-    }
-
-    const leftPlayerState = left.player.state;
-    const rightPlayerState = right.player.state;
-    const leftRemainingHealth = leftPlayerState.remainingHealth;
-    const rightRemainingHealth = rightPlayerState.remainingHealth;
-    return leftRemainingHealth - rightRemainingHealth;
-}
-
-function selectAttackDirectionForTarget(game: Game, player: Player, targetPlayerId: string): Direction | null {
-    const targetOption = getAdjacentEnemies(game, player).find((option) => option.player.id === targetPlayerId);
-    return targetOption?.direction ?? null;
-}
-
-function getAdjacentEnemies(game: Game, player: Player): AdjacentEnemyOption[] {
-    const adjacentEnemies: AdjacentEnemyOption[] = [];
-
-    for (const direction of ACTIONABLE_DIRECTIONS) {
-        const targetPlayer = resolveTargetPlayer(player, direction, game);
-        if (targetPlayer) {
-            adjacentEnemies.push({ direction, player: targetPlayer });
-        }
-    }
-
-    return adjacentEnemies;
-}
-
-function resolveSanctuaryCommand(game: Game, player: Player): VirtualAction | null {
-    if (player.state.remainingActions <= 0) {
-        return null;
-    }
-
-    for (const direction of ACTIONABLE_DIRECTIONS) {
-        const targetPosition = getTargetPosition(player, direction);
-        const targetRow = game.gameMap.tiles[targetPosition.x];
-        const targetTile = targetRow?.[targetPosition.y];
-        const mapObject = targetTile?.object;
-        if (!mapObject || mapObject.cooldown > 0) {
-            continue;
-        }
-
-        if (isHealthSanctuaryWorthUsing(player, mapObject.type) || isCombatSanctuaryWorthUsing(player, mapObject.type)) {
-            return { type: 'sanctuary', direction, mode: SanctuaryInteractionMode.Normal };
-        }
-    }
-
-    return null;
-}
-
-function isHealthSanctuaryWorthUsing(player: Player, objectType: MapObjectType): boolean {
-    if (objectType !== MapObjectType.HealthSanctuary) {
-        return false;
-    }
-
-    const missingHealth = player.specs.health - player.state.remainingHealth;
-    return missingHealth >= SANCTUARY_HEAL_PER_STACK;
-}
-
-function isCombatSanctuaryWorthUsing(player: Player, objectType: MapObjectType): boolean {
-    if (objectType !== MapObjectType.CombatSanctuary) {
-        return false;
-    }
-
-    const combatBonus = player.state.combatSanctuaryBonus;
-    const hasActiveBonus = combatBonus?.isActive && (combatBonus.turnsRemaining ?? 0) > 0;
-    return !hasActiveBonus;
-}
-
-function resolveDoorDirection(game: Game, player: Player, objectiveTarget: Coordinate | null): Direction | null {
-    if (player.state.remainingActions <= 0) {
-        return null;
-    }
-
-    let bestDirection: Direction | null = null;
-    let bestScore = Number.NEGATIVE_INFINITY;
-
-    for (const direction of ACTIONABLE_DIRECTIONS) {
-        const targetPosition = getTargetPosition(player, direction);
-        if (!isDoorToggleCandidate(game, player, targetPosition)) {
-            continue;
-        }
-
-        const score = objectiveTarget ? -getManhattanDistance(targetPosition, objectiveTarget) : 0;
-        if (score > bestScore) {
-            bestScore = score;
-            bestDirection = direction;
-        }
-    }
-
-    return bestDirection;
-}
-
-function isDoorToggleCandidate(game: Game, player: Player, targetPosition: Coordinate): boolean {
-    const targetRow = game.gameMap.tiles[targetPosition.x];
-    const targetTile = targetRow?.[targetPosition.y];
-    if (!targetTile || targetTile.terrainType !== MapTerrainType.ClosedDoor || !!targetTile.object) {
-        return false;
-    }
-
-    return !isTileOccupied(targetPosition, {
-        players: game.players,
-        excludePlayerId: player.id,
-        ignorePlayersWhoLeft: true,
-    });
 }
