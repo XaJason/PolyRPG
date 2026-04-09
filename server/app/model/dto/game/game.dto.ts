@@ -1,8 +1,9 @@
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { Game, GameStats, PendingFlagTransfer } from '@common/interface/game.interface';
+import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsOptional, IsUUID, ValidateBy } from 'class-validator';
+import { Expose, Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsInt, IsOptional, IsUUID, ValidateBy, ValidateNested } from 'class-validator';
+import { GameStatsDto } from './game-stats.dto';
 
 export class GameDto extends GameInfoDto implements Game {
     @ApiProperty()
@@ -46,8 +47,10 @@ export class GameDto extends GameInfoDto implements Game {
     turnOrder: string[];
 
     @ApiProperty()
+    @ValidateNested()
+    @Type(() => GameStatsDto)
     @Expose()
-    stats: GameStats;
+    stats: GameStatsDto;
 
     @ApiPropertyOptional()
     @IsOptional()
