@@ -16,14 +16,15 @@ import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import {
     ATTACK_DIRECTIONS,
     AVATAR_ICON_SIZE,
+    buildActionResultMessage,
     DEBUG_MODE_TOGGLE_KEY,
     GAME_OVER_REDIRECT_DELAY_MS,
     PLAYER_TURN_ACTIVE_TEXT,
+    PLAYER_TURN_PRE_TURN_NOTIFICATION,
     PLAYER_TURN_PRE_TURN_TEXT,
     PLAYER_TURN_SELF_TEXT,
     PLAYER_TURN_WAITING_TEXT,
     PRE_TURN_DELAY_SECONDS,
-    PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
@@ -31,7 +32,6 @@ import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
@@ -49,6 +49,7 @@ import { SanctuaryInteractionModalComponent } from '@app/components/game/game-ac
 import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
 import { GameType } from '@common/enum/game-type.enum';
 import { Subscription, timer } from 'rxjs';
+import { NotificationService } from '@app/services/notification/notification.service';
 
 const EMPTY_PLAYER_MAP = new Map<string, Player>();
 
@@ -75,7 +76,7 @@ export class GamePageComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly playerService = inject(PlayerService);
     private readonly navigationService = inject(NavigationService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
     private readonly socketService = inject(SocketService);
     private readonly logsService = inject(LogsService);
     private readonly destroyRef = inject(DestroyRef);
@@ -231,15 +232,12 @@ export class GamePageComponent implements OnInit {
             this.showSanctuaryInteractionModal.set(null);
 
             const playerName = this.getPlayerFromId(playerInTurnId)?.name ?? '?';
-            this.popupMessageService.showPopup(PLAYER_TURN_PRE_TURN_TEXT(playerName, PRE_TURN_DELAY_SECONDS), {
-                duration: PRE_TURN_NOTIFICATION_DURATION_MS,
-            });
+            this.notificationService.show(PLAYER_TURN_PRE_TURN_NOTIFICATION(playerName, PRE_TURN_DELAY_SECONDS));
         });
         const onTurnStarted$ = this.gameService.onTurnStarted$;
         onTurnStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.isPreTurnNotificationVisible.set(false);
             this.isActionTargetSelectionActive.set(false);
-            this.popupMessageService.dismissPopup();
         });
 
         this.setupGameOverHandlers();
@@ -248,7 +246,7 @@ export class GamePageComponent implements OnInit {
 
     private setupCombatEndHandler(): void {
         this.gameService.onCombatFinalResults$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: CombatFinalResultsPayload) => {
-            this.popupMessageService.showDismissablePopup(data.message);
+            this.notificationService.show({ title: 'COMBAT TERMINÉ', description: data.message, dismissable: true });
         });
     }
 
@@ -276,7 +274,7 @@ export class GamePageComponent implements OnInit {
 
     setupActionResultMessageHandler(): void {
         this.gameService.onActionResultMessage$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
-            this.popupMessageService.showPopup(message);
+            this.notificationService.show(buildActionResultMessage(message));
         });
     }
 
@@ -285,7 +283,7 @@ export class GamePageComponent implements OnInit {
         const message =
             game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
 
-        this.popupMessageService.showPopup(message);
+        this.notificationService.show({ title: 'PARTIE TERMINÉE', description: message, level: 'info' });
     }
 
     private registerDestroyCleanup(): void {
