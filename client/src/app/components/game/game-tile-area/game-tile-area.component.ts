@@ -11,8 +11,10 @@ import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 
-const TILE_INFO_MODEL_MARGIN_PX = 16;
-const TILE_INFO_MODAL_PANEL_CLASS = 'tile-info-modal-panel';
+const TILE_INFO_MODAL_CONFIG = {
+    marginPx: 16,
+    panelClass: 'tile-info-modal-panel',
+} as const;
 
 interface PlayerTileInfo {
     avatarUrl: string;
@@ -52,7 +54,7 @@ export class GameTileAreaComponent implements OnDestroy {
                 .filter((player): player is Player & { state: { position: Coordinate } } => !!player.state.position && !player.state.hasLeftGame)
                 .map((player) => {
                     const position = player.state.position;
-                    const key = this.coordinateKey(position.x, position.y, columns);
+                    const key = this.coordinateKey(position, columns);
                     return [key, player];
                 }),
         );
@@ -61,22 +63,22 @@ export class GameTileAreaComponent implements OnDestroy {
     private readonly possibleMoveKeys = computed(() => {
         const columns = this.columnCount();
         const possibleMoves = this.isSelfInTurn() ? this.possibleMoves() ?? [] : [];
-        return new Set(possibleMoves.map((move) => this.coordinateKey(move.x, move.y, columns)));
+        return new Set(possibleMoves.map((move) => this.coordinateKey(move, columns)));
     });
 
     private readonly actionTargetKeys = computed(() => {
         const columns = this.columnCount();
-        return new Set((this.actionTargetTiles() ?? []).map((target) => this.coordinateKey(target.x, target.y, columns)));
+        return new Set((this.actionTargetTiles() ?? []).map((target) => this.coordinateKey(target, columns)));
     });
 
-    protected isPossibleMoveAt(x: number, y: number): boolean {
+    protected isPossibleMoveAt(position: Coordinate): boolean {
         const columns = this.columnCount();
-        return this.possibleMoveKeys().has(this.coordinateKey(x, y, columns));
+        return this.possibleMoveKeys().has(this.coordinateKey(position, columns));
     }
 
-    protected isActionTargetAt(x: number, y: number): boolean {
+    protected isActionTargetAt(position: Coordinate): boolean {
         const columns = this.columnCount();
-        return this.actionTargetKeys().has(this.coordinateKey(x, y, columns));
+        return this.actionTargetKeys().has(this.coordinateKey(position, columns));
     }
 
     ngOnDestroy(): void {
@@ -100,16 +102,16 @@ export class GameTileAreaComponent implements OnDestroy {
         return OBJECT_TILES_INFO[object.type]?.textureUrl ?? '';
     }
 
-    protected getObjectOverlayUrl(x: number, y: number): string | null {
-        const tile = this.map()?.tiles[x]?.[y];
+    protected getObjectOverlayUrl(position: Coordinate): string | null {
+        const tile = this.map()?.tiles[position.x]?.[position.y];
         if (!tile?.object) return null;
 
-        return this.getObjectTextureUrl(tile.object, { x, y });
+        return this.getObjectTextureUrl(tile.object, position);
     }
 
-    protected getPlayerTileInfoAt(x: number, y: number): PlayerTileInfo | null {
+    protected getPlayerTileInfoAt(position: Coordinate): PlayerTileInfo | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
-        const player = this.playerKeys().get(this.coordinateKey(x, y, columns));
+        const player = this.playerKeys().get(this.coordinateKey(position, columns));
 
         if (player === undefined) return null;
 
@@ -119,33 +121,33 @@ export class GameTileAreaComponent implements OnDestroy {
         return { avatarUrl, isSelf };
     }
 
-    private coordinateKey(x: number, y: number, columns: number): number {
-        return y * columns + x;
+    private coordinateKey(position: Coordinate, columns: number): number {
+        return position.y * columns + position.x;
     }
 
-    protected handleRightClick(event: MouseEvent, x: number, y: number): void {
+    protected handleRightClick(event: MouseEvent, position: Coordinate): void {
         event.preventDefault();
         const tileElement = event.currentTarget as HTMLElement | null;
         if (!tileElement) return;
 
         if (!this.gameService.isDebugMode()) {
-            this.showTileInfoModal(x, y, tileElement);
+            this.showTileInfoModal(position, tileElement);
             return;
         }
 
         if (this.isPreTurn()) return;
 
-        this.gameService.attemptPlayerTeleport({ x, y });
+        this.gameService.attemptPlayerTeleport(position);
     }
 
-    private showTileInfoModal(x: number, y: number, tileElement: HTMLElement): void {
+    private showTileInfoModal(position: Coordinate, tileElement: HTMLElement): void {
         const positionStrategy = this.createTileInfoPositionStrategy(tileElement);
 
         this.tileInfoDialogRef?.close();
         this.tileInfoDialogRef = this.dialog.open(TileInfoModalComponent, {
-            data: { x, y } as Coordinate,
+            data: position,
             hasBackdrop: false,
-            panelClass: TILE_INFO_MODAL_PANEL_CLASS,
+            panelClass: TILE_INFO_MODAL_CONFIG.panelClass,
             positionStrategy,
         });
 
@@ -160,7 +162,7 @@ export class GameTileAreaComponent implements OnDestroy {
 
         const target = event.target;
         if (!(target instanceof Element)) return;
-        if (target.closest(`.${TILE_INFO_MODAL_PANEL_CLASS}`)) return;
+        if (target.closest(`.${TILE_INFO_MODAL_CONFIG.panelClass}`)) return;
 
         this.tileInfoDialogRef.close();
     }
@@ -171,21 +173,21 @@ export class GameTileAreaComponent implements OnDestroy {
             .position()
             .flexibleConnectedTo(tileElement)
             .withPositions(this.getTileInfoPositions())
-            .withViewportMargin(TILE_INFO_MODEL_MARGIN_PX)
+            .withViewportMargin(TILE_INFO_MODAL_CONFIG.marginPx)
             .withPush(true);
     }
 
     private getTileInfoPositions(): ConnectedPosition[] {
         return [
             { originX: 'center', originY: 'center', overlayX: 'start', overlayY: 'top' },
-            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODEL_MARGIN_PX / 2 },
-            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODEL_MARGIN_PX / 2 },
+            { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -TILE_INFO_MODAL_CONFIG.marginPx / 2 },
+            { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: TILE_INFO_MODAL_CONFIG.marginPx / 2 },
         ];
     }
 
-    protected onTileClick(x: number, y: number): void {
-        this.tileClick.emit({ x, y });
+    protected onTileClick(position: Coordinate): void {
+        this.tileClick.emit(position);
     }
 }

@@ -14,9 +14,14 @@ import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-ca
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import {
+    ATTACK_DIRECTIONS,
     AVATAR_ICON_SIZE,
     DEBUG_MODE_TOGGLE_KEY,
     GAME_OVER_REDIRECT_DELAY_MS,
+    PLAYER_TURN_ACTIVE_TEXT,
+    PLAYER_TURN_PRE_TURN_TEXT,
+    PLAYER_TURN_SELF_TEXT,
+    PLAYER_TURN_WAITING_TEXT,
     PRE_TURN_DELAY_SECONDS,
     PRE_TURN_NOTIFICATION_DURATION_MS,
 } from '@app/constants/game.constants';
@@ -44,12 +49,8 @@ import { SanctuaryInteractionModalComponent } from '@app/components/game/game-ac
 import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
 import { GameType } from '@common/enum/game-type.enum';
 import { Subscription, timer } from 'rxjs';
-const ATTACK_DIRECTIONS: Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
+
 const EMPTY_PLAYER_MAP = new Map<string, Player>();
-const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
-const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
-const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
-const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 
 @Component({
     selector: 'app-game-page',
@@ -82,8 +83,7 @@ export class GamePageComponent implements OnInit {
     private gameOverRedirectTimeoutId?: Subscription;
 
     protected readonly game = this.gameService.getGame();
-    protected readonly countdown = this.gameService.getCountdown();
-    protected readonly turnTimeRemaining = this.countdown;
+    protected readonly turnTimeRemaining = this.gameService.getCountdown();
     protected readonly isPreTurnNotificationVisible = signal(false);
     protected readonly isActionTargetSelectionActive = signal(false);
     protected readonly isGameReady = signal(false);
@@ -100,7 +100,7 @@ export class GamePageComponent implements OnInit {
 
     protected readonly playerTurnText = computed(() => {
         if (!this.isGameReady()) return PLAYER_TURN_WAITING_TEXT;
-        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.countdown());
+        if (this.isPreTurnNotificationVisible()) return PLAYER_TURN_PRE_TURN_TEXT(this.displayedTurnPlayerName(), this.turnTimeRemaining());
         if (this.isCurrentPlayerMe()) return PLAYER_TURN_SELF_TEXT;
         return PLAYER_TURN_ACTIVE_TEXT(this.displayedTurnPlayerName());
     });
@@ -206,9 +206,7 @@ export class GamePageComponent implements OnInit {
         this.logsService.initialize(gameId);
         this.setupTurnSubscriptions();
         this.setupCombatEndHandler();
-        this.setupGameOverHandlers();
         this.setupActionResultMessageHandler();
-        this.registerDestroyCleanup();
         this.emitGameJoined();
     }
 
@@ -243,6 +241,9 @@ export class GamePageComponent implements OnInit {
             this.isActionTargetSelectionActive.set(false);
             this.popupMessageService.dismissPopup();
         });
+
+        this.setupGameOverHandlers();
+        this.registerDestroyCleanup();
     }
 
     private setupCombatEndHandler(): void {
@@ -423,7 +424,7 @@ export class GamePageComponent implements OnInit {
             return false;
         }
 
-        const isSameTeam = self.team !== undefined && targetPlayer.team !== undefined && self.team === targetPlayer.team;
+        const isSameTeam = self.team !== undefined && self.team === targetPlayer.team;
         return !isSameTeam;
     }
 
@@ -481,7 +482,7 @@ export class GamePageComponent implements OnInit {
     }
 
     private isEligibleTransferTarget(self: Player, transferTarget: Player): boolean {
-        const isSameTeam = self.team !== undefined && transferTarget.team !== undefined && self.team === transferTarget.team;
+        const isSameTeam = self.team !== undefined && self.team === transferTarget.team;
         if (!isSameTeam) {
             return false;
         }

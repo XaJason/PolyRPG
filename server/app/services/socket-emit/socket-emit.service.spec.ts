@@ -36,7 +36,6 @@ import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Server, Socket } from 'socket.io';
 
-// ── Spec-only constants ──────────────────────────────────────────────────────
 const DEFAULT_GAME_ID = 'game-1';
 const DEFAULT_SOCKET_ID = 'socket-1';
 const VALID_SOCKET_ID = 'valid-socket-id';
@@ -58,7 +57,7 @@ describe('SocketEmitService', () => {
         if (exceptSocketId) {
             expect(mockServer.except).toHaveBeenCalledWith(exceptSocketId);
         }
-        if (typeof payload === 'undefined') {
+        if (payload === undefined) {
             expect(mockServer.emit).toHaveBeenCalledWith(event);
             return;
         }
@@ -105,7 +104,6 @@ describe('SocketEmitService', () => {
         expect(service).toBeDefined();
     });
 
-    // ── Room broadcast methods ─────────────────────────────────────────────────
     describe('Room broadcast methods', () => {
         describe('emitGameMapUpdate', () => {
             it('emits GameMapUpdated event to GameMapRoom', () => {
@@ -124,7 +122,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitUpdateGame ─────────────────────────────────────────────────────────
     describe('emitUpdateGame', () => {
         it('emits GameStateChanged to the lobby room for the given game ID', () => {
             const payload = { game: GameTestHelper.mockGame };
@@ -135,7 +132,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitLobbyNotification ──────────────────────────────────────────────────
     describe('emitLobbyNotification', () => {
         it('emits LobbyNotification to the lobby room', () => {
             const payload = { message: 'Player kicked' };
@@ -154,7 +150,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitPlayerJoined ──────────────────────────────────────────────────────
     describe('emitPlayerJoined', () => {
         it('emits PlayerJoined to the game room', () => {
             const payload = { player: GameTestHelper.mockPlayerInfo };
@@ -165,7 +160,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitTakenAvatars ──────────────────────────────────────────────────────
     describe('emitTakenAvatars', () => {
         it('emits TakenAvatars directly to the requesting socket', () => {
             const payload = { takenAvatars: [ZERO_AVATAR_INDEX, 2, VALID_AVATAR_INDEX] };
@@ -176,7 +170,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitAvatarTaken ───────────────────────────────────────────────────────
     describe('emitAvatarTaken', () => {
         it('emits AvatarTaken to the game lobby room', () => {
             const payload = { avatarIndex: ZERO_AVATAR_INDEX };
@@ -187,7 +180,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitAvatarReleased ────────────────────────────────────────────────────
     describe('emitAvatarReleased', () => {
         it('emits AvatarReleased to the game lobby room', () => {
             const payload = { avatarIndex: ZERO_AVATAR_INDEX };
@@ -198,7 +190,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitPlayerDisconnected ────────────────────────────────────────────────
     describe('emitPlayerDisconnected', () => {
         it('emits PlayerDisconnected to the game room', () => {
             service.emitPlayerDisconnected(DEFAULT_GAME_ID);
@@ -207,7 +198,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitPlayerTeleported ──────────────────────────────────────────────────
     describe('emitPlayerTeleported', () => {
         it('emits PlayerTeleported to the game room', () => {
             const payload = { players: GameTestHelper.mockGame.players, moves: [{ x: 1, y: 1 }], teleportedPlayerId: 'player-id' };
@@ -218,7 +208,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitClosedGameRoom ────────────────────────────────────────────────────
     describe('emitClosedGameRoom', () => {
         it('emits ClosedGameRoom and removes the socket from all game rooms when the socket exists', () => {
             const payload = { reason: 'Game was cancelled' };
@@ -251,7 +240,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitClosedGameRoomToLobby ─────────────────────────────────────────────
     describe('emitClosedGameRoomToLobby', () => {
         it('emits ClosedGameRoom to the lobby room and evicts all sockets from that room', () => {
             const payload = { reason: 'Game was cancelled' };
@@ -264,7 +252,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── emitReceivedMessage ───────────────────────────────────────────────────
     describe('emitReceivedMessage', () => {
         it('emits MessageReceived to the chat room excluding the sender socket', () => {
             const payload = { message: 'Hi', senderName: 'Player1', time: '2026-03-05T12:00:00.000Z' };
@@ -284,7 +271,6 @@ describe('SocketEmitService', () => {
         });
     });
 
-    // ── removeSocketFromGameRooms ──────────────────────────────────
     describe('removeSocketFromGameRooms', () => {
         it('removes the socket from the GameRoom for the given game', () => {
             service.removeSocketFromGameRooms(DEFAULT_SOCKET_ID, DEFAULT_GAME_ID);

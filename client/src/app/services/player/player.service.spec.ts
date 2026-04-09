@@ -17,9 +17,7 @@
  * - No external dependencies; the service is self-contained (BehaviorSubject-based state)
  *
  * Edge cases tested:
- * - Initial state is null (no player set)
- * - Overwriting existing player info with new data
- * - Resetting after player info has been set
+ * - Resetting when no player exists does not throw
  */
 
 import { TestBed } from '@angular/core/testing';
@@ -81,31 +79,17 @@ describe('PlayerService', () => {
     });
 
     describe('getPlayer()', () => {
-        /**
-         * EDGE CASE: Initial state
-         * Reason: Before any player is set, the service should return null.
-         */
         it('should return null initially when no player has been set', () => {
             expect(service.getPlayer()).toBeNull();
         });
     });
 
     describe('setPlayer()', () => {
-        /**
-         * Test: Store player
-         * Reason: Verifies the service correctly stores the player
-         * and makes it retrievable via getPlayer.
-         */
         it('should store player and make it retrievable', () => {
             service.setPlayer(mockPlayer);
             expect(service.getPlayer()).toEqual(mockPlayer);
         });
 
-        /**
-         * EDGE CASE: Overwriting existing player
-         * Reason: A player could re-enter the creation page and submit new info;
-         * the service must replace the previous data entirely.
-         */
         it('should overwrite previous player with new data', () => {
             service.setPlayer(mockPlayer);
 
@@ -121,21 +105,12 @@ describe('PlayerService', () => {
     });
 
     describe('reset()', () => {
-        /**
-         * Test: Reset player
-         * Reason: When the player leaves a game or returns to the main menu,
-         * the stored player should be cleared.
-         */
         it('should reset player to null', () => {
             service.setPlayer(mockPlayer);
             service.reset();
             expect(service.getPlayer()).toBeNull();
         });
 
-        /**
-         * EDGE CASE: Reset when already null
-         * Reason: Calling reset when no player exists should not throw.
-         */
         it('should not throw when resetting with no existing player', () => {
             expect(() => service.reset()).not.toThrow();
             expect(service.getPlayer()).toBeNull();

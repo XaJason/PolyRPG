@@ -30,7 +30,7 @@ export class ChatComponent {
     readonly showTitle = input(false);
 
     protected newMessage = model('');
-    protected readonly messages = this.chatService.messages;
+    protected readonly messages = this.chatService.getMessages();
 
     protected inputFocused = signal(false);
     private messagesContainer = viewChild.required<ElementRef<HTMLDivElement>>('messagesContainer');

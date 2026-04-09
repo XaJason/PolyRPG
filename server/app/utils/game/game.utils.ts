@@ -1,14 +1,27 @@
-import { isOutOfBounds } from '@app/services/game/shared/game-movement.utils';
+import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
 import { TILE_MOVEMENT_COST } from '@common/constants';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 import { isPlayerAtPosition } from './game-player-query.utils';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 
-export function isTileOccupied(position: Coordinate, players: Player[], excludePlayerId?: string, ignorePlayersWhoLeft = false): boolean {
+interface TileOccupancyOptions {
+    players: Player[];
+    excludePlayerId?: string;
+    ignorePlayersWhoLeft?: boolean;
+}
+
+interface TerrainTileFreeOptions {
+    game: Game;
+    players: Player[];
+    excludePlayerId?: string;
+}
+
+export function isTileOccupied(position: Coordinate, options: TileOccupancyOptions): boolean {
+    const { players, excludePlayerId, ignorePlayersWhoLeft = false } = options;
     return players.some((player) => {
         const isExcluded = player.id === excludePlayerId;
         const hasLeft = player.state.hasLeftGame;
@@ -41,7 +54,8 @@ export function isCoordinatePassableByTerrain(game: Game, coordinate: Coordinate
     return getTileMovementCost(game, coordinate) !== -1;
 }
 
-export function isTerrainTileFree(position: Coordinate, game: Game, players: Player[], excludePlayerId?: string): boolean {
+export function isTerrainTileFree(position: Coordinate, options: TerrainTileFreeOptions): boolean {
+    const { game, players, excludePlayerId } = options;
     const tiles = game.gameMap.tiles;
     const rows = tiles.length;
     const cols = tiles[0].length;
@@ -52,5 +66,5 @@ export function isTerrainTileFree(position: Coordinate, game: Game, players: Pla
     if (!isTerrainPassable(tile.terrainType)) return false;
     if (!isObjectPassable(tile.object)) return false;
 
-    return !isTileOccupied(position, players, excludePlayerId, true);
+    return !isTileOccupied(position, { players, excludePlayerId, ignorePlayersWhoLeft: true });
 }

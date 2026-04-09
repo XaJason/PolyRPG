@@ -1,5 +1,5 @@
-import { resolveCombatTarget } from '@app/services/game/combat/targeting/game-combat-targeting.utils';
-import { findPlayerByPosition } from '@app/services/game/shared/game-player-query.utils';
+import { resolveCombatTarget } from '@app/utils/game/game-combat-targeting.utils';
+import { findPlayerByPosition } from '@app/utils/game/game-player-query.utils';
 import { MOVEMENTS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -48,7 +48,7 @@ function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTa
     if (game.gameMap.gameType !== GameType.Ctf) return false;
     if (player.team === undefined) return false;
 
-    const playerHasFlag = player.state.hasFlag === true;
+    const playerHasFlag = player.state.hasFlag;
     return adjacentTargets.some((target) => {
         const adjacentPlayer = game.players.find((currentPlayer) => {
             if (currentPlayer.id === player.id) return false;
@@ -59,9 +59,9 @@ function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTa
         });
 
         if (!adjacentPlayer) return false;
-        if (adjacentPlayer.team === undefined || adjacentPlayer.team !== player.team) return false;
+        if (adjacentPlayer.team !== player.team) return false;
 
-        const adjacentHasFlag = adjacentPlayer.state.hasFlag === true;
+        const adjacentHasFlag = adjacentPlayer.state.hasFlag;
         return adjacentHasFlag !== playerHasFlag;
     });
 }

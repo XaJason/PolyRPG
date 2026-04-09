@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SELF_MESSAGE_LABEL } from '@app/constants/socket.constants';
 import { ChatMessage } from '@app/interfaces/chat-message.interface';
@@ -19,7 +19,10 @@ export class ChatService {
     private messageCount = 0;
 
     private readonly messagesSignal = signal<ChatMessage[]>([]);
-    readonly messages = this.messagesSignal.asReadonly();
+
+    getMessages(): Signal<ChatMessage[]> {
+        return this.messagesSignal.asReadonly();
+    }
 
     constructor() {
         this.socketService.bindToSubject(SocketEvents.MessageReceived, this.messageReceived$);

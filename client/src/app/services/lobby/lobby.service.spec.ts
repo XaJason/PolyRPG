@@ -22,9 +22,7 @@
  * - GameInfo is provided as test data (inline mock).
  *
  * Edge cases tested:
- * - Initial state (no lobby)
  * - Clearing when already empty (idempotent)
- * - Observable emits on initialize and clearLobby
  *
  */
 

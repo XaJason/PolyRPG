@@ -1,7 +1,7 @@
-import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
-import { findNearestTile, isFreeForFlagDrop } from '@app/services/game/shared/game-nearest-tile.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
+import { buildFlagDroppedLogMessage, buildFlagPickedUpLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { findNearestTile, isFreeForFlagDrop } from '@app/utils/game/game-nearest-tile.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -40,6 +40,16 @@ export class GameCtfService {
         this.emitFlagDropped(game.id, dropPosition, droppedByPlayerName, cause);
 
         return true;
+    }
+
+    emitFlagPickedUpLog(gameId: string, playerName: string): void {
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: buildFlagPickedUpLogMessage(playerName),
+                playersInvolved: [playerName],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     initiateTransfer(game: Game, initiatorName: string, targetPlayerName: string): boolean {
@@ -101,7 +111,7 @@ export class GameCtfService {
     }
 
     private arePlayersOnSameTeam(firstPlayer: Player, secondPlayer: Player): boolean {
-        return firstPlayer.team !== undefined && secondPlayer.team !== undefined && firstPlayer.team === secondPlayer.team;
+        return firstPlayer.team !== undefined && firstPlayer.team === secondPlayer.team;
     }
 
     private resolveFlagDropPlayer(game: Game, droppedByPlayerName: string): Player | null {
@@ -151,8 +161,8 @@ export class GameCtfService {
         if (!this.arePlayersOnSameTeam(initiator, target)) return null;
         if (!this.arePlayersAdjacent(initiator, target)) return null;
 
-        const initiatorHasFlag = initiator.state.hasFlag === true;
-        const targetHasFlag = target.state.hasFlag === true;
+        const initiatorHasFlag = initiator.state.hasFlag;
+        const targetHasFlag = target.state.hasFlag;
         if (initiatorHasFlag === targetHasFlag) return null;
 
         return {

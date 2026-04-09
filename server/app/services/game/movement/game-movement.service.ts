@@ -1,11 +1,12 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { computeReachableTiles } from '@app/services/game/movement/reachability/game-movement-reachability.utils';
-import { getTargetPosition } from '@app/services/game/shared/game-movement.utils';
-import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/services/game/shared/game-player-query.utils';
-import { hasUsableAction } from '@app/services/game/shared/game-turn-action.utils';
-import { getTileMovementCost, isTerrainTileFree } from '@app/services/game/shared/game.utils';
-import { markVisitedTile } from '@app/services/game/stats/game-stats-tracker.utils';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
+import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -35,6 +36,7 @@ export class GameMovementService {
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
 
     async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
@@ -77,7 +79,7 @@ export class GameMovementService {
 
         const player = findPlayerById(requesterInfo.playerId, game);
         if (!player || !isPlayerInTurn(player.id, game)) return null;
-        if (!isTerrainTileFree(data.destination, game, game.players)) return null;
+        if (!isTerrainTileFree(data.destination, { game, players: game.players })) return null;
 
         player.state.position = { ...data.destination };
         markVisitedTile(game, player, player.state.position);
@@ -136,7 +138,7 @@ export class GameMovementService {
     }
 
     private tryPickUpFlag(game: Game, player: Player): boolean {
-        if (game.gameMap.gameType !== GameType.Ctf || player.state.hasFlag !== false) {
+        if (game.gameMap.gameType !== GameType.Ctf || player.state.hasFlag) {
             return false;
         }
 
@@ -157,6 +159,7 @@ export class GameMovementService {
 
     private handleFlagPickup(game: Game, player: Player): void {
         if (this.tryPickUpFlag(game, player)) {
+            this.gameCtfService.emitFlagPickedUpLog(game.id, player.name);
             this.socketEmitService.emitUpdateGame({ game });
         }
     }

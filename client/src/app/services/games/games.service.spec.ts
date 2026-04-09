@@ -8,9 +8,6 @@
  * so no real network requests are made.
  *
  * EDGE CASES:
- * - getAllGames — empty response: the server may return an empty array;
- *   the observable must emit [] without error so callers can safely iterate
- *   without a null-check.
  * - getAllGames — HTTP 500: a server error must propagate to the subscriber
  *   rather than being silently swallowed, so the caller can handle it (e.g.
  *   show a popup and redirect home, as JoinPageComponent does).

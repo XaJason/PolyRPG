@@ -65,7 +65,7 @@ describe('AvatarSelectionService', () => {
 
     afterEach(() => jest.resetAllMocks());
 
-    describe('getSelectedAvatars', () => {
+    describe('Selected avatar lookup (getSelectedAvatars)', () => {
         it('returns an array of the currently selected avatar indexes', async () => {
             const selectedAvatars = new Set([MOCK_AVATAR_INDEX_1, MOCK_AVATAR_INDEX_2]);
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars } as FullGame);
@@ -93,7 +93,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('handlePlayerJoinedLobbyRoom', () => {
+    describe('Lobby join synchronization (handlePlayerJoinedLobbyRoom)', () => {
         it('emits the current taken avatars to the joining player socket', async () => {
             const selectedAvatars = new Set([MOCK_AVATAR_INDEX_1]);
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars } as FullGame);
@@ -119,7 +119,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('selectAvatar', () => {
+    describe('Avatar selection workflow (selectAvatar)', () => {
         it('adds the avatar index to the game selectedAvatars set', async () => {
             const selectedAvatars = new Set<number>();
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars } as FullGame);
@@ -174,7 +174,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('handleAvatarTaken', () => {
+    describe('AvatarTaken event delegation (handleAvatarTaken)', () => {
         it('delegates to selectAvatar with the correct gameId and avatarIndex', async () => {
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars: new Set() } as FullGame);
             const payload: AvatarTakenPayload = { gameId: MOCK_GAME_ID, avatarIndex: MOCK_AVATAR_INDEX_1 };
@@ -196,7 +196,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('releaseAvatar', () => {
+    describe('Avatar release workflow (releaseAvatar)', () => {
         it('removes the avatar index from the game selectedAvatars set', async () => {
             const selectedAvatars = new Set([MOCK_AVATAR_INDEX_1]);
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars } as FullGame);
@@ -252,7 +252,7 @@ describe('AvatarSelectionService', () => {
         });
     });
 
-    describe('handleAvatarReleased', () => {
+    describe('AvatarReleased event delegation (handleAvatarReleased)', () => {
         it('delegates to releaseAvatar with the correct gameId and avatarIndex', async () => {
             gameStoreService.getFullGame.mockResolvedValue({ selectedAvatars: new Set([MOCK_AVATAR_INDEX_1]) } as FullGame);
             const payload: AvatarReleasedPayload = { gameId: MOCK_GAME_ID, avatarIndex: MOCK_AVATAR_INDEX_1 };

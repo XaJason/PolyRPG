@@ -23,6 +23,7 @@ import { PopupMessageService } from '@app/services/popup-message/popup-message.s
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { GameStyle } from '@common/enum/game-style.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
 
@@ -53,7 +54,7 @@ export class LobbyPageComponent implements OnInit {
 
     private readonly lobby = toSignal(this.lobby$);
 
-    protected readonly navbarButtons = computed(() => {
+    protected readonly navbarButtons = computed<NavBarButton[]>(() => {
         const lobby = this.lobby();
         if (!lobby || !this.playerService.isHost()) {
             return [];
