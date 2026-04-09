@@ -111,6 +111,7 @@ export class GameMovementService {
         const wasOpen = context.tile.terrainType === MapTerrainType.OpenDoor;
         context.tile.terrainType = wasOpen ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
         markDoorManipulated(game, context.doorPosition);
+        markDoorManipulated(game, context.doorPosition);
         await this.gameStoreService.updateGame(game);
 
         this.socketEmitService.emitLog(data.gameId, {
@@ -138,6 +139,7 @@ export class GameMovementService {
         if (tile.object) return null;
         if (findPlayerByPosition(targetPosition, game) !== null) return null;
 
+        return { player, tile, doorPosition: targetPosition };
         return { player, tile, doorPosition: targetPosition };
     }
 
