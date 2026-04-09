@@ -79,6 +79,7 @@ $toast-exit-duration: 250ms;
     font-size: constants.$font-size-sm;
     font-weight: 600;
     overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .dismiss-button {

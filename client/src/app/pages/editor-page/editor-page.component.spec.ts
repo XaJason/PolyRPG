@@ -243,7 +243,7 @@ describe('EditorPageComponent', () => {
             component.ngOnInit();
             component['onSaveClicked']();
 
-            expect(popupMessageServiceSpy.dismissPopup).toHaveBeenCalled();
+            expect(popupMessageServiceSpy.dismissAll).toHaveBeenCalled();
         });
 
         it('should trim inputs before validation', () => {

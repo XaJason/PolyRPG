@@ -12,7 +12,6 @@ import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -22,6 +21,9 @@ import { Player, PlayerInfo } from '@common/interface/player.interface';
 import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
+import { NotificationService } from '@app/services/notification/notification.service';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
+import { NotificationData } from '@app/interfaces/notification.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -32,7 +34,7 @@ export class PlayerCreationFlowService {
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
     private readonly socketService = inject(SocketService);
 
@@ -49,7 +51,7 @@ export class PlayerCreationFlowService {
         });
 
         this.gameService.onClosedGame$.pipe(takeUntilDestroyed(destroyRef)).subscribe((payload) => {
-            this.sessionLeaveService.leaveToHome(payload.reason);
+            this.sessionLeaveService.leaveToHome(buildLobbyMessage(payload.reason));
         });
 
         this.gameService.onGameStateChanged$.pipe(takeUntilDestroyed(destroyRef)).subscribe((payload) => {
@@ -98,7 +100,7 @@ export class PlayerCreationFlowService {
         const roomId = game.id;
 
         if (!me) {
-            this.popupMessageService.showPopup(PLAYER_NOT_FOUND_MESSAGE);
+            this.notificationService.show(PLAYER_NOT_FOUND_MESSAGE);
             this.navigationService.goHome();
             return false;
         }
@@ -118,10 +120,10 @@ export class PlayerCreationFlowService {
     showPlayerCreationError(error: HttpErrorResponse): void {
         const errorType = error.error?.type as ErrorType;
         const message = PLAYER_CREATION_ERROR_MESSAGES[errorType] || PLAYER_CREATION_FALLBACK_ERROR_MESSAGE;
-        this.popupMessageService.showPopup(message);
+        this.notificationService.show(message);
     }
 
-    leaveToHome(reason: string): void {
+    leaveToHome(reason: NotificationData): void {
         this.sessionLeaveService.leaveToHome(reason);
     }
 }
