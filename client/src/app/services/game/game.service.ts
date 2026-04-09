@@ -48,6 +48,7 @@ export class GameService {
     readonly onCombatNextRound$ = this.gameSocketService.onCombatNextRound$;
     readonly onCombatEnded$ = this.gameSocketService.onCombatEnded$;
     readonly onCombatFinalResults$ = this.gameSocketService.onCombatFinalResults$;
+    readonly onActionResultMessage$ = this.gameSocketService.onActionResultMessage$;
 
     readonly currentTurnPlayer = this.gameStoreService.currentTurnPlayer;
     readonly currentPlayerCount = this.gameStoreService.currentPlayerCount;
@@ -184,6 +185,7 @@ export class GameService {
         if (!game || !selfPlayer) return;
         if (!this.isDebugMode()) return;
         if (this.gameStoreService.getCurrentTurnPlayerId()() !== selfPlayer.id) return;
+        if (game.pendingFlagTransfer?.initiatorName === selfPlayer.name) return;
         if (!isFreeTerrainTile(position, game)) return;
 
         this.teleport({

@@ -1,12 +1,24 @@
+import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 import { Game } from './game.interface';
-import { PlayerInfo } from './player.interface';
-import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { PlayerCombatInfo } from './player-combat-stats.interface';
+import { PlayerInfo } from './player.interface';
 
+export type FlagDropCause = 'combat' | 'abandon';
+
+export interface Log {
+    text: string;
+    playersInvolved: string[];
+    time: string;
+}
+
+export interface LogPayload {
+    gameId: string;
+    log: Log;
+}
 export interface JoinGameLobbyPayload {
     gameId: string;
 }
@@ -86,6 +98,20 @@ export interface SanctuaryInteractionPayload extends PlayerActionPayload {
     mode: SanctuaryInteractionMode;
 }
 
+export interface FlagTransferRequestPayload {
+    gameId: string;
+    targetPlayerName: string;
+}
+
+export interface FlagTransferResponsePayload {
+    gameId: string;
+    accepted: boolean;
+}
+
+export interface ActionResultMessagePayload {
+    message: string;
+}
+
 export interface EndTurnPayload {
     gameId: string;
     playerId: string;
@@ -150,8 +176,9 @@ export interface DebugInfoPayload {
 }
 
 export interface GameOverPayload {
-    winnerPlayerId: string;
-    durationInSeconds: number;
+    winnerPlayerId?: string;
+    winnerPlayerIds?: string[];
+    durationInSeconds?: number;
     endedAtMs?: number;
 }
 

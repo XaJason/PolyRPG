@@ -22,6 +22,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
 
@@ -79,11 +80,20 @@ export class LobbyPageComponent implements OnInit {
                 id: 2,
                 icon: 'play_arrow',
                 label: START_GAME_BUTTON_LABEL,
-                disabled: lobby.players.length < 2 || lobby.isStarted,
+                disabled: this.isStartDisabled(lobby),
                 action: () => this.startGame(lobby.id),
             },
         ];
     });
+
+    protected isStartDisabled(lobby: GameInfo): boolean {
+        if (lobby.isStarted || lobby.players.length < 2) {
+            return true;
+        }
+
+        const isCtf = lobby.gameMap.gameType === GameType.Ctf;
+        return isCtf && lobby.players.length % 2 !== 0;
+    }
 
     ngOnInit(): void {
         const lobbyId = this.lobbyService.getLobbyId();

@@ -79,6 +79,15 @@
     vertical-align: middle;
 }
 
+.highlight {
+    font-size: constants.$font-size-md;
+    color: colors.$tile-selected-text-color;
+
+    span {
+        font-weight: 600;
+    }
+}
+
 @media (max-width: 900px) {
     .combat-round-actors {
         flex-direction: column;

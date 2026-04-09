@@ -1,3 +1,11 @@
+@if (displayGiveUpModal()) {
+<app-confirmation-modal
+    title="Abandonner?"
+    description="Souhaitez-vous vraiment abandonner la partie?"
+    (cancel)="displayGiveUpModal.set(false)"
+    (confirm)="leaveToHome()"
+></app-confirmation-modal>
+}
 <header [class.scrollable]="scrollable()" title="">
     <nav class="card top-navbar">
         <span class="title-group">

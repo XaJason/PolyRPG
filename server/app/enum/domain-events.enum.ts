@@ -15,10 +15,13 @@ export enum DomainEvents {
     DisconnectMidFight = 'DisconnectMidFight',
     Teleport = 'Teleport',
     SetDebugMode = 'SetDebugMode',
+    FlagTransferred = 'FlagTransferred',
     StartGame = 'StartGame',
     ChoosePosture = 'ChoosePosture',
     PauseTurn = 'PauseTurn',
     ResumeTurn = 'ResumeTurn',
     DoorToggle = 'DoorToggle',
     SanctuaryInteract = 'SanctuaryInteract',
+    FlagTransferRequest = 'FlagTransferRequest',
+    FlagTransferResponse = 'FlagTransferResponse',
 }

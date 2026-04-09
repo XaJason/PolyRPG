@@ -3,6 +3,7 @@ import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import {
     buildPlayerKickedLobbyMessage,
+    CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE,
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
@@ -26,6 +27,7 @@ import {
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import {
     applyPlayerDeparture,
     assignStartingPointToPlayer,
@@ -42,6 +44,7 @@ import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -64,11 +67,13 @@ export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
     private readonly logger = new Logger(GameStoreService.name);
 
+    // eslint-disable-next-line max-params -- The service has many dependencies, and extracting some of them would not be relevant
     constructor(
         private readonly gameMapService: GameMapService,
         private readonly playerService: PlayerService,
         private readonly eventEmitter: EventEmitter2,
         private readonly socketEmitService: SocketEmitService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
 
     private generateGameId(): string {
@@ -308,9 +313,10 @@ export class GameStoreService {
         const leavingPlayer = game.players.find((player) => player.id === playerId);
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
-
+        if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+        }
         await this.removePlayerFromGameState(gameId, playerId, game);
-
         if (leavingPlayer) {
             this.emitInternalEvent(DomainEvents.AvatarReleased, {
                 gameId,
@@ -323,18 +329,19 @@ export class GameStoreService {
                 wasCurrentPlayer,
             } as InternalGiveUpPayload);
         }
-
         this.playerService.removePlayerSocket(socketId);
+        this.closeGameWhenOneActivePlayerRemains(gameId, game);
+    }
 
-        if (game.isStarted && game.turnOrder.length <= 1) {
-            const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
-            closeGameForLastPlayer(gameId, activePlayers, {
-                games: this.games,
-                playerService: this.playerService,
-                socketEmitService: this.socketEmitService,
-            });
-            return;
-        }
+    private closeGameWhenOneActivePlayerRemains(gameId: string, game: FullGame): void {
+        if (!game.isStarted || game.turnOrder.length > 1) return;
+
+        const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
+        closeGameForLastPlayer(gameId, activePlayers, {
+            games: this.games,
+            playerService: this.playerService,
+            socketEmitService: this.socketEmitService,
+        });
     }
 
     private async removePlayerFromGameState(gameId: string, playerId: string, game?: FullGame): Promise<FullGame> {
@@ -364,6 +371,10 @@ export class GameStoreService {
 
         if (game.isStarted && existingGame.players.length < 2) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
+        }
+
+        if (game.isStarted && existingGame.gameMap.gameType === GameType.Ctf && existingGame.players.length % 2 !== 0) {
+            return Promise.reject({ type: ErrorType.Conflict, message: CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE } as ErrorSchema);
         }
 
         const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');

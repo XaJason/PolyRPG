@@ -1,0 +1,115 @@
+import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
+import { FullGame } from '@app/model/schema/full-game.interface';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
+import { findPlayerById } from '@app/services/game/shared/game-player-query.utils';
+import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { WinnerService } from '@app/services/game/winner/winner.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
+import { GameType } from '@common/enum/game-type.enum';
+import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class GameCtfWinService {
+    // eslint-disable-next-line max-params -- Winner determination requires coordination between player state, game store updates, socket emissions, turn lifecycle management, and game join state cleanup.
+    constructor(
+        private readonly winnerService: WinnerService,
+        private readonly playerService: PlayerService,
+        private readonly socketEmitService: SocketEmitService,
+        private readonly gameStoreService: GameStoreService,
+        private readonly turnLifecycleService: TurnLifecycleService,
+        private readonly gameJoinService: GameJoinService,
+    ) {}
+
+    resolveFlagReturnWin(game: Game, playerId: string): boolean {
+        if (game.gameMap.gameType !== GameType.Ctf) {
+            return false;
+        }
+
+        const player = findPlayerById(playerId, game);
+        if (!player) {
+            return false;
+        }
+
+        const position = player.state.position;
+        const startingPoint = player.state.startingPoint;
+        if (!player.state.hasFlag || !position || !startingPoint) {
+            return false;
+        }
+
+        const isAtStartingPoint = position.x === startingPoint.x && position.y === startingPoint.y;
+        if (!isAtStartingPoint) {
+            return false;
+        }
+
+        const winnerPlayerIds = this.determineCtfWinnerIds(game, player);
+
+        const fullGame = game as FullGame;
+        this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
+        this.cleanupGame(game.id);
+        return true;
+    }
+
+    resolveTransferWinnerCandidate(game: Game, pendingTransfer: PendingFlagTransfer): Player | null {
+        const winnerName = pendingTransfer.direction === 'offer' ? pendingTransfer.targetName : pendingTransfer.initiatorName;
+        return game.players.find((player) => player.name === winnerName && player.state.hasLeftGame !== true) ?? null;
+    }
+
+    cancelGameIfTeamEliminated(game: Game): boolean {
+        if (!game.isStarted || game.gameMap.gameType !== GameType.Ctf) {
+            return false;
+        }
+
+        const activePlayers = game.players.filter((player) => player.state.hasLeftGame !== true);
+        const hasTeamZeroPlayer = activePlayers.some((player) => player.team === 0);
+        const hasTeamOnePlayer = activePlayers.some((player) => player.team === 1);
+
+        if (hasTeamZeroPlayer && hasTeamOnePlayer) {
+            return false;
+        }
+
+        for (const player of activePlayers) {
+            const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
+            if (!socketId) {
+                continue;
+            }
+            this.socketEmitService.emitClosedGameRoom(socketId, game.id, {
+                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
+            });
+        }
+
+        this.socketEmitService.emitGameCancelled(game.id);
+        this.gameStoreService.clearFinishedGame(game.id);
+        this.cleanupGame(game.id);
+        return true;
+    }
+
+    private determineCtfWinnerIds(game: Game, player: Player): string[] {
+        if (typeof player.team === 'undefined') {
+            return [player.id];
+        }
+
+        const winners = this.getWinningTeamPlayers(game, player.team);
+        if (winners.length === 0) {
+            return [player.id];
+        }
+
+        return winners.map((winner) => winner.id);
+    }
+
+    private getWinningTeamPlayers(game: Game, team?: TeamNumber): Player[] {
+        if (team === undefined) {
+            return [findPlayerById(game.turnOrder[game.currentPlayerIndex], game)].filter((player): player is Player => !!player);
+        }
+
+        return game.players.filter((player) => player.team === team && player.state.hasLeftGame !== true);
+    }
+
+    private cleanupGame(gameId: string): void {
+        this.turnLifecycleService.cleanup(gameId);
+        this.gameJoinService.cleanupGameJoin(gameId);
+    }
+}

@@ -1,16 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { GameLogsComponent } from '@app/components/game/game-logs/game-logs.component';
-
-export enum MessagesTabValue {
-    Chat = 'chat',
-    Journal = 'journal',
-}
-
-interface MessagesTab {
-    readonly label: string;
-    readonly value: MessagesTabValue;
-}
+import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
+import { MessagesTabValue } from '@app/enums/messages-tab-value.enum';
+import { MessagesTab } from '@app/interfaces/messages-tab.interface';
 
 @Component({
     selector: 'app-messages',
@@ -21,7 +13,7 @@ interface MessagesTab {
 export class MessagesComponent {
     protected readonly tabs: readonly MessagesTab[] = [
         { label: 'CHAT', value: MessagesTabValue.Chat },
-        { label: 'JOURNAL', value: MessagesTabValue.Journal },
+        { label: 'JOURNAL', value: MessagesTabValue.Log },
     ];
 
     protected readonly tabValues = MessagesTabValue;
