@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Team } from '@app/enums/team.enum';
 import { PlayerService } from '@app/services/player/player.service';
 import { Player } from '@common/interface/player.interface';
 
@@ -21,6 +22,8 @@ export class PlayerGameInfoCardComponent {
     readonly displayPlayerHealth = input(false);
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
+
+    protected readonly teamEnum = Team;
 
     protected readonly isHost = computed(() => {
         return this.player().isHost;

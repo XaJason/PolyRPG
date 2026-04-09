@@ -5,6 +5,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
+    ActionResultMessagePayload,
     ClosedGameRoomPayload,
     CombatCountdownInfoPayload,
     CombatFinalResultsPayload,
@@ -22,7 +23,6 @@ import {
     PlayerJoinedPayload,
     PlayerMovedPayload,
     PlayerTeleportedPayload,
-    ActionResultMessagePayload,
     TurnStartedPayload,
     TurnStartingPayload,
 } from '@common/interface/socket-emit-payloads.interface';

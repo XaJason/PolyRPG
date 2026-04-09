@@ -7,6 +7,8 @@ import { Game } from './game.interface';
 import { PlayerCombatInfo } from './player-combat-stats.interface';
 import { PlayerInfo } from './player.interface';
 
+export type FlagDropCause = 'combat' | 'abandon';
+
 export interface Log {
     text: string;
     playersInvolved: string[];
@@ -96,6 +98,16 @@ export interface SanctuaryInteractionPayload extends PlayerActionPayload {
     mode: SanctuaryInteractionMode;
 }
 
+export interface FlagTransferRequestPayload {
+    gameId: string;
+    targetPlayerName: string;
+}
+
+export interface FlagTransferResponsePayload {
+    gameId: string;
+    accepted: boolean;
+}
+
 export interface ActionResultMessagePayload {
     message: string;
 }
@@ -164,8 +176,9 @@ export interface DebugInfoPayload {
 }
 
 export interface GameOverPayload {
-    winnerPlayerId: string;
-    durationInSeconds: number;
+    winnerPlayerId?: string;
+    winnerPlayerIds?: string[];
+    durationInSeconds?: number;
     endedAtMs?: number;
 }
 

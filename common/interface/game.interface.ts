@@ -1,6 +1,14 @@
 import { GameMap } from './game-map.interface';
 import { Player, PlayerInfo } from './player.interface';
 
+export type FlagTransferDirection = 'offer' | 'request';
+
+export interface PendingFlagTransfer {
+    initiatorName: string;
+    targetName: string;
+    direction: FlagTransferDirection;
+}
+
 export interface CreateGameRequest {
     playerInfo: PlayerInfo;
     gameMapId: string;
@@ -30,4 +38,5 @@ export interface Game extends GameInfo {
     currentPlayerIndex: number;
     turnOrder: string[];
     stats: GameStats;
+    pendingFlagTransfer?: PendingFlagTransfer | null;
 }
