@@ -1,6 +1,7 @@
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { isTerrainPassable } from '@app/utils/game/game.utils';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player, PlayerStats } from '@common/interface/player.interface';
 
@@ -42,21 +43,28 @@ function initializeRuntimeSetsIfMissing(game: FullGame): void {
     if (!game.visitedTilesByPlayer) game.visitedTilesByPlayer = new Map();
     if (!game.globalVisitedTiles) game.globalVisitedTiles = new Set();
     if (!game.usedSanctuaryOrigins) game.usedSanctuaryOrigins = new Set();
+    if (!game.manipulatedDoorPositions) game.manipulatedDoorPositions = new Set();
 }
 
 function hasComputedMapTotals(game: FullGame): boolean {
-    return typeof game.totalTraversableTiles === 'number' && typeof game.totalSanctuaries === 'number';
+    return typeof game.totalTraversableTiles === 'number' && typeof game.totalSanctuaries === 'number' && typeof game.totalDoors === 'number';
 }
 
-function computeMapTotals(game: FullGame): { traversableCount: number; sanctuaryCount: number } {
+function isDoorTerrain(terrainType: MapTerrainType): boolean {
+    return terrainType === MapTerrainType.ClosedDoor || terrainType === MapTerrainType.OpenDoor;
+}
+
+function computeMapTotals(game: FullGame): { traversableCount: number; sanctuaryCount: number; doorCount: number } {
     const tiles = game.gameMap.tiles;
     let traversableCount = 0;
+    let doorCount = 0;
     const sanctuaryOrigins = new Set<string>();
 
     for (let x = 0; x < tiles.length; x++) {
         for (let y = 0; y < tiles[x].length; y++) {
             const tile = tiles[x][y];
             if (isTerrainPassable(tile.terrainType)) traversableCount++;
+            if (isDoorTerrain(tile.terrainType)) doorCount++;
 
             const object = tile.object;
             const isSanctuary = object?.type === MapObjectType.CombatSanctuary || object?.type === MapObjectType.HealthSanctuary;
@@ -70,6 +78,7 @@ function computeMapTotals(game: FullGame): { traversableCount: number; sanctuary
     return {
         traversableCount,
         sanctuaryCount: sanctuaryOrigins.size,
+        doorCount,
     };
 }
 
@@ -78,9 +87,10 @@ export function ensureRuntimeStatsInitialized(game: FullGame): void {
     initializeRuntimeSetsIfMissing(game);
     if (hasComputedMapTotals(game)) return;
 
-    const { traversableCount, sanctuaryCount } = computeMapTotals(game);
+    const { traversableCount, sanctuaryCount, doorCount } = computeMapTotals(game);
     game.totalTraversableTiles = traversableCount;
     game.totalSanctuaries = sanctuaryCount;
+    game.totalDoors = doorCount;
 }
 
 export function ensurePlayerTrackedStatsInitialized(player: Player): void {
@@ -123,4 +133,15 @@ export function markSanctuaryUsed(game: FullGame, sanctuaryOrigin: Coordinate): 
 
     // Must stay integer to satisfy DTO validators (IsInt)
     game.stats.usedSanctuariesPercentage = total > 0 ? Math.round((used / total) * PERCENTAGE_FACTOR) : 0;
+}
+
+export function markDoorManipulated(game: FullGame, doorPosition: Coordinate): void {
+    ensureRuntimeStatsInitialized(game);
+
+    const total = game.totalDoors ?? 0;
+    game.manipulatedDoorPositions.add(keyOf(doorPosition));
+    const manipulated = game.manipulatedDoorPositions.size;
+
+    // Must stay integer to satisfy DTO validators (IsInt)
+    game.stats.usedDoorsPercentage = total > 0 ? Math.round((manipulated / total) * PERCENTAGE_FACTOR) : 0;
 }
