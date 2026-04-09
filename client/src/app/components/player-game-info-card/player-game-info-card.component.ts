@@ -23,7 +23,7 @@ export class PlayerGameInfoCardComponent {
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
 
-    readonly teamEnum = Team;
+    protected readonly teamEnum = Team;
 
     protected readonly isHost = computed(() => {
         return this.player().isHost;

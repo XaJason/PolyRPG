@@ -432,7 +432,10 @@ export class GamePageComponent implements OnInit {
     }
 
     private isValidActionTarget(coordinate: Coordinate): boolean {
-        return this.hasEnemyAt(coordinate) || this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate) || this.hasTransferTargetAt(coordinate);
+        const isActionnablePlayer = this.hasEnemyAt(coordinate) || this.hasTransferTargetAt(coordinate);
+        const isActionnableTile = this.isDoorAt(coordinate) || this.isSanctuaryAt(coordinate);
+
+        return isActionnablePlayer || isActionnableTile;
     }
 
     private getTransferTargetNameAt(targetCoordinate: Coordinate): string | null {
