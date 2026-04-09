@@ -46,6 +46,7 @@ export class GameCtfWinService {
         }
 
         const winnerPlayerIds = this.determineCtfWinnerIds(game, player);
+        this.emitCtfFlagReturnWinLog(game, winnerPlayerIds);
 
         const fullGame = game as FullGame;
         this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
@@ -106,6 +107,24 @@ export class GameCtfWinService {
         }
 
         return game.players.filter((player) => player.team === team && !player.state.hasLeftGame);
+    }
+
+    private emitCtfFlagReturnWinLog(game: Game, winnerPlayerIds: string[]): void {
+        const activePlayers = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame);
+        const activePlayerNames = activePlayers.map((currentPlayer) => currentPlayer.name);
+        const winnerNames = activePlayers
+            .filter((currentPlayer) => winnerPlayerIds.includes(currentPlayer.id))
+            .map((currentPlayer) => currentPlayer.name);
+
+        const text = `Fin de partie CTF, drapeau récupéré! Vainqueur(s): ${winnerNames.join(', ')}. Joueurs actifs: ${activePlayerNames.join(', ')}`;
+
+        this.socketEmitService.emitLog(game.id, {
+            log: {
+                text,
+                playersInvolved: activePlayerNames,
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     private cleanupGame(gameId: string): void {
