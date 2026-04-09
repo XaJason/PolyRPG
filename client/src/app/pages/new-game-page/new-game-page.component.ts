@@ -7,7 +7,7 @@ import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 
 @Component({
@@ -20,7 +20,7 @@ export class NewGamePageComponent implements OnInit {
     private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
     private destroyRef = inject(DestroyRef);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
 
     protected hoveredGame: string | null = null;
     protected games: GameMapInfo[] = [];
@@ -46,7 +46,7 @@ export class NewGamePageComponent implements OnInit {
             },
             error: () => {
                 this.games = [];
-                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
+                this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
                 this.navigationService.goHome();
             },
         });

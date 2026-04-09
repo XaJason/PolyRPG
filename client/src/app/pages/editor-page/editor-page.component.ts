@@ -8,6 +8,7 @@ import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area
 import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools-sidebar/editor-tools-sidebar.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
+    buildValidationErrorNotification,
     EDITOR_ERROR_TYPE_MESSAGES,
     EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE,
     INVALID_NAME_DESCRIPTION_MESSAGE,
@@ -18,7 +19,7 @@ import { ErrorResponse } from '@app/interfaces/error.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMap } from '@common/interface/game-map.interface';
 
 @Component({
@@ -37,7 +38,7 @@ import { GameMap } from '@common/interface/game-map.interface';
 export class EditorPageComponent implements OnInit {
     private editorService = inject(EditorService);
     private navigationService = inject(NavigationService);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
     private route = inject(ActivatedRoute);
     private readonly errorTypeMessages: ErrorTypeMessages = EDITOR_ERROR_TYPE_MESSAGES;
 
@@ -91,18 +92,18 @@ export class EditorPageComponent implements OnInit {
         this.mapDescriptionInput.set(sanitizedDescription);
         this.editorService.updateFields(sanitizedName, sanitizedDescription);
 
-        this.popupMessageService.dismissPopup();
+        this.notificationService.dismissAll();
 
         if (this.editorService.isInputValid()) {
             this.editorService.saveMap(this.tileArea().createMapPreviewImage()).subscribe({
                 next: () => {
-                    this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
+                    this.notificationService.show(SAVED_SUCCESSFULLY_MESSAGE);
                     this.goToAdmin();
                 },
                 error: (error: HttpErrorResponse) => this.handleSaveError(error),
             });
         } else {
-            this.popupMessageService.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+            this.notificationService.show(INVALID_NAME_DESCRIPTION_MESSAGE);
         }
     }
 
@@ -116,11 +117,11 @@ export class EditorPageComponent implements OnInit {
             for (const message of messages) {
                 errorMessage += `\n• ${message}`;
             }
-            this.popupMessageService.showPopup(errorMessage);
+            this.notificationService.show(buildValidationErrorNotification(errorMessage));
         } else if (typeof response.message === 'string' && response.message.length > 0) {
-            this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
+            this.notificationService.show(buildValidationErrorNotification(`${typeMessage}:\n• ${response.message}`));
         } else {
-            this.popupMessageService.showPopup(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
+            this.notificationService.show(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
         }
     }
 

@@ -21,8 +21,9 @@
  */
 
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { Subject } from 'rxjs';
 import { SessionLeaveService } from './session-leave.service';
@@ -30,22 +31,30 @@ import { SessionLeaveService } from './session-leave.service';
 describe('SessionLeaveService', () => {
     let service: SessionLeaveService;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let sessionCleanupServiceSpy: jasmine.SpyObj<SessionCleanupService>;
     let isConnected$: Subject<boolean>;
+    const lockedGameReason: NotificationData = {
+        title: 'SALON',
+        description: 'La partie a été verrouillée',
+    };
+    const hostLeftReason: NotificationData = {
+        title: 'SALON',
+        description: 'Hôte a quitté',
+    };
 
     beforeEach(() => {
         isConnected$ = new Subject<boolean>();
 
         socketServiceSpy = jasmine.createSpyObj('SocketService', ['disconnect'], { isConnected$ });
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
         sessionCleanupServiceSpy = jasmine.createSpyObj('SessionCleanupService', ['cleanupAndGoHome', 'cleanupAndGoToJoinGame']);
 
         TestBed.configureTestingModule({
             providers: [
                 SessionLeaveService,
                 { provide: SocketService, useValue: socketServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 { provide: SessionCleanupService, useValue: sessionCleanupServiceSpy },
             ],
         });
@@ -81,36 +90,39 @@ describe('SessionLeaveService', () => {
         it('should NOT show a popup when no reason is provided', fakeAsync(() => {
             service.leave();
             tick(0);
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         }));
     });
 
     describe('leave(reason)', () => {
         it('should call cleanupAndGoToJoinGame when a reason is provided', fakeAsync(() => {
-            service.leave('La partie a été verrouillée');
+            service.leave(lockedGameReason);
             tick(0);
             expect(sessionCleanupServiceSpy.cleanupAndGoToJoinGame).toHaveBeenCalledTimes(1);
         }));
 
         it('should show the popup with the lock reason', fakeAsync(() => {
-            service.leave('La partie a été verrouillée');
+            service.leave(lockedGameReason);
             tick(0);
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('La partie a été verrouillée');
+            expect(notificationServiceSpy.show).toHaveBeenCalledOnceWith(lockedGameReason);
         }));
 
         it('should navigate before showing the popup', fakeAsync(() => {
             const callOrder: string[] = [];
             sessionCleanupServiceSpy.cleanupAndGoToJoinGame.and.callFake(() => callOrder.push('navigate'));
-            popupMessageServiceSpy.showPopup.and.callFake(() => callOrder.push('popup'));
+            notificationServiceSpy.show.and.callFake(() => {
+                callOrder.push('notification');
+                return { id: 'notification-id', dismiss: () => undefined, afterDismissed: Promise.resolve() };
+            });
 
-            service.leave('La partie a été verrouillée');
+            service.leave(lockedGameReason);
             tick(0);
 
-            expect(callOrder).toEqual(['navigate', 'popup']);
+            expect(callOrder).toEqual(['navigate', 'notification']);
         }));
 
         it('should NOT disconnect the socket when a reason is provided', fakeAsync(() => {
-            service.leave('La partie a été verrouillée');
+            service.leave(lockedGameReason);
             tick(0);
             expect(socketServiceSpy.disconnect).not.toHaveBeenCalled();
         }));
@@ -140,36 +152,39 @@ describe('SessionLeaveService', () => {
         it('should NOT show a popup when no reason is provided', fakeAsync(() => {
             service.leaveToHome();
             tick(0);
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         }));
     });
 
     describe('leaveToHome(reason)', () => {
         it('should call cleanupAndGoHome when a reason is provided', fakeAsync(() => {
-            service.leaveToHome('Hôte a quitté');
+            service.leaveToHome(hostLeftReason);
             tick(0);
             expect(sessionCleanupServiceSpy.cleanupAndGoHome).toHaveBeenCalledTimes(1);
         }));
 
         it('should show the popup with the provided reason', fakeAsync(() => {
-            service.leaveToHome('Hôte a quitté');
+            service.leaveToHome(hostLeftReason);
             tick(0);
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledOnceWith('Hôte a quitté');
+            expect(notificationServiceSpy.show).toHaveBeenCalledOnceWith(hostLeftReason);
         }));
 
         it('should navigate before showing the popup', fakeAsync(() => {
             const callOrder: string[] = [];
             sessionCleanupServiceSpy.cleanupAndGoHome.and.callFake(() => callOrder.push('navigate'));
-            popupMessageServiceSpy.showPopup.and.callFake(() => callOrder.push('popup'));
+            notificationServiceSpy.show.and.callFake(() => {
+                callOrder.push('notification');
+                return { id: 'notification-id', dismiss: () => undefined, afterDismissed: Promise.resolve() };
+            });
 
-            service.leaveToHome('Hôte a quitté');
+            service.leaveToHome(hostLeftReason);
             tick(0);
 
-            expect(callOrder).toEqual(['navigate', 'popup']);
+            expect(callOrder).toEqual(['navigate', 'notification']);
         }));
 
         it('should NOT disconnect the socket when a reason is provided', fakeAsync(() => {
-            service.leaveToHome('Hôte a quitté');
+            service.leaveToHome(hostLeftReason);
             tick(0);
             expect(socketServiceSpy.disconnect).not.toHaveBeenCalled();
         }));
@@ -203,10 +218,10 @@ describe('SessionLeaveService', () => {
         });
 
         it('should not show the popup a second time when reason is provided and leave is called twice', fakeAsync(() => {
-            service.leave('Partie verrouillée');
-            service.leave('Partie verrouillée');
+            service.leave(lockedGameReason);
+            service.leave(lockedGameReason);
             tick(0);
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledTimes(1);
+            expect(notificationServiceSpy.show).toHaveBeenCalledTimes(1);
         }));
     });
 
