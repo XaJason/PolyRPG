@@ -1,0 +1,11 @@
+<section class="toast" [class]="'toast-' + notification().level" [class.toast-leaving]="notification().isLeaving" role="status" aria-live="polite">
+    <div class="content">
+        <div class="title">{{ notification().title }}</div>
+        @if (notification().description) {
+        <div class="description">{{ notification().description }}</div>
+        }
+    </div>
+    @if (notification().dismissable) {
+    <button class="dismiss-button" type="button" (click)="onOKClicked()">OK</button>
+    }
+</section>
