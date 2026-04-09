@@ -1,10 +1,10 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
-import { getStartingPositions } from '@app/utils/game/game-movement.utils';
-import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { shuffleArray } from '@app/utils/array.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -106,8 +106,6 @@ export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): Pla
         game.players = game.players.filter((player) => player.id !== leavingPlayer.id);
         updateTurnOrder(game);
     }
-
-    game.selectedAvatars.delete(leavingPlayer.avatarIndex);
 
     const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
     if (shouldDisableDebugMode) {
