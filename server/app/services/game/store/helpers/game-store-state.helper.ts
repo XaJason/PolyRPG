@@ -1,13 +1,13 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
+import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';
-import { ensureRuntimeStatsInitialized } from '@app/services/game/stats/game-stats-tracker.utils';
 
 export interface InitialGameContext {
     gameId: string;
@@ -38,6 +38,7 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
         debugMode: false,
         currentPlayerIndex: 0,
         turnOrder: [],
+        pendingFlagTransfer: null,
         stats: {
             durationInSeconds: 0,
             usedSanctuariesPercentage: 0,

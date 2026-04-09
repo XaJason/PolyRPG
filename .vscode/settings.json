@@ -49,6 +49,8 @@
         "coverage",
         "player-creation-page",
         "home-button",
-        "retry-join-modal"
+        "retry-join-modal",
+        "game",
+        "ctf"
     ]
 }

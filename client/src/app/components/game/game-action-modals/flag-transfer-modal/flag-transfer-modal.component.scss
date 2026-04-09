@@ -1,0 +1,74 @@
+@use 'colors';
+@use 'constants';
+@use 'mixins';
+
+:host {
+    display: block;
+    width: 100%;
+}
+
+.flag-transfer-modal {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    padding: constants.$space-sm;
+}
+
+.flag-transfer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: constants.$space-sm;
+}
+
+.flag-transfer-title {
+    display: flex;
+    align-items: center;
+    gap: constants.$space-xs;
+    font-size: constants.$font-size-lg;
+    font-weight: 700;
+
+    mat-icon {
+        min-width: 24px;
+    }
+}
+
+.timer-label {
+    font-size: constants.$font-size-md;
+    font-weight: 700;
+}
+
+.transfer-description {
+    margin: 0;
+    font-size: constants.$font-size-sm;
+    font-weight: 600;
+}
+
+.countdown-track {
+    width: 100%;
+    height: constants.$space-md;
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    overflow: hidden;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.countdown-fill {
+    height: 100%;
+    background-color: colors.$button-selected-background-color;
+    transition: width constants.$transition-default;
+
+    &.low-time {
+        background-color: colors.$error-color;
+    }
+}
+
+.transfer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: constants.$space-sm;
+
+    .large-icon-button {
+        flex: 1 1 12rem;
+    }
+}

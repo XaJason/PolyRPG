@@ -1,8 +1,9 @@
+import { ONE_SECOND_INTERVAL_MILLISECONDS, PRE_TURN_DELAY_SECONDS } from '@app/constants/turn-manager.constants';
+import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { TURN_DURATION_SECONDS } from '@common/constants';
+import { TurnState } from '@common/enum/turn-state.enum';
 import { BehaviorSubject, interval, Subscription } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { PRE_TURN_DELAY_SECONDS, TURN_DURATION_SECONDS, ONE_SECOND_INTERVAL_MILLISECONDS } from '@app/constants/turn-manager.constants';
-import { TurnState } from '@common/enum/turn-state.enum';
-import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 
 export class TurnTimeService {
     private timerSubscription: Subscription | undefined;
