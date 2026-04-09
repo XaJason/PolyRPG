@@ -97,3 +97,7 @@ export interface InternalFlagTransferRequestPayload extends FlagTransferRequestP
 export interface InternalFlagTransferResponsePayload extends FlagTransferResponsePayload {
     socketId: string;
 }
+
+export interface InternalGameOverPayload {
+    gameId: string;
+}

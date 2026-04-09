@@ -64,6 +64,8 @@ export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
     quality: 0.67,
 };
 
+export const ACTIONABLE_DIRECTIONS: readonly Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
+
 export const MOVEMENTS: Record<Direction, Coordinate> = {
     [Direction.Up]: { x: -1, y: 0 },
     [Direction.Down]: { x: +1, y: 0 },

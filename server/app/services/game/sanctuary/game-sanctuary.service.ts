@@ -5,25 +5,27 @@ import {
     SANCTUARY_COOLDOWN_TURNS,
     SANCTUARY_HEAL_PER_STACK,
     SANCTUARY_INTERACTION_ACTION_COST,
-    buildHealthSanctuaryInteractionMessage,
     buildCombatSanctuaryInteractionMessage,
+    buildHealthSanctuaryInteractionMessage,
 } from '@app/constants/game-sanctuary.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { InternalEndTurnPayload, InternalSanctuaryInteractionPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
-import { getTargetPosition, isOutOfBounds } from '@app/utils/game/game-movement.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { getSanctuaryCoordinates } from '@app/utils/game-map-validation.utils';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { getTargetPosition, isOutOfBounds } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -52,35 +54,18 @@ export class GameSanctuaryService {
         const game = await this.gameStoreService.getFullGame(data.gameId);
         const player = findPlayerById(data.playerId, game);
         if (!player) return;
-        if (!this.canInteractWithSanctuary(game, player)) return;
 
-        const target = getTargetPosition(player, data.direction);
-        const resolved = this.resolveActiveSanctuaryAt(game, target);
-        if (!resolved) return;
+        await this.applySanctuaryInteraction(game, player, data.direction, data.mode);
+    }
 
-        player.state.remainingActions -= SANCTUARY_INTERACTION_ACTION_COST;
-
-        const effectMultiplier = this.resolveSanctuaryEffectMultiplier(data.mode);
-
-        const interactionInfo: SanctuaryInteractionInfo = { game, player, sanctuaryType: resolved.objectType as SanctuaryType };
-        this.applySanctuaryEffect(interactionInfo, effectMultiplier);
-        this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
-
-        game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
-        await this.gameStoreService.updateGame(game);
-
-        this.emitSanctuaryUsageLog({
-            gameId: game.id,
-            playerName: player.name,
-            objectType: resolved.objectType,
-            mode: data.mode,
-            effectMultiplier,
-        });
-
-        const newMoves = computeReachableTiles(game, player);
-        if (newMoves.length === 0 && !hasUsableAction(game, player)) {
-            this.emitInternalEndTurn(game.id, player.id);
+    async handleVirtualSanctuaryInteraction(data: SanctuaryInteractionPayload): Promise<void> {
+        const game = await this.gameStoreService.getFullGame(data.gameId);
+        const player = findPlayerById(data.playerId, game);
+        if (!player || !player.isVirtual) {
+            return;
         }
+
+        await this.applySanctuaryInteraction(game, player, data.direction, data.mode);
     }
 
     updateEndingPlayerCombatSanctuaryBonus(player: Player): void {
@@ -116,8 +101,7 @@ export class GameSanctuaryService {
     }
 
     private emitInternalEndTurn(gameId: string, playerId: string): void {
-        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
-        if (!socketId) return;
+        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId) ?? '';
 
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
             gameId,
@@ -139,6 +123,38 @@ export class GameSanctuaryService {
     private doesSocketMatchPlayer(gameId: string, playerId: string, socketId: string): boolean {
         const info = this.playerService.getPlayerAndGameFromSocketId(socketId);
         return !!info && info.gameId === gameId && info.playerId === playerId;
+    }
+
+    private async applySanctuaryInteraction(game: Game, player: Player, direction: Direction, mode: SanctuaryInteractionMode) {
+        if (!this.canInteractWithSanctuary(game, player)) return;
+
+        const target = getTargetPosition(player, direction);
+        const resolved = this.resolveActiveSanctuaryAt(game, target);
+        if (!resolved) return;
+
+        player.state.remainingActions -= SANCTUARY_INTERACTION_ACTION_COST;
+
+        const effectMultiplier = this.resolveSanctuaryEffectMultiplier(mode);
+
+        const interactionInfo: SanctuaryInteractionInfo = { game, player, sanctuaryType: resolved.objectType as SanctuaryType };
+        this.applySanctuaryEffect(interactionInfo, effectMultiplier);
+        this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
+
+        game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
+        await this.gameStoreService.updateGame(game);
+
+        this.emitSanctuaryUsageLog({
+            gameId: game.id,
+            playerName: player.name,
+            objectType: resolved.objectType,
+            mode,
+            effectMultiplier,
+        });
+
+        const newMoves = computeReachableTiles(game, player);
+        if (newMoves.length === 0 && !hasUsableAction(game, player)) {
+            this.emitInternalEndTurn(game.id, player.id);
+        }
     }
 
     private isSanctuaryType(objectType: MapObjectType): boolean {

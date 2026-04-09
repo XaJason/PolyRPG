@@ -5,6 +5,7 @@ import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { AddVirtualPlayerDto } from '@app/model/dto/player/add-virtual-player.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { SOCKET_ID_HEADER } from '@common/constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
@@ -25,7 +26,10 @@ import {
 @ApiTags('Game')
 @Controller('game')
 export class GameController {
-    constructor(private readonly gameStore: GameStoreService) {}
+    constructor(
+        private readonly gameStore: GameStoreService,
+        private readonly turnLifecycleService: TurnLifecycleService,
+    ) {}
 
     @ApiCreatedResponse({
         description: 'Create a new game and return its ID',
@@ -107,6 +111,7 @@ export class GameController {
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
     async deleteGame(@Param('id') id: string): Promise<void> {
+        this.turnLifecycleService.cleanup(id);
         return this.gameStore.deleteGame(id);
     }
 

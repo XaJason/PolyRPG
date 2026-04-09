@@ -3,6 +3,7 @@
     [class.team-0]="player().team === teamEnum.Blue"
     [class.team-1]="player().team === teamEnum.Orange"
     [class.current-player]="isCurrentPlayer()"
+    [class.virtual-player]="player().isVirtual"
 >
     <div class="avatar-container">
         <img
@@ -21,7 +22,9 @@
             <mat-icon inline>crown</mat-icon>
             }
             {{ player().name }}
-            @if (isMe()) {<span class="bold">(TOI)</span>}
+            @if (player().isVirtual) {
+            <span class="virtual-badge">JV</span>
+            } @if (isMe()) {<span class="bold">(TOI)</span>}
         </div>
         @if (displayPlayerHealth()) {
         <div class="player-stats-row">

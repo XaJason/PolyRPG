@@ -7,6 +7,7 @@ import {
     VIRTUAL_PLAYER_NAMES,
 } from '@app/constants/virtual-player.constants';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { pickRandomValue } from '@app/utils/random.utils';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Player } from '@common/interface/player.interface';
 
@@ -55,9 +56,4 @@ function pickRandomAvailableAvatar(selectedAvatars: Set<number>): number | undef
     }
 
     return pickRandomValue(availableAvatars);
-}
-
-function pickRandomValue<T>(values: T[]): T {
-    const randomIndex = Math.floor(Math.random() * values.length);
-    return values[randomIndex];
 }

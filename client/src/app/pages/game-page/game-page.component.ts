@@ -14,7 +14,6 @@ import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-ca
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import {
-    ATTACK_DIRECTIONS,
     AVATAR_ICON_SIZE,
     DEBUG_MODE_TOGGLE_KEY,
     GAME_OVER_REDIRECT_DELAY_MS,
@@ -34,7 +33,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
-import { MOVEMENTS } from '@common/constants';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -189,7 +188,7 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+        return ACTIONABLE_DIRECTIONS.map((direction) => this.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
             this.isValidActionTarget(coordinate),
         );
     });
@@ -352,7 +351,7 @@ export class GamePageComponent implements OnInit {
         const selfPosition = this.selfPlayer()?.state.position;
         if (!selfPosition) return null;
         return (
-            ATTACK_DIRECTIONS.find((candidateDirection) => {
+            ACTIONABLE_DIRECTIONS.find((candidateDirection) => {
                 const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, candidateDirection);
                 return adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y;
             }) ?? null
@@ -456,7 +455,7 @@ export class GamePageComponent implements OnInit {
 
     private buildAdjacentCoordinateKeys(selfPosition: Coordinate): Set<string> {
         const adjacentCoordinateKeys = new Set<string>();
-        for (const direction of ATTACK_DIRECTIONS) {
+        for (const direction of ACTIONABLE_DIRECTIONS) {
             const adjacentCoordinate = this.getCoordinateForDirection(selfPosition, direction);
             adjacentCoordinateKeys.add(this.buildCoordinateKey(adjacentCoordinate));
         }

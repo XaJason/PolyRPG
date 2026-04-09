@@ -21,6 +21,7 @@ import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.interface';
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { PlayerCreationFlowService } from '@app/services/player-creation/player-creation-flow.service';
+import { pickRandomValue } from '@app/utils/random.utils';
 import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game, GameInfo } from '@common/interface/game.interface';
@@ -85,8 +86,8 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected readonly showRetryJoinModal = computed(() => this.isJoining() && this.isLocked());
 
     ngOnInit(): void {
-        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
-        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
+        this.selectGameStyle(pickRandomValue(this.gameStyleOptions));
+        this.selectBonus(pickRandomValue(this.bonusAttributeOptions));
         this.usernameError = '';
 
         if (!this.isJoiner || !this.gameId) return;
@@ -190,27 +191,23 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     }
 
     protected generateRandomPlayer(): void {
-        this.selectBonus(this.pickRandom(this.bonusAttributeOptions));
-        this.selectGameStyle(this.pickRandom(this.gameStyleOptions));
+        this.selectBonus(pickRandomValue(this.bonusAttributeOptions));
+        this.selectGameStyle(pickRandomValue(this.gameStyleOptions));
         this.usernameError = '';
         this.currentStats.name = this.generateRandomName();
 
         const availableAvatars = this.avatars.filter((avatarId) => this.isAvatarAvailable(avatarId));
         if (availableAvatars.length === 0) return;
-        this.selectAvatar(this.pickRandom(availableAvatars));
+        this.selectAvatar(pickRandomValue(availableAvatars));
     }
 
     private isAvatarAvailable(avatarId: number): boolean {
         return !this.takenAvatars.has(avatarId) || this.currentStats.avatarIndex === avatarId;
     }
 
-    private pickRandom<T>(values: T[]): T {
-        return values[Math.floor(Math.random() * values.length)];
-    }
-
     private generateRandomName(): string {
-        const prefix = RANDOM_NAME_PREFIXES[Math.floor(Math.random() * RANDOM_NAME_PREFIXES.length)];
-        const suffix = RANDOM_NAME_SUFFIXES[Math.floor(Math.random() * RANDOM_NAME_SUFFIXES.length)];
+        const prefix = pickRandomValue(RANDOM_NAME_PREFIXES);
+        const suffix = pickRandomValue(RANDOM_NAME_SUFFIXES);
         const number = Math.floor(Math.random() * RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER);
 
         return `${prefix}${suffix}${number}`;

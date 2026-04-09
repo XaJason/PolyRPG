@@ -22,6 +22,8 @@ import { GameMovementService } from './services/game/movement/game-movement.serv
 import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
+import { VirtualPlayerActionService } from './services/game/virtual-player/virtual-player-action.service';
+import { VirtualPlayerTurnService } from './services/game/virtual-player/virtual-player-turn.service';
 import { WinnerService } from './services/game/winner/winner.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
@@ -60,6 +62,8 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameMapValidationService,
         GameStoreService,
         GameStoreCleanerService,
+        VirtualPlayerActionService,
+        VirtualPlayerTurnService,
         GameLogicService,
         GameMovementService,
         GameSanctuaryService,

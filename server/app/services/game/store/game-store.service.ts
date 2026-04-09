@@ -235,7 +235,16 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
+        const removedPlayer = game.players.find((player) => player.id === playerId);
+
         await this.removePlayerFromGameState(gameId, playerId, game);
+
+        if (removedPlayer) {
+            this.emitInternalEvent(DomainEvents.AvatarReleased, {
+                gameId,
+                avatarIndex: removedPlayer.avatarIndex,
+            });
+        }
 
         this.playerService.unregisterPlayerSocket(gameId, playerId);
         this.socketEmitService.emitPlayerDisconnected(gameId);

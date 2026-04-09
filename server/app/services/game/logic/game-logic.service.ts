@@ -102,7 +102,10 @@ export class GameLogicService {
         const game = await this.gameStoreService.getGame(data.gameId);
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
 
-        if (!requesterInfo) return;
+        if (!requesterInfo) {
+            this.handleVirtualSystemEndTurn(game, data.playerId);
+            return;
+        }
         if (requesterInfo.gameId !== data.gameId) return;
 
         if (isPlayerInTurn(requesterInfo.playerId, game)) {
@@ -110,9 +113,21 @@ export class GameLogicService {
             return;
         }
 
+        this.handleDebugHostForcedEndTurn(game, requesterInfo.playerId);
+    }
+
+    private handleVirtualSystemEndTurn(game: Game, playerId: string): void {
+        const virtualPlayer = findPlayerById(playerId, game);
+        if (!virtualPlayer || !virtualPlayer.isVirtual) return;
+        if (!isPlayerInTurn(virtualPlayer.id, game)) return;
+
+        this.turnLifecycleService.endTurn(game, virtualPlayer.id);
+    }
+
+    private handleDebugHostForcedEndTurn(game: Game, requesterPlayerId: string): void {
         if (!game.debugMode) return;
 
-        const requester = findPlayerById(requesterInfo.playerId, game);
+        const requester = findPlayerById(requesterPlayerId, game);
         if (!requester || !requester.isHost) return;
 
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
@@ -268,6 +283,29 @@ export class GameLogicService {
 
         const hasUpdatedTransferState = this.gameCtfService.initiateTransfer(game, initiator.name, data.targetPlayerName);
         if (!hasUpdatedTransferState) return;
+
+        const pendingTransfer = game.pendingFlagTransfer;
+        if (!pendingTransfer) {
+            return;
+        }
+
+        const transferTarget = game.players.find((player) => player.name === pendingTransfer.targetName && !player.state.hasLeftGame);
+        if (transferTarget?.isVirtual) {
+            const hasAcceptedTransfer = this.gameCtfService.resolveTransferResponse(game, transferTarget.name, true);
+            if (!hasAcceptedTransfer) {
+                return;
+            }
+
+            await this.gameStoreService.updateGame(game);
+
+            const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
+            if (!transferWinnerCandidate) {
+                return;
+            }
+
+            this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+            return;
+        }
 
         await this.gameStoreService.updateGame(game);
     }
