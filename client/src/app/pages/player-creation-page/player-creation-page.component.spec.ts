@@ -57,7 +57,6 @@ import { Player } from '@common/interface/player.interface';
 import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { PlayerCreationPageComponent } from './player-creation-page.component';
 
-// ── Avatar index constants ────────────────────────────────────────────────
 const VALID_AVATAR_INDEX_1 = 1;
 const VALID_AVATAR_INDEX_2 = 2;
 const VALID_AVATAR_INDEX_3 = 3;
@@ -65,25 +64,20 @@ const VALID_AVATAR_INDEX_4 = 4;
 const VALID_AVATAR_INDEX_5 = 5;
 const OUT_OF_BOUNDS_AVATAR_INDEX = 99;
 
-// ── Game/player shape constants ───────────────────────────────────────────
 const MOCK_GAME_ID = 'game-1';
 const MOCK_PLAYER_ID = 'p1';
 const FULL_GAME_MAX_PLAYERS = 4;
 
-// ── Stat array test constants ─────────────────────────────────────────────
 const MOCK_STAT_VALUE = 4;
 const MOCK_STAT_MAX = 6;
 
-// ── Name validation constants ─────────────────────────────────────────────
 const VALID_USERNAME = 'ValidUser1';
 const INVALID_USERNAME_CHARS = 'user@name!';
 
 const makePlayer = (id: string): Player => ({ id }) as Player;
 const makeGame = (players: Player[] = []): GameInfo => ({ id: MOCK_GAME_ID, players }) as GameInfo;
 
-// ─────────────────────────────────────────────────────────────────────────────
 // JOINER MODE
-// ─────────────────────────────────────────────────────────────────────────────
 describe('PlayerCreationPageComponent', () => {
     let component: PlayerCreationPageComponent;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
@@ -153,7 +147,6 @@ describe('PlayerCreationPageComponent', () => {
         expect(avatarSelectionServiceSpy.connect).toHaveBeenCalledOnceWith(MOCK_GAME_ID);
     });
 
-    // ── Real-time avatar list updates ─────────────────────────────────────
     describe('Real-time avatar list updates', () => {
         it('should populate takenAvatars when the socket emits a new list', () => {
             takenAvatars$.next([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
@@ -186,7 +179,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Avatar selection ──────────────────────────────────────────────────
     describe('Avatar selection', () => {
         it('should call takeAvatar on the service when selecting a new avatar', () => {
             component['selectAvatar'](VALID_AVATAR_INDEX_2);
@@ -222,7 +214,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── selectBonus ───────────────────────────────────────────────────────
     describe('selectBonus', () => {
         it('applies a +2 bonus to the selected attribute', () => {
             const base = component['baseSpecs'].health;
@@ -240,7 +231,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── selectGameStyle ───────────────────────────────────────────────────
     describe('selectGameStyle', () => {
         it('updates stats.style to Offensive', () => {
             component['selectGameStyle'](GameStyle.Offensive);
@@ -253,7 +243,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── validateUsername ──────────────────────────────────────────────────
     describe('validateUsername', () => {
         it('sets an error for an empty name', () => {
             component['currentStats'].name = '';
@@ -292,7 +281,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── getStatArray ──────────────────────────────────────────────────────
     describe('getStatArray', () => {
         it('returns an array whose length equals maxValue', () => {
             const result = component['getStatArray'](MOCK_STAT_VALUE, 'health', MOCK_STAT_MAX);
@@ -324,7 +312,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── generateRandomPlayer ──────────────────────────────────────────────
     describe('generateRandomPlayer', () => {
         it('sets a non-empty name', () => {
             component['generateRandomPlayer']();
@@ -355,7 +342,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── isCharacterValid ──────────────────────────────────────────────────
     describe('isCharacterValid', () => {
         beforeEach(() => {
             component['currentStats'].name = VALID_USERNAME;
@@ -384,7 +370,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Locked game notification ──────────────────────────────────────────
     describe('Locked game notification', () => {
         it('should leave to home with the lock reason when onClosedGame$ emits', () => {
             onClosedGame$.next({ reason: 'La partie a été verrouillée' });
@@ -488,7 +473,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Join and redirect ─────────────────────────────────────────────────
     describe('Join and redirect', () => {
         beforeEach(() => {
             component['currentStats'].name = 'ValidName';
@@ -577,7 +561,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Exit and avatar release ───────────────────────────────────────────
     describe('Exit and avatar release', () => {
         it('should disconnect from avatar selection on destroy', () => {
             component.ngOnDestroy();
@@ -606,7 +589,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── showRetryJoinModal ────────────────────────────────────────────────
     describe('showRetryJoinModal', () => {
         it('is false by default', () => {
             expect(component['showRetryJoinModal']()).toBeFalse();

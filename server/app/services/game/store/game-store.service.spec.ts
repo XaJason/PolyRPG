@@ -66,7 +66,6 @@ import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game } from '@common/interface/game.interface';
 
-// ── Spec-only constants ──────────────────────────────────────────────────────
 const MOCK_NON_EXISTENT_ID = 'non-existent';
 const MOCK_SOCKET_ID = 'test-socket-id';
 const MOCK_UNKNOWN_SOCKET_ID = 'unknown-socket-id';
@@ -188,14 +187,12 @@ describe('GameStoreService', () => {
         expect(service).toBeDefined();
     });
 
-    // ── generateGameId ─────────────────────────────────────────────────────────
     describe('generateGameId', () => {
         it('generates a valid UUID', () => {
             expect(isUUID(service['generateGameId']())).toBe(true);
         });
     });
 
-    // ── getFullGame ────────────────────────────────────────────────────────────
     describe('getFullGame', () => {
         it('rejects with NotFound for a non-existent game', async () => {
             await expect(service['getFullGame'](MOCK_NON_EXISTENT_ID)).rejects.toEqual({
@@ -215,7 +212,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── updateTurnOrder ────────────────────────────────────────────────────────
     describe('updateTurnOrder', () => {
         const players = [
             { ...GameTestHelper.mockPlayer, id: 'player-1', specs: { ...GameTestHelper.mockPlayer.specs, speed: 5 } },
@@ -264,7 +260,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── createGame ─────────────────────────────────────────────────────────────
     describe('createGame', () => {
         beforeEach(() => {
             gameMapService.getGameMap.mockResolvedValue(GameMapTestHelper.mockGameMap as GameMapDto);
@@ -344,7 +339,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── deleteGame ─────────────────────────────────────────────────────────────
     describe('deleteGame', () => {
         it('removes the game from the store', async () => {
             addGameToService(MOCK_FULL_GAME);
@@ -388,7 +382,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── getAllGames ────────────────────────────────────────────────────────────
     describe('getAllGames', () => {
         it('returns an empty array when no games exist', async () => {
             const games = await service.getAllGames();
@@ -421,7 +414,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── getGame ────────────────────────────────────────────────────────────────
     describe('getGame', () => {
         it('rejects with NotFound for a non-existent game', async () => {
             await expect(service.getGame(MOCK_NON_EXISTENT_ID)).rejects.toEqual({
@@ -449,7 +441,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── getGameInfo ────────────────────────────────────────────────────────────
     describe('getGameInfo', () => {
         it('rejects with NotFound for a non-existent game', async () => {
             await expect(service.getGameInfo(MOCK_NON_EXISTENT_ID)).rejects.toEqual({
@@ -480,7 +471,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── getGamePreviewImage ────────────────────────────────────────────────────
     describe('getGamePreviewImage', () => {
         it('rejects with NotFound for a non-existent game', async () => {
             await expect(service.getGamePreviewImage(MOCK_NON_EXISTENT_ID)).rejects.toEqual({
@@ -498,7 +488,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── updateGameState ────────────────────────────────────────────────────────
     describe('updateGameState', () => {
         it('calls emitUpdateGame with the updated game payload', () => {
             addGameToService(MOCK_FULL_GAME);
@@ -578,7 +567,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── updateGame ─────────────────────────────────────────────────────────────
     describe('updateGame', () => {
         it('applies the provided fields to the stored game', async () => {
             addGameToService(MOCK_FULL_GAME);
@@ -656,7 +644,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── addPlayerToGame ────────────────────────────────────────────────────────
     describe('addPlayerToGame', () => {
         let game: FullGame;
         let createdPlayer: PlayerDto;
@@ -803,7 +790,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── handlePlayerSocketDisconnected ────────────────────────────────────────
     describe('handlePlayerSocketDisconnected', () => {
         it('removes only the stale socket when no player is registered for it', async () => {
             playerService.getPlayerAndGameFromSocketId.mockReturnValue(null);
@@ -927,7 +913,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── removePlayerFromGame ──────────────────────────────────────────────────
     describe('removePlayerFromGame', () => {
         it('rejects with Forbidden when the requester socket is not associated with any game', async () => {
             const game = { ...MOCK_FULL_GAME, players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer] };
@@ -988,7 +973,6 @@ describe('GameStoreService', () => {
         });
     });
 
-    // ── handlePlayerKick ──────────────────────────────────────────────────────
     describe('handlePlayerKick', () => {
         beforeEach(() => {
             eventEmitter.emitAsync = jest.fn().mockResolvedValue([]);
