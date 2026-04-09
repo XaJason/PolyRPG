@@ -11,4 +11,6 @@ export interface FullGame extends Game {
     globalVisitedTiles?: Set<string>;
     totalSanctuaries?: number;
     usedSanctuaryOrigins?: Set<string>;
+    totalDoors?: number;
+    manipulatedDoorPositions?: Set<string>;
 }
