@@ -11,9 +11,11 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
 
-const DISCONNECT_CLEANUP_DELAY_MS = 200;
-const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason.';
-const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie.';
+const DISCONNECTION_HANDLER_CONFIG = {
+    cleanupDelayMs: 200,
+    refreshGiveUpReasonStorageKey: 'refreshGiveUpReason.',
+    refreshGiveUpMessage: 'Vous avez abandonné la partie.',
+} as const;
 
 @Injectable({
     providedIn: 'root',
@@ -34,7 +36,7 @@ export class DisconnectionHandlerService {
             return;
         }
 
-        sessionStorage.setItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY, REFRESH_GIVE_UP_MESSAGE);
+        sessionStorage.setItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey, DISCONNECTION_HANDLER_CONFIG.refreshGiveUpMessage);
         this.socketService.disconnect();
     };
 
@@ -94,7 +96,7 @@ export class DisconnectionHandlerService {
 
         // ClosedGameRoom can be emitted right before server-forced disconnect.
         // Delay fallback cleanup slightly so reasoned leave flow can display its popup.
-        this.cleanupTimeout = timer(DISCONNECT_CLEANUP_DELAY_MS).subscribe(() => {
+        this.cleanupTimeout = timer(DISCONNECTION_HANDLER_CONFIG.cleanupDelayMs).subscribe(() => {
             if (this.hasHandledCurrentDisconnect || !this.isOnLobbyRoute()) {
                 return;
             }
@@ -105,12 +107,12 @@ export class DisconnectionHandlerService {
     }
 
     private consumeStoredRefreshGiveUpReason(): void {
-        const reason = sessionStorage.getItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        const reason = sessionStorage.getItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey);
         if (!reason) {
             return;
         }
 
-        sessionStorage.removeItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        sessionStorage.removeItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey);
         this.hasHandledCurrentDisconnect = true;
         this.sessionLeaveService.leaveToHome(reason);
     }

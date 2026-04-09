@@ -81,11 +81,11 @@ export class GameStoreCleanerService {
     }
 
     private handleStartedGame(game: FullGame): boolean {
-        const allPlayersMarkedAsLeft = game.players.every((player) => player.state.hasLeftGame === true);
+        const allPlayersMarkedAsLeft = game.players.every((player) => player.state.hasLeftGame);
         if (allPlayersMarkedAsLeft) return true;
 
         const hasActivePlayer = game.players.some(
-            (player) => this.playerService.hasSocketMappingForPlayer(game.id, player.id) && player.state.hasLeftGame !== true,
+            (player) => this.playerService.hasSocketMappingForPlayer(game.id, player.id) && !player.state.hasLeftGame,
         );
 
         return !hasActivePlayer;

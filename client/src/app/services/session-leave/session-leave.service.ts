@@ -1,12 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { timer } from 'rxjs';
+import { POST_NAVIGATION_POPUP_DELAY_MS } from '@app/constants/session-leave.constants';
+import { RoutePath } from '@app/enums/routes.enum';
 import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { timer } from 'rxjs';
 
-type LeaveDestination = 'join' | 'home';
-const POST_NAVIGATION_POPUP_DELAY_MS = 0;
+type LeaveDestination = RoutePath.JoinGame | RoutePath.Home;
 
 @Injectable({
     providedIn: 'root',
@@ -27,11 +28,11 @@ export class SessionLeaveService {
     }
 
     leave(reason?: string): void {
-        this.leaveWithDestination('join', reason);
+        this.leaveWithDestination(RoutePath.JoinGame, reason);
     }
 
     leaveToHome(reason?: string): void {
-        this.leaveWithDestination('home', reason);
+        this.leaveWithDestination(RoutePath.Home, reason);
     }
 
     private leaveWithDestination(destination: LeaveDestination, reason?: string): void {
@@ -51,7 +52,7 @@ export class SessionLeaveService {
     }
 
     private finalizeLeave(destination: LeaveDestination): void {
-        if (destination === 'home') {
+        if (destination === RoutePath.Home) {
             this.sessionCleanupService.cleanupAndGoHome();
             return;
         }

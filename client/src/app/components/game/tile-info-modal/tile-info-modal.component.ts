@@ -14,7 +14,7 @@ import { Player } from '@common/interface/player.interface';
     styleUrl: './tile-info-modal.component.scss',
 })
 export class TileInfoModalComponent {
-    protected data = inject(DIALOG_DATA);
+    private readonly data = inject(DIALOG_DATA);
     private readonly gameService = inject(GameService);
 
     protected readonly game = this.gameService.getGame();

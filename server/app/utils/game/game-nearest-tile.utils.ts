@@ -1,5 +1,5 @@
-import { isOutOfBounds } from '@app/services/game/shared/game-movement.utils';
-import { isObjectPassable, isTerrainPassable, isTileOccupied } from '@app/services/game/shared/game.utils';
+import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
+import { isObjectPassable, isTerrainPassable, isTileOccupied } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -51,7 +51,7 @@ export function isFreeForRespawn(tile: Tile, position: Coordinate, players: Play
     if (!isTerrainPassable(tile.terrainType)) return false;
     if (!isObjectPassable(tile.object)) return false;
 
-    return !isTileOccupied(position, players, ignoredPlayerId);
+    return !isTileOccupied(position, { players, excludePlayerId: ignoredPlayerId });
 }
 
 export function isFreeForFlagDrop(tile: Tile, position: Coordinate, game: Game, ignoredPlayerId?: string): boolean {
@@ -64,7 +64,7 @@ export function isFreeForFlagDrop(tile: Tile, position: Coordinate, game: Game, 
 
     if (tile.object) return false;
 
-    return !isTileOccupied(position, game.players, ignoredPlayerId, true);
+    return !isTileOccupied(position, { players: game.players, excludePlayerId: ignoredPlayerId, ignorePlayersWhoLeft: true });
 }
 
 function toCoordinateKey(position: Coordinate): string {

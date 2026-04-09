@@ -1,7 +1,7 @@
 import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
-import { findPlayerById } from '@app/services/game/shared/game-player-query.utils';
+import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -55,7 +55,7 @@ export class GameCtfWinService {
 
     resolveTransferWinnerCandidate(game: Game, pendingTransfer: PendingFlagTransfer): Player | null {
         const winnerName = pendingTransfer.direction === 'offer' ? pendingTransfer.targetName : pendingTransfer.initiatorName;
-        return game.players.find((player) => player.name === winnerName && player.state.hasLeftGame !== true) ?? null;
+        return game.players.find((player) => player.name === winnerName && !player.state.hasLeftGame) ?? null;
     }
 
     cancelGameIfTeamEliminated(game: Game): boolean {
@@ -63,7 +63,7 @@ export class GameCtfWinService {
             return false;
         }
 
-        const activePlayers = game.players.filter((player) => player.state.hasLeftGame !== true);
+        const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
         const hasTeamZeroPlayer = activePlayers.some((player) => player.team === 0);
         const hasTeamOnePlayer = activePlayers.some((player) => player.team === 1);
 
@@ -105,7 +105,7 @@ export class GameCtfWinService {
             return [findPlayerById(game.turnOrder[game.currentPlayerIndex], game)].filter((player): player is Player => !!player);
         }
 
-        return game.players.filter((player) => player.team === team && player.state.hasLeftGame !== true);
+        return game.players.filter((player) => player.team === team && !player.state.hasLeftGame);
     }
 
     private cleanupGame(gameId: string): void {

@@ -26,13 +26,13 @@ export class WinnerService {
                 endedAtMs: fullGame.endedAtMs,
             });
         } catch (err) {
-            this.logger.error('Failed to emit game over', err as Error);
+            this.logger.error("Échec de l'émission de fin de partie", err as Error);
         }
 
         try {
             this.gameStoreService.clearFinishedGame(fullGame.id);
         } catch (err) {
-            this.logger.error('Failed to clear finished game', err as Error);
+            this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
         }
     }
 }

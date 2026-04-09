@@ -22,7 +22,7 @@ import {
     getMaxSanctuaryCountError,
     getRatioError,
     getStartPointsCountError,
-} from '@app/services/game-map/validation/game-map-validation-messages.utils';
+} from '@app/utils/game-map/game-map-validation-messages.utils';
 import { MAP_SIZES_INFOS, MOVEMENTS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';

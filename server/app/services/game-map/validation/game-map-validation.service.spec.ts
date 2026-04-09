@@ -46,7 +46,7 @@ import {
     ERROR_TOO_MANY_FLAGS,
     ERROR_UNEXPECTED_FLAGS,
 } from '@app/constants/game-map-validation.constants';
-import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/services/game-map/validation/game-map-validation-messages.utils';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/utils/game-map/game-map-validation-messages.utils';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { isCoordinateInMap, isPassableObject, isPassableTile, isPassableTileType } from '@app/utils/game-map-validation.utils';
 import { MAP_SIZES_INFOS } from '@common/constants';
