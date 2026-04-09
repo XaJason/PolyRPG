@@ -20,18 +20,18 @@ import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { getStartingPositions } from '@app/utils/game/game-movement.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { shuffleArray } from '@app/utils/array.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
@@ -39,8 +39,6 @@ import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorato
 
 @Injectable()
 export class GameLogicService {
-    private logger = new Logger(GameLogicService.name);
-
     // We're allowing this constructor to have many parameters. Since this service acts as the orchestrator
     // for the game logic and we've done a lot of refactoring into different services to augment modularity,
     // reduce file size and follow good class responsability practices, this is necessary

@@ -11,7 +11,6 @@ export class TurnTimeService {
     private countdownSubject = new BehaviorSubject<number>(0);
 
     private remainingOnPause: number | null = null;
-    private isPaused = false;
 
     phase$ = this.phaseSubject.asObservable();
 
@@ -21,13 +20,11 @@ export class TurnTimeService {
     ) {}
 
     pause(): void {
-        this.isPaused = true;
         this.remainingOnPause = this.countdownSubject.value;
         this.stopTimer();
     }
 
     resume(): void {
-        this.isPaused = false;
         if (this.remainingOnPause == null) return;
         this.runTurnCountdown(this.remainingOnPause);
         this.remainingOnPause = null;
@@ -35,7 +32,6 @@ export class TurnTimeService {
 
     startTurn(): void {
         this.stopTimer();
-        this.isPaused = false;
         this.phaseSubject.next(TurnState.Starting);
         this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: PRE_TURN_DELAY_SECONDS });
         this.runPreTurnCountdown(PRE_TURN_DELAY_SECONDS);
@@ -43,7 +39,6 @@ export class TurnTimeService {
 
     endTurn(): void {
         this.stopTimer();
-        this.isPaused = false;
         this.phaseSubject.next(TurnState.Ended);
         this.countdownSubject.next(0);
     }

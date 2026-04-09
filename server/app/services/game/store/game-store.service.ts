@@ -45,7 +45,6 @@ import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
