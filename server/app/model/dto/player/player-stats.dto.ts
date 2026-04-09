@@ -13,6 +13,12 @@ export class PlayerStatsDto implements PlayerStats {
     numberOfTurns: number;
 
     @ApiProperty()
+    @IsInt({ message: 'Le nombre de combats doit être un entier.' })
+    @Min(0, { message: 'Le nombre de combats doit être supérieur ou égal à 0.' })
+    @Expose()
+    numberOfBattles: number;
+
+    @ApiProperty()
     @IsInt({ message: 'Le nombre de combats gagnés doit être un entier.' })
     @Min(0, { message: 'Le nombre de combats gagnés doit être supérieur ou égal à 0.' })
     @Expose()

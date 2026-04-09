@@ -8,6 +8,7 @@ import { Player, PlayerStats } from '@common/interface/player.interface';
 const PERCENTAGE_FACTOR = 100;
 const TRACKED_PLAYER_STAT_KEYS: readonly (keyof PlayerStats)[] = [
     'numberOfTurns',
+    'numberOfBattles',
     'numberOfBattlesWon',
     'numberOfBattlesLost',
     'totalHealthLost',
@@ -16,6 +17,7 @@ const TRACKED_PLAYER_STAT_KEYS: readonly (keyof PlayerStats)[] = [
 ];
 const DEFAULT_PLAYER_TRACKED_STATS: Readonly<PlayerStats> = {
     numberOfTurns: 0,
+    numberOfBattles: 0,
     numberOfBattlesWon: 0,
     numberOfBattlesLost: 0,
     totalHealthLost: 0,

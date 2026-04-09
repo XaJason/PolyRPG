@@ -130,16 +130,17 @@ export class GameCombatService {
 
         const winner = findPlayerById(context.forfeitWinnerId, game);
         if (!winner) return true;
-
+        winner.stats.numberOfBattles++;
         winner.state.numberOfBattlesWon++;
         winner.stats.numberOfBattlesWon++;
 
         const loser = game.players.find((p) => p.id === context.playersInCombat.find((id) => id !== context.forfeitWinnerId));
-        if (loser) loser.stats.numberOfBattlesLost++;
-
+        if (loser) {
+            loser.stats.numberOfBattles++;
+            loser.stats.numberOfBattlesLost++;
+        }
         await this.gameStoreService.updateGame(game);
         this.checkAndHandleVictory(winner, game);
-
         this.emitCombatResultLogs(gameId, winner.name, loser?.name ?? '', `${winner.name} gagne le combat (abandon de l'adversaire).`);
         if (winner.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) this.emitGameOverLog(game, winner);
 
@@ -155,11 +156,7 @@ export class GameCombatService {
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
             const context = this.postureSelectionContexts.get(gameId);
-            if (!context) {
-                resolve();
-                return;
-            }
-
+            if (!context) return resolve();
             context.resolve = () => {
                 clearInterval(interval);
                 resolve();
@@ -177,14 +174,9 @@ export class GameCombatService {
             const interval = setInterval(() => {
                 this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
                 remaining--;
-                if (remaining < 0) {
-                    context.resolve?.();
-                }
+                if (remaining < 0) context.resolve?.();
             }, MILLISECONDS_PER_SECOND);
-
-            if (context.attackerPosture != null && context.attackedPosture != null) {
-                context.resolve?.();
-            }
+            if (context.attackerPosture != null && context.attackedPosture != null) context.resolve?.();
         });
     }
 
@@ -256,17 +248,17 @@ export class GameCombatService {
         this.socketEmitService.emitCombatFinalResults(socketId, { message });
     }
     private async handleAttackerVictory(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
+        attacker.stats.numberOfBattles++;
+        targetPlayer.stats.numberOfBattles++;
         attacker.state.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesLost++;
         this.dropFlagIfNeeded(targetPlayer, game);
         respawnPlayer(targetPlayer, game);
         await this.gameStoreService.updateGame(game);
-
         if (this.checkAndHandleVictory(attacker, game)) {
             return;
         }
-
         const newMoves = computeReachableTiles(game, attacker);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
         if (socketId) {
@@ -277,13 +269,14 @@ export class GameCombatService {
     }
 
     private async handleTargetVictory(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
+        attacker.stats.numberOfBattles++;
+        targetPlayer.stats.numberOfBattles++;
         targetPlayer.state.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesLost++;
         this.dropFlagIfNeeded(attacker, game);
         respawnPlayer(attacker, game);
         await this.gameStoreService.updateGame(game);
-
         if (this.checkAndHandleVictory(targetPlayer, game)) {
             return;
         }
@@ -292,6 +285,8 @@ export class GameCombatService {
     }
 
     private async handleBothDead(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
+        attacker.stats.numberOfBattles++;
+        targetPlayer.stats.numberOfBattles++;
         this.dropFlagIfNeeded(attacker, game);
         this.dropFlagIfNeeded(targetPlayer, game);
         respawnPlayer(attacker, game);
@@ -299,10 +294,8 @@ export class GameCombatService {
         await this.gameStoreService.updateGame(game);
         this.emitInternalEndTurn(game.id, attacker.id);
     }
-
     private dropFlagIfNeeded(player: Player, game: Game): void {
         if (!player.state.hasFlag || !player.state.position) return;
-
         this.gameCtfService.dropFlag(game, player.state.position, player.name, 'combat');
     }
     private checkAndHandleVictory(player: Player, game: Game): boolean {
@@ -317,12 +310,7 @@ export class GameCombatService {
     private emitInternalEndTurn(gameId: string, playerId: string): void {
         const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
         if (!socketId) return;
-
-        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
-            gameId,
-            playerId,
-            socketId,
-        } as InternalEndTurnPayload);
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, { gameId, playerId, socketId } as InternalEndTurnPayload);
     }
 
     private emitInternalPauseTurn(gameId: string): void {
