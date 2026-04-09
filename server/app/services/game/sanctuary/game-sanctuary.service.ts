@@ -13,6 +13,7 @@ import { InternalEndTurnPayload, InternalSanctuaryInteractionPayload } from '@ap
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { getTargetPosition, isOutOfBounds } from '@app/utils/game/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { markSanctuaryUsed } from '@app/utils/game/game-stats-tracker.utils';
 import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -65,6 +66,7 @@ export class GameSanctuaryService {
         const interactionInfo: SanctuaryInteractionInfo = { game, player, sanctuaryType: resolved.objectType as SanctuaryType };
         this.applySanctuaryEffect(interactionInfo, effectMultiplier);
         this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
+        markSanctuaryUsed(game, resolved.origin);
 
         game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
         await this.gameStoreService.updateGame(game);

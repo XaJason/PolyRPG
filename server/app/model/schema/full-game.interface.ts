@@ -9,4 +9,6 @@ export interface FullGame extends Game {
     totalTraversableTiles?: number;
     visitedTilesByPlayer?: Map<string, Set<string>>;
     globalVisitedTiles?: Set<string>;
+    totalSanctuaries?: number;
+    usedSanctuaryOrigins?: Set<string>;
 }
