@@ -1,4 +1,4 @@
-import { buildFlagDroppedLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
+import { buildFlagDroppedLogMessage, buildFlagPickedUpLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { findNearestTile, isFreeForFlagDrop } from '@app/utils/game/game-nearest-tile.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
@@ -40,6 +40,16 @@ export class GameCtfService {
         this.emitFlagDropped(game.id, dropPosition, droppedByPlayerName, cause);
 
         return true;
+    }
+
+    emitFlagPickedUpLog(gameId: string, playerName: string): void {
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: buildFlagPickedUpLogMessage(playerName),
+                playersInvolved: [playerName],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     initiateTransfer(game: Game, initiatorName: string, targetPlayerName: string): boolean {
