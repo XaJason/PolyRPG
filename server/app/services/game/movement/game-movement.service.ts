@@ -1,5 +1,4 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { FullGame } from '@app/model/schema/full-game.interface';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
