@@ -57,6 +57,7 @@
         "game-join",
         "action",
         "notification",
-        "constants"
+        "constants",
+        "ai"
     ]
 }

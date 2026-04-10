@@ -1,16 +1,21 @@
+## Déclaration d’utilisation de l’IA
+
+Ce projet inclut une déclaration distincte sur l’usage des outils d’IA générative durant le développement. Voir [AI_USAGE.md](./AI_USAGE.md).
+
 # LOG2995 - Code de base
 
 Code de base à utiliser pour démarrer le développement de votre projet.
 Le code contient 2 projets séparés :
 
--   client : le site Web fait avec le cadriciel(_framework_) **Angular**.
--   serveur : le serveur dynamique bâti avec la librairie **Express** ou **NestJS** ([selon votre choix](#choix-du-serveur)).
+- client : le site Web fait avec le cadriciel(_framework_) **Angular**.
+- serveur : le serveur dynamique bâti avec la librairie **Express** ou **NestJS** ([selon votre choix](#choix-du-serveur)).
 
 # Documentation supplémentaire
 
 ## Guide de contribution
 
 Se référer au fichier [CONTRIBUTING.md](./CONTRIBUTING.md) pour des conseils et directives sur la façon de maintenir un projet bien organisé et facile à comprendre pour tous les membres de l'équipe.
+
 ## Déploiement du projet
 
 Se référer au fichier [DEPLOYMENT.md](DEPLOYMENT.md) pour tout ce qui a rapport avec le déploiement.
@@ -111,11 +116,11 @@ Les tests se retrouvent dans les fichiers `*.spec.ts` dans le code source des de
 
 Les commandes pour lancer les tests et la couverture du code sont les suivantes. Il est fortement recommandé de les exécuter souvent, s'assurer que vos tests n'échouent pas et, le cas échéant, corriger les problèmes soulevés par les tests.
 
--   Exécuter `npm run test` pour lancer les tests unitaires.
+- Exécuter `npm run test` pour lancer les tests unitaires.
 
--   Exécuter `npm run coverage` pour générer un rapport de couverture de code.
-    -   Un rapport sera généré dans la sortie de la console.
-    -   Un rapport détaillé sera généré dans le répertoire `/coverage` sous la forme d'une page web. Vous pouvez ouvrir le fichier `index.html` dans votre navigateur et naviguer à travers le rapport. Vous verrez les lignes de code non couvertes par les tests.
+- Exécuter `npm run coverage` pour générer un rapport de couverture de code.
+    - Un rapport sera généré dans la sortie de la console.
+    - Un rapport détaillé sera généré dans le répertoire `/coverage` sous la forme d'une page web. Vous pouvez ouvrir le fichier `index.html` dans votre navigateur et naviguer à travers le rapport. Vous verrez les lignes de code non couvertes par les tests.
 
 Consultez le fichier [TESTS.md](./TESTS.md) pour plus de détails sur l'utilisation des tests unitaires et la couverture de code ainsi que comment configurer les projets fournis pour cibler seulement certaines parties du code.
 
@@ -148,15 +153,17 @@ Pour le serveur dynamique, utilisez **Debug Server (Attach)**. Ceci se connecter
 Une fois le _debugger_ lancé, vous pouvez ajouter des _breakpoints_ directement dans votre code TypeScript pour vous aider avec votre développement.
 
 ## Pre-Commit Hooks
+
 ### Instalation des Pre-commit hooks (pour les développeurs)
 
 Les pre-commit hooks permettent d'effectuer des actions automatiquement lors de chaque commit
+
 - Retir les espaces en fin de ligne
 - Uniformisation des fins de lignes
 - Formatage du code serveur et client
 - Linting du code serveur et client
 - Verification de la convention de nom de commit
-nota : Les pre-commit hook peuvent être ignorés en ajoutant l'option --no-verify ou -n lors du commit avec git.
+  nota : Les pre-commit hook peuvent être ignorés en ajoutant l'option --no-verify ou -n lors du commit avec git.
 
 ### Windows et Linux
 
@@ -166,20 +173,24 @@ pre-commit install
 ```
 
 #### Tester les hooks
+
 ```bash
 pre-commit run --all-files
 ```
 
 ### Mac
+
 ```bash
 brew install pre-commit
 pre-commit install
 ```
 
 #### Tester les hooks
+
 ```bash
 pre-commit run --all-files
 ```
+
 # Intégration continue
 
 Les 2 projets viennent avec une configuration d'intégration continue (_Continuous Integration_ ou _CI_) pour la plateforme GitLab.
@@ -242,8 +253,8 @@ Nous vous invitons fortement à consulter le fichier [CONTRIBUTING.md](./CONTRIB
 - Gardez, le plus possible, une seule fonctionnalité par branche.
 - Utilisez une branche commune de développement (nommée `dev` ou `develop`) dans laquelle vous intégrez vos modifications. Gardez vos branches de développement à jour avec la branche commune.
 - Les branches doivent avoir une nomenclature standardisée. Voici des exemples :
--   Une branche de fonctionnalité devrait se nommer `feature/nom-du-feature`.
--   Une branche de correction de bogue devrait se nommer `hotfix/nom-du-bug`.
+- Une branche de fonctionnalité devrait se nommer `feature/nom-du-feature`.
+- Une branche de correction de bogue devrait se nommer `hotfix/nom-du-bug`.
 
 Les messages de commit doivent être concis et significatifs. Ne mettez pas des messages trop longs ou trop courts. **On devrait être capable de comprendre ce que le commit fait avec le message seulement sans lire les changements**.
 
