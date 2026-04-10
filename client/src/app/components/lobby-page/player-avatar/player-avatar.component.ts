@@ -2,11 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
+import { buildLobbyErrorMessage, REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { Player } from '@common/interface/player.interface';
 
 @Component({
@@ -20,7 +20,7 @@ export class PlayerAvatarComponent {
     private readonly playerService = inject(PlayerService);
     private readonly lobbyService = inject(LobbyService);
     private readonly gameService = inject(GameService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
 
     readonly player = input.required<Player>();
 
@@ -59,6 +59,6 @@ export class PlayerAvatarComponent {
 
     private handleRemoveVirtualError(error: HttpErrorResponse): void {
         const backendMessage = typeof error.error?.message === 'string' ? error.error.message : undefined;
-        this.popupMessageService.showPopup(backendMessage ?? REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE);
+        this.notificationService.show(buildLobbyErrorMessage(backendMessage ?? REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE));
     }
 }

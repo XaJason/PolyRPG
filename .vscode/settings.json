@@ -55,6 +55,7 @@
         "virtual-players",
         "game-combat",
         "game-join",
-        "action"
+        "action",
+        "notification"
     ]
 }

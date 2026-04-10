@@ -9,6 +9,7 @@ import {
     ADD_DEFENSIVE_VIRTUAL_PLAYER_BUTTON_LABEL,
     ADD_OFFENSIVE_VIRTUAL_PLAYER_BUTTON_LABEL,
     ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE,
+    buildLobbyErrorMessage,
     buildLobbyMessage,
     LOBBY_NOT_FOUND_MESSAGE,
     PLAYER_KICKED_MESSAGE,
@@ -148,6 +149,6 @@ export class LobbyPageComponent implements OnInit {
 
     private handleAddVirtualPlayerError(error: HttpErrorResponse): void {
         const backendMessage = typeof error.error?.message === 'string' ? error.error.message : undefined;
-        this.popupMessageService.showPopup(backendMessage ?? ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE);
+        this.notificationService.show(buildLobbyErrorMessage(backendMessage ?? ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE));
     }
 }
