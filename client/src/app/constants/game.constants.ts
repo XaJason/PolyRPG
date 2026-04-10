@@ -25,6 +25,7 @@ export const buildActionResultMessage = (message: string): NotificationData => (
     title: "RÉSULTAT D'ACTION",
     description: message,
     level: 'info',
+    dismissable: true,
 });
 
 export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} secondes.`;
