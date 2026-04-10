@@ -44,7 +44,7 @@ import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPay
 // eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
 import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
 import { NotificationService } from '@app/services/notification/notification.service';
-import * as GamePageUtils from '@app/utils/game-page.utils';
+import { GamePageUtils } from '@app/utils/game-page.utils';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Subscription, timer } from 'rxjs';
 
