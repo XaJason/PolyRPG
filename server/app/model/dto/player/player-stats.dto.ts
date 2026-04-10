@@ -1,7 +1,7 @@
 import { PlayerStats } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { IsInt, Max, Min } from 'class-validator';
+import { IsInt, IsNumber, Max, Min } from 'class-validator';
 
 const MAX_PERCENTAGE = 100;
 
@@ -11,6 +11,12 @@ export class PlayerStatsDto implements PlayerStats {
     @Min(0, { message: 'Le nombre de tours doit être supérieur ou égal à 0.' })
     @Expose()
     numberOfTurns: number;
+
+    @ApiProperty()
+    @IsInt({ message: 'Le nombre de combats doit être un entier.' })
+    @Min(0, { message: 'Le nombre de combats doit être supérieur ou égal à 0.' })
+    @Expose()
+    numberOfBattles: number;
 
     @ApiProperty()
     @IsInt({ message: 'Le nombre de combats gagnés doit être un entier.' })
@@ -37,7 +43,7 @@ export class PlayerStatsDto implements PlayerStats {
     totalDamageDealt: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Le pourcentage de tuiles visitées doit être un entier.' })
+    @IsNumber({}, { message: 'Le pourcentage de tuiles visitées doit être un nombre.' })
     @Min(0, { message: 'Le pourcentage de tuiles visitées doit être supérieur ou égal à 0.' })
     @Max(MAX_PERCENTAGE, { message: `Le pourcentage de tuiles visitées doit être inférieur ou égal à ${MAX_PERCENTAGE}.` })
     @Expose()

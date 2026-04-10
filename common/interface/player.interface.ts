@@ -14,6 +14,7 @@ export interface PlayerSpecs {
 
 export interface PlayerStats {
     numberOfTurns: number;
+    numberOfBattles: number;
     numberOfBattlesWon: number;
     numberOfBattlesLost: number;
     totalHealthLost: number;

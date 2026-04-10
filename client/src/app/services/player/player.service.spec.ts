@@ -48,6 +48,7 @@ describe('PlayerService', () => {
         },
         stats: {
             numberOfTurns: 0,
+            numberOfBattles: 0,
             numberOfBattlesWon: 0,
             numberOfBattlesLost: 0,
             totalHealthLost: 0,

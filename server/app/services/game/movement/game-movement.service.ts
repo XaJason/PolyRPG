@@ -1,19 +1,21 @@
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
-import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
-import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
-import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { markDoorManipulated, markVisitedTile, recordFlagHolder } from '@app/utils/game/game-stats-tracker.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
@@ -28,6 +30,7 @@ interface MovementResult {
 interface DoorToggleContext {
     player: Player;
     tile: Tile;
+    doorPosition: Coordinate;
 }
 
 @Injectable()
@@ -107,6 +110,7 @@ export class GameMovementService {
         context.player.state.remainingActions--;
         const wasOpen = context.tile.terrainType === MapTerrainType.OpenDoor;
         context.tile.terrainType = wasOpen ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
+        markDoorManipulated(game, context.doorPosition);
         await this.gameStoreService.updateGame(game);
 
         this.socketEmitService.emitLog(data.gameId, {
@@ -134,7 +138,7 @@ export class GameMovementService {
         if (tile.object) return null;
         if (findPlayerByPosition(targetPosition, game) !== null) return null;
 
-        return { player, tile };
+        return { player, tile, doorPosition: targetPosition };
     }
 
     private tryPickUpFlag(game: Game, player: Player): boolean {
@@ -153,6 +157,7 @@ export class GameMovementService {
         }
 
         player.state.hasFlag = true;
+        recordFlagHolder(game as FullGame, player.id);
         delete tile.object;
         return true;
     }
