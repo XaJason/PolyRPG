@@ -1,11 +1,18 @@
+import {
+    resolveDefensiveDoorClosureDirection,
+    resolveSanctuaryApproachDirection,
+    resolveSanctuaryCommand,
+} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { allowsOccupiedObjectiveTarget } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
-import { selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
+import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -28,7 +35,7 @@ export interface VirtualTurnPlan {
 
 export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPlan {
     const objective = resolveVirtualObjective(game, player);
-    const movementOutcome = resolvePlannedMovement(game, player, objective);
+    const movementOutcome = resolveTurnMovementOutcome(game, player, objective);
     const optionalAction = resolveOptionalAction(game, player, movementOutcome.finalPosition);
 
     const commands = [...movementOutcome.commands];
@@ -46,6 +53,53 @@ export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPla
         nextCommandIndex: 0,
         expectedPosition: cloneCoordinate(player.state.position),
     };
+}
+
+function resolveTurnMovementOutcome(game: Game, player: Player, objective: VirtualObjective): PlannedMovementOutcome {
+    if (shouldUseDefensiveFallbackPathPlanning(game, player)) {
+        const fallbackTarget = resolveNonCtfDefensiveFallbackTarget(game, player);
+        if (fallbackTarget) {
+            const fallbackObjective = {
+                mode: 'engage-enemy' as const,
+                target: fallbackTarget,
+                shouldHoldPosition: false,
+            };
+
+            return resolvePlannedMovement(game, player, fallbackObjective);
+        }
+    }
+
+    return shouldUseObjectivePathPlanning(game, player)
+        ? resolvePlannedMovement(game, player, objective)
+        : buildEmptyMovementOutcome(player.state.position, player.state.remainingMoves);
+}
+
+function shouldUseDefensiveFallbackPathPlanning(game: Game, player: Player): boolean {
+    if (game.gameMap.gameType === GameType.Ctf || player.specs.style !== GameStyle.Defensive) {
+        return false;
+    }
+
+    if (resolveSanctuaryCommand(game, player)) {
+        return false;
+    }
+
+    if (resolveSanctuaryApproachDirection(game, player) !== null) {
+        return false;
+    }
+
+    if (resolveDefensiveDoorClosureDirection(game, player) !== null) {
+        return false;
+    }
+
+    return true;
+}
+
+function shouldUseObjectivePathPlanning(game: Game, player: Player): boolean {
+    if (game.gameMap.gameType !== GameType.Ctf && player.specs.style === GameStyle.Defensive) {
+        return false;
+    }
+
+    return true;
 }
 
 export function peekVirtualTurnPlanCommand(plan: VirtualTurnPlan): VirtualAction | null {

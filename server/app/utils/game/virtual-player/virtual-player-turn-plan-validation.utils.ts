@@ -1,6 +1,8 @@
 import { areCoordinatesEqual, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { VirtualTurnPlan, peekVirtualTurnPlanCommand } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
+import { GameStyle } from '@common/enum/game-style.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -34,6 +36,10 @@ export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationC
 }
 
 function hasObjectiveChanged(context: VirtualTurnPlanValidationContext): boolean {
+    if (context.game.gameMap.gameType !== GameType.Ctf && context.player.specs.style === GameStyle.Defensive) {
+        return false;
+    }
+
     const currentObjective = resolveVirtualObjective(context.game, context.player);
     if (currentObjective.mode !== context.plan.objective.mode) {
         return true;
