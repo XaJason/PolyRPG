@@ -12,7 +12,9 @@
             alt="Avatar du joueur"
         />
         @if (player().state.hasFlag) {
-        <mat-icon class="flag-icon">flag</mat-icon>
+        <div class="flag-icon">
+            <mat-icon>flag</mat-icon>
+        </div>
         }
     </div>
     <span id="player-info">

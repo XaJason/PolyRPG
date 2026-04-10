@@ -241,6 +241,28 @@ textarea {
 }
 
 /* =========================
+   Common avatar component styling
+========================= */
+.flag-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(20%, -20%);
+    min-width: 2rem;
+    min-height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: colors.$brick-color;
+    border-radius: 100%;
+
+    mat-icon {
+        font-size: 1.5rem;
+        color: colors.$tile-selected-text-color;
+    }
+}
+
+/* =========================
    Material icons
 ========================= */
 .material-symbols-rounded {
