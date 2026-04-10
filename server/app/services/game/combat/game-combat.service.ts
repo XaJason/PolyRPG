@@ -319,13 +319,16 @@ export class GameCombatService {
 
     private emitInternalEndTurn(gameId: string, playerId: string): void {
         const socketId = this.playerService.getSocketIdFromPlayerId(gameId, playerId);
-        if (!socketId) return;
+        if (!socketId) {
+            this.emitEndTurnEvent({ gameId, playerId, socketId: '' });
+            return;
+        }
 
-        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, {
-            gameId,
-            playerId,
-            socketId,
-        } as InternalEndTurnPayload);
+        this.emitEndTurnEvent({ gameId, playerId, socketId });
+    }
+
+    private emitEndTurnEvent(payload: InternalEndTurnPayload): void {
+        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.EndTurn, payload);
     }
 
     private emitInternalPauseTurn(gameId: string): void {

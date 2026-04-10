@@ -52,6 +52,7 @@
         "retry-join-modal",
         "game",
         "ctf",
-        "virtual-players"
+        "virtual-players",
+        "game-combat"
     ]
 }

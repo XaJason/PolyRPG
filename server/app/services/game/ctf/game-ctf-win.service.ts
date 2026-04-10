@@ -74,19 +74,33 @@ export class GameCtfWinService {
         }
 
         for (const player of activePlayers) {
-            const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
-            if (!socketId) {
-                continue;
-            }
-            this.socketEmitService.emitClosedGameRoom(socketId, game.id, {
-                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
-            });
+            this.notifyTeamEliminationCancellation(game.id, player);
         }
 
         this.socketEmitService.emitGameCancelled(game.id);
         this.gameStoreService.clearFinishedGame(game.id);
         this.cleanupGame(game.id);
         return true;
+    }
+
+    private notifyTeamEliminationCancellation(gameId: string, player: Player): void {
+        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
+        if (socketId) {
+            this.socketEmitService.emitClosedGameRoom(socketId, gameId, {
+                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
+            });
+            return;
+        }
+
+        this.handleSocketlessTeamEliminationCancellation(gameId, player);
+    }
+
+    private handleSocketlessTeamEliminationCancellation(gameId: string, player: Player): void {
+        if (!player.isVirtual) {
+            return;
+        }
+
+        this.playerService.unregisterPlayerSocket(gameId, player.id);
     }
 
     private determineCtfWinnerIds(game: Game, player: Player): string[] {
