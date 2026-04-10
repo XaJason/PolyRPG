@@ -45,22 +45,6 @@
     }
 }
 
-.flag-icon {
-    position: absolute;
-    top: 0;
-    right: 0;
-    transform: translate(20%, -20%);
-    width: 2rem;
-    height: 2rem;
-    font-size: 1.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: colors.$tile-selected-text-color;
-    background-color: colors.$brick-color;
-    border-radius: 100%;
-}
-
 .bold {
     color: colors.$tile-selected-text-color;
     font-weight: 700;
