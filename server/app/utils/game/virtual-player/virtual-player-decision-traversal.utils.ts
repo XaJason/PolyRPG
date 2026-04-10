@@ -1,7 +1,7 @@
 import { isDoorToggleCandidate } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import { VirtualObjective, findNearestEnemy } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { WeightedPathCostOptions, computeWeightedPathCostFromPlayer, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import {
     isTraversalCandidateBetterThanStationary,
     resolveProjectedObjectiveCostThroughDoor,
@@ -14,6 +14,11 @@ import {
     scoreMovementOption,
     shouldPrioritizeObjectivePath,
 } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
+import {
+    buildGameWithAllDoorsOpened,
+    resolveFirstClosedDoorOnDirections,
+    resolveObjectiveCostWithOpenedDoor,
+} from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Game } from '@common/interface/game.interface';
@@ -21,6 +26,7 @@ import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
 const NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN = 0;
+const MAX_ADDITIONAL_DOOR_OPENINGS = 1;
 
 interface MoveCandidate {
     direction: Direction;
@@ -61,6 +67,23 @@ interface TraversalSelectionContext {
     objective: VirtualObjective;
     moveCandidate: MoveCandidate | null;
     doorCandidate: DoorCandidate | null;
+}
+
+interface DoorCandidateBuildContext {
+    game: Game;
+    player: Player;
+    direction: Direction;
+    targetPosition: ReturnType<typeof getTargetPosition>;
+    start: ReturnType<typeof getTargetPosition>;
+    objectiveTarget: ReturnType<typeof getTargetPosition>;
+    allowOccupiedTarget: boolean;
+}
+
+interface DoorCandidateSelectionContext {
+    game: Game;
+    player: Player;
+    preferredDoorTarget: ReturnType<typeof getTargetPosition> | null;
+    baseBuildContext: Omit<DoorCandidateBuildContext, 'direction' | 'targetPosition'>;
 }
 
 export function resolveTraversalAction(context: TraversalContext): VirtualAction | null {
@@ -229,37 +252,105 @@ function isMoveCandidateBetter(candidate: MoveCandidate, currentBest: MoveCandid
 }
 
 function resolveBestDoorCandidate(game: Game, player: Player, objective: VirtualObjective): DoorCandidate | null {
-    if (player.state.remainingActions <= 0 || !objective.target) {
+    if (player.state.remainingActions <= 0 || !objective.target || !player.state.position) {
         return null;
     }
 
+    const selectionContext: DoorCandidateSelectionContext = {
+        game,
+        player,
+        preferredDoorTarget: resolvePreferredObjectiveDoorTarget(game, player, objective),
+        baseBuildContext: {
+            game,
+            player,
+            start: player.state.position,
+            objectiveTarget: objective.target,
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+        },
+    };
+
     let bestCandidate: DoorCandidate | null = null;
     for (const direction of ACTIONABLE_DIRECTIONS) {
-        const targetPosition = getTargetPosition(player, direction);
-        if (!isDoorToggleCandidate(game, player, targetPosition)) {
+        const doorCandidate = buildDoorCandidateForDirection(selectionContext, direction);
+        if (!doorCandidate) {
             continue;
         }
 
-        const weightedPathOptions: WeightedPathCostOptions = {
-            allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
-            openedDoorCoordinate: targetPosition,
-        };
-        const objectiveCost = computeWeightedPathCostFromPlayer(game, player, objective.target, weightedPathOptions);
-        if (objectiveCost === null) {
-            continue;
-        }
-
-        const doorCandidate: DoorCandidate = {
-            direction,
-            objectiveCost,
-        };
-
-        if (!bestCandidate || doorCandidate.objectiveCost < bestCandidate.objectiveCost) {
+        if (isDoorCandidateBetter(doorCandidate, bestCandidate)) {
             bestCandidate = doorCandidate;
         }
     }
 
     return bestCandidate;
+}
+
+function buildDoorCandidateForDirection(selectionContext: DoorCandidateSelectionContext, direction: Direction): DoorCandidate | null {
+    const targetPosition = getTargetPosition(selectionContext.player, direction);
+    if (!isDoorToggleCandidate(selectionContext.game, selectionContext.player, targetPosition)) {
+        return null;
+    }
+
+    if (!isDoorTargetPreferred(selectionContext.preferredDoorTarget, targetPosition)) {
+        return null;
+    }
+
+    return buildDoorCandidate({
+        ...selectionContext.baseBuildContext,
+        direction,
+        targetPosition,
+    });
+}
+
+function isDoorTargetPreferred(
+    preferredDoorTarget: ReturnType<typeof getTargetPosition> | null,
+    targetPosition: ReturnType<typeof getTargetPosition>,
+): boolean {
+    if (!preferredDoorTarget) {
+        return true;
+    }
+
+    return areCoordinatesEqual(preferredDoorTarget, targetPosition);
+}
+
+function isDoorCandidateBetter(candidate: DoorCandidate, currentBest: DoorCandidate | null): boolean {
+    return !currentBest || candidate.objectiveCost < currentBest.objectiveCost;
+}
+
+function resolvePreferredObjectiveDoorTarget(game: Game, player: Player, objective: VirtualObjective): ReturnType<typeof getTargetPosition> | null {
+    if (!player.state.position || !objective.target) {
+        return null;
+    }
+
+    const projectedGame = buildGameWithAllDoorsOpened(game);
+    const projectedDirections = findDirectionsTowards(projectedGame, player, objective.target, allowsOccupiedObjectiveTarget(objective.mode)) ?? [];
+    if (projectedDirections.length === 0) {
+        return null;
+    }
+
+    return resolveFirstClosedDoorOnDirections(game, player.state.position, projectedDirections);
+}
+
+function areCoordinatesEqual(first: ReturnType<typeof getTargetPosition>, second: ReturnType<typeof getTargetPosition>): boolean {
+    return first.x === second.x && first.y === second.y;
+}
+
+function buildDoorCandidate(context: DoorCandidateBuildContext): DoorCandidate {
+    const objectiveCost = resolveObjectiveCostWithOpenedDoor(
+        {
+            game: context.game,
+            start: context.start,
+            objectiveTarget: context.objectiveTarget,
+            playerId: context.player.id,
+            allowOccupiedTarget: context.allowOccupiedTarget,
+            maxAdditionalDoorOpenings: MAX_ADDITIONAL_DOOR_OPENINGS,
+        },
+        context.targetPosition,
+    );
+
+    return {
+        direction: context.direction,
+        objectiveCost,
+    };
 }
 
 function resolveBestTraversalAction(selectionContext: TraversalSelectionContext): VirtualAction | null {

@@ -2,8 +2,9 @@ import { SANCTUARY_HEAL_PER_STACK } from '@app/constants/game-sanctuary.constant
 import { findEnemyFlagHolder, isEnemyPlayer } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost, findNextDirectionTowards } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
+import { buildGameWithAllDoorsOpened } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -31,6 +32,7 @@ interface DoorClosureCandidate {
 
 interface SanctuaryApproachDirectionContext {
     game: Game;
+    projectedGame: Game;
     player: Player;
     origin: Coordinate;
     sanctuaryCoordinate: Coordinate;
@@ -82,7 +84,7 @@ export function resolveSanctuaryCommand(game: Game, player: Player): VirtualActi
 
 export function resolveSanctuaryApproachDirection(game: Game, player: Player): Direction | null {
     const playerPosition = player.state.position;
-    if (!playerPosition || player.state.remainingMoves <= 0) {
+    if (!playerPosition || (player.state.remainingMoves <= 0 && player.state.remainingActions <= 0)) {
         return null;
     }
 
@@ -95,13 +97,8 @@ export function resolveSanctuaryApproachDirection(game: Game, player: Player): D
         return null;
     }
 
-    const approachDirection = findNextDirectionTowards(game, player, approachTarget);
-    if (approachDirection === null) {
-        return null;
-    }
-
-    const movableDirections = listMovableDirections(game, player);
-    return movableDirections.includes(approachDirection) ? approachDirection : null;
+    const projectedGame = buildGameWithAllDoorsOpened(game);
+    return findNextDirectionTowards(projectedGame, player, approachTarget);
 }
 
 export function resolveDefensiveDoorClosureDirection(game: Game, player: Player): Direction | null {
@@ -261,11 +258,13 @@ function resolveBestApproachForSanctuary(
     origin: Coordinate,
     sanctuaryCoordinate: Coordinate,
 ): SanctuaryApproachCandidate | null {
+    const projectedGame = buildGameWithAllDoorsOpened(game);
     let bestApproach: SanctuaryApproachCandidate | null = null;
 
     for (const direction of ACTIONABLE_DIRECTIONS) {
         const context: SanctuaryApproachDirectionContext = {
             game,
+            projectedGame,
             player,
             origin,
             sanctuaryCoordinate,
@@ -290,7 +289,7 @@ function resolveSanctuaryApproachCandidateForDirection(context: SanctuaryApproac
     };
 
     const pathCost =
-        computeWeightedPathCost(context.game, context.origin, candidatePosition, {
+        computeWeightedPathCost(context.projectedGame, context.origin, candidatePosition, {
             excludePlayerId: context.player.id,
         }) ?? null;
     if (pathCost === null) {

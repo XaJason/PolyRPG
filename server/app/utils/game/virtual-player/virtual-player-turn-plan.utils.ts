@@ -1,15 +1,16 @@
 import {
+    isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
     resolveSanctuaryApproachDirection,
     resolveSanctuaryCommand,
 } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
-import { allowsOccupiedObjectiveTarget } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
 import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
-import { MOVEMENTS } from '@common/constants';
+import { resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -36,7 +37,7 @@ export interface VirtualTurnPlan {
 export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPlan {
     const objective = resolveVirtualObjective(game, player);
     const movementOutcome = resolveTurnMovementOutcome(game, player, objective);
-    const optionalAction = resolveOptionalAction(game, player, movementOutcome.finalPosition);
+    const optionalAction = resolveOptionalAction(game, player, movementOutcome.finalPosition, objective);
 
     const commands = [...movementOutcome.commands];
     if (optionalAction) {
@@ -125,13 +126,14 @@ function resolvePlannedMovement(game: Game, player: Player, objective: VirtualOb
         return buildEmptyMovementOutcome(playerPosition, player.state.remainingMoves);
     }
 
-    const routeDirections = resolveRouteDirections(game, player, objective);
-    if (routeDirections.length === 0) {
+    const routePlan = resolveVirtualObjectiveRoutePlan(game, player, objective);
+    if (routePlan.directions.length === 0 && !routePlan.doorTarget) {
         return buildEmptyMovementOutcome(playerPosition, player.state.remainingMoves);
     }
 
     const projectedPlayer = createProjectedPlayer(player, playerPosition, player.state.remainingMoves);
-    const commands = collectPlannedMoveCommands(game, projectedPlayer, routeDirections);
+    const commands = collectPlannedMoveCommands(game, projectedPlayer, routePlan.directions);
+    appendDoorToggleCommandIfReachable(commands, game, projectedPlayer, routePlan.doorTarget);
 
     return {
         commands,
@@ -152,8 +154,37 @@ function buildEmptyMovementOutcome(position: Coordinate | null | undefined, rema
     };
 }
 
-function resolveRouteDirections(game: Game, player: Player, objective: VirtualObjective): Direction[] {
-    return findDirectionsTowards(game, player, objective.target as Coordinate, allowsOccupiedObjectiveTarget(objective.mode)) ?? [];
+function appendDoorToggleCommandIfReachable(commands: VirtualAction[], game: Game, projectedPlayer: Player, doorTarget: Coordinate | null): void {
+    if (!doorTarget || projectedPlayer.state.remainingActions <= 0 || !projectedPlayer.state.position) {
+        return;
+    }
+
+    const doorDirection = resolveDirectionTowardsCoordinate(projectedPlayer.state.position, doorTarget);
+    if (doorDirection === null) {
+        return;
+    }
+
+    if (!isDoorToggleCandidate(game, projectedPlayer, doorTarget)) {
+        return;
+    }
+
+    commands.push({ type: 'door', direction: doorDirection });
+}
+
+function resolveDirectionTowardsCoordinate(origin: Coordinate, target: Coordinate): Direction | null {
+    for (const direction of ACTIONABLE_DIRECTIONS) {
+        const movement = MOVEMENTS[direction];
+        const adjacentCoordinate = {
+            x: origin.x + movement.x,
+            y: origin.y + movement.y,
+        };
+
+        if (adjacentCoordinate.x === target.x && adjacentCoordinate.y === target.y) {
+            return direction;
+        }
+    }
+
+    return null;
 }
 
 function collectPlannedMoveCommands(game: Game, projectedPlayer: Player, routeDirections: Direction[]): VirtualAction[] {
@@ -177,18 +208,30 @@ function collectPlannedMoveCommands(game: Game, projectedPlayer: Player, routeDi
     return commands;
 }
 
-function resolveOptionalAction(game: Game, player: Player, terminalPosition: Coordinate | null): VirtualAction | null {
+function resolveOptionalAction(game: Game, player: Player, terminalPosition: Coordinate | null, objective: VirtualObjective): VirtualAction | null {
     if (!terminalPosition || player.state.remainingActions <= 0) {
         return null;
     }
 
     const actionProbePlayer = createProjectedPlayer(player, terminalPosition, NO_MOVE_BUDGET);
     const actionCandidate = selectVirtualCommand(game, actionProbePlayer);
-    return isOptionalActionCommand(actionCandidate) ? actionCandidate : null;
+    return isOptionalActionCommand(actionCandidate, game, objective) ? actionCandidate : null;
 }
 
-function isOptionalActionCommand(command: VirtualAction): boolean {
+function isOptionalActionCommand(command: VirtualAction, game: Game, objective: VirtualObjective): boolean {
+    if (command.type === 'attack' && shouldSkipOptionalAttackForObjective(game, objective)) {
+        return false;
+    }
+
     return command.type === 'attack' || command.type === 'door' || command.type === 'sanctuary';
+}
+
+function shouldSkipOptionalAttackForObjective(game: Game, objective: VirtualObjective): boolean {
+    if (game.gameMap.gameType !== GameType.Ctf) {
+        return false;
+    }
+
+    return objective.mode === 'capture-flag' || objective.mode === 'return-flag';
 }
 
 function isDirectionCurrentlyMovable(game: Game, player: Player, direction: Direction): boolean {

@@ -1,8 +1,9 @@
-import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { resolveBestObjectiveCostThroughDoors } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+
+const MAX_PROJECTED_ADDITIONAL_DOOR_OPENINGS = 1;
 
 interface DoorProjectionContext {
     game: Game;
@@ -65,40 +66,12 @@ export function isTraversalCandidateBetterThanStationary(context: TraversalCompa
 }
 
 function resolveBestProjectedDoorCost(context: DoorProjectionContext): number {
-    const closedDoors = getClosedDoorCoordinates(context.game);
-    let bestProjectedCost = Number.POSITIVE_INFINITY;
-    for (const openedDoorCoordinate of closedDoors) {
-        const projectedCost = resolveProjectedCostWithDoorOpen(context, openedDoorCoordinate);
-        if (projectedCost < bestProjectedCost) {
-            bestProjectedCost = projectedCost;
-        }
-    }
-
-    return bestProjectedCost;
-}
-
-function getClosedDoorCoordinates(game: Game): Coordinate[] {
-    const closedDoors: Coordinate[] = [];
-    for (let rowIndex = 0; rowIndex < game.gameMap.tiles.length; rowIndex++) {
-        for (let columnIndex = 0; columnIndex < game.gameMap.tiles[rowIndex].length; columnIndex++) {
-            if (game.gameMap.tiles[rowIndex][columnIndex].terrainType === MapTerrainType.ClosedDoor) {
-                closedDoors.push({ x: rowIndex, y: columnIndex });
-            }
-        }
-    }
-
-    return closedDoors;
-}
-
-function resolveProjectedCostWithDoorOpen(context: DoorProjectionContext, openedDoorCoordinate: Coordinate): number {
-    if (!context.objectiveTarget) {
-        return Number.POSITIVE_INFINITY;
-    }
-
-    const projectedCost = computeWeightedPathCost(context.game, context.position, context.objectiveTarget, {
-        excludePlayerId: context.player.id,
+    return resolveBestObjectiveCostThroughDoors({
+        game: context.game,
+        start: context.position,
+        objectiveTarget: context.objectiveTarget as Coordinate,
+        playerId: context.player.id,
         allowOccupiedTarget: context.allowOccupiedTarget,
-        openedDoorCoordinate,
+        maxAdditionalDoorOpenings: MAX_PROJECTED_ADDITIONAL_DOOR_OPENINGS,
     });
-    return projectedCost ?? Number.POSITIVE_INFINITY;
 }

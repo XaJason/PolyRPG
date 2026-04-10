@@ -1,4 +1,5 @@
 import {
+    isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
     resolveSanctuaryApproachDirection,
     resolveSanctuaryCommand,
@@ -9,15 +10,12 @@ import {
     VirtualObjective,
     findEnemyFlagHolder,
     findNearestEnemy,
+    isEnemyPlayer,
     resolveVirtualObjective,
 } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import {
-    computeWeightedPathCost,
-    findNearestFreeCoordinate,
-    findNextDirectionTowards,
-    listMovableDirections,
-} from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { isTerrainTileFree } from '@app/utils/game/game.utils';
 import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
@@ -74,7 +72,16 @@ function selectNonCtfDefensiveCommand(game: Game, player: Player): VirtualAction
 
     const sanctuaryApproachDirection = resolveSanctuaryApproachDirection(game, player);
     if (sanctuaryApproachDirection !== null) {
-        return { type: 'move', direction: sanctuaryApproachDirection };
+        const movableDirections = listMovableDirections(game, player);
+        if (movableDirections.includes(sanctuaryApproachDirection)) {
+            return { type: 'move', direction: sanctuaryApproachDirection };
+        }
+
+        const sanctuaryDoorPosition = getTargetPosition(player, sanctuaryApproachDirection);
+        const canOpenSanctuaryDoor = player.state.remainingActions > 0 && isDoorToggleCandidate(game, player, sanctuaryDoorPosition);
+        if (canOpenSanctuaryDoor) {
+            return { type: 'door', direction: sanctuaryApproachDirection };
+        }
     }
 
     const defensiveDoorDirection = resolveDefensiveDoorClosureDirection(game, player);
@@ -109,42 +116,100 @@ function resolveNonCtfDefensiveFallbackMove(game: Game, player: Player): Directi
     return listMovableDirections(game, player).includes(moveDirection) ? moveDirection : null;
 }
 
-export function resolveNonCtfDefensiveFallbackTarget(game: Game, player: Player): Coordinate | null {
-    const startingPoint = player.state.startingPoint;
-    if (!startingPoint) {
-        return null;
-    }
-
-    const furthestDestination = resolveFurthestTileFromStartingPoint(game, startingPoint);
-    if (!furthestDestination) {
-        return null;
-    }
-
-    return findNearestFreeCoordinate(game, furthestDestination, player.id);
+interface DefensiveFallbackSelectionContext {
+    game: Game;
+    pathingGame: Game;
+    currentPosition: Coordinate;
+    startingPoint: Coordinate;
+    playerId: string;
 }
 
-function resolveFurthestTileFromStartingPoint(game: Game, startingPoint: Coordinate): Coordinate | null {
-    const pathingGame = buildPathingGameWithoutPlayers(game);
-    let bestTarget: Coordinate | null = null;
-    let bestDistance = -1;
+interface DefensiveFallbackTargetCandidate {
+    coordinate: Coordinate;
+    distanceFromSpawn: number;
+    distanceFromCurrent: number;
+}
 
-    for (let x = 0; x < pathingGame.gameMap.tiles.length; x++) {
-        const row = pathingGame.gameMap.tiles[x];
+export function resolveNonCtfDefensiveFallbackTarget(game: Game, player: Player): Coordinate | null {
+    const startingPoint = player.state.startingPoint;
+    const currentPosition = player.state.position;
+    if (!startingPoint || !currentPosition) {
+        return null;
+    }
+
+    const selectionContext: DefensiveFallbackSelectionContext = {
+        game,
+        pathingGame: buildPathingGameWithoutPlayers(game),
+        currentPosition,
+        startingPoint,
+        playerId: player.id,
+    };
+
+    return resolveFurthestReachableFreeTile(selectionContext)?.coordinate ?? null;
+}
+
+function resolveFurthestReachableFreeTile(selectionContext: DefensiveFallbackSelectionContext): DefensiveFallbackTargetCandidate | null {
+    let bestCandidate: DefensiveFallbackTargetCandidate | null = null;
+
+    for (let x = 0; x < selectionContext.pathingGame.gameMap.tiles.length; x++) {
+        const row = selectionContext.pathingGame.gameMap.tiles[x];
         for (let y = 0; y < row.length; y++) {
-            const candidate = { x, y };
-            const candidateDistance = computeWeightedPathCost(pathingGame, startingPoint, candidate);
-            if (candidateDistance === null) {
+            const candidate = buildDefensiveFallbackTargetCandidate(selectionContext, { x, y });
+            if (!candidate) {
                 continue;
             }
 
-            if (candidateDistance > bestDistance || (candidateDistance === bestDistance && isPreferredFurthestTarget(candidate, bestTarget))) {
-                bestTarget = candidate;
-                bestDistance = candidateDistance;
+            if (!bestCandidate || isDefensiveFallbackCandidateBetter(candidate, bestCandidate)) {
+                bestCandidate = candidate;
             }
         }
     }
 
-    return bestTarget;
+    return bestCandidate;
+}
+
+function buildDefensiveFallbackTargetCandidate(
+    selectionContext: DefensiveFallbackSelectionContext,
+    coordinate: Coordinate,
+): DefensiveFallbackTargetCandidate | null {
+    const isTileFree = isTerrainTileFree(coordinate, {
+        game: selectionContext.game,
+        players: selectionContext.game.players,
+        excludePlayerId: selectionContext.playerId,
+    });
+    if (!isTileFree) {
+        return null;
+    }
+
+    const distanceFromSpawn = computeWeightedPathCost(selectionContext.pathingGame, selectionContext.startingPoint, coordinate);
+    if (distanceFromSpawn === null) {
+        return null;
+    }
+
+    const distanceFromCurrent = computeWeightedPathCost(selectionContext.game, selectionContext.currentPosition, coordinate, {
+        excludePlayerId: selectionContext.playerId,
+    });
+    if (distanceFromCurrent === null) {
+        return null;
+    }
+
+    return {
+        coordinate,
+        distanceFromSpawn,
+        distanceFromCurrent,
+    };
+}
+
+function isDefensiveFallbackCandidateBetter(candidate: DefensiveFallbackTargetCandidate, currentBest: DefensiveFallbackTargetCandidate): boolean {
+    if (candidate.distanceFromSpawn !== currentBest.distanceFromSpawn) {
+        return candidate.distanceFromSpawn > currentBest.distanceFromSpawn;
+    }
+
+    if (candidate.distanceFromCurrent !== currentBest.distanceFromCurrent) {
+        return candidate.distanceFromCurrent < currentBest.distanceFromCurrent;
+    }
+
+    return isPreferredFurthestTarget(candidate.coordinate, currentBest.coordinate);
 }
 
 function buildPathingGameWithoutPlayers(game: Game): Game {
@@ -257,7 +322,9 @@ function findProgressDirections(context: ProgressContext, movableDirections: Dir
 }
 
 function selectOffensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
-    const prioritizedAttack = resolvePrioritizedOffensiveAttack(game, player, objective);
+    const prioritizedAttack = shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)
+        ? null
+        : resolvePrioritizedOffensiveAttack(game, player, objective);
 
     const traversalAction = resolveTraversalAction({ game, player, objective, defensiveProfile: false });
     if (traversalAction) {
@@ -303,16 +370,12 @@ function selectDefensiveCommand(game: Game, player: Player, objective: VirtualOb
         return traversalAction;
     }
 
-    if (objective.mode === 'return-flag' && player.state.remainingActions > 0 && attackDirection !== null) {
-        return { type: 'attack', direction: attackDirection };
-    }
-
     const sanctuaryAction = resolveSanctuaryCommand(game, player);
     if (sanctuaryAction) {
         return sanctuaryAction;
     }
 
-    return resolveAttackFallback(player, attackDirection);
+    return resolveAttackFallback(game, player, attackDirection, objective);
 }
 
 function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualObjective, attackDirection: Direction | null): VirtualAction | null {
@@ -327,9 +390,28 @@ function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualOb
     return { type: 'end-turn' };
 }
 
-function resolveAttackFallback(player: Player, attackDirection: Direction | null): VirtualAction {
+function resolveAttackFallback(game: Game, player: Player, attackDirection: Direction | null, objective: VirtualObjective): VirtualAction {
+    if (shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)) {
+        return { type: 'end-turn' };
+    }
+
     if (player.state.remainingActions > 0 && attackDirection !== null) {
         return { type: 'attack', direction: attackDirection };
     }
     return { type: 'end-turn' };
+}
+
+function shouldPrioritizeFlagObjectiveWithoutCombat(game: Game, player: Player, objective: VirtualObjective): boolean {
+    if (objective.mode === 'capture-flag') return true;
+    if (objective.mode !== 'return-flag') return false;
+    return !isReturnBlockedByEnemyOnStartingPoint(game, player);
+}
+
+function isReturnBlockedByEnemyOnStartingPoint(game: Game, player: Player): boolean {
+    if (!player.state.hasFlag || !player.state.startingPoint) return false;
+    const startingPoint = player.state.startingPoint;
+    return game.players.some((candidate) => {
+        const candidatePosition = candidate.state.position;
+        return isEnemyPlayer(game, player, candidate) && !!candidatePosition && isSameCoordinate(candidatePosition, startingPoint);
+    });
 }
