@@ -162,8 +162,10 @@ export class GameStoreService {
             return;
         }
 
-        unregisterPlayerSockets(gameId, game.players, this.playerService);
-        this.games.delete(gameId);
+        // Keep socket/player associations AND the game itself alive after game over
+        // so the final stats page can continue using websocket features (chat/logs).
+        // Cleanup will happen when players disconnect or explicitly leave.
+        // Game will be removed from available games list but remain stored.
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
