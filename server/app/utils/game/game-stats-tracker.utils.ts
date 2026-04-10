@@ -5,6 +5,12 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player, PlayerStats } from '@common/interface/player.interface';
 
+interface MapTotals {
+    traversableCount: number;
+    sanctuaryCount: number;
+    doorCount: number;
+}
+
 const PERCENTAGE_FACTOR = 100;
 const TRACKED_PLAYER_STAT_KEYS: readonly (keyof PlayerStats)[] = [
     'numberOfTurns',
@@ -66,7 +72,7 @@ function isDoorTerrain(terrainType: MapTerrainType): boolean {
     return terrainType === MapTerrainType.ClosedDoor || terrainType === MapTerrainType.OpenDoor;
 }
 
-function computeMapTotals(game: FullGame): { traversableCount: number; sanctuaryCount: number; doorCount: number } {
+function computeMapTotals(game: FullGame): MapTotals {
     const tiles = game.gameMap.tiles;
     let traversableCount = 0;
     let doorCount = 0;
