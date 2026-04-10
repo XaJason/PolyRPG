@@ -3,7 +3,6 @@ import { computeWeightedPathCostFromPlayer, findDirectionsTowards } from '@app/u
 import { allowsOccupiedObjectiveTarget } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
 import { buildGameWithAllDoorsOpened, resolveFirstClosedDoorOnDirections } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { Direction } from '@common/enum/direction.enum';
-import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -62,10 +61,6 @@ function buildProjectedRoutePlan(context: ProjectedRouteContext): RoutePlan {
 function shouldUseProjectedRoute(context: ProjectedRouteSelectionContext): boolean {
     if (context.projectedRoute.length === 0) {
         return false;
-    }
-
-    if (context.game.gameMap.gameType === GameType.Ctf) {
-        return context.objectiveRoute.length === 0;
     }
 
     return shouldUseDoorAwareRoute(context);
