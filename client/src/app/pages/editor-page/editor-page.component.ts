@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { EditorLevelInfoSidebarComponent } from '@app/components/editor/editor-level-info-sidebar/editor-level-info-sidebar.component';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools-sidebar/editor-tools-sidebar.component';
+import { ConfirmationModalComponent } from '@app/components/modals/confirmation-modal/confirmation-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
     buildValidationErrorNotification,
@@ -31,6 +32,7 @@ import { GameMap } from '@common/interface/game-map.interface';
         NavBarComponent,
         EditorLevelInfoSidebarComponent,
         EditorToolsSidebarComponent,
+        ConfirmationModalComponent,
     ],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',
@@ -45,7 +47,7 @@ export class EditorPageComponent implements OnInit {
     protected readonly navbarHomeOverride: NavBarButton = {
         id: 0,
         icon: 'arrow_back',
-        action: () => this.goToAdmin(),
+        action: () => this.displayQuitModal.set(true),
     };
 
     protected readonly navbarButtons: NavBarButton[] = [
@@ -60,6 +62,11 @@ export class EditorPageComponent implements OnInit {
             action: () => this.onSaveClicked(),
         },
     ];
+
+    protected readonly displayQuitModal = signal(false);
+    protected readonly exitModalDescription = this.editorService.isCreatingNewMap()
+        ? `Votre jeu ne sera pas créé.`
+        : 'Vos modifications ne seront pas enregistrées.';
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 
