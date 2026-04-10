@@ -1,48 +1,7 @@
+@use 'modal';
 @use 'colors';
 @use 'constants';
 @use 'mixins';
-
-:host {
-    display: block;
-    width: 100%;
-}
-
-.flag-transfer-modal {
-    display: flex;
-    flex-direction: column;
-    gap: constants.$space-sm;
-    padding: constants.$space-sm;
-}
-
-.flag-transfer-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: constants.$space-sm;
-}
-
-.flag-transfer-title {
-    display: flex;
-    align-items: center;
-    gap: constants.$space-xs;
-    font-size: constants.$font-size-lg;
-    font-weight: 700;
-
-    mat-icon {
-        min-width: 24px;
-    }
-}
-
-.timer-label {
-    font-size: constants.$font-size-md;
-    font-weight: 700;
-}
-
-.transfer-description {
-    margin: 0;
-    font-size: constants.$font-size-sm;
-    font-weight: 600;
-}
 
 .countdown-track {
     width: 100%;
@@ -63,12 +22,12 @@
     }
 }
 
-.transfer-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: constants.$space-sm;
+.modal-content {
+    position: relative;
+}
 
-    .large-icon-button {
-        flex: 1 1 12rem;
-    }
+.timer {
+    position: absolute;
+    top: constants.$space-md;
+    right: constants.$space-md;
 }
