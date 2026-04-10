@@ -6,6 +6,7 @@ import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils
 import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
 import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -35,6 +36,7 @@ export class GameMovementService {
         private readonly gameStoreService: GameStoreService,
         private readonly socketEmitService: SocketEmitService,
         private readonly playerService: PlayerService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
 
     async handlePlayerMove(data: PlayerMovePayloadDto): Promise<MovementResult | null> {
@@ -157,6 +159,7 @@ export class GameMovementService {
 
     private handleFlagPickup(game: Game, player: Player): void {
         if (this.tryPickUpFlag(game, player)) {
+            this.gameCtfService.emitFlagPickedUpLog(game.id, player.name);
             this.socketEmitService.emitUpdateGame({ game });
         }
     }
