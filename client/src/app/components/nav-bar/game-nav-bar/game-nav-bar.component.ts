@@ -16,6 +16,8 @@ export class GameNavBarComponent extends NavBarComponent {
     private readonly gameService = inject(GameService);
     private readonly sessionLeaveService = inject(SessionLeaveService);
 
+    protected readonly countdown = this.gameService.getCountdown();
+
     protected readonly displayGiveUpModal = signal<boolean>(false);
 
     protected readonly isDebugMode = computed(() => {
