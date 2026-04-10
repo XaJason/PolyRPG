@@ -24,13 +24,11 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
-import { shuffleArray } from '@app/utils/array.utils';
-import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { assignStartingPositionsForGame, assignTeamsForGameMode } from '@app/utils/game/game-logic-startup.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
-import { GameType } from '@common/enum/game-type.enum';
+import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { Game } from '@common/interface/game.interface';
-import { Player, TeamNumber } from '@common/interface/player.interface';
+import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
@@ -65,9 +63,9 @@ export class GameLogicService {
         for (const player of game.players) {
             ensurePlayerTrackedStatsInitialized(player);
         }
-        this.assignTeamsForGameMode(game);
+        assignTeamsForGameMode(game);
 
-        this.assignStartingPositions(game);
+        assignStartingPositionsForGame(game);
         for (const player of game.players) {
             player.state.remainingHealth = player.specs.health;
         }
@@ -340,39 +338,5 @@ export class GameLogicService {
     @OnEvent(DomainEvents.ResumeTurn, ON_EVENT_OPTIONS)
     resumeTurnHandler(data: InternalResumeTurnPayload): void {
         this.turnLifecycleService.resume(data.gameId);
-    }
-
-    private assignStartingPositions(game: FullGame): void {
-        const availablePositions = getStartingPositions(game.gameMap);
-        const shuffledPositions = shuffleArray(availablePositions);
-
-        for (let i = 0; i < game.players.length; i++) {
-            game.players[i].state.startingPoint = shuffledPositions[i];
-            game.players[i].state.position = { ...shuffledPositions[i] };
-            markVisitedTile(game, game.players[i], game.players[i].state.position);
-        }
-
-        for (let i = game.players.length; i < shuffledPositions.length; i++) {
-            const p = shuffledPositions[i];
-            delete game.gameMap.tiles[p.x][p.y].object;
-        }
-    }
-
-    // AI Declaration: Assign random teams generated with the help of AI
-    private assignTeamsForGameMode(game: FullGame): void {
-        if (game.gameMap.gameType !== GameType.Ctf) {
-            game.players.forEach((player) => {
-                delete player.team;
-            });
-            return;
-        }
-
-        const shuffledPlayers = shuffleArray(game.players);
-        const half = shuffledPlayers.length / 2;
-
-        shuffledPlayers.forEach((player, index) => {
-            const team: TeamNumber = index < half ? 0 : 1;
-            player.team = team;
-        });
     }
 }

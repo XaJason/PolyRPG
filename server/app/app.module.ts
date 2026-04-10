@@ -14,6 +14,7 @@ import { AvatarSelectionService } from './services/avatar-selection/avatar-selec
 import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
+import { GameCombatOutcomeService } from './services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
 import { GameCtfWinService } from './services/game/ctf/game-ctf-win.service';
 import { GameCtfService } from './services/game/ctf/game-ctf.service';
@@ -67,6 +68,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameLogicService,
         GameMovementService,
         GameSanctuaryService,
+        GameCombatOutcomeService,
         GameCombatService,
         GameCtfWinService,
         GameCtfService,
