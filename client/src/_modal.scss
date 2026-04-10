@@ -7,6 +7,10 @@
 @use 'constants';
 @use 'sass:color';
 
+:host {
+    display: contents;
+}
+
 .modal-overlay {
     position: fixed;
     top: 0;
