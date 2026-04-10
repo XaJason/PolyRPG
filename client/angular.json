@@ -118,7 +118,7 @@
             ],
             "scripts": [],
             "codeCoverageExclude": [
-              "!(src/app/pages/join-page/join-page.component.ts|src/app/pages/lobby-page/lobby-page.component.ts|src/app/pages/player-creation-page/player-creation-page.component.ts|src/app/services/avatar-selection/avatar-selection.service.ts|src/app/services/games/games.service.ts|src/app/services/session-leave/session-leave.service.ts)"
+              "!(src/app/pages/join-page/join-page.component.ts|src/app/pages/lobby-page/lobby-page.component.ts|src/app/pages/player-creation-page/player-creation-page.component.ts|src/app/services/avatar-selection/avatar-selection.service.ts|src/app/services/games/games.service.ts|src/app/services/session-leave/session-leave.service.ts|src/app/components/game/game-action-modals/game-combat-modal/game-combat-modal.component.ts|src/app/components/game/game-combat-timer/game-combat-timer.component.ts|src/app/components/game/game-action-modals/game-combat-modal/game-combat-results/game-combat-results.component.ts|src/app/services/game/game.service.ts)"
             ]
           }
         },
