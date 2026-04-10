@@ -1,13 +1,13 @@
-import {
-    VIRTUAL_PLAYER_AVATAR_MAX_INDEX,
-    VIRTUAL_PLAYER_AVATAR_MIN_INDEX,
-    VIRTUAL_PLAYER_BASE_SPECS,
-    VIRTUAL_PLAYER_BONUS_ATTRIBUTES,
-    VIRTUAL_PLAYER_BONUS_VALUE,
-    VIRTUAL_PLAYER_NAMES,
-} from '@app/constants/virtual-player.constants';
+import { VIRTUAL_PLAYER_NAMES } from '@app/constants/virtual-player.constants';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { pickRandomValue } from '@app/utils/random.utils';
+import {
+    MAX_PLAYER_AVATAR_INDEX,
+    MIN_PLAYER_AVATAR_INDEX,
+    PLAYER_BASE_SPECS,
+    PLAYER_SPEC_BONUS_ATTRIBUTES,
+    PLAYER_SPEC_BONUS_VALUE,
+} from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Player } from '@common/interface/player.interface';
 
@@ -34,18 +34,18 @@ function pickRandomVirtualPlayerName(existingPlayers: Player[]): string {
 
 function createVirtualPlayerSpecs(style: GameStyle): Player['specs'] {
     const specs: Player['specs'] = {
-        ...VIRTUAL_PLAYER_BASE_SPECS,
+        ...PLAYER_BASE_SPECS,
         style,
     };
-    const bonusAttribute = pickRandomValue(VIRTUAL_PLAYER_BONUS_ATTRIBUTES);
-    specs[bonusAttribute] += VIRTUAL_PLAYER_BONUS_VALUE;
+    const bonusAttribute = pickRandomValue(PLAYER_SPEC_BONUS_ATTRIBUTES);
+    specs[bonusAttribute] += PLAYER_SPEC_BONUS_VALUE;
     return specs;
 }
 
 function pickRandomAvailableAvatar(selectedAvatars: Set<number>): number | undefined {
     const availableAvatars: number[] = [];
 
-    for (let avatarIndex = VIRTUAL_PLAYER_AVATAR_MIN_INDEX; avatarIndex <= VIRTUAL_PLAYER_AVATAR_MAX_INDEX; avatarIndex++) {
+    for (let avatarIndex = MIN_PLAYER_AVATAR_INDEX; avatarIndex <= MAX_PLAYER_AVATAR_INDEX; avatarIndex++) {
         if (!selectedAvatars.has(avatarIndex)) {
             availableAvatars.push(avatarIndex);
         }

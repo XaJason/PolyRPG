@@ -10,8 +10,6 @@ import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { StatRowComponent } from '@app/components/stat-row/stat-row.component';
 import {
     GAME_STARTED_KICK_MESSAGE,
-    MAX_AVATAR_ID,
-    MIN_AVATAR_ID,
     PLAYER_CREATION_DEFAULT_SPECS,
     RANDOM_NAME_PREFIXES,
     RANDOM_NAME_SUFFIXES,
@@ -22,7 +20,15 @@ import { StatDescriptions } from '@app/interfaces/player-page/stat-descriptions.
 import { StatSegment } from '@app/interfaces/player-page/stat-segment.interface';
 import { PlayerCreationFlowService } from '@app/services/player-creation/player-creation-flow.service';
 import { pickRandomValue } from '@app/utils/random.utils';
-import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH, PLAYER_NAME_VALID_PATTERN } from '@common/constants';
+import {
+    MAX_PLAYER_AVATAR_INDEX,
+    MAX_PLAYER_NAME_LENGTH,
+    MAX_PLAYER_STAT_VALUE,
+    MIN_PLAYER_AVATAR_INDEX,
+    MIN_PLAYER_NAME_LENGTH,
+    PLAYER_NAME_VALID_PATTERN,
+    PLAYER_SPEC_BONUS_VALUE,
+} from '@common/constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game, GameInfo } from '@common/interface/game.interface';
 import { PlayerInfo, PlayerSpecs } from '@common/interface/player.interface';
@@ -44,7 +50,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private readonly destroyRef = inject(DestroyRef);
     protected readonly gameStyle = GameStyle;
     protected readonly bonusAttribute = BonusAttribute;
-    protected readonly avatars: number[] = Array.from({ length: MAX_AVATAR_ID }, (_, index) => index + MIN_AVATAR_ID);
+    protected readonly avatars: number[] = Array.from({ length: MAX_PLAYER_AVATAR_INDEX }, (_, index) => index + MIN_PLAYER_AVATAR_INDEX);
     protected selectedBonus: BonusAttribute | null = null;
     protected usernameError: string = '';
     protected readonly maxUserNameLength: number = MAX_PLAYER_NAME_LENGTH;
@@ -148,7 +154,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
             this.currentStats.specs[this.selectedBonus] = this.baseSpecs[this.selectedBonus];
         }
         this.selectedBonus = attribute;
-        this.currentStats.specs[attribute] = this.baseSpecs[attribute] + 2;
+        this.currentStats.specs[attribute] = this.baseSpecs[attribute] + PLAYER_SPEC_BONUS_VALUE;
     }
 
     protected selectGameStyle(mode: GameStyle): void {
@@ -177,7 +183,7 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected getStatArray(value: number, attribute: keyof PlayerSpecs, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {
         const array: StatSegment[] = [];
         const hasBonus = this.selectedBonus === attribute;
-        const baseValue = hasBonus ? value - 2 : value;
+        const baseValue = hasBonus ? value - PLAYER_SPEC_BONUS_VALUE : value;
 
         for (let i = 0; i < maxValue; i++) {
             if (i < baseValue) {

@@ -1,6 +1,6 @@
-import { ONE_SECOND_INTERVAL_MILLISECONDS, PRE_TURN_DELAY_SECONDS } from '@app/constants/turn-manager.constants';
+import { PRE_TURN_DELAY_SECONDS } from '@app/constants/turn-manager.constants';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { TURN_DURATION_SECONDS } from '@common/constants';
+import { MILLISECONDS_PER_SECOND, TURN_DURATION_SECONDS } from '@common/constants';
 import { TurnState } from '@common/enum/turn-state.enum';
 import { BehaviorSubject, interval, Subscription } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -50,7 +50,7 @@ export class TurnTimeService {
     }
 
     private runPreTurnCountdown(remaining: number): void {
-        this.timerSubscription = interval(ONE_SECOND_INTERVAL_MILLISECONDS)
+        this.timerSubscription = interval(MILLISECONDS_PER_SECOND)
             .pipe(take(remaining))
             .subscribe({
                 next: () => {
@@ -73,7 +73,7 @@ export class TurnTimeService {
         this.countdownSubject.next(remaining);
         this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: remaining });
 
-        this.timerSubscription = interval(ONE_SECOND_INTERVAL_MILLISECONDS)
+        this.timerSubscription = interval(MILLISECONDS_PER_SECOND)
             .pipe(
                 take(remaining),
                 map((i) => remaining - i - 1),

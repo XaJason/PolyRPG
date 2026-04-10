@@ -56,6 +56,7 @@
         "game-combat",
         "game-join",
         "action",
-        "notification"
+        "notification",
+        "constants"
     ]
 }
