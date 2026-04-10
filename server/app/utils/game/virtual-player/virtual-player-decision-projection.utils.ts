@@ -46,7 +46,7 @@ export function isTraversalCandidateBetterThanStationary(context: TraversalCompa
             return context.candidateCost < context.stationaryCost;
         }
 
-        return context.candidateScore > context.stationaryScore;
+        return true;
     }
 
     if (context.candidateScore !== context.stationaryScore) {
