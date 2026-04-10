@@ -10,6 +10,7 @@ import {
 } from '@app/constants/game-sanctuary.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { InternalEndTurnPayload, InternalSanctuaryInteractionPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
@@ -18,6 +19,7 @@ import { getSanctuaryCoordinates } from '@app/utils/game-map-validation.utils';
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { getTargetPosition, isOutOfBounds } from '@app/utils/game/game-movement.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { markSanctuaryUsed } from '@app/utils/game/game-stats-tracker.utils';
 import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -144,6 +146,7 @@ export class GameSanctuaryService {
         const interactionInfo: SanctuaryInteractionInfo = { game, player, sanctuaryType: resolved.objectType as SanctuaryType };
         this.applySanctuaryEffect(interactionInfo, effectMultiplier);
         this.setSanctuaryCooldown(game, resolved.origin, SANCTUARY_COOLDOWN_TURNS);
+        markSanctuaryUsed(game as FullGame, resolved.origin);
 
         game.players = game.players.map((currentPlayer) => (currentPlayer.id === player.id ? player : currentPlayer));
         await this.gameStoreService.updateGame(game);

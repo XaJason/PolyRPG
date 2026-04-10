@@ -1,4 +1,5 @@
 import { buildFlagDroppedLogMessage, buildFlagPickedUpLogMessage, buildFlagTransferredLogMessage } from '@app/constants/game-ctf.constants';
+import { recordFlagHolder } from '@app/utils/game/game-stats-tracker.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { findNearestTile, isFreeForFlagDrop } from '@app/utils/game/game-nearest-tile.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
@@ -7,6 +8,7 @@ import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { FlagTransferDirection, Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { FullGame } from '@app/model/schema/full-game.interface';
 import { FlagDropCause } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 
@@ -90,6 +92,7 @@ export class GameCtfService {
 
         transferParticipants.previousHolder.state.hasFlag = false;
         transferParticipants.newHolder.state.hasFlag = true;
+        recordFlagHolder(game as FullGame, transferParticipants.newHolder.id);
         game.pendingFlagTransfer = null;
 
         this.emitFlagTransferredLog(game.id, transferParticipants.previousHolder.name, transferParticipants.newHolder.name);
