@@ -1,18 +1,18 @@
 @if (displayGiveUpModal()) {
 <app-confirmation-modal
-    title="Abandonner?"
+    modalTitle="Abandonner?"
     description="Souhaitez-vous vraiment abandonner la partie?"
     (cancel)="displayGiveUpModal.set(false)"
     (confirm)="leaveToHome()"
 ></app-confirmation-modal>
 }
-<header [class.scrollable]="scrollable()" title="">
+<header [class.scrollable]="scrollable()">
     <nav class="card top-navbar">
         <span class="title-group">
-            <button class="icon-button" title="" (click)="onHomeClicked()">
+            <button class="icon-button" (click)="onHomeClicked()">
                 <mat-icon>door_open</mat-icon>
             </button>
-            <span class="title">{{ title() }}</span>
+            <span class="title">{{ navTitle() }}</span>
         </span>
         <span class="inline-button-group">
             @if (isDebugMode()) {
