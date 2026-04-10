@@ -323,7 +323,7 @@ export class GameStoreService {
         const leavingPlayerTurnIndex = game.turnOrder.indexOf(playerId);
         const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
         if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
-            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, { cause: 'abandon' });
         }
         await this.removePlayerFromGameState(gameId, playerId, game);
         if (leavingPlayer) {

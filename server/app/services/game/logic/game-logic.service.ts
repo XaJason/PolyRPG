@@ -150,7 +150,7 @@ export class GameLogicService {
         const leavingPlayer = findPlayerById(data.playerId, game);
 
         if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
-            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, { cause: 'abandon' });
         }
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });

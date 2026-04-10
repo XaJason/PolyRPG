@@ -22,14 +22,6 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
-interface TraversalAndSanctuaryContext {
-    game: Game;
-    player: Player;
-    objective: VirtualObjective;
-    defensiveProfile: boolean;
-    traversalFirst: boolean;
-}
-
 export function selectVirtualCommand(game: Game, player: Player): VirtualAction {
     if (!player.state.position) {
         return { type: 'end-turn' };
@@ -162,24 +154,20 @@ function resolveNearestEnemyDistance(game: Game, player: Player, position: Coord
 }
 
 function selectOffensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
-    const shouldPrioritizeFlagObjective = isFlagObjectiveMode(objective.mode);
-    const prioritizedAttack = shouldPrioritizeFlagObjective ? null : resolvePrioritizedOffensiveAttack(game, player, objective);
+    const prioritizedAttack = resolvePrioritizedOffensiveAttack(game, player, objective);
 
-    const traversalAndSanctuaryAction = resolveTraversalAndSanctuaryAction({
-        game,
-        player,
-        objective,
-        defensiveProfile: false,
-        traversalFirst: true,
-    });
-    if (traversalAndSanctuaryAction) return traversalAndSanctuaryAction;
+    const traversalAction = resolveTraversalAction({ game, player, objective, defensiveProfile: false });
+    if (traversalAction) {
+        return traversalAction;
+    }
 
     if (prioritizedAttack !== null) {
         return { type: 'attack', direction: prioritizedAttack };
     }
 
-    if (shouldPrioritizeFlagObjective) {
-        return resolveAttackFallback(player, selectAttackDirection(game, player));
+    const sanctuaryAction = resolveSanctuaryCommand(game, player);
+    if (sanctuaryAction) {
+        return sanctuaryAction;
     }
 
     return { type: 'end-turn' };
@@ -207,15 +195,19 @@ function selectDefensiveCommand(game: Game, player: Player, objective: VirtualOb
     const holdPositionAction = resolveDefensiveHoldPositionAction(player, objective, attackDirection);
     if (holdPositionAction) return holdPositionAction;
 
-    const traversalFirst = true;
-    const traversalAndSanctuaryAction = resolveTraversalAndSanctuaryAction({
-        game,
-        player,
-        objective,
-        defensiveProfile: true,
-        traversalFirst,
-    });
-    if (traversalAndSanctuaryAction) return traversalAndSanctuaryAction;
+    const traversalAction = resolveTraversalAction({ game, player, objective, defensiveProfile: true });
+    if (traversalAction) {
+        return traversalAction;
+    }
+
+    if (objective.mode === 'return-flag' && player.state.remainingActions > 0 && attackDirection !== null) {
+        return { type: 'attack', direction: attackDirection };
+    }
+
+    const sanctuaryAction = resolveSanctuaryCommand(game, player);
+    if (sanctuaryAction) {
+        return sanctuaryAction;
+    }
 
     return resolveAttackFallback(player, attackDirection);
 }
@@ -232,25 +224,9 @@ function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualOb
     return { type: 'end-turn' };
 }
 
-function resolveTraversalAndSanctuaryAction(context: TraversalAndSanctuaryContext): VirtualAction | null {
-    const { game, player, objective, defensiveProfile, traversalFirst } = context;
-    const firstAction = traversalFirst
-        ? resolveTraversalAction({ game, player, objective, defensiveProfile })
-        : resolveSanctuaryCommand(game, player);
-    if (firstAction) {
-        return firstAction;
-    }
-
-    return traversalFirst ? resolveSanctuaryCommand(game, player) : resolveTraversalAction({ game, player, objective, defensiveProfile });
-}
-
 function resolveAttackFallback(player: Player, attackDirection: Direction | null): VirtualAction {
     if (player.state.remainingActions > 0 && attackDirection !== null) {
         return { type: 'attack', direction: attackDirection };
     }
     return { type: 'end-turn' };
-}
-
-function isFlagObjectiveMode(mode: VirtualObjective['mode']): boolean {
-    return mode === 'return-flag' || mode === 'capture-flag';
 }

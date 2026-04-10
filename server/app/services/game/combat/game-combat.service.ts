@@ -261,13 +261,12 @@ export class GameCombatService {
         attacker.state.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesLost++;
-        this.dropFlagIfNeeded(targetPlayer, game);
+        const targetDefeatPosition = targetPlayer.state.position;
         respawnPlayer(targetPlayer, game);
+        this.dropFlagIfNeeded(targetPlayer, game, targetDefeatPosition);
         await this.gameStoreService.updateGame(game);
 
-        if (this.checkAndHandleVictory(attacker, game)) {
-            return;
-        }
+        if (this.checkAndHandleVictory(attacker, game)) return;
 
         const newMoves = computeReachableTiles(game, attacker);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, attacker.id);
@@ -282,30 +281,31 @@ export class GameCombatService {
         targetPlayer.state.numberOfBattlesWon++;
         targetPlayer.stats.numberOfBattlesWon++;
         attacker.stats.numberOfBattlesLost++;
-        this.dropFlagIfNeeded(attacker, game);
+        const attackerDefeatPosition = attacker.state.position;
         respawnPlayer(attacker, game);
+        this.dropFlagIfNeeded(attacker, game, attackerDefeatPosition);
         await this.gameStoreService.updateGame(game);
 
-        if (this.checkAndHandleVictory(targetPlayer, game)) {
-            return;
-        }
+        if (this.checkAndHandleVictory(targetPlayer, game)) return;
 
         this.emitInternalEndTurn(game.id, attacker.id);
     }
 
     private async handleBothDead(attacker: Player, targetPlayer: Player, game: Game): Promise<void> {
-        this.dropFlagIfNeeded(attacker, game);
-        this.dropFlagIfNeeded(targetPlayer, game);
+        const [attackerDefeatPosition, targetDefeatPosition] = [attacker.state.position, targetPlayer.state.position];
         respawnPlayer(attacker, game);
         respawnPlayer(targetPlayer, game);
+        this.dropFlagIfNeeded(attacker, game, attackerDefeatPosition);
+        this.dropFlagIfNeeded(targetPlayer, game, targetDefeatPosition);
         await this.gameStoreService.updateGame(game);
         this.emitInternalEndTurn(game.id, attacker.id);
     }
 
-    private dropFlagIfNeeded(player: Player, game: Game): void {
-        if (!player.state.hasFlag || !player.state.position) return;
+    private dropFlagIfNeeded(player: Player, game: Game, dropOrigin?: Player['state']['position']): void {
+        const origin = dropOrigin ?? player.state.position;
+        if (!player.state.hasFlag || !origin) return;
 
-        this.gameCtfService.dropFlag(game, player.state.position, player.name, 'combat');
+        this.gameCtfService.dropFlag(game, origin, player.name, { cause: 'combat', excludeDroppedPlayerFromOccupancy: false });
     }
 
     private checkAndHandleVictory(player: Player, game: Game): boolean {

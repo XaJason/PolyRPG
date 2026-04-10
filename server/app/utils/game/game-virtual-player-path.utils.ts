@@ -57,6 +57,20 @@ export function findNextDirectionTowards(game: Game, player: Player, target: Coo
     return weightedPath?.firstDirection ?? null;
 }
 
+export function findDirectionsTowards(game: Game, player: Player, target: Coordinate, allowOccupiedTarget: boolean = false): Direction[] | null {
+    const start = player.state.position;
+    if (!start) {
+        return null;
+    }
+
+    const weightedPathOptions: WeightedPathOptions = {
+        excludePlayerId: player.id,
+        allowOccupiedTarget,
+    };
+    const weightedPath = findWeightedPath(game, start, target, weightedPathOptions);
+    return weightedPath?.directions ?? null;
+}
+
 export function computeWeightedPathCost(game: Game, start: Coordinate, target: Coordinate, options: WeightedPathOptions = {}): number | null {
     const weightedPath = findWeightedPath(game, start, target, options);
     return weightedPath?.totalCost ?? null;

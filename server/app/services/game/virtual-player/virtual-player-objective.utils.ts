@@ -89,7 +89,7 @@ export function areCoordinatesEqual(first: Coordinate, second: Coordinate): bool
 
 function resolveCtfObjective(game: Game, player: Player): VirtualObjective | null {
     if (player.state.hasFlag && player.state.startingPoint) {
-        return { mode: 'return-flag', target: player.state.startingPoint, shouldHoldPosition: false };
+        return resolveReturnFlagObjective(game, player);
     }
 
     const enemyFlagHolder = findEnemyFlagHolder(game, player);
@@ -129,6 +129,26 @@ function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder
         mode: 'defensive-intercept',
         target: nearestFreeInterceptTarget,
         shouldHoldPosition: !!player.state.position && areCoordinatesEqual(player.state.position, nearestFreeInterceptTarget),
+    };
+}
+
+function resolveReturnFlagObjective(game: Game, player: Player): VirtualObjective {
+    const startingPoint = player.state.startingPoint;
+    if (!startingPoint) {
+        return { mode: 'engage-enemy', target: findNearestEnemy(game, player)?.state.position ?? null, shouldHoldPosition: false };
+    }
+
+    const startingPointOccupied = isTileOccupied(startingPoint, {
+        players: game.players,
+        excludePlayerId: player.id,
+        ignorePlayersWhoLeft: true,
+    });
+    const nearestFreeReturnTarget = startingPointOccupied ? findNearestFreeCoordinate(game, startingPoint, player.id) : startingPoint;
+
+    return {
+        mode: 'return-flag',
+        target: nearestFreeReturnTarget ?? startingPoint,
+        shouldHoldPosition: false,
     };
 }
 

@@ -1,0 +1,67 @@
+import { areCoordinatesEqual, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { VirtualTurnPlan, peekVirtualTurnPlanCommand } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+import { VirtualAction } from '@common/interface/virtual-player-action.interface';
+
+interface VirtualTurnPlanValidationContext {
+    plan: VirtualTurnPlan;
+    game: Game;
+    player: Player;
+}
+
+export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationContext): boolean {
+    if (context.plan.nextCommandIndex >= context.plan.commands.length) {
+        return true;
+    }
+
+    if (hasObjectiveChanged(context)) {
+        return true;
+    }
+
+    if (!areOptionalCoordinatesEqual(context.plan.expectedPosition, context.player.state.position)) {
+        return true;
+    }
+
+    const nextCommand = peekVirtualTurnPlanCommand(context.plan);
+    if (!nextCommand) {
+        return true;
+    }
+
+    return isNextCommandInvalid(nextCommand, context.game, context.player);
+}
+
+function hasObjectiveChanged(context: VirtualTurnPlanValidationContext): boolean {
+    const currentObjective = resolveVirtualObjective(context.game, context.player);
+    if (currentObjective.mode !== context.plan.objective.mode) {
+        return true;
+    }
+
+    return !areOptionalCoordinatesEqual(currentObjective.target, context.plan.objective.target);
+}
+
+function isNextCommandInvalid(command: VirtualAction, game: Game, player: Player): boolean {
+    switch (command.type) {
+        case 'move':
+            if (!player.state.position) {
+                return true;
+            }
+            return !listMovableDirections(game, player).includes(command.direction);
+        case 'attack':
+        case 'door':
+        case 'sanctuary':
+            return player.state.remainingActions <= 0;
+        default:
+            return false;
+    }
+}
+
+function areOptionalCoordinatesEqual(first: Coordinate | null | undefined, second: Coordinate | null | undefined): boolean {
+    if (!first || !second) {
+        return !first && !second;
+    }
+
+    return areCoordinatesEqual(first, second);
+}

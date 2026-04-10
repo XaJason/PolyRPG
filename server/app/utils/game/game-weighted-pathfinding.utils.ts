@@ -16,6 +16,7 @@ export interface WeightedPathOptions {
 export interface WeightedPathResult {
     totalCost: number;
     firstDirection: Direction | null;
+    directions: Direction[];
 }
 
 interface PathStep {
@@ -93,6 +94,7 @@ export function findWeightedPath(game: Game, start: Coordinate, target: Coordina
         return {
             totalCost: 0,
             firstDirection: null,
+            directions: [],
         };
     }
 
@@ -225,23 +227,25 @@ function buildSearchResult(searchState: SearchState, startKey: string, targetKey
         return null;
     }
 
-    const firstDirection = resolveFirstDirection({
+    const directions = resolvePathDirections({
         startKey,
         targetKey,
         previousByKey: searchState.previousByKey,
     });
-    if (firstDirection === null) {
+    if (!directions || directions.length === 0) {
         return null;
     }
 
     return {
         totalCost,
-        firstDirection,
+        firstDirection: directions[0],
+        directions,
     };
 }
 
-function resolveFirstDirection(pathRouteContext: PathRouteContext): Direction | null {
+function resolvePathDirections(pathRouteContext: PathRouteContext): Direction[] | null {
     let currentKey = pathRouteContext.targetKey;
+    const reverseDirections: Direction[] = [];
 
     while (currentKey !== pathRouteContext.startKey) {
         const step = pathRouteContext.previousByKey.get(currentKey);
@@ -249,14 +253,11 @@ function resolveFirstDirection(pathRouteContext: PathRouteContext): Direction | 
             return null;
         }
 
-        if (step.previousKey === pathRouteContext.startKey) {
-            return step.direction;
-        }
-
+        reverseDirections.push(step.direction);
         currentKey = step.previousKey;
     }
 
-    return null;
+    return reverseDirections.reverse();
 }
 
 function isCoordinateTraversable(traversabilityContext: TraversabilityContext): boolean {

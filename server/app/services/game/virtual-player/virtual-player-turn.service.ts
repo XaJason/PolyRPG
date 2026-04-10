@@ -9,7 +9,13 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { VirtualPlayerActionService } from '@app/services/game/virtual-player/virtual-player-action.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
-import { selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
+import { shouldRebuildVirtualTurnPlan } from '@app/utils/game/virtual-player/virtual-player-turn-plan-validation.utils';
+import {
+    VirtualTurnPlan,
+    buildVirtualTurnPlan,
+    consumeVirtualTurnPlanCommand,
+    peekVirtualTurnPlanCommand,
+} from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -88,19 +94,32 @@ export class VirtualPlayerTurnService {
     }
 
     private async processVirtualTurnLoop(gameId: string, playerId: string, executionToken: symbol, abortSignal: AbortSignal): Promise<void> {
+        let activePlan: VirtualTurnPlan | null = null;
+
         while (this.isExecutionCurrent(gameId, executionToken)) {
             const turnState = await this.resolveVirtualTurnState(gameId, playerId);
             if (!turnState) {
                 break;
             }
 
-            const command = selectVirtualCommand(turnState.game, turnState.player);
+            if (!activePlan || shouldRebuildVirtualTurnPlan({ plan: activePlan, game: turnState.game, player: turnState.player })) {
+                activePlan = buildVirtualTurnPlan(turnState.game, turnState.player);
+            }
+
+            const command = peekVirtualTurnPlanCommand(activePlan);
+            if (!command) {
+                this.emitVirtualEndTurn(gameId, playerId);
+                break;
+            }
+
             if (command.type === 'end-turn') {
+                consumeVirtualTurnPlanCommand(activePlan, command);
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
             }
 
             const shouldEndTurn = await this.virtualPlayerActionService.execute(turnState.game, turnState.player, command);
+            consumeVirtualTurnPlanCommand(activePlan, command);
             if (shouldEndTurn) {
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
