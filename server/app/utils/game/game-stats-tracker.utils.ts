@@ -48,26 +48,12 @@ function initializeGameStatsIfMissing(game: FullGame): void {
 }
 
 function initializeRuntimeStateIfMissing(game: FullGame): RuntimeGameState {
-    if (!game.runtimeGameState) {
-        game.runtimeGameState = {
-            totalTraversableTiles: 0,
-            visitedTilesByPlayer: new Map(),
-            globalVisitedTiles: new Set(),
-            totalSanctuaries: 0,
-            usedSanctuaryOrigins: new Set(),
-            totalDoors: 0,
-            manipulatedDoorPositions: new Set(),
-            distinctFlagHolderIds: new Set(),
-        };
-    }
+    if (!game.runtimeGameState) game.runtimeGameState = {};
 
     const runtimeState = game.runtimeGameState;
-    if (!Number.isFinite(runtimeState.totalTraversableTiles)) runtimeState.totalTraversableTiles = 0;
     if (!runtimeState.visitedTilesByPlayer) runtimeState.visitedTilesByPlayer = new Map();
     if (!runtimeState.globalVisitedTiles) runtimeState.globalVisitedTiles = new Set();
-    if (!Number.isFinite(runtimeState.totalSanctuaries)) runtimeState.totalSanctuaries = 0;
     if (!runtimeState.usedSanctuaryOrigins) runtimeState.usedSanctuaryOrigins = new Set();
-    if (!Number.isFinite(runtimeState.totalDoors)) runtimeState.totalDoors = 0;
     if (!runtimeState.manipulatedDoorPositions) runtimeState.manipulatedDoorPositions = new Set();
     if (!runtimeState.distinctFlagHolderIds) runtimeState.distinctFlagHolderIds = new Set();
 

@@ -153,8 +153,6 @@ export class GameStoreService {
             return;
         }
 
-        unregisterPlayerSockets(gameId, game.players, this.playerService);
-        this.games.delete(gameId);
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
