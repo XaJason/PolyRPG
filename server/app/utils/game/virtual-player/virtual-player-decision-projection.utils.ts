@@ -46,14 +46,22 @@ export function isTraversalCandidateBetterThanStationary(context: TraversalCompa
             return context.candidateCost < context.stationaryCost;
         }
 
-        return true;
+        return Number.isFinite(context.candidateCost);
     }
 
     if (context.candidateScore !== context.stationaryScore) {
         return context.candidateScore > context.stationaryScore;
     }
 
-    return context.candidateCost < context.stationaryCost;
+    if (context.candidateCost < context.stationaryCost) {
+        return true;
+    }
+
+    if (context.candidateCost > context.stationaryCost) {
+        return false;
+    }
+
+    return Number.isFinite(context.candidateCost);
 }
 
 function resolveBestProjectedDoorCost(context: DoorProjectionContext): number {

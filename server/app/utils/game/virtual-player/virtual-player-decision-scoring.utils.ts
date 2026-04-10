@@ -10,7 +10,6 @@ const UNREACHABLE_OBJECTIVE_DISTANCE = 1000;
 const OBJECTIVE_DISTANCE_WEIGHT = 4;
 const OBJECTIVE_PRIORITY_WEIGHT = 2;
 const RETURN_FLAG_WEIGHT = 3;
-const DEFENSIVE_DISTANCE_WEIGHT = 3;
 const DEFENSIVE_ADJACENT_PENALTY = 6;
 const OFFENSIVE_ADJACENT_BONUS = 2;
 const ENEMY_DISTANCE_PENALTY = 1;
@@ -76,7 +75,7 @@ export function scoreMovementOption(scoreContext: MovementScoreContext, nextPosi
     score -= getObjectivePriorityPenalty(scoreContext.objective.mode, distanceToObjective);
 
     if (scoreContext.defensiveProfile && scoreContext.objective.mode !== 'defensive-intercept') {
-        score += distanceToEnemy * DEFENSIVE_DISTANCE_WEIGHT;
+        score -= distanceToEnemy * ENEMY_DISTANCE_PENALTY;
         score -= adjacentEnemies * DEFENSIVE_ADJACENT_PENALTY;
     } else {
         score -= distanceToEnemy * ENEMY_DISTANCE_PENALTY;
@@ -121,6 +120,9 @@ function normalizeTraversalCost(pathCost: number | null, from: Coordinate, targe
         return Number.POSITIVE_INFINITY;
     }
 
-    const manhattanDistance = getManhattanDistance(from, target);
-    return Math.max(pathCost, manhattanDistance);
+    if (pathCost > 0) {
+        return pathCost;
+    }
+
+    return getManhattanDistance(from, target);
 }
