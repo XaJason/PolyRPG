@@ -1,8 +1,4 @@
 import { ATTACK_DIRECTIONS } from '@app/constants/game.constants';
-import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
-import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
-import { GameService } from '@app/services/game/game.service';
-import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -11,7 +7,6 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { PlayerActionPayload } from '@common/interface/socket-emit-payloads.interface';
 
 // AI use disclaimer
 // All logic was extracted from the GamePageComponent and put into separate functions with the use of AI
@@ -21,7 +16,7 @@ export function buildCoordinateKey(position: Coordinate): string {
     return `${position.x}:${position.y}`;
 }
 
-export function gamePageGetCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
+export function getCoordinateForDirection(position: Coordinate, direction: Direction): Coordinate {
     const movement = MOVEMENTS[direction];
     return {
         x: position.x + movement.x,
@@ -29,17 +24,17 @@ export function gamePageGetCoordinateForDirection(position: Coordinate, directio
     };
 }
 
-export function gamePageBuildAdjacentCoordinateKeys(selfPosition: Coordinate): Set<string> {
+export function buildAdjacentCoordinateKeys(selfPosition: Coordinate): Set<string> {
     const adjacentCoordinateKeys = new Set<string>();
     for (const direction of ATTACK_DIRECTIONS) {
-        const adjacentCoordinate = gamePageGetCoordinateForDirection(selfPosition, direction);
+        const adjacentCoordinate = getCoordinateForDirection(selfPosition, direction);
         adjacentCoordinateKeys.add(buildCoordinateKey(adjacentCoordinate));
     }
 
     return adjacentCoordinateKeys;
 }
 
-export function gamePageBuildAdjacentPlayersByCoordinate(game: Game, self: Player, adjacentCoordinateKeys: Set<string>): Map<string, Player> {
+export function buildAdjacentPlayersByCoordinate(game: Game, self: Player, adjacentCoordinateKeys: Set<string>): Map<string, Player> {
     const playersByCoordinate = new Map<string, Player>();
     for (const player of game.players) {
         const playerPosition = player.state.position;
@@ -116,7 +111,7 @@ export function getTransferTargetNameAt(
     return transferTarget?.name ?? null;
 }
 
-export function gamePageIsValidActionTarget(
+export function isValidActionTarget(
     self: Player | null,
     game: Game | null,
     coordinate: Coordinate,
@@ -130,55 +125,13 @@ export function gamePageIsValidActionTarget(
     return isActionnablePlayer || isActionnableTile;
 }
 
-export function gamePageGetDirectionForAdjacentTargetTile(
-    selfPosition: Coordinate | null | undefined,
-    targetCoordinate: Coordinate,
-): Direction | null {
+export function getDirectionForAdjacentTargetTile(selfPosition: Coordinate | null | undefined, targetCoordinate: Coordinate): Direction | null {
     if (!selfPosition) return null;
 
     return (
         ATTACK_DIRECTIONS.find((candidateDirection) => {
-            const adjacentCoordinate = gamePageGetCoordinateForDirection(selfPosition, candidateDirection);
+            const adjacentCoordinate = getCoordinateForDirection(selfPosition, candidateDirection);
             return adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y;
         }) ?? null
     );
-}
-
-export function gamePageGetPlayerFromId(playerId: string, currentGame: Game | null): Player | null {
-    return currentGame ? findPlayerById(playerId, currentGame) : null;
-}
-
-export function gamePageEmitAction(params: {
-    game: Game;
-    self: Player | null;
-    direction: Direction;
-    targetCoordinate: Coordinate;
-    adjacentPlayersByCoordinate: Map<string, Player>;
-    gameService: GameService;
-    gameCtfService: GameCtfService;
-    showSanctuaryInteractionModal: (direction: Direction) => void;
-}): void {
-    const self = params.self;
-    if (self === null) return;
-
-    const payload: PlayerActionPayload = { gameId: params.game.id, playerId: self.id, direction: params.direction };
-    const transferTargetName = getTransferTargetNameAt(self, params.game, params.targetCoordinate, params.adjacentPlayersByCoordinate);
-
-    if (isDoorAt(params.game, params.targetCoordinate)) {
-        params.gameService.toggleDoor(payload);
-    } else if (isSanctuaryAt(params.game, params.targetCoordinate)) {
-        params.showSanctuaryInteractionModal(params.direction);
-    } else if (transferTargetName) {
-        params.gameCtfService.sendFlagTransferRequest(transferTargetName);
-    } else {
-        params.gameService.playerAttack(payload);
-    }
-}
-
-export function gamePageDisplayGameOverNotification(game: Game, winnerPlayerId: string | undefined, showPopup: (message: string) => void): void {
-    const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
-    const message =
-        game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
-
-    showPopup(message);
 }

@@ -25,6 +25,7 @@ import {
     PLAYER_TURN_WAITING_TEXT,
     PRE_TURN_DELAY_SECONDS,
 } from '@app/constants/game.constants';
+import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
@@ -33,26 +34,19 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { Direction } from '@common/enum/direction.enum';
+import { GameType } from '@common/enum/game-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { CombatFinalResultsPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
+import { CombatFinalResultsPayload, PlayerActionPayload, SanctuaryInteractionPayload } from '@common/interface/socket-emit-payloads.interface';
 // eslint-disable-next-line max-len -- The linter automatically inlines this import, even if we manually divide it into two lines
 import { SanctuaryInteractionModalComponent } from '@app/components/game/game-action-modals/sanctuary-interaction-modal/sanctuary-interaction-modal.component';
-import {
-    gamePageBuildAdjacentCoordinateKeys,
-    gamePageBuildAdjacentPlayersByCoordinate,
-    gamePageDisplayGameOverNotification,
-    gamePageEmitAction,
-    gamePageGetCoordinateForDirection,
-    gamePageGetDirectionForAdjacentTargetTile,
-    gamePageGetPlayerFromId,
-    gamePageIsValidActionTarget,
-} from '@app/utils/game-page.utils';
-import { Subscription, timer } from 'rxjs';
 import { NotificationService } from '@app/services/notification/notification.service';
+import * as GamePageUtils from '@app/utils/game-page.utils';
+import { findPlayerById } from '@app/utils/player-lookup.utils';
+import { Subscription, timer } from 'rxjs';
 
 const EMPTY_PLAYER_MAP = new Map<string, Player>();
 
@@ -143,8 +137,8 @@ export class GamePageComponent implements OnInit {
             return EMPTY_PLAYER_MAP;
         }
 
-        const adjacentCoordinateKeys = gamePageBuildAdjacentCoordinateKeys(selfPosition);
-        return gamePageBuildAdjacentPlayersByCoordinate(game, self, adjacentCoordinateKeys);
+        const adjacentCoordinateKeys = GamePageUtils.buildAdjacentCoordinateKeys(selfPosition);
+        return GamePageUtils.buildAdjacentPlayersByCoordinate(game, self, adjacentCoordinateKeys);
     });
 
     protected readonly currentPlayerCount = this.gameService.currentPlayerCount;
@@ -193,7 +187,7 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => gamePageGetCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+        return ATTACK_DIRECTIONS.map((direction) => GamePageUtils.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
             this.isValidActionTarget(coordinate),
         );
     });
@@ -282,7 +276,11 @@ export class GamePageComponent implements OnInit {
     }
 
     private displayGameOverNotification(game: Game, winnerPlayerId?: string) {
-        gamePageDisplayGameOverNotification(game, winnerPlayerId, (message) => this.popupMessageService.showPopup(message));
+        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+        const message =
+            game.gameMap.gameType === GameType.Classic ? buildGameOverClassicReasonMessage(winnerName) : buildGameOverCTFReasonMessage(winnerName);
+
+        this.notificationService.show({ title: 'PARTIE TERMINÉE', description: message, level: 'info' });
     }
 
     private registerDestroyCleanup(): void {
@@ -295,7 +293,7 @@ export class GamePageComponent implements OnInit {
 
     protected getPlayerFromId(playerId: string): Player | null {
         const currentGame = this.game();
-        return gamePageGetPlayerFromId(playerId, currentGame);
+        return currentGame ? findPlayerById(playerId, currentGame) : null;
     }
 
     protected onEndTurnClick(): void {
@@ -326,7 +324,7 @@ export class GamePageComponent implements OnInit {
     protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
         const game = this.game();
         const self = this.selfPlayer();
-        const direction = gamePageGetDirectionForAdjacentTargetTile(self?.state.position, targetCoordinate);
+        const direction = GamePageUtils.getDirectionForAdjacentTargetTile(self?.state.position, targetCoordinate);
 
         const isActionReady = !!game && !!self && direction !== null;
         const canDoAction = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
@@ -348,16 +346,21 @@ export class GamePageComponent implements OnInit {
     }
 
     private emitAction(game: Game, direction: Direction, targetCoordinate: Coordinate): void {
-        gamePageEmitAction({
-            game,
-            self: this.selfPlayer(),
-            direction,
-            targetCoordinate,
-            adjacentPlayersByCoordinate: this.adjacentPlayersByCoordinate(),
-            gameService: this.gameService,
-            gameCtfService: this.gameCtfService,
-            showSanctuaryInteractionModal: (modalDirection) => this.showSanctuaryInteractionModal.set(modalDirection),
-        });
+        const self = this.selfPlayer();
+        if (self === null) return;
+
+        const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
+        const transferTargetName = GamePageUtils.getTransferTargetNameAt(self, game, targetCoordinate, this.adjacentPlayersByCoordinate());
+
+        if (GamePageUtils.isDoorAt(game, targetCoordinate)) {
+            this.gameService.toggleDoor(payload);
+        } else if (GamePageUtils.isSanctuaryAt(game, targetCoordinate)) {
+            this.showSanctuaryInteractionModal.set(direction);
+        } else if (transferTargetName) {
+            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
+        } else {
+            this.gameService.playerAttack(payload);
+        }
     }
 
     protected confirmSanctuaryInteraction(mode: SanctuaryInteractionMode): void {
@@ -379,7 +382,7 @@ export class GamePageComponent implements OnInit {
     }
 
     private isValidActionTarget(coordinate: Coordinate): boolean {
-        return gamePageIsValidActionTarget(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
+        return GamePageUtils.isValidActionTarget(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
     }
 
     private isTextInputFocused(): boolean {
