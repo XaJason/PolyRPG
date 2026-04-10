@@ -31,6 +31,11 @@ $avatar-image-size: 96px;
 
 #name {
     font-size: constants.$font-size-md;
+
+    @media (max-width: constants.$breakpoint-md) {
+        font-size: constants.$font-size-sm;
+    }
+
     font-weight: 500;
     color: colors.$text-color;
     flex-grow: 1;
