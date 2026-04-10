@@ -1,0 +1,5 @@
+<section class="notification-viewport" aria-label="Notifications">
+    @for (notification of notifications(); track notification.id) {
+    <app-notification-toast [notification]="notification" role="status" aria-live="polite" (onDismissal)="onDismiss(notification.id)" />
+    }
+</section>

@@ -1,4 +1,5 @@
 import { TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
@@ -9,11 +10,28 @@ export const EDITOR_ID_QUERY_PARAM = 'id';
 export const EDITOR_GAME_TYPE_QUERY_PARAM = 'gameType';
 export const EDITOR_MAP_SIZE_QUERY_PARAM = 'mapSize';
 
-export const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
-export const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
-export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.';
-export const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
-export const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
+export const buildEditorNotification = (message: string): NotificationData => {
+    return {
+        title: 'ÉDITEUR',
+        description: message,
+    };
+};
+
+export const buildValidationErrorNotification = (message: string): NotificationData => {
+    return {
+        title: 'ERREUR DE VALIDATION',
+        description: message,
+        level: 'error',
+    };
+};
+
+export const SAVED_SUCCESSFULLY_MESSAGE = buildEditorNotification('Le niveau a été enregistré.');
+export const INVALID_NAME_DESCRIPTION_MESSAGE = buildValidationErrorNotification("N'oubliez pas de donner un nom et une description à votre jeu!");
+export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = buildValidationErrorNotification(
+    'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.',
+);
+export const IMPOSSIBLE_PLACEMENT_MESSAGE = buildValidationErrorNotification('Placement impossible à cet endroit.');
+export const TEXTURE_LOAD_ERROR_MESSAGE = buildValidationErrorNotification("Impossible de charger les textures de l'éditeur.");
 
 export const EDITOR_ERROR_TYPE_MESSAGES: Record<ErrorType, string> = {
     [ErrorType.NotFound]: 'Le niveau est introuvable.',

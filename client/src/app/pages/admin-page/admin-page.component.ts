@@ -14,7 +14,7 @@ import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { switchMap } from 'rxjs';
 
@@ -28,7 +28,7 @@ export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
     private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
 
     protected games: GameMapInfo[] = [];
     protected gameImages: Map<string, string> = new Map();
@@ -60,7 +60,7 @@ export class AdminPageComponent implements OnInit {
                     this.fetchImages();
                 },
                 error: () => {
-                    this.popupMessageService.showPopup(WEB_SOCKET_ERROR_MESSAGE);
+                    this.notificationService.show(WEB_SOCKET_ERROR_MESSAGE);
                     this.navigationService.goHome();
                 },
             });
@@ -72,7 +72,7 @@ export class AdminPageComponent implements OnInit {
         const exists = newData.some((game) => game.id === this.pendingDeleteId);
         if (exists) return;
 
-        this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
+        this.notificationService.show(GAME_ALREADY_DELETED_MESSAGE);
         this.pendingDeleteId = '';
     }
 
@@ -83,7 +83,7 @@ export class AdminPageComponent implements OnInit {
                 this.fetchImages();
             },
             error: () => {
-                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
+                this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
                 this.navigationService.goHome();
             },
         });
@@ -114,7 +114,7 @@ export class AdminPageComponent implements OnInit {
         this.gameMapService.deleteGameMap(id).subscribe({
             error: (err) => {
                 if (err.status === HttpStatusCode.NotFound) {
-                    this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
+                    this.notificationService.show(GAME_ALREADY_DELETED_MESSAGE);
                 }
                 this.loadGames();
             },
@@ -125,7 +125,7 @@ export class AdminPageComponent implements OnInit {
         const newVisibility = !game.isVisible;
         this.gameMapService.updateVisibility(game.id, newVisibility).subscribe({
             error: () => {
-                this.popupMessageService.showPopup(VISIBILITY_CHANGE_ERROR_MESSAGE);
+                this.notificationService.show(VISIBILITY_CHANGE_ERROR_MESSAGE);
             },
         });
     }
