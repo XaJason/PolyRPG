@@ -1,4 +1,4 @@
-<app-nav-bar title="SALON D'ATTENTE" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
+<app-nav-bar navTitle="SALON D'ATTENTE" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
 <div class="content">
     @if (lobby$ | async; as lobby) {
     <div class="lobby-avatars-list">
