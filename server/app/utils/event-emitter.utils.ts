@@ -64,3 +64,16 @@ export function emitAsyncWithErrorHandling<TPayload>(
         logEventRejection(logger, eventName, payload, error);
     }
 }
+
+export async function emitAsyncWithErrorHandlingAndWait<TPayload>(
+    eventEmitter: EventEmitter2,
+    logger: Logger,
+    eventName: string | symbol,
+    payload: TPayload,
+): Promise<void> {
+    try {
+        await eventEmitter.emitAsync(eventName, payload);
+    } catch (error) {
+        logEventRejection(logger, eventName, payload, error);
+    }
+}

@@ -49,6 +49,11 @@ export class GameSanctuaryService {
     ) {}
 
     async handleSanctuaryInteraction(data: InternalSanctuaryInteractionPayload): Promise<void> {
+        if (!data.socketId) {
+            await this.handleVirtualSanctuaryInteraction(data);
+            return;
+        }
+
         if (!this.doesSocketMatchPlayer(data.gameId, data.playerId, data.socketId)) return;
 
         const game = await this.gameStoreService.getFullGame(data.gameId);
