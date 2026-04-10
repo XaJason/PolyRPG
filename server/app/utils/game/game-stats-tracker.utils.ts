@@ -1,4 +1,4 @@
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame, RuntimeGameState } from '@app/model/schema/full-game.interface';
 import { isTerrainPassable } from '@app/utils/game/game.utils';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -41,16 +41,25 @@ function initializeGameStatsIfMissing(game: FullGame): void {
     };
 }
 
-function initializeRuntimeSetsIfMissing(game: FullGame): void {
-    if (!game.visitedTilesByPlayer) game.visitedTilesByPlayer = new Map();
-    if (!game.globalVisitedTiles) game.globalVisitedTiles = new Set();
-    if (!game.usedSanctuaryOrigins) game.usedSanctuaryOrigins = new Set();
-    if (!game.manipulatedDoorPositions) game.manipulatedDoorPositions = new Set();
-    if (!game.distinctFlagHolderIds) game.distinctFlagHolderIds = new Set();
+function initializeRuntimeStateIfMissing(game: FullGame): RuntimeGameState {
+    if (!game.runtimeGameState) game.runtimeGameState = {};
+
+    const runtimeState = game.runtimeGameState;
+    if (!runtimeState.visitedTilesByPlayer) runtimeState.visitedTilesByPlayer = new Map();
+    if (!runtimeState.globalVisitedTiles) runtimeState.globalVisitedTiles = new Set();
+    if (!runtimeState.usedSanctuaryOrigins) runtimeState.usedSanctuaryOrigins = new Set();
+    if (!runtimeState.manipulatedDoorPositions) runtimeState.manipulatedDoorPositions = new Set();
+    if (!runtimeState.distinctFlagHolderIds) runtimeState.distinctFlagHolderIds = new Set();
+
+    return runtimeState;
 }
 
 function hasComputedMapTotals(game: FullGame): boolean {
-    return typeof game.totalTraversableTiles === 'number' && typeof game.totalSanctuaries === 'number' && typeof game.totalDoors === 'number';
+    return (
+        typeof game.runtimeGameState?.totalTraversableTiles === 'number' &&
+        typeof game.runtimeGameState?.totalSanctuaries === 'number' &&
+        typeof game.runtimeGameState?.totalDoors === 'number'
+    );
 }
 
 function isDoorTerrain(terrainType: MapTerrainType): boolean {
@@ -87,13 +96,13 @@ function computeMapTotals(game: FullGame): { traversableCount: number; sanctuary
 
 export function ensureRuntimeStatsInitialized(game: FullGame): void {
     initializeGameStatsIfMissing(game);
-    initializeRuntimeSetsIfMissing(game);
+    const runtimeState = initializeRuntimeStateIfMissing(game);
     if (hasComputedMapTotals(game)) return;
 
     const { traversableCount, sanctuaryCount, doorCount } = computeMapTotals(game);
-    game.totalTraversableTiles = traversableCount;
-    game.totalSanctuaries = sanctuaryCount;
-    game.totalDoors = doorCount;
+    runtimeState.totalTraversableTiles = traversableCount;
+    runtimeState.totalSanctuaries = sanctuaryCount;
+    runtimeState.totalDoors = doorCount;
 }
 
 export function ensurePlayerTrackedStatsInitialized(player: Player): void {
@@ -107,20 +116,21 @@ export function ensurePlayerTrackedStatsInitialized(player: Player): void {
 export function markVisitedTile(game: FullGame, player: Player, position?: Coordinate): void {
     if (!position) return;
     ensureRuntimeStatsInitialized(game);
+    const runtimeState = initializeRuntimeStateIfMissing(game);
 
-    const total = game.totalTraversableTiles;
+    const total = runtimeState.totalTraversableTiles;
     const tileKey = keyOf(position);
 
-    let set = game.visitedTilesByPlayer.get(player.id);
+    let set = runtimeState.visitedTilesByPlayer.get(player.id);
     if (!set) {
         set = new Set<string>();
-        game.visitedTilesByPlayer.set(player.id, set);
+        runtimeState.visitedTilesByPlayer.set(player.id, set);
     }
     set.add(tileKey);
-    game.globalVisitedTiles.add(tileKey);
+    runtimeState.globalVisitedTiles.add(tileKey);
 
     const playerVisited = set.size;
-    const globalVisited = game.globalVisitedTiles.size;
+    const globalVisited = runtimeState.globalVisitedTiles.size;
 
     player.stats.visitedTilesPercentage = total > 0 ? (playerVisited / total) * PERCENTAGE_FACTOR : 0;
     game.stats.globalVisitedTilesPercentage = total > 0 ? (globalVisited / total) * PERCENTAGE_FACTOR : 0;
@@ -128,26 +138,29 @@ export function markVisitedTile(game: FullGame, player: Player, position?: Coord
 
 export function markSanctuaryUsed(game: FullGame, sanctuaryOrigin: Coordinate): void {
     ensureRuntimeStatsInitialized(game);
+    const runtimeState = initializeRuntimeStateIfMissing(game);
 
-    const total = game.totalSanctuaries ?? 0;
-    game.usedSanctuaryOrigins.add(keyOf(sanctuaryOrigin));
-    const used = game.usedSanctuaryOrigins.size;
+    const total = runtimeState.totalSanctuaries ?? 0;
+    runtimeState.usedSanctuaryOrigins.add(keyOf(sanctuaryOrigin));
+    const used = runtimeState.usedSanctuaryOrigins.size;
 
     game.stats.usedSanctuariesPercentage = total > 0 ? (used / total) * PERCENTAGE_FACTOR : 0;
 }
 
 export function markDoorManipulated(game: FullGame, doorPosition: Coordinate): void {
     ensureRuntimeStatsInitialized(game);
+    const runtimeState = initializeRuntimeStateIfMissing(game);
 
-    const total = game.totalDoors ?? 0;
-    game.manipulatedDoorPositions.add(keyOf(doorPosition));
-    const manipulated = game.manipulatedDoorPositions.size;
+    const total = runtimeState.totalDoors ?? 0;
+    runtimeState.manipulatedDoorPositions.add(keyOf(doorPosition));
+    const manipulated = runtimeState.manipulatedDoorPositions.size;
 
     game.stats.usedDoorsPercentage = total > 0 ? (manipulated / total) * PERCENTAGE_FACTOR : 0;
 }
 
 export function recordFlagHolder(game: FullGame, playerId: string): void {
     ensureRuntimeStatsInitialized(game);
-    game.distinctFlagHolderIds.add(playerId);
-    game.stats.flagHoldersCount = game.distinctFlagHolderIds.size;
+    const runtimeState = initializeRuntimeStateIfMissing(game);
+    runtimeState.distinctFlagHolderIds.add(playerId);
+    game.stats.flagHoldersCount = runtimeState.distinctFlagHolderIds.size;
 }
