@@ -364,13 +364,16 @@ export class GamePageComponent implements OnInit {
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
         const transferTargetName = this.getTransferTargetNameAt(targetCoordinate);
+        const enemyAtTarget = this.hasEnemyAt(targetCoordinate);
 
-        if (this.isDoorAt(targetCoordinate)) {
+        if (transferTargetName) {
+            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
+        } else if (enemyAtTarget) {
+            this.gameService.playerAttack(payload);
+        } else if (this.isDoorAt(targetCoordinate)) {
             this.gameService.toggleDoor(payload);
         } else if (this.isSanctuaryAt(targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
-        } else if (transferTargetName) {
-            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
         } else {
             this.gameService.playerAttack(payload);
         }
