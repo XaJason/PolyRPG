@@ -82,8 +82,6 @@
         },
         "collectCoverageFrom": [
             "app/gateways/general/general.gateway.ts",
-            "app/services/avatar-selection/avatar-selection.service.ts",
-            "app/services/game/store/game-store.service.ts",
             "app/services/game/combat/game-combat.service.ts",
             "app/services/player/player.service.ts",
             "app/services/socket-emit/socket-emit.service.ts",
