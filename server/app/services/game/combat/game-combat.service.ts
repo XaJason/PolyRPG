@@ -101,7 +101,7 @@ export class GameCombatService {
             context.attackedPosture = data.posture;
         }
 
-        if (context.attackerPosture != null && context.attackedPosture != null) {
+        if (context.attackerPosture !== null && context.attackedPosture !== null) {
             context.resolve?.();
         }
     }
@@ -176,7 +176,7 @@ export class GameCombatService {
                 remaining--;
                 if (remaining < 0) context.resolve?.();
             }, MILLISECONDS_PER_SECOND);
-            if (context.attackerPosture != null && context.attackedPosture != null) context.resolve?.();
+            if (context.attackerPosture !== null && context.attackedPosture !== null) context.resolve?.();
         });
     }
 
