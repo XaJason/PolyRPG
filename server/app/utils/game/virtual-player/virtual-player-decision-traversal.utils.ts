@@ -1,44 +1,32 @@
 import { isDoorToggleCandidate } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
-import { VirtualObjective, countAdjacentEnemies, findNearestEnemy, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { VirtualObjective, findNearestEnemy } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { WeightedPathCostOptions, computeWeightedPathCostFromPlayer, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import {
-    WeightedPathCostOptions,
-    computeWeightedPathCost,
-    computeWeightedPathCostFromPlayer,
-    listMovableDirections,
-} from '@app/utils/game/game-virtual-player-path.utils';
-import { getTileMovementCost } from '@app/utils/game/game.utils';
+    isTraversalCandidateBetterThanStationary,
+    resolveProjectedObjectiveCostThroughDoor,
+} from '@app/utils/game/virtual-player/virtual-player-decision-projection.utils';
+import {
+    MovementScoreContext,
+    allowsOccupiedObjectiveTarget,
+    resolveObjectiveCostAfterMove,
+    resolveObjectiveCostAtPosition,
+    scoreMovementOption,
+    shouldPrioritizeObjectivePath,
+} from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
-import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
-const DEFAULT_ENEMY_DISTANCE = 5;
-const UNREACHABLE_OBJECTIVE_DISTANCE = 1000;
-const OBJECTIVE_DISTANCE_WEIGHT = 4;
-const OBJECTIVE_PRIORITY_WEIGHT = 2;
-const RETURN_FLAG_WEIGHT = 3;
-const DEFENSIVE_DISTANCE_WEIGHT = 3;
-const DEFENSIVE_ADJACENT_PENALTY = 6;
-const OFFENSIVE_ADJACENT_BONUS = 2;
-const ENEMY_DISTANCE_PENALTY = 1;
-const FLAG_CAPTURE_BONUS = 50;
 const NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN = 0;
-
-interface MovementScoreContext {
-    game: Game;
-    player: Player;
-    objective: VirtualObjective;
-    nearestEnemy: Player | null;
-    defensiveProfile: boolean;
-}
 
 interface MoveCandidate {
     direction: Direction;
     score: number;
     objectiveCost: number;
+    projectedObjectiveCost: number;
 }
 
 interface DoorCandidate {
@@ -49,6 +37,7 @@ interface DoorCandidate {
 interface StationaryCandidate {
     score: number;
     objectiveCost: number;
+    projectedObjectiveCost: number;
 }
 
 export interface TraversalContext {
@@ -72,14 +61,6 @@ interface TraversalSelectionContext {
     objective: VirtualObjective;
     moveCandidate: MoveCandidate | null;
     doorCandidate: DoorCandidate | null;
-}
-
-interface TraversalComparisonContext {
-    objectiveMode: VirtualObjective['mode'];
-    candidateCost: number;
-    candidateScore: number;
-    stationaryCost: number;
-    stationaryScore: number;
 }
 
 export function resolveTraversalAction(context: TraversalContext): VirtualAction | null {
@@ -119,23 +100,20 @@ function resolveStationaryCandidate(context: TraversalContext): StationaryCandid
     };
 
     const objectiveCost = resolveObjectiveCostAtPosition(context.game, context.player, context.objective, currentPosition);
+    const projectedObjectiveCost = resolveProjectedObjectiveCostThroughDoor({
+        game: context.game,
+        player: context.player,
+        position: currentPosition,
+        objectiveTarget: context.objective.target,
+        objectiveCost,
+        allowOccupiedTarget: allowsOccupiedObjectiveTarget(context.objective.mode),
+    });
     const score = scoreMovementOption(scoreContext, currentPosition, objectiveCost);
     return {
         score,
         objectiveCost,
+        projectedObjectiveCost,
     };
-}
-
-function resolveObjectiveCostAtPosition(game: Game, player: Player, objective: VirtualObjective, position: Coordinate): number {
-    if (!objective.target) {
-        return 0;
-    }
-
-    const weightedPathCost = computeWeightedPathCost(game, position, objective.target, {
-        excludePlayerId: player.id,
-        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
-    });
-    return weightedPathCost ?? Number.POSITIVE_INFINITY;
 }
 
 function resolveBestMoveCandidate(selectionContext: MoveCandidateSelectionContext): MoveCandidate | null {
@@ -174,11 +152,13 @@ function resolveWorthwhileMoveCandidate(
     }
 
     const isWorthwhile = isTraversalCandidateBetterThanStationary({
-        objectiveMode,
+        prioritizeObjectivePath: shouldPrioritizeObjectivePath(objectiveMode),
         candidateCost: moveCandidate.objectiveCost,
         candidateScore: moveCandidate.score,
         stationaryCost: stationaryCandidate.objectiveCost,
         stationaryScore: stationaryCandidate.score,
+        candidateProjectedCost: moveCandidate.projectedObjectiveCost,
+        stationaryProjectedCost: stationaryCandidate.projectedObjectiveCost,
     });
     return isWorthwhile ? moveCandidate : null;
 }
@@ -193,11 +173,13 @@ function resolveWorthwhileDoorCandidate(
     }
 
     const isWorthwhile = isTraversalCandidateBetterThanStationary({
-        objectiveMode,
+        prioritizeObjectivePath: shouldPrioritizeObjectivePath(objectiveMode),
         candidateCost: doorCandidate.objectiveCost,
         candidateScore: stationaryCandidate.score,
         stationaryCost: stationaryCandidate.objectiveCost,
         stationaryScore: stationaryCandidate.score,
+        candidateProjectedCost: doorCandidate.objectiveCost,
+        stationaryProjectedCost: stationaryCandidate.projectedObjectiveCost,
     });
     return isWorthwhile ? doorCandidate : null;
 }
@@ -206,16 +188,30 @@ function buildMoveCandidate(evaluationContext: MoveCandidateEvaluationContext): 
     const { scoreContext, direction } = evaluationContext;
     const nextPosition = getTargetPosition(scoreContext.player, direction);
     const objectiveCost = resolveObjectiveCostAfterMove(scoreContext.game, scoreContext.player, scoreContext.objective, nextPosition);
+    const projectedObjectiveCost = resolveProjectedObjectiveCostThroughDoor({
+        game: scoreContext.game,
+        player: scoreContext.player,
+        position: nextPosition,
+        objectiveTarget: scoreContext.objective.target,
+        objectiveCost,
+        allowOccupiedTarget: allowsOccupiedObjectiveTarget(scoreContext.objective.mode),
+    });
     const score = scoreMovementOption(scoreContext, nextPosition, objectiveCost);
 
     return {
         direction,
         score,
         objectiveCost,
+        projectedObjectiveCost,
     };
 }
 
 function isMoveCandidateBetter(candidate: MoveCandidate, currentBest: MoveCandidate, objectiveMode: VirtualObjective['mode']): boolean {
+    const bothUnreachable = !Number.isFinite(candidate.objectiveCost) && !Number.isFinite(currentBest.objectiveCost);
+    if (bothUnreachable && candidate.projectedObjectiveCost !== currentBest.projectedObjectiveCost) {
+        return candidate.projectedObjectiveCost < currentBest.projectedObjectiveCost;
+    }
+
     const prioritizeObjectivePath = shouldPrioritizeObjectivePath(objectiveMode);
     if (prioritizeObjectivePath) {
         if (candidate.objectiveCost !== currentBest.objectiveCost) {
@@ -230,31 +226,6 @@ function isMoveCandidateBetter(candidate: MoveCandidate, currentBest: MoveCandid
     }
 
     return candidate.objectiveCost < currentBest.objectiveCost;
-}
-
-function resolveObjectiveCostAfterMove(game: Game, player: Player, objective: VirtualObjective, nextPosition: Coordinate): number {
-    if (!objective.target) {
-        return 0;
-    }
-
-    const immediateMovementCost = getTileMovementCost(game, nextPosition);
-    if (immediateMovementCost < 0) {
-        return Number.POSITIVE_INFINITY;
-    }
-
-    const weightedPathOptions: WeightedPathCostOptions = {
-        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
-    };
-    const remainingCost = computeWeightedPathCost(game, nextPosition, objective.target, {
-        excludePlayerId: player.id,
-        allowOccupiedTarget: weightedPathOptions.allowOccupiedTarget,
-        openedDoorCoordinate: weightedPathOptions.openedDoorCoordinate,
-    });
-    if (remainingCost === null) {
-        return Number.POSITIVE_INFINITY;
-    }
-
-    return immediateMovementCost + remainingCost;
 }
 
 function resolveBestDoorCandidate(game: Game, player: Player, objective: VirtualObjective): DoorCandidate | null {
@@ -314,23 +285,6 @@ function resolveBestTraversalAction(selectionContext: TraversalSelectionContext)
     return { type: 'move', direction: bestMove.direction };
 }
 
-function isTraversalCandidateBetterThanStationary(comparisonContext: TraversalComparisonContext): boolean {
-    const { objectiveMode, candidateCost, candidateScore, stationaryCost, stationaryScore } = comparisonContext;
-    if (shouldPrioritizeObjectivePath(objectiveMode)) {
-        if (candidateCost !== stationaryCost) {
-            return candidateCost < stationaryCost;
-        }
-
-        return candidateScore > stationaryScore;
-    }
-
-    if (candidateScore !== stationaryScore) {
-        return candidateScore > stationaryScore;
-    }
-
-    return candidateCost < stationaryCost;
-}
-
 function shouldPickDoorAction(objectiveMode: VirtualObjective['mode'], moveCost: number, doorCost: number): boolean {
     if (!Number.isFinite(moveCost) && Number.isFinite(doorCost)) {
         return true;
@@ -340,62 +294,4 @@ function shouldPickDoorAction(objectiveMode: VirtualObjective['mode'], moveCost:
     }
 
     return doorCost + NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN < moveCost;
-}
-
-function shouldPrioritizeObjectivePath(mode: VirtualObjective['mode']): boolean {
-    return mode === 'return-flag' || mode === 'capture-flag' || mode === 'chase-flag-holder' || mode === 'defensive-intercept';
-}
-
-function allowsOccupiedObjectiveTarget(mode: VirtualObjective['mode']): boolean {
-    return mode === 'chase-flag-holder' || mode === 'engage-enemy';
-}
-
-function scoreMovementOption(scoreContext: MovementScoreContext, nextPosition: Coordinate, objectiveCost: number): number {
-    const distanceToObjective = Number.isFinite(objectiveCost) ? objectiveCost : UNREACHABLE_OBJECTIVE_DISTANCE;
-    const distanceToEnemy = resolveWeightedEnemyDistance(scoreContext, nextPosition);
-    const adjacentEnemies = countAdjacentEnemies(scoreContext.game, scoreContext.player, nextPosition);
-
-    let score = 0;
-    score -= distanceToObjective * OBJECTIVE_DISTANCE_WEIGHT;
-    score -= getObjectivePriorityPenalty(scoreContext.objective.mode, distanceToObjective);
-
-    if (scoreContext.defensiveProfile && scoreContext.objective.mode !== 'defensive-intercept') {
-        score += distanceToEnemy * DEFENSIVE_DISTANCE_WEIGHT;
-        score -= adjacentEnemies * DEFENSIVE_ADJACENT_PENALTY;
-    } else {
-        score -= distanceToEnemy * ENEMY_DISTANCE_PENALTY;
-        score += adjacentEnemies * OFFENSIVE_ADJACENT_BONUS;
-    }
-
-    if (!scoreContext.player.state.hasFlag && isFlagAt(scoreContext.game, nextPosition)) {
-        score += FLAG_CAPTURE_BONUS;
-    }
-
-    return score;
-}
-
-function resolveWeightedEnemyDistance(scoreContext: MovementScoreContext, nextPosition: Coordinate): number {
-    const enemyPosition = scoreContext.nearestEnemy?.state.position;
-    if (!enemyPosition) {
-        return DEFAULT_ENEMY_DISTANCE;
-    }
-
-    const enemyPathCost = computeWeightedPathCost(scoreContext.game, nextPosition, enemyPosition, {
-        excludePlayerId: scoreContext.player.id,
-        allowOccupiedTarget: true,
-    });
-
-    return enemyPathCost ?? DEFAULT_ENEMY_DISTANCE;
-}
-
-function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToObjective: number): number {
-    if (mode === 'chase-flag-holder' || mode === 'defensive-intercept') {
-        return distanceToObjective * OBJECTIVE_PRIORITY_WEIGHT;
-    }
-
-    if (mode === 'return-flag') {
-        return distanceToObjective * RETURN_FLAG_WEIGHT;
-    }
-
-    return 0;
 }

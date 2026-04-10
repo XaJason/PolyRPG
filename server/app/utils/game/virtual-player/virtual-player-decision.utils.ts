@@ -3,8 +3,8 @@ import {
     selectAttackDirection,
     selectAttackDirectionForTarget,
 } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
-import { resolveTraversalAction } from '@app/services/game/virtual-player/virtual-player-decision-traversal.utils';
 import { VirtualObjective, findEnemyFlagHolder, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game } from '@common/interface/game.interface';

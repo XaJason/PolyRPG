@@ -54,6 +54,7 @@
         "ctf",
         "virtual-players",
         "game-combat",
-        "game-join"
+        "game-join",
+        "action"
     ]
 }
