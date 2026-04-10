@@ -39,7 +39,7 @@ export class GameJoinService {
 
         const game = await this.gameStoreService.getGame(data.gameId);
 
-        if (joins.size < game.players.length) return;
+        if (!this.hasAllRequiredPlayersJoined(joins, game)) return;
 
         context.resolve?.();
         context.resolve = null;
@@ -56,7 +56,7 @@ export class GameJoinService {
         const joins = this.gameJoinedByGame.get(gameId);
 
         if (!joins) return;
-        if (joins.size === game.players.length) return;
+        if (this.hasAllRequiredPlayersJoined(joins, game)) return;
 
         const allPlayersJoinedPromise = new Promise<void>((resolve) => {
             this.gameJoinContexts.set(gameId, { gameId, resolve });
@@ -69,5 +69,14 @@ export class GameJoinService {
     cleanupGameJoin(gameId: string): void {
         this.gameJoinedByGame.delete(gameId);
         this.gameJoinContexts.delete(gameId);
+    }
+
+    private hasAllRequiredPlayersJoined(joins: Set<string>, game: Game): boolean {
+        const requiredPlayerIds = game.players.filter((player) => !player.isVirtual).map((player) => player.id);
+        if (requiredPlayerIds.length === 0) {
+            return true;
+        }
+
+        return requiredPlayerIds.every((playerId) => joins.has(playerId));
     }
 }
