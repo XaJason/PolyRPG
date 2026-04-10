@@ -1,5 +1,5 @@
 import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -41,7 +41,7 @@ export function resolveObjectiveCostAtPosition(game: Game, player: Player, objec
         excludePlayerId: player.id,
         allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
     });
-    return weightedPathCost ?? Number.POSITIVE_INFINITY;
+    return normalizeTraversalCost(weightedPathCost, position, objective.target);
 }
 
 export function resolveObjectiveCostAfterMove(game: Game, player: Player, objective: VirtualObjective, nextPosition: Coordinate): number {
@@ -58,11 +58,12 @@ export function resolveObjectiveCostAfterMove(game: Game, player: Player, object
         excludePlayerId: player.id,
         allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
     });
-    if (remainingCost === null) {
+    const normalizedRemainingCost = normalizeTraversalCost(remainingCost, nextPosition, objective.target);
+    if (!Number.isFinite(normalizedRemainingCost)) {
         return Number.POSITIVE_INFINITY;
     }
 
-    return immediateMovementCost + remainingCost;
+    return immediateMovementCost + normalizedRemainingCost;
 }
 
 export function scoreMovementOption(scoreContext: MovementScoreContext, nextPosition: Coordinate, objectiveCost: number): number {
@@ -113,4 +114,13 @@ function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToO
     }
 
     return 0;
+}
+
+function normalizeTraversalCost(pathCost: number | null, from: Coordinate, target: Coordinate): number {
+    if (pathCost === null) {
+        return Number.POSITIVE_INFINITY;
+    }
+
+    const manhattanDistance = getManhattanDistance(from, target);
+    return Math.max(pathCost, manhattanDistance);
 }
