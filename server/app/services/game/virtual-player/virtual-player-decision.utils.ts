@@ -33,12 +33,7 @@ export function selectVirtualCommand(game: Game, player: Player): VirtualAction 
 
 function selectOffensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
     const shouldPrioritizeFlagObjective = isFlagObjectiveMode(objective.mode);
-    if (!shouldPrioritizeFlagObjective) {
-        const prioritizedAttack = resolvePrioritizedOffensiveAttack(game, player, objective);
-        if (prioritizedAttack !== null) {
-            return { type: 'attack', direction: prioritizedAttack };
-        }
-    }
+    const prioritizedAttack = shouldPrioritizeFlagObjective ? null : resolvePrioritizedOffensiveAttack(game, player, objective);
 
     const traversalAndSanctuaryAction = resolveTraversalAndSanctuaryAction({
         game,
@@ -48,6 +43,10 @@ function selectOffensiveCommand(game: Game, player: Player, objective: VirtualOb
         traversalFirst: true,
     });
     if (traversalAndSanctuaryAction) return traversalAndSanctuaryAction;
+
+    if (prioritizedAttack !== null) {
+        return { type: 'attack', direction: prioritizedAttack };
+    }
 
     if (shouldPrioritizeFlagObjective) {
         return resolveAttackFallback(player, selectAttackDirection(game, player));
@@ -74,12 +73,11 @@ function resolvePrioritizedOffensiveAttack(game: Game, player: Player, objective
 }
 
 function selectDefensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
-    const shouldPrioritizeFlagObjective = isFlagObjectiveMode(objective.mode);
     const attackDirection = selectAttackDirection(game, player);
     const holdPositionAction = resolveDefensiveHoldPositionAction(player, objective, attackDirection);
     if (holdPositionAction) return holdPositionAction;
 
-    const traversalFirst = shouldPrioritizeFlagObjective;
+    const traversalFirst = true;
     const traversalAndSanctuaryAction = resolveTraversalAndSanctuaryAction({
         game,
         player,

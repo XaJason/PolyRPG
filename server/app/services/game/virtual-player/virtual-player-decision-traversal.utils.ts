@@ -46,6 +46,11 @@ interface DoorCandidate {
     objectiveCost: number;
 }
 
+interface StationaryCandidate {
+    score: number;
+    objectiveCost: number;
+}
+
 export interface TraversalContext {
     game: Game;
     player: Player;
@@ -69,16 +74,68 @@ interface TraversalSelectionContext {
     doorCandidate: DoorCandidate | null;
 }
 
+interface TraversalComparisonContext {
+    objectiveMode: VirtualObjective['mode'];
+    candidateCost: number;
+    candidateScore: number;
+    stationaryCost: number;
+    stationaryScore: number;
+}
+
 export function resolveTraversalAction(context: TraversalContext): VirtualAction | null {
+    const stationaryCandidate = resolveStationaryCandidate(context);
     const movableDirections = listMovableDirections(context.game, context.player);
-    const moveCandidate = resolveBestMoveCandidate({ context, movableDirections });
-    const doorCandidate = resolveBestDoorCandidate(context.game, context.player, context.objective);
+    const moveCandidate = resolveWorthwhileMoveCandidate(
+        resolveBestMoveCandidate({ context, movableDirections }),
+        stationaryCandidate,
+        context.objective.mode,
+    );
+    const doorCandidate = resolveWorthwhileDoorCandidate(
+        resolveBestDoorCandidate(context.game, context.player, context.objective),
+        stationaryCandidate,
+        context.objective.mode,
+    );
 
     return resolveBestTraversalAction({
         objective: context.objective,
         moveCandidate,
         doorCandidate,
     });
+}
+
+function resolveStationaryCandidate(context: TraversalContext): StationaryCandidate | null {
+    const currentPosition = context.player.state.position;
+    if (!currentPosition) {
+        return null;
+    }
+
+    const nearestEnemy = findNearestEnemy(context.game, context.player);
+    const scoreContext: MovementScoreContext = {
+        game: context.game,
+        player: context.player,
+        objective: context.objective,
+        nearestEnemy,
+        defensiveProfile: context.defensiveProfile,
+    };
+
+    const objectiveCost = resolveObjectiveCostAtPosition(context.game, context.player, context.objective, currentPosition);
+    const score = scoreMovementOption(scoreContext, currentPosition, objectiveCost);
+    return {
+        score,
+        objectiveCost,
+    };
+}
+
+function resolveObjectiveCostAtPosition(game: Game, player: Player, objective: VirtualObjective, position: Coordinate): number {
+    if (!objective.target) {
+        return 0;
+    }
+
+    const weightedPathCost = computeWeightedPathCost(game, position, objective.target, {
+        excludePlayerId: player.id,
+        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+    });
+    return weightedPathCost ?? Number.POSITIVE_INFINITY;
 }
 
 function resolveBestMoveCandidate(selectionContext: MoveCandidateSelectionContext): MoveCandidate | null {
@@ -105,6 +162,44 @@ function resolveBestMoveCandidate(selectionContext: MoveCandidateSelectionContex
     }
 
     return bestCandidate;
+}
+
+function resolveWorthwhileMoveCandidate(
+    moveCandidate: MoveCandidate | null,
+    stationaryCandidate: StationaryCandidate | null,
+    objectiveMode: VirtualObjective['mode'],
+): MoveCandidate | null {
+    if (!moveCandidate || !stationaryCandidate) {
+        return moveCandidate;
+    }
+
+    const isWorthwhile = isTraversalCandidateBetterThanStationary({
+        objectiveMode,
+        candidateCost: moveCandidate.objectiveCost,
+        candidateScore: moveCandidate.score,
+        stationaryCost: stationaryCandidate.objectiveCost,
+        stationaryScore: stationaryCandidate.score,
+    });
+    return isWorthwhile ? moveCandidate : null;
+}
+
+function resolveWorthwhileDoorCandidate(
+    doorCandidate: DoorCandidate | null,
+    stationaryCandidate: StationaryCandidate | null,
+    objectiveMode: VirtualObjective['mode'],
+): DoorCandidate | null {
+    if (!doorCandidate || !stationaryCandidate) {
+        return doorCandidate;
+    }
+
+    const isWorthwhile = isTraversalCandidateBetterThanStationary({
+        objectiveMode,
+        candidateCost: doorCandidate.objectiveCost,
+        candidateScore: stationaryCandidate.score,
+        stationaryCost: stationaryCandidate.objectiveCost,
+        stationaryScore: stationaryCandidate.score,
+    });
+    return isWorthwhile ? doorCandidate : null;
 }
 
 function buildMoveCandidate(evaluationContext: MoveCandidateEvaluationContext): MoveCandidate {
@@ -217,6 +312,23 @@ function resolveBestTraversalAction(selectionContext: TraversalSelectionContext)
     }
 
     return { type: 'move', direction: bestMove.direction };
+}
+
+function isTraversalCandidateBetterThanStationary(comparisonContext: TraversalComparisonContext): boolean {
+    const { objectiveMode, candidateCost, candidateScore, stationaryCost, stationaryScore } = comparisonContext;
+    if (shouldPrioritizeObjectivePath(objectiveMode)) {
+        if (candidateCost !== stationaryCost) {
+            return candidateCost < stationaryCost;
+        }
+
+        return candidateScore > stationaryScore;
+    }
+
+    if (candidateScore !== stationaryScore) {
+        return candidateScore > stationaryScore;
+    }
+
+    return candidateCost < stationaryCost;
 }
 
 function shouldPickDoorAction(objectiveMode: VirtualObjective['mode'], moveCost: number, doorCost: number): boolean {
