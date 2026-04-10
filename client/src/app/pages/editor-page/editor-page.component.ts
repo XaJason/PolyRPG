@@ -124,7 +124,9 @@ export class EditorPageComponent implements OnInit {
             for (const message of messages) {
                 errorMessage += `\n• ${message}`;
             }
-            this.notificationService.show(buildValidationErrorNotification(errorMessage));
+
+            const multipleErrors = messages.length > 1;
+            this.notificationService.show(buildValidationErrorNotification(errorMessage, multipleErrors));
         } else if (typeof response.message === 'string' && response.message.length > 0) {
             this.notificationService.show(buildValidationErrorNotification(`${typeMessage}:\n• ${response.message}`));
         } else {
