@@ -28,11 +28,14 @@ export class LogsService {
             if (!this.gameId || payload.gameId !== this.gameId) {
                 return;
             }
+            if (!payload.log) {
+                return;
+            }
             const logEntry: LogEntry = {
                 id: this.logCount++,
                 ...payload.log,
                 time: this.formatTimestamp(payload.log.time),
-                playersLabel: payload.log.playersInvolved.join(', '),
+                playersLabel: (Array.isArray(payload.log.playersInvolved) ? payload.log.playersInvolved : []).join(', '),
             };
             this.logsSignal.update((logs) => [...logs, logEntry]);
         });

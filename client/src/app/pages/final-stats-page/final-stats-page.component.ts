@@ -15,6 +15,7 @@ import {
     SortDirection,
 } from '@app/constants/final-stats-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
+import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
@@ -52,6 +53,7 @@ interface SortState {
     imports: [CommonModule, MatIconModule, NavBarComponent, MessagesComponent],
 })
 export class FinalStatsPageComponent implements OnInit {
+    private readonly chatService = inject(ChatService);
     private readonly gameService = inject(GameService);
     private readonly logsService = inject(LogsService);
     private readonly navigationService = inject(NavigationService);
@@ -154,6 +156,7 @@ export class FinalStatsPageComponent implements OnInit {
             return;
         }
 
+        this.chatService.initialize(game.id);
         this.logsService.initialize(game.id);
     }
 
