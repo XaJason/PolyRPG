@@ -10,6 +10,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 
 const DISCONNECTION_HANDLER_CONFIG = {
     cleanupDelayMs: 200,
@@ -84,7 +85,7 @@ export class DisconnectionHandlerService {
 
         this.hasHandledCurrentDisconnect = true;
         this.clearCleanupTimeout();
-        this.sessionLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome(buildLobbyMessage(reason));
     }
 
     private handleDisconnection(): void {
@@ -114,7 +115,7 @@ export class DisconnectionHandlerService {
 
         sessionStorage.removeItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey);
         this.hasHandledCurrentDisconnect = true;
-        this.sessionLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome({ title: 'ABANDON', description: reason });
     }
 
     private shouldTreatRefreshAsGiveUp(): boolean {

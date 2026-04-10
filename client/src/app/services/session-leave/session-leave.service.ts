@@ -2,10 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { POST_NAVIGATION_POPUP_DELAY_MS } from '@app/constants/session-leave.constants';
 import { RoutePath } from '@app/enums/routes.enum';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { SessionCleanupService } from '@app/services/session-cleanup/session-cleanup.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { timer } from 'rxjs';
+import { NotificationService } from '@app/services/notification/notification.service';
 
 type LeaveDestination = RoutePath.JoinGame | RoutePath.Home;
 
@@ -14,7 +15,7 @@ type LeaveDestination = RoutePath.JoinGame | RoutePath.Home;
 })
 export class SessionLeaveService {
     private readonly socketService = inject(SocketService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
     private readonly sessionCleanupService = inject(SessionCleanupService);
     private hasHandledLeave = false;
 
@@ -27,15 +28,15 @@ export class SessionLeaveService {
         });
     }
 
-    leave(reason?: string): void {
+    leave(reason?: NotificationData): void {
         this.leaveWithDestination(RoutePath.JoinGame, reason);
     }
 
-    leaveToHome(reason?: string): void {
+    leaveToHome(reason?: NotificationData): void {
         this.leaveWithDestination(RoutePath.Home, reason);
     }
 
-    private leaveWithDestination(destination: LeaveDestination, reason?: string): void {
+    private leaveWithDestination(destination: LeaveDestination, reason?: NotificationData): void {
         if (this.hasHandledLeave) {
             return;
         }
@@ -44,7 +45,7 @@ export class SessionLeaveService {
 
         if (reason) {
             this.finalizeLeave(destination);
-            timer(POST_NAVIGATION_POPUP_DELAY_MS).subscribe(() => this.popupMessageService.showPopup(reason));
+            timer(POST_NAVIGATION_POPUP_DELAY_MS).subscribe(() => this.notificationService.show(reason));
         } else {
             this.socketService.disconnect();
             this.finalizeLeave(destination);

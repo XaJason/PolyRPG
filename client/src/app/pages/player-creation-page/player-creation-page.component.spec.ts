@@ -38,14 +38,15 @@ import {
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     PLAYER_NOT_FOUND_MESSAGE,
 } from '@app/constants/player-creation.constants';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { HttpStatus } from '@app/enums/http-status.enum';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
@@ -85,7 +86,7 @@ describe('PlayerCreationPageComponent', () => {
     let avatarSelectionServiceSpy: jasmine.SpyObj<AvatarSelectionService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let lobbyServiceSpy: jasmine.SpyObj<LobbyService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let sessionLeaveServiceSpy: jasmine.SpyObj<SessionLeaveService>;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
     let destroyRefSpy: jasmine.SpyObj<DestroyRef>;
@@ -106,7 +107,7 @@ describe('PlayerCreationPageComponent', () => {
         });
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setPlayer']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['setLobby']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
         sessionLeaveServiceSpy = jasmine.createSpyObj('SessionLeaveService', ['leaveToHome']);
         socketServiceSpy = jasmine.createSpyObj('SocketService', ['join', 'bindToSubject'], { isConnected$: EMPTY });
 
@@ -128,7 +129,7 @@ describe('PlayerCreationPageComponent', () => {
                 { provide: AvatarSelectionService, useValue: avatarSelectionServiceSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 { provide: SessionLeaveService, useValue: sessionLeaveServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
                 { provide: DestroyRef, useValue: destroyRefSpy },
@@ -373,12 +374,12 @@ describe('PlayerCreationPageComponent', () => {
     describe('Locked game notification', () => {
         it('should leave to home with the lock reason when onClosedGame$ emits', () => {
             onClosedGame$.next({ reason: 'La partie a été verrouillée' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith('La partie a été verrouillée');
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith(buildLobbyMessage('La partie a été verrouillée'));
         });
 
         it('should leave to home for any reason string emitted', () => {
             onClosedGame$.next({ reason: 'Hôte a quitté la partie' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith('Hôte a quitté la partie');
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(buildLobbyMessage('Hôte a quitté la partie'));
         });
 
         it('should leave to home when GameStateChanged emits a started game', () => {
@@ -395,7 +396,7 @@ describe('PlayerCreationPageComponent', () => {
                 },
             });
             expect(component['isLocked']()).toBeTrue();
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
             expect(sessionLeaveServiceSpy.leaveToHome).not.toHaveBeenCalled();
         });
 
@@ -429,7 +430,7 @@ describe('PlayerCreationPageComponent', () => {
                     maxPlayers: FULL_GAME_MAX_PLAYERS,
                 },
             });
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
 
         it('should NOT show a popup if the player has already joined', () => {
@@ -441,7 +442,7 @@ describe('PlayerCreationPageComponent', () => {
                     maxPlayers: FULL_GAME_MAX_PLAYERS,
                 },
             });
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
 
         it('should call leaveToHome for a started game even when hasCreatedOrJoined is true', () => {
@@ -469,7 +470,7 @@ describe('PlayerCreationPageComponent', () => {
 
             onGameStateChanged$.next(lockedState);
             expect(component['isLocked']()).toBeTrue();
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
     });
 
@@ -514,7 +515,7 @@ describe('PlayerCreationPageComponent', () => {
             gameServiceSpy.addPlayerToGame.and.returnValue(of(makePlayer(MOCK_PLAYER_ID)));
             gameServiceSpy.getGameById.and.returnValue(of(makeGame([])));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_NOT_FOUND_MESSAGE);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_NOT_FOUND_MESSAGE);
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
 
@@ -522,14 +523,14 @@ describe('PlayerCreationPageComponent', () => {
             const err = new HttpErrorResponse({ error: { type: ErrorType.Conflict }, status: HttpStatus.Conflict });
             gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
         });
 
         it('should show the fallback error message for an unknown error type', () => {
             const err = new HttpErrorResponse({ error: { type: 'UNKNOWN' }, status: HttpStatus.InternalServerError });
             gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_FALLBACK_ERROR_MESSAGE);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_CREATION_FALLBACK_ERROR_MESSAGE);
         });
 
         it('should not call addPlayerToGame if the character is not valid', () => {

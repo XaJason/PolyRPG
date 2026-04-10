@@ -1,5 +1,6 @@
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { TILE_MOVEMENT_COST } from '@common/constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -11,7 +12,20 @@ export const PRE_TURN_DELAY_SECONDS = 3;
 export const PRE_TURN_NOTIFICATION_DURATION_MS = 3000;
 
 export const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
-export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} s...`;
+export const PLAYER_TURN_PRE_TURN_NOTIFICATION = (playerName: string, countdown: number): NotificationData => ({
+    title: 'PROCHAIN TOUR',
+    description: PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown),
+    level: 'info',
+    durationMs: PRE_TURN_NOTIFICATION_DURATION_MS,
+});
+
+export const buildActionResultMessage = (message: string): NotificationData => ({
+    title: "RÉSULTAT D'ACTION",
+    description: message,
+    level: 'info',
+});
+
+export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} secondes.`;
 export const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
 export const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 

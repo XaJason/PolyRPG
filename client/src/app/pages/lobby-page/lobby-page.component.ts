@@ -9,6 +9,7 @@ import {
     ADD_DEFENSIVE_VIRTUAL_PLAYER_BUTTON_LABEL,
     ADD_OFFENSIVE_VIRTUAL_PLAYER_BUTTON_LABEL,
     ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE,
+    buildLobbyMessage,
     LOBBY_NOT_FOUND_MESSAGE,
     PLAYER_KICKED_MESSAGE,
     START_GAME_BUTTON_LABEL,
@@ -18,8 +19,8 @@ import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -40,7 +41,7 @@ export class LobbyPageComponent implements OnInit {
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
     private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
@@ -112,11 +113,11 @@ export class LobbyPageComponent implements OnInit {
         });
         const onLobbyNotification$ = this.gameService.onLobbyNotification$;
         onLobbyNotification$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
-            this.popupMessageService.showPopup(message);
+            this.notificationService.show(buildLobbyMessage(message));
         });
         const onClosedGame$ = this.gameService.onClosedGame$;
         onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
-            this.sessionLeaveService.leaveToHome(reason);
+            this.sessionLeaveService.leaveToHome(buildLobbyMessage(reason));
         });
         const onGameStarted$ = this.gameService.onGameStarted$;
         onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.handleGameStarted(lobbyId));
@@ -124,7 +125,7 @@ export class LobbyPageComponent implements OnInit {
 
     private handleGameStarted(lobbyId: string | null): void {
         if (!lobbyId) {
-            this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
+            this.notificationService.show(LOBBY_NOT_FOUND_MESSAGE);
             this.sessionLeaveService.leaveToHome();
             return;
         }
