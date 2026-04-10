@@ -4,6 +4,7 @@ import { InternalSanctuaryInteractionPayload } from '@app/model/schema/events/do
 import { emitAsyncWithErrorHandlingAndWait } from '@app/utils/event-emitter.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
@@ -18,15 +19,15 @@ export class VirtualPlayerActionService {
 
     async execute(game: Game, player: Player, command: VirtualAction): Promise<boolean> {
         switch (command.type) {
-            case 'move':
+            case VirtualActionType.Move:
                 return this.executeMove(game.id, player.id, command.direction);
-            case 'attack':
+            case VirtualActionType.Attack:
                 await this.executeAttack(game.id, player.id, command.direction);
                 return false;
-            case 'door':
+            case VirtualActionType.Door:
                 await this.executeDoorToggle(game.id, player.id, command.direction);
                 return false;
-            case 'sanctuary':
+            case VirtualActionType.Sanctuary:
                 await this.executeSanctuaryInteraction(game.id, player.id, command.direction, command.mode);
                 return false;
             default:

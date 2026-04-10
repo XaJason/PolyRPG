@@ -14,6 +14,7 @@ import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -113,7 +114,7 @@ export function consumeVirtualTurnPlanCommand(plan: VirtualTurnPlan, command: Vi
     }
 
     plan.nextCommandIndex += 1;
-    if (command.type !== 'move') {
+    if (command.type !== VirtualActionType.Move) {
         return;
     }
 
@@ -168,7 +169,7 @@ function appendDoorToggleCommandIfReachable(commands: VirtualAction[], game: Gam
         return;
     }
 
-    commands.push({ type: 'door', direction: doorDirection });
+    commands.push({ type: VirtualActionType.Door, direction: doorDirection });
 }
 
 function resolveDirectionTowardsCoordinate(origin: Coordinate, target: Coordinate): Direction | null {
@@ -200,7 +201,7 @@ function collectPlannedMoveCommands(game: Game, projectedPlayer: Player, routeDi
             break;
         }
 
-        commands.push({ type: 'move', direction });
+        commands.push({ type: VirtualActionType.Move, direction });
         projectedPlayer.state.position = nextPosition;
         projectedPlayer.state.remainingMoves -= movementCost;
     }
@@ -219,11 +220,11 @@ function resolveOptionalAction(game: Game, player: Player, terminalPosition: Coo
 }
 
 function isOptionalActionCommand(command: VirtualAction, game: Game, objective: VirtualObjective): boolean {
-    if (command.type === 'attack' && shouldSkipOptionalAttackForObjective(game, objective)) {
+    if (command.type === VirtualActionType.Attack && shouldSkipOptionalAttackForObjective(game, objective)) {
         return false;
     }
 
-    return command.type === 'attack' || command.type === 'door' || command.type === 'sanctuary';
+    return command.type === VirtualActionType.Attack || command.type === VirtualActionType.Door || command.type === VirtualActionType.Sanctuary;
 }
 
 function shouldSkipOptionalAttackForObjective(game: Game, objective: VirtualObjective): boolean {
@@ -238,7 +239,10 @@ function isDirectionCurrentlyMovable(game: Game, player: Player, direction: Dire
     return listMovableDirections(game, player).includes(direction);
 }
 
-function resolveNextExpectedPosition(currentPosition: Coordinate | null, command: Extract<VirtualAction, { type: 'move' }>): Coordinate | null {
+function resolveNextExpectedPosition(
+    currentPosition: Coordinate | null,
+    command: Extract<VirtualAction, { type: VirtualActionType.Move }>,
+): Coordinate | null {
     if (!currentPosition) {
         return null;
     }

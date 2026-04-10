@@ -10,6 +10,7 @@ import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -75,7 +76,7 @@ export function resolveSanctuaryCommand(game: Game, player: Player): VirtualActi
         }
 
         if (isHealthSanctuaryWorthUsing(player, mapObject.type) || isCombatSanctuaryWorthUsing(player, mapObject.type)) {
-            return { type: 'sanctuary', direction, mode: SanctuaryInteractionMode.Normal };
+            return { type: VirtualActionType.Sanctuary, direction, mode: SanctuaryInteractionMode.Normal };
         }
     }
 

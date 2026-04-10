@@ -7,6 +7,7 @@ import { DomainEvents } from '@app/enum/domain-events.enum';
 import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { VirtualPlayerActionService } from '@app/services/game/virtual-player/virtual-player-action.service';
+import { AbortError } from '@app/utils/errors/abort-error';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { shouldRebuildVirtualTurnPlan } from '@app/utils/game/virtual-player/virtual-player-turn-plan-validation.utils';
@@ -17,6 +18,7 @@ import {
     peekVirtualTurnPlanCommand,
 } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -112,7 +114,7 @@ export class VirtualPlayerTurnService {
                 break;
             }
 
-            if (command.type === 'end-turn') {
+            if (command.type === VirtualActionType.EndTurn) {
                 consumeVirtualTurnPlanCommand(activePlan, command);
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
@@ -156,7 +158,7 @@ export class VirtualPlayerTurnService {
     }
 
     private isAbortError(error: unknown): boolean {
-        return error instanceof Error && error.name === 'AbortError';
+        return error instanceof AbortError;
     }
 
     private emitVirtualEndTurn(gameId: string, playerId: string): void {
@@ -170,6 +172,14 @@ export class VirtualPlayerTurnService {
 
     private async waitFor(delayMs: number, abortSignal: AbortSignal): Promise<void> {
         const delayOptions: AbortableDelayOptions = { signal: abortSignal };
-        await waitWithSignal(delayMs, undefined, delayOptions);
+        try {
+            await waitWithSignal(delayMs, undefined, delayOptions);
+        } catch (error) {
+            if (abortSignal.aborted) {
+                throw new AbortError();
+            }
+
+            throw error;
+        }
     }
 }

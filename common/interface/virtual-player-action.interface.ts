@@ -1,9 +1,10 @@
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 
 export type VirtualAction =
-    | { type: 'move'; direction: Direction }
-    | { type: 'attack'; direction: Direction }
-    | { type: 'door'; direction: Direction }
-    | { type: 'sanctuary'; direction: Direction; mode: SanctuaryInteractionMode }
-    | { type: 'end-turn' };
+    | { type: VirtualActionType.Move; direction: Direction }
+    | { type: VirtualActionType.Attack; direction: Direction }
+    | { type: VirtualActionType.Door; direction: Direction }
+    | { type: VirtualActionType.Sanctuary; direction: Direction; mode: SanctuaryInteractionMode }
+    | { type: VirtualActionType.EndTurn };

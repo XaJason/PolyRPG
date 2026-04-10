@@ -20,6 +20,7 @@ import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-p
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -27,7 +28,7 @@ import { VirtualAction } from '@common/interface/virtual-player-action.interface
 
 export function selectVirtualCommand(game: Game, player: Player): VirtualAction {
     if (!player.state.position) {
-        return { type: 'end-turn' };
+        return { type: VirtualActionType.EndTurn };
     }
 
     if (game.gameMap.gameType !== GameType.Ctf) {
@@ -49,20 +50,20 @@ function selectNonCtfCommand(game: Game, player: Player): VirtualAction {
 function selectNonCtfOffensiveCommand(game: Game, player: Player): VirtualAction {
     const attackDirection = selectAttackDirection(game, player);
     if (attackDirection !== null) {
-        return { type: 'attack', direction: attackDirection };
+        return { type: VirtualActionType.Attack, direction: attackDirection };
     }
 
     const chaseDirection = resolveChaseMoveDirection(game, player);
     if (chaseDirection !== null) {
-        return { type: 'move', direction: chaseDirection };
+        return { type: VirtualActionType.Move, direction: chaseDirection };
     }
 
-    return { type: 'end-turn' };
+    return { type: VirtualActionType.EndTurn };
 }
 
 function selectNonCtfDefensiveCommand(game: Game, player: Player): VirtualAction {
     if (!player.state.position) {
-        return { type: 'end-turn' };
+        return { type: VirtualActionType.EndTurn };
     }
 
     const sanctuaryAction = resolveSanctuaryCommand(game, player);
@@ -74,27 +75,27 @@ function selectNonCtfDefensiveCommand(game: Game, player: Player): VirtualAction
     if (sanctuaryApproachDirection !== null) {
         const movableDirections = listMovableDirections(game, player);
         if (movableDirections.includes(sanctuaryApproachDirection)) {
-            return { type: 'move', direction: sanctuaryApproachDirection };
+            return { type: VirtualActionType.Move, direction: sanctuaryApproachDirection };
         }
 
         const sanctuaryDoorPosition = getTargetPosition(player, sanctuaryApproachDirection);
         const canOpenSanctuaryDoor = player.state.remainingActions > 0 && isDoorToggleCandidate(game, player, sanctuaryDoorPosition);
         if (canOpenSanctuaryDoor) {
-            return { type: 'door', direction: sanctuaryApproachDirection };
+            return { type: VirtualActionType.Door, direction: sanctuaryApproachDirection };
         }
     }
 
     const defensiveDoorDirection = resolveDefensiveDoorClosureDirection(game, player);
     if (defensiveDoorDirection !== null) {
-        return { type: 'door', direction: defensiveDoorDirection };
+        return { type: VirtualActionType.Door, direction: defensiveDoorDirection };
     }
 
     const fallbackMoveDirection = resolveNonCtfDefensiveFallbackMove(game, player);
     if (fallbackMoveDirection !== null) {
-        return { type: 'move', direction: fallbackMoveDirection };
+        return { type: VirtualActionType.Move, direction: fallbackMoveDirection };
     }
 
-    return { type: 'end-turn' };
+    return { type: VirtualActionType.EndTurn };
 }
 
 function resolveNonCtfDefensiveFallbackMove(game: Game, player: Player): Direction | null {
@@ -332,7 +333,7 @@ function selectOffensiveCommand(game: Game, player: Player, objective: VirtualOb
     }
 
     if (prioritizedAttack !== null) {
-        return { type: 'attack', direction: prioritizedAttack };
+        return { type: VirtualActionType.Attack, direction: prioritizedAttack };
     }
 
     const sanctuaryAction = resolveSanctuaryCommand(game, player);
@@ -340,7 +341,7 @@ function selectOffensiveCommand(game: Game, player: Player, objective: VirtualOb
         return sanctuaryAction;
     }
 
-    return { type: 'end-turn' };
+    return { type: VirtualActionType.EndTurn };
 }
 
 function resolvePrioritizedOffensiveAttack(game: Game, player: Player, objective: VirtualObjective): Direction | null {
@@ -384,21 +385,21 @@ function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualOb
     }
 
     if (player.state.remainingActions > 0 && attackDirection !== null) {
-        return { type: 'attack', direction: attackDirection };
+        return { type: VirtualActionType.Attack, direction: attackDirection };
     }
 
-    return { type: 'end-turn' };
+    return { type: VirtualActionType.EndTurn };
 }
 
 function resolveAttackFallback(game: Game, player: Player, attackDirection: Direction | null, objective: VirtualObjective): VirtualAction {
     if (shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)) {
-        return { type: 'end-turn' };
+        return { type: VirtualActionType.EndTurn };
     }
 
     if (player.state.remainingActions > 0 && attackDirection !== null) {
-        return { type: 'attack', direction: attackDirection };
+        return { type: VirtualActionType.Attack, direction: attackDirection };
     }
-    return { type: 'end-turn' };
+    return { type: VirtualActionType.EndTurn };
 }
 
 function shouldPrioritizeFlagObjectiveWithoutCombat(game: Game, player: Player, objective: VirtualObjective): boolean {

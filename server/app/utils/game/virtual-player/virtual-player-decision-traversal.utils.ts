@@ -21,6 +21,7 @@ import {
 } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { VirtualAction } from '@common/interface/virtual-player-action.interface';
@@ -360,20 +361,20 @@ function resolveBestTraversalAction(selectionContext: TraversalSelectionContext)
     }
 
     if (!doorCandidate && moveCandidate) {
-        return { type: 'move', direction: moveCandidate.direction };
+        return { type: VirtualActionType.Move, direction: moveCandidate.direction };
     }
 
     if (!moveCandidate && doorCandidate) {
-        return { type: 'door', direction: doorCandidate.direction };
+        return { type: VirtualActionType.Door, direction: doorCandidate.direction };
     }
 
     const bestMove = moveCandidate as MoveCandidate;
     const bestDoor = doorCandidate as DoorCandidate;
     if (shouldPickDoorAction(objective.mode, bestMove.objectiveCost, bestDoor.objectiveCost)) {
-        return { type: 'door', direction: bestDoor.direction };
+        return { type: VirtualActionType.Door, direction: bestDoor.direction };
     }
 
-    return { type: 'move', direction: bestMove.direction };
+    return { type: VirtualActionType.Move, direction: bestMove.direction };
 }
 
 function shouldPickDoorAction(objectiveMode: VirtualObjective['mode'], moveCost: number, doorCost: number): boolean {

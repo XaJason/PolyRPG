@@ -3,6 +3,7 @@ import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.
 import { VirtualTurnPlan, peekVirtualTurnPlanCommand } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -50,14 +51,14 @@ function hasObjectiveChanged(context: VirtualTurnPlanValidationContext): boolean
 
 function isNextCommandInvalid(command: VirtualAction, game: Game, player: Player): boolean {
     switch (command.type) {
-        case 'move':
+        case VirtualActionType.Move:
             if (!player.state.position) {
                 return true;
             }
             return !listMovableDirections(game, player).includes(command.direction);
-        case 'attack':
-        case 'door':
-        case 'sanctuary':
+        case VirtualActionType.Attack:
+        case VirtualActionType.Door:
+        case VirtualActionType.Sanctuary:
             return player.state.remainingActions <= 0;
         default:
             return false;
