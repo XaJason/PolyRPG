@@ -18,6 +18,7 @@ export const PLAYER_TURN_PRE_TURN_NOTIFICATION = (playerName: string, countdown:
     title: 'PROCHAIN TOUR',
     description: PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown),
     level: 'info',
+    dismissable: true,
     durationMs: PRE_TURN_NOTIFICATION_DURATION_MS,
 });
 
