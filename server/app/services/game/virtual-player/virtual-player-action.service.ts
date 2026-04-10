@@ -4,10 +4,10 @@ import { InternalSanctuaryInteractionPayload } from '@app/model/schema/events/do
 import { emitAsyncWithErrorHandlingAndWait } from '@app/utils/event-emitter.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@common/interface/virtual-player-action.interface';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

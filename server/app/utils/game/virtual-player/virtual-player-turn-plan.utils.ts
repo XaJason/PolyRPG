@@ -5,6 +5,8 @@ import {
     resolveSanctuaryCommand,
 } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
@@ -14,11 +16,9 @@ import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
 const NO_MOVE_BUDGET = -1;
 

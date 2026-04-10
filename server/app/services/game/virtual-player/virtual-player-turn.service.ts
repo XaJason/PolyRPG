@@ -4,6 +4,7 @@ import {
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS,
 } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { VirtualPlayerActionService } from '@app/services/game/virtual-player/virtual-player-action.service';
@@ -18,7 +19,6 @@ import {
     peekVirtualTurnPlanCommand,
 } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';

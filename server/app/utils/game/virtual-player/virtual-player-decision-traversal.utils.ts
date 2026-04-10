@@ -19,12 +19,12 @@ import {
     resolveFirstClosedDoorOnDirections,
     resolveObjectiveCostWithOpenedDoor,
 } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@common/interface/virtual-player-action.interface';
 
 const NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN = 0;
 const MAX_ADDITIONAL_DOOR_OPENINGS = 1;

@@ -58,6 +58,7 @@
         "action",
         "notification",
         "constants",
-        "ai"
+        "ai",
+        "enum"
     ]
 }

@@ -10,11 +10,11 @@ import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@common/interface/virtual-player-action.interface';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 
 interface AdjacentEnemyOption {
     direction: Direction;

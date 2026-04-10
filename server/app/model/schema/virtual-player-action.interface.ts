@@ -1,6 +1,6 @@
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { VirtualActionType } from '@common/enum/virtual-action-type.enum';
 
 export type VirtualAction =
     | { type: VirtualActionType.Move; direction: Direction }

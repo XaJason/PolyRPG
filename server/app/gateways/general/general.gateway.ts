@@ -1,4 +1,5 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.payload.dto';
 import { JoinGameLobbyPayloadDto } from '@app/model/dto/socket/join-game-lobby.payload.dto';
 import { JoinGamePayloadDto } from '@app/model/dto/socket/join-game.payload.dto';
@@ -19,7 +20,6 @@ import {
 } from '@app/model/schema/events/domain-event-payloads.interface';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { AvatarSelection, ChoosePosturePayload, EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';

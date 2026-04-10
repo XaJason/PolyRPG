@@ -1,3 +1,4 @@
+import { TurnState } from '@app/enum/turn-state.enum';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
@@ -11,7 +12,6 @@ import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service'
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { Subscription } from 'rxjs/internal/Subscription';
