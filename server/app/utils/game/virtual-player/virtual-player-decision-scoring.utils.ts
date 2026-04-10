@@ -1,5 +1,5 @@
 import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { computeWeightedPathCost, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -10,6 +10,7 @@ const UNREACHABLE_OBJECTIVE_DISTANCE = 1000;
 const OBJECTIVE_DISTANCE_WEIGHT = 4;
 const OBJECTIVE_PRIORITY_WEIGHT = 2;
 const RETURN_FLAG_WEIGHT = 3;
+const DEFENSIVE_DISTANCE_WEIGHT = 3;
 const DEFENSIVE_ADJACENT_PENALTY = 6;
 const OFFENSIVE_ADJACENT_BONUS = 2;
 const ENEMY_DISTANCE_PENALTY = 1;
@@ -40,7 +41,7 @@ export function resolveObjectiveCostAtPosition(game: Game, player: Player, objec
         excludePlayerId: player.id,
         allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
     });
-    return normalizeTraversalCost(weightedPathCost, position, objective.target);
+    return normalizeTraversalCost(weightedPathCost);
 }
 
 export function resolveObjectiveCostAfterMove(game: Game, player: Player, objective: VirtualObjective, nextPosition: Coordinate): number {
@@ -57,7 +58,7 @@ export function resolveObjectiveCostAfterMove(game: Game, player: Player, object
         excludePlayerId: player.id,
         allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
     });
-    const normalizedRemainingCost = normalizeTraversalCost(remainingCost, nextPosition, objective.target);
+    const normalizedRemainingCost = normalizeTraversalCost(remainingCost);
     if (!Number.isFinite(normalizedRemainingCost)) {
         return Number.POSITIVE_INFINITY;
     }
@@ -75,7 +76,7 @@ export function scoreMovementOption(scoreContext: MovementScoreContext, nextPosi
     score -= getObjectivePriorityPenalty(scoreContext.objective.mode, distanceToObjective);
 
     if (scoreContext.defensiveProfile && scoreContext.objective.mode !== 'defensive-intercept') {
-        score -= distanceToEnemy * ENEMY_DISTANCE_PENALTY;
+        score += distanceToEnemy * DEFENSIVE_DISTANCE_WEIGHT;
         score -= adjacentEnemies * DEFENSIVE_ADJACENT_PENALTY;
     } else {
         score -= distanceToEnemy * ENEMY_DISTANCE_PENALTY;
@@ -115,14 +116,10 @@ function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToO
     return 0;
 }
 
-function normalizeTraversalCost(pathCost: number | null, from: Coordinate, target: Coordinate): number {
+function normalizeTraversalCost(pathCost: number | null): number {
     if (pathCost === null) {
         return Number.POSITIVE_INFINITY;
     }
 
-    if (pathCost > 0) {
-        return pathCost;
-    }
-
-    return getManhattanDistance(from, target);
+    return pathCost;
 }
