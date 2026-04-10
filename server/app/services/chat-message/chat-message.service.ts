@@ -50,7 +50,7 @@ export class ChatMessageService {
                 senderName: playerInfo.name,
                 time: new Date().toISOString(),
             },
-            data.socketId, // Pass sender socket ID so other players receive the message
+            data.socketId,
         );
     }
 }
