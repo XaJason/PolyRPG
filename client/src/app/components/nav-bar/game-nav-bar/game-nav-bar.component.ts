@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { GameTimerComponent } from '@app/components/game/game-timer/game-timer.component';
 import { ConfirmationModalComponent } from '@app/components/modals/confirmation-modal/confirmation-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { GameService } from '@app/services/game/game.service';
@@ -9,7 +10,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
     selector: 'app-game-nav-bar',
     templateUrl: './game-nav-bar.component.html',
     styleUrl: './game-nav-bar.component.scss',
-    imports: [MatIconModule, ConfirmationModalComponent],
+    imports: [MatIconModule, ConfirmationModalComponent, GameTimerComponent],
 })
 export class GameNavBarComponent extends NavBarComponent {
     private readonly gameService = inject(GameService);
@@ -17,7 +18,6 @@ export class GameNavBarComponent extends NavBarComponent {
 
     protected readonly displayGiveUpModal = signal<boolean>(false);
 
-    protected readonly count = this.gameService.getCountdown();
     protected readonly isDebugMode = computed(() => {
         return this.gameService.getGame()()?.debugMode;
     });
