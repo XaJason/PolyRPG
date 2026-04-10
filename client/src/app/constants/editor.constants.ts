@@ -19,9 +19,11 @@ export const buildEditorNotification = (message: string): NotificationData => {
 
 export const buildValidationErrorNotification = (message: string): NotificationData => {
     return {
-        title: 'ERREUR DE VALIDATION',
+        title: 'ERREURS DE VALIDATION',
         description: message,
         level: 'error',
+        durationMs: 10000,
+        dismissable: true,
     };
 };
 
