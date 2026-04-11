@@ -1,4 +1,4 @@
-import { VirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { VirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { computeWeightedPathCostFromPlayer, findDirectionsTowards } from '@app/utils/game/game-virtual-player-path.utils';
 import { allowsOccupiedObjectiveTarget } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
 import { buildGameWithAllDoorsOpened, resolveFirstClosedDoorOnDirections } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';

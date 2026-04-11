@@ -1,5 +1,5 @@
 import { SANCTUARY_HEAL_PER_STACK } from '@app/constants/game-sanctuary.constants';
-import { findEnemyFlagHolder, isEnemyPlayer } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { findEnemyFlagHolder, isEnemyPlayer } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { computeWeightedPathCost, findNextDirectionTowards } from '@app/utils/game/game-virtual-player-path.utils';

@@ -1,4 +1,4 @@
-import { areCoordinatesEqual, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { areCoordinatesEqual, resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { VirtualTurnPlan, peekVirtualTurnPlanCommand } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';

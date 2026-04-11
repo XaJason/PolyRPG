@@ -1,5 +1,5 @@
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';

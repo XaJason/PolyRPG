@@ -8,14 +8,14 @@ import {
     resolveSanctuaryCommand,
     selectAttackDirection,
     selectAttackDirectionForTarget,
-} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
+} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import {
     VirtualObjective,
     findEnemyFlagHolder,
     findNearestEnemy,
     isEnemyPlayer,
     resolveVirtualObjective,
-} from '@app/services/game/virtual-player/virtual-player-objective.utils';
+} from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTerrainTileFree } from '@app/utils/game/game.utils';
