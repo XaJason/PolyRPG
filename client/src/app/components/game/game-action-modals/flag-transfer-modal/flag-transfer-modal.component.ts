@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MatIconModule } from '@angular/material/icon';
 import { TURN_DURATION_SECONDS } from '@common/constants';
 import { PendingFlagTransfer } from '@common/interface/game.interface';
+import { GameTimerComponent } from '@app/components/game/game-timer/game-timer.component';
 
 const LOW_TIME_WARNING_RATIO = 0.25;
 
@@ -9,7 +10,7 @@ const LOW_TIME_WARNING_RATIO = 0.25;
     selector: 'app-flag-transfer-modal',
     templateUrl: './flag-transfer-modal.component.html',
     styleUrl: './flag-transfer-modal.component.scss',
-    imports: [MatIconModule],
+    imports: [MatIconModule, GameTimerComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FlagTransferModalComponent {

@@ -18,7 +18,7 @@
             <img class="info-thumbnail" [src]="objectInfo.textureUrl" alt="Texture de la tuile d'objet" />
             <div class="info-content">
                 <div class="section-label">Objet</div>
-                <div class="section-title">{{ objectInfo.name }}</div>
+                <div class="section-title">{{ objectInfo.name }} {{ startPointOwnerName() ? `de ${startPointOwnerName()}` : `` }}</div>
                 <div class="section-description">{{ objectInfo.effect }}</div>
             </div>
         </section>

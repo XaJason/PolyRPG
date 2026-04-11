@@ -17,11 +17,13 @@ export const buildEditorNotification = (message: string): NotificationData => {
     };
 };
 
-export const buildValidationErrorNotification = (message: string): NotificationData => {
+export const buildValidationErrorNotification = (message: string, multipleErrors: boolean = false): NotificationData => {
     return {
-        title: 'ERREUR DE VALIDATION',
+        title: `ERREUR${multipleErrors ? 'S' : ''} DE VALIDATION`,
         description: message,
         level: 'error',
+        durationMs: 10000,
+        dismissable: true,
     };
 };
 

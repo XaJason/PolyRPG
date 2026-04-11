@@ -5,12 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { PlayerService } from '@app/services/player/player.service';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { GameCombatTimerComponent } from '@app/components/game/game-combat-timer/game-combat-timer.component';
 import { GameCombatResultsComponent } from './game-combat-results/game-combat-results.component';
+import { GameTimerComponent } from '@app/components/game/game-timer/game-timer.component';
 
 @Component({
     selector: 'app-game-combat-modal',
-    imports: [PlayerGameInfoCardComponent, GameCombatTimerComponent, GameCombatResultsComponent, MatIconModule],
+    imports: [PlayerGameInfoCardComponent, GameTimerComponent, GameCombatResultsComponent, MatIconModule],
     templateUrl: './game-combat-modal.component.html',
     styleUrls: ['./game-combat-modal.component.scss'],
 })
@@ -31,6 +31,8 @@ export class GameCombatModalComponent implements OnInit {
     protected readonly attackedPlayer = computed(() => this.playersInCombat()?.at(1));
     protected readonly selectedPosture = signal<CombatPosture | null>(null);
     protected readonly hasChosenPosture = computed(() => this.selectedPosture() !== null);
+
+    protected readonly combatCountdown = this.gameService.getCombatCountdown();
 
     ngOnInit(): void {
         this.gameService.onCombatNextRound$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.onNextRound());

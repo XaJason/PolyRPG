@@ -1,7 +1,15 @@
 <div class="content">
     <header class="logo-header">
-        <div class="logo-container">
-            <img ngSrc="assets/misc/logo-new.svg" width="600" height="600" priority alt="Logo du jeu" />
+        <div class="logo-container progressive-image" [style.background-image]="'url(' + logoLqSrc + ')'">
+            <img
+                [ngSrc]="logoSrc"
+                width="600"
+                height="600"
+                priority
+                alt="Logo du jeu"
+                [class.image-loaded]="logoLoaded()"
+                (load)="markLogoLoaded()"
+            />
         </div>
     </header>
     <div class="menu-container">
@@ -21,7 +29,7 @@
                 </button>
             </nav>
             <div class="image-container">
-                <img ngSrc="assets/main_page_avatars.svg" priority width="414" height="445" alt="Personnages du jeu" />
+                <img ngSrc="assets/main_page_avatars.png" priority width="414" height="445" alt="Personnages du jeu" />
             </div>
         </div>
     </div>

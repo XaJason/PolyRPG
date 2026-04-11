@@ -307,7 +307,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     protected onTilePlacementResult(result: ToolResult): void {
         if (result === ToolResult.Impossible) {
-            this.notificationService.show(IMPOSSIBLE_PLACEMENT_MESSAGE);
+            this.notificationService.showIfUnique(IMPOSSIBLE_PLACEMENT_MESSAGE);
         } else {
             this.notificationService.dismissAll();
         }

@@ -39,6 +39,12 @@ export class NotificationService {
         });
     }
 
+    showIfUnique(options: NotificationData): NotificationHandle | null {
+        if (options.description === this.notifications().at(-1)?.description) return null;
+
+        return this.show(options);
+    }
+
     show(options: NotificationData): NotificationHandle {
         this.ensureViewportAttached();
 

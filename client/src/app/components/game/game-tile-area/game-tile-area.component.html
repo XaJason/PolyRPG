@@ -10,9 +10,22 @@
         >
             <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
             @if (getObjectOverlayUrl({ x, y }); as objectUrl) {
-            <img class="tile-base tile-overlay tile-object" [src]="objectUrl" alt="Object" />
+            <img
+                class="tile-base tile-overlay tile-object"
+                [src]="objectUrl"
+                alt="Object"
+                [class.start-point-self]="isSelfStartPointAt({ x, y })"
+                [class.start-point]="isStartPointTile({ x, y })"
+            />
             } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
-            <img class="tile-base tile-overlay tile-player" [src]="playerTileInfo.avatarUrl" alt="Player" [class.is-self]="playerTileInfo.isSelf" />
+            <img
+                class="tile-base tile-overlay tile-player"
+                [src]="playerTileInfo.avatarUrl"
+                alt="Player"
+                [class.is-self]="playerTileInfo.isSelf"
+                [class.team-0]="playerTileInfo.teamIndex === teamEnum.Blue"
+                [class.team-1]="playerTileInfo.teamIndex === teamEnum.Orange"
+            />
             } @if (isPossibleMoveAt({ x, y })) {
             <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
             } @if (isActionModeActive() && isActionTargetAt({ x, y })) {
