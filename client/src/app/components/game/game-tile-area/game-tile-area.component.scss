@@ -127,6 +127,6 @@
     50% {
         transform: scale(1.05);
         opacity: 1;
-        filter: brightness(1.9) saturate(1.35) drop-shadow(0 0 constants.$value-sm rgba(colors.$stats-cube-bonus-background-color, 1));
+        filter: brightness(1.9) saturate(1.35) drop-shadow(0 0 constants.$value-md rgba(colors.$stats-cube-bonus-background-color, 1));
     }
 }
