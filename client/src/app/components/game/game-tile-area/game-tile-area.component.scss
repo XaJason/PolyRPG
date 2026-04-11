@@ -2,7 +2,34 @@
 @use 'constants';
 @use 'mixins';
 
-// AI Declaration: These styles were created with the help of AI.
+// AI Declaration: These styles were created with the help of AI, particularly the animation state management.
+
+$team-glow-colors: (
+    0: colors.$team-blue-bright,
+    1: colors.$team-orange-bright,
+);
+
+@mixin glow-filter($glow-color, $brightness, $saturation, $inner-size, $mid-size, $outer-size, $inner-opacity, $mid-opacity, $outer-opacity) {
+    filter: brightness($brightness) saturate($saturation) drop-shadow(0 0 $inner-size rgba($glow-color, $inner-opacity))
+        drop-shadow(0 0 $mid-size rgba($glow-color, $mid-opacity)) drop-shadow(0 0 $outer-size rgba($glow-color, $outer-opacity));
+}
+
+@mixin player-glow($glow-color) {
+    @include glow-filter($glow-color, 1.12, 1.25, 6px, 12px, 18px, 0.95, 0.8, 0.65);
+}
+
+@mixin breathing-glow-keyframes($animation-name, $glow-color) {
+    @keyframes #{$animation-name} {
+        0%,
+        100% {
+            @include glow-filter($glow-color, 1.12, 1.25, 6px, 12px, 18px, 0.95, 0.8, 0.65);
+        }
+
+        50% {
+            @include glow-filter($glow-color, 1.6, 1.45, 8px, 14px, 22px, 1, 0.9, 0.8);
+        }
+    }
+}
 
 :host {
     container-type: size;
@@ -65,12 +92,21 @@
             }
 
             .tile-player {
-                transform-origin: bottom center;
-                transform: scale(0.75);
-            }
+                @each $team-index, $glow-color in $team-glow-colors {
+                    &.team-#{$team-index} {
+                        @include player-glow($glow-color);
+                    }
+                }
 
-            .is-self {
-                transform: scale(1.25);
+                &.is-self {
+                    animation: breathing-glow 1.5s ease-in-out infinite;
+                }
+
+                @each $team-index, $glow-color in $team-glow-colors {
+                    &.is-self.team-#{$team-index} {
+                        animation: breathing-glow-team-#{$team-index} 1.5s ease-in-out infinite;
+                    }
+                }
             }
         }
     }
@@ -98,7 +134,7 @@
 
 .tile-action-target-overlay {
     box-sizing: border-box;
-    border: constants.$space-xs solid colors.$stats-cube-bonus-background-color;
+    border: constants.$space-xs solid colors.$tile-possible-action-color;
 }
 
 .breathing-tile {
@@ -114,6 +150,21 @@
     50% {
         opacity: 0.8;
     }
+}
+
+@keyframes breathing-glow {
+    0%,
+    100% {
+        filter: brightness(1) saturate(1);
+    }
+
+    50% {
+        filter: brightness(1.6) saturate(1.35);
+    }
+}
+
+@each $team-index, $glow-color in $team-glow-colors {
+    @include breathing-glow-keyframes('breathing-glow-team-#{$team-index}', $glow-color);
 }
 
 @keyframes breathing-scale-object {
