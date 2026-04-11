@@ -29,10 +29,12 @@
         }
     }
 
-    &.virtual-player:not(.current-player) {
-        border-style: dashed;
-        border-color: colors.$tile-selected-background-color;
-        background-color: rgba(colors.$tile-selected-background-color, 0.15);
+    &.virtual-player {
+        @include mixins.dashed-border(colors.$tile-background-color);
+
+        &.current-player {
+            @include mixins.dashed-border(colors.$tile-selected-background-color);
+        }
     }
 
     &.team-0 {
