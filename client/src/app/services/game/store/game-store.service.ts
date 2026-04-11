@@ -1,6 +1,8 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
+import { GamePageUtils } from '@app/utils/game-page.utils';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
+import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -37,6 +39,24 @@ export class GameStoreService {
     private readonly currentPlayerCountSignal = computed(() => {
         const game = this.game();
         return game?.players.filter((player) => !player.state.hasLeftGame).length ?? 0;
+    });
+
+    readonly startPointOwnerByKeyMap = computed(() => {
+        const startPointOwnerByKey = new Map<string, Player>();
+
+        const game = this.game();
+        if (game === null) return undefined;
+        if (game.gameMap.gameType !== GameType.Ctf) return undefined;
+
+        for (const player of game.players) {
+            const startingPoint = player.state.startingPoint;
+            if (startingPoint === undefined || player.state.hasLeftGame) continue;
+
+            const key = GamePageUtils.buildCoordinateKey(startingPoint);
+            startPointOwnerByKey.set(key, player);
+        }
+
+        return startPointOwnerByKey;
     });
 
     readonly gameDuration = computed(() => {

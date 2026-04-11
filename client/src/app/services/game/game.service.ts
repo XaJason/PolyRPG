@@ -52,6 +52,7 @@ export class GameService {
 
     readonly currentTurnPlayer = this.gameStoreService.getCurrentTurnPlayer();
     readonly currentPlayerCount = this.gameStoreService.getCurrentPlayerCount();
+    readonly startPointOwnerByKeyMap = this.gameStoreService.startPointOwnerByKeyMap;
 
     kickPlayer(payload: PlayerKickPayload): void {
         this.gameCommandService.kickPlayer(payload);

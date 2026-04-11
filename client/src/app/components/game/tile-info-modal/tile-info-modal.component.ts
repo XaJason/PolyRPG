@@ -4,6 +4,7 @@ import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.const
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { GameService } from '@app/services/game/game.service';
+import { GamePageUtils } from '@app/utils/game-page.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 
@@ -41,6 +42,14 @@ export class TileInfoModalComponent {
         if (objectType == null) return undefined;
 
         return OBJECT_TILES_INFO[objectType];
+    });
+
+    protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
+        const key = GamePageUtils.buildCoordinateKey(this.position());
+
+        const playerAtPosition = this.gameService.startPointOwnerByKeyMap()?.get(key);
+
+        return playerAtPosition?.name;
     });
 
     protected readonly player: Signal<Player | undefined> = computed(() => {
