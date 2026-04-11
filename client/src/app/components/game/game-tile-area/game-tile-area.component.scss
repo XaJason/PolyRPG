@@ -87,7 +87,7 @@ $team-glow-colors: (
                 animation: breathing-scale-object 1.5s ease-in-out infinite;
             }
 
-            .tile-object.start-point-other {
+            .tile-object.start-point:not(.start-point-self) {
                 opacity: 0.5;
             }
 

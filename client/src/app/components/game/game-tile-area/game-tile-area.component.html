@@ -14,8 +14,8 @@
                 class="tile-base tile-overlay tile-object"
                 [src]="objectUrl"
                 alt="Object"
-                [class.start-point-self]="isStartPointAt({ x, y }, true)"
-                [class.start-point-other]="isStartPointAt({ x, y })"
+                [class.start-point-self]="isSelfStartPointAt({ x, y })"
+                [class.start-point]="isStartPointTile({ x, y })"
             />
             } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
             <img
