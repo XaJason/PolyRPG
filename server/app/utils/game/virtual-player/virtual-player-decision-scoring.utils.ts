@@ -1,3 +1,4 @@
+import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
 import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
@@ -24,12 +25,17 @@ export interface MovementScoreContext {
     defensiveProfile: boolean;
 }
 
-export function shouldPrioritizeObjectivePath(mode: VirtualObjective['mode']): boolean {
-    return mode === 'return-flag' || mode === 'capture-flag' || mode === 'chase-flag-holder' || mode === 'defensive-intercept';
+export function shouldPrioritizeObjectivePath(mode: VirtualObjectiveMode): boolean {
+    return (
+        mode === VirtualObjectiveMode.ReturnFlag ||
+        mode === VirtualObjectiveMode.CaptureFlag ||
+        mode === VirtualObjectiveMode.ChaseFlagHolder ||
+        mode === VirtualObjectiveMode.DefensiveIntercept
+    );
 }
 
-export function allowsOccupiedObjectiveTarget(mode: VirtualObjective['mode']): boolean {
-    return mode === 'chase-flag-holder' || mode === 'engage-enemy';
+export function allowsOccupiedObjectiveTarget(mode: VirtualObjectiveMode): boolean {
+    return mode === VirtualObjectiveMode.ChaseFlagHolder || mode === VirtualObjectiveMode.EngageEnemy;
 }
 
 export function resolveObjectiveCostAtPosition(game: Game, player: Player, objective: VirtualObjective, position: Coordinate): number {
@@ -75,7 +81,7 @@ export function scoreMovementOption(scoreContext: MovementScoreContext, nextPosi
     score -= distanceToObjective * OBJECTIVE_DISTANCE_WEIGHT;
     score -= getObjectivePriorityPenalty(scoreContext.objective.mode, distanceToObjective);
 
-    if (scoreContext.defensiveProfile && scoreContext.objective.mode !== 'defensive-intercept') {
+    if (scoreContext.defensiveProfile && scoreContext.objective.mode !== VirtualObjectiveMode.DefensiveIntercept) {
         score += distanceToEnemy * DEFENSIVE_DISTANCE_WEIGHT;
         score -= adjacentEnemies * DEFENSIVE_ADJACENT_PENALTY;
     } else {
@@ -104,12 +110,12 @@ function resolveWeightedEnemyDistance(scoreContext: MovementScoreContext, nextPo
     return enemyPathCost ?? DEFAULT_ENEMY_DISTANCE;
 }
 
-function getObjectivePriorityPenalty(mode: VirtualObjective['mode'], distanceToObjective: number): number {
-    if (mode === 'chase-flag-holder' || mode === 'defensive-intercept') {
+function getObjectivePriorityPenalty(mode: VirtualObjectiveMode, distanceToObjective: number): number {
+    if (mode === VirtualObjectiveMode.ChaseFlagHolder || mode === VirtualObjectiveMode.DefensiveIntercept) {
         return distanceToObjective * OBJECTIVE_PRIORITY_WEIGHT;
     }
 
-    if (mode === 'return-flag') {
+    if (mode === VirtualObjectiveMode.ReturnFlag) {
         return distanceToObjective * RETURN_FLAG_WEIGHT;
     }
 

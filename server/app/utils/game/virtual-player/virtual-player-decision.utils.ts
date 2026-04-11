@@ -1,3 +1,6 @@
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import {
     isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
@@ -17,8 +20,6 @@ import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTerrainTileFree } from '@app/utils/game/game.utils';
 import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
-import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -349,7 +350,7 @@ function resolvePrioritizedOffensiveAttack(game: Game, player: Player, objective
         return null;
     }
 
-    if (objective.mode === 'chase-flag-holder') {
+    if (objective.mode === VirtualObjectiveMode.ChaseFlagHolder) {
         const enemyFlagHolder = findEnemyFlagHolder(game, player);
         if (!enemyFlagHolder) {
             return null;
@@ -380,7 +381,7 @@ function selectDefensiveCommand(game: Game, player: Player, objective: VirtualOb
 }
 
 function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualObjective, attackDirection: Direction | null): VirtualAction | null {
-    if (objective.mode !== 'defensive-intercept' || !objective.shouldHoldPosition) {
+    if (objective.mode !== VirtualObjectiveMode.DefensiveIntercept || !objective.shouldHoldPosition) {
         return null;
     }
 
@@ -403,8 +404,8 @@ function resolveAttackFallback(game: Game, player: Player, attackDirection: Dire
 }
 
 function shouldPrioritizeFlagObjectiveWithoutCombat(game: Game, player: Player, objective: VirtualObjective): boolean {
-    if (objective.mode === 'capture-flag') return true;
-    if (objective.mode !== 'return-flag') return false;
+    if (objective.mode === VirtualObjectiveMode.CaptureFlag) return true;
+    if (objective.mode !== VirtualObjectiveMode.ReturnFlag) return false;
     return !isReturnBlockedByEnemyOnStartingPoint(game, player);
 }
 

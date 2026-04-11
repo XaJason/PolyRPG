@@ -1,3 +1,4 @@
+import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
 import { computeWeightedPathCost, findNearestFreeCoordinate, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/constants';
@@ -7,8 +8,6 @@ import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-export type VirtualObjectiveMode = 'return-flag' | 'chase-flag-holder' | 'defensive-intercept' | 'capture-flag' | 'engage-enemy';
 
 export interface VirtualObjective {
     mode: VirtualObjectiveMode;
@@ -102,17 +101,17 @@ function resolveCtfObjective(game: Game, player: Player): VirtualObjective | nul
         return null;
     }
 
-    return { mode: 'capture-flag', target: flagCoordinate, shouldHoldPosition: false };
+    return { mode: VirtualObjectiveMode.CaptureFlag, target: flagCoordinate, shouldHoldPosition: false };
 }
 
 function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder: Player): VirtualObjective {
     if (player.specs.style === GameStyle.Offensive) {
-        return { mode: 'chase-flag-holder', target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
+        return { mode: VirtualObjectiveMode.ChaseFlagHolder, target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
     }
 
     const holderStartingPoint = enemyFlagHolder.state.startingPoint ?? enemyFlagHolder.state.position;
     if (!holderStartingPoint) {
-        return { mode: 'engage-enemy', target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
+        return { mode: VirtualObjectiveMode.EngageEnemy, target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
     }
 
     const occupied = isTileOccupied(holderStartingPoint, {
@@ -122,11 +121,11 @@ function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder
     });
     const nearestFreeInterceptTarget = occupied ? findNearestFreeCoordinate(game, holderStartingPoint, player.id) : holderStartingPoint;
     if (!nearestFreeInterceptTarget) {
-        return { mode: 'engage-enemy', target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
+        return { mode: VirtualObjectiveMode.EngageEnemy, target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
     }
 
     return {
-        mode: 'defensive-intercept',
+        mode: VirtualObjectiveMode.DefensiveIntercept,
         target: nearestFreeInterceptTarget,
         shouldHoldPosition: !!player.state.position && areCoordinatesEqual(player.state.position, nearestFreeInterceptTarget),
     };
@@ -135,7 +134,7 @@ function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder
 function resolveReturnFlagObjective(game: Game, player: Player): VirtualObjective {
     const startingPoint = player.state.startingPoint;
     if (!startingPoint) {
-        return { mode: 'engage-enemy', target: findNearestEnemy(game, player)?.state.position ?? null, shouldHoldPosition: false };
+        return { mode: VirtualObjectiveMode.EngageEnemy, target: findNearestEnemy(game, player)?.state.position ?? null, shouldHoldPosition: false };
     }
 
     const startingPointOccupied = isTileOccupied(startingPoint, {
@@ -146,7 +145,7 @@ function resolveReturnFlagObjective(game: Game, player: Player): VirtualObjectiv
     const nearestFreeReturnTarget = startingPointOccupied ? findNearestFreeCoordinate(game, startingPoint, player.id) : startingPoint;
 
     return {
-        mode: 'return-flag',
+        mode: VirtualObjectiveMode.ReturnFlag,
         target: nearestFreeReturnTarget ?? startingPoint,
         shouldHoldPosition: false,
     };
@@ -154,7 +153,7 @@ function resolveReturnFlagObjective(game: Game, player: Player): VirtualObjectiv
 
 function resolveDefaultObjective(game: Game, player: Player): VirtualObjective {
     const nearestEnemy = findNearestEnemy(game, player);
-    return { mode: 'engage-enemy', target: nearestEnemy?.state.position ?? null, shouldHoldPosition: false };
+    return { mode: VirtualObjectiveMode.EngageEnemy, target: nearestEnemy?.state.position ?? null, shouldHoldPosition: false };
 }
 
 function isEnemyFlagHolder(game: Game, player: Player, candidate: Player): boolean {

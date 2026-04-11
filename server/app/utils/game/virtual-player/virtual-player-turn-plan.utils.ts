@@ -1,3 +1,6 @@
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import {
     isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
@@ -5,8 +8,6 @@ import {
     resolveSanctuaryCommand,
 } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
 import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
@@ -62,7 +63,7 @@ function resolveTurnMovementOutcome(game: Game, player: Player, objective: Virtu
         const fallbackTarget = resolveNonCtfDefensiveFallbackTarget(game, player);
         if (fallbackTarget) {
             const fallbackObjective = {
-                mode: 'engage-enemy' as const,
+                mode: VirtualObjectiveMode.EngageEnemy,
                 target: fallbackTarget,
                 shouldHoldPosition: false,
             };
@@ -232,7 +233,7 @@ function shouldSkipOptionalAttackForObjective(game: Game, objective: VirtualObje
         return false;
     }
 
-    return objective.mode === 'capture-flag' || objective.mode === 'return-flag';
+    return objective.mode === VirtualObjectiveMode.CaptureFlag || objective.mode === VirtualObjectiveMode.ReturnFlag;
 }
 
 function isDirectionCurrentlyMovable(game: Game, player: Player, direction: Direction): boolean {
