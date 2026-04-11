@@ -28,16 +28,8 @@
                     <span class="button-title">Administrer les jeux</span>
                 </button>
             </nav>
-            <div class="image-container progressive-image" [style.background-image]="'url(' + avatarsLqSrc + ')'">
-                <img
-                    [ngSrc]="avatarsSrc"
-                    priority
-                    width="414"
-                    height="445"
-                    alt="Personnages du jeu"
-                    [class.image-loaded]="avatarsLoaded()"
-                    (load)="markAvatarsLoaded()"
-                />
+            <div class="image-container">
+                <img ngSrc="assets/main_page_avatars.png" priority width="414" height="445" alt="Personnages du jeu" />
             </div>
         </div>
     </div>
