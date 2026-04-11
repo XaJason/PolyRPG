@@ -3,6 +3,7 @@ import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@
 import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
+import { Team } from '@app/enums/team.enum';
 import { GameService } from '@app/services/game/game.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { GamePageUtils } from '@app/utils/game-page.utils';
@@ -11,7 +12,7 @@ import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Player } from '@common/interface/player.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 
 const TILE_INFO_MODAL_CONFIG = {
@@ -22,6 +23,7 @@ const TILE_INFO_MODAL_CONFIG = {
 interface PlayerTileInfo {
     avatarUrl: string;
     isSelf: boolean;
+    teamIndex?: TeamNumber;
 }
 
 // AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
@@ -47,6 +49,8 @@ export class GameTileAreaComponent implements OnDestroy {
     readonly tileClick = output<Coordinate>();
 
     private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
+
+    protected readonly teamEnum = Team;
 
     private readonly columnCount = computed(() => this.map()?.tiles[0]?.length ?? 0);
 
@@ -149,9 +153,11 @@ export class GameTileAreaComponent implements OnDestroy {
         if (player === undefined) return null;
 
         const avatarUrl = `assets/avatars/cropped/avatar${player.avatarIndex}.png`;
-        const isSelf = this.playerService.getPlayer()?.id === player.id;
+        const selfPlayer = this.playerService.getPlayer();
+        const isSelf = selfPlayer?.id === player.id;
+        const teamIndex = player.team ?? (isSelf ? selfPlayer?.team : undefined);
 
-        return { avatarUrl, isSelf };
+        return { avatarUrl, isSelf, teamIndex };
     }
 
     private coordinateKey(position: Coordinate, columns: number): number {

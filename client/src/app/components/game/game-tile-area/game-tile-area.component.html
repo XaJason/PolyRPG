@@ -18,7 +18,14 @@
                 [class.start-point-other]="isStartPointAt({ x, y })"
             />
             } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
-            <img class="tile-base tile-overlay tile-player" [src]="playerTileInfo.avatarUrl" alt="Player" [class.is-self]="playerTileInfo.isSelf" />
+            <img
+                class="tile-base tile-overlay tile-player"
+                [src]="playerTileInfo.avatarUrl"
+                alt="Player"
+                [class.is-self]="playerTileInfo.isSelf"
+                [class.team-0]="playerTileInfo.teamIndex === teamEnum.Blue"
+                [class.team-1]="playerTileInfo.teamIndex === teamEnum.Orange"
+            />
             } @if (isPossibleMoveAt({ x, y })) {
             <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
             } @if (isActionModeActive() && isActionTargetAt({ x, y })) {
