@@ -16,4 +16,4 @@ export const buildHealthSanctuaryInteractionMessage = (hasWon: boolean, addedHea
 };
 
 export const buildCombatSanctuaryInteractionMessage = (hasWon: boolean): string =>
-    hasWon ? `Vous n'avez pas gagné de bonus d'attaque ou de défense.` : `Vous avez gagné un bonus de +1 d'attaque et de défense!`;
+    hasWon ? `Vous avez gagné un bonus de +1 d'attaque et de défense!` : `Vous n'avez pas gagné de bonus d'attaque ou de défense.`;

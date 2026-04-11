@@ -287,6 +287,10 @@ describe('handleSanctuaryInteraction', () => {
             value: SANCTUARY_COMBAT_BONUS_PER_STACK,
             turnsRemaining: SANCTUARY_COMBAT_BONUS_TURNS,
         });
+        expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
+            SOCKET_ID,
+            expect.objectContaining({ message: expect.stringContaining('Vous avez gagné un bonus') }),
+        );
     });
 
     it('should not stack combat sanctuary bonus while a bonus is already active', async () => {
@@ -334,6 +338,34 @@ describe('handleSanctuaryInteraction', () => {
                     text: expect.stringContaining('sans effet'),
                 }),
             }),
+        );
+        expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
+            SOCKET_ID,
+            expect.objectContaining({ message: expect.stringContaining("n'avez pas gagné de points de vie") }),
+        );
+
+        jest.restoreAllMocks();
+    });
+
+    it('should emit a failure result message for combat sanctuary when double-or-nothing fails', async () => {
+        const game = createGame({
+            gameMap: {
+                ...GameMapTestHelper.mockGameMap,
+                gameType: GameType.Classic,
+                tiles: buildTiles4x4WithSanctuary(MapObjectType.CombatSanctuary),
+            },
+        });
+        gameStoreService.getFullGame.mockResolvedValue(game as Awaited<ReturnType<GameStoreService['getFullGame']>>);
+        jest.spyOn(Math, 'random').mockReturnValue(DOUBLE_OR_NOTHING_SUCCESS_RATE);
+
+        await service.handleSanctuaryInteraction({
+            ...basePayload(),
+            mode: SanctuaryInteractionMode.DoubleOrNothing,
+        });
+
+        expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
+            SOCKET_ID,
+            expect.objectContaining({ message: expect.stringContaining("n'avez pas gagné de bonus") }),
         );
 
         jest.restoreAllMocks();
