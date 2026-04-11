@@ -1,14 +1,18 @@
 import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
-import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, output } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
+import { Team } from '@app/enums/team.enum';
 import { GameService } from '@app/services/game/game.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { GamePageUtils } from '@app/utils/game-page.utils';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { Player } from '@common/interface/player.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
 
 const TILE_INFO_MODAL_CONFIG = {
@@ -19,6 +23,7 @@ const TILE_INFO_MODAL_CONFIG = {
 interface PlayerTileInfo {
     avatarUrl: string;
     isSelf: boolean;
+    teamIndex?: TeamNumber;
 }
 
 // AI Declaration: The modal positioning logic based on CDK Overlay was recommended and mostly implemented by AI
@@ -27,6 +32,8 @@ interface PlayerTileInfo {
     imports: [DialogModule],
     templateUrl: './game-tile-area.component.html',
     styleUrl: './game-tile-area.component.scss',
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- This naming convention is that of the browser, and its case cannot be modified
+    host: { '(document:pointerdown)': 'onDocumentPointerDown($event)' },
 })
 export class GameTileAreaComponent implements OnDestroy {
     private readonly gameService = inject(GameService);
@@ -44,6 +51,8 @@ export class GameTileAreaComponent implements OnDestroy {
     readonly tileClick = output<Coordinate>();
 
     private tileInfoDialogRef?: DialogRef<unknown, TileInfoModalComponent>;
+
+    protected readonly teamEnum = Team;
 
     private readonly columnCount = computed(() => this.map()?.tiles[0]?.length ?? 0);
 
@@ -71,6 +80,10 @@ export class GameTileAreaComponent implements OnDestroy {
         return new Set((this.actionTargetTiles() ?? []).map((target) => this.coordinateKey(target, columns)));
     });
 
+    protected readonly isCtfGame = computed(() => {
+        return this.map()?.gameType === GameType.Ctf;
+    });
+
     protected isPossibleMoveAt(position: Coordinate): boolean {
         const columns = this.columnCount();
         return this.possibleMoveKeys().has(this.coordinateKey(position, columns));
@@ -79,6 +92,20 @@ export class GameTileAreaComponent implements OnDestroy {
     protected isActionTargetAt(position: Coordinate): boolean {
         const columns = this.columnCount();
         return this.actionTargetKeys().has(this.coordinateKey(position, columns));
+    }
+
+    protected isSelfStartPointAt(position: Coordinate): boolean {
+        if (!this.isStartPointTile(position)) return false;
+
+        const key = GamePageUtils.buildCoordinateKey(position);
+
+        const playerAtStartPoint = this.gameService.startPointOwnerByKeyMap()?.get(key);
+        if (playerAtStartPoint === undefined) return false;
+
+        const selfPlayer = this.playerService.getPlayer();
+        if (selfPlayer === null) return false;
+
+        return playerAtStartPoint.id === selfPlayer.id;
     }
 
     ngOnDestroy(): void {
@@ -109,6 +136,14 @@ export class GameTileAreaComponent implements OnDestroy {
         return this.getObjectTextureUrl(tile.object, position);
     }
 
+    protected isStartPointTile(position: Coordinate): boolean {
+        if (!this.isCtfGame()) return false;
+
+        const tile = this.map()?.tiles[position.x]?.[position.y];
+
+        return tile?.object?.type === MapObjectType.StartPoint;
+    }
+
     protected getPlayerTileInfoAt(position: Coordinate): PlayerTileInfo | null {
         const columns = this.map()?.tiles[0]?.length ?? 0;
         const player = this.playerKeys().get(this.coordinateKey(position, columns));
@@ -116,9 +151,11 @@ export class GameTileAreaComponent implements OnDestroy {
         if (player === undefined) return null;
 
         const avatarUrl = `assets/avatars/cropped/avatar${player.avatarIndex}.png`;
-        const isSelf = this.playerService.getPlayer()?.id === player.id;
+        const selfPlayer = this.playerService.getPlayer();
+        const isSelf = selfPlayer?.id === player.id;
+        const teamIndex = player.team ?? (isSelf ? selfPlayer?.team : undefined);
 
-        return { avatarUrl, isSelf };
+        return { avatarUrl, isSelf, teamIndex };
     }
 
     private coordinateKey(position: Coordinate, columns: number): number {
@@ -130,7 +167,7 @@ export class GameTileAreaComponent implements OnDestroy {
         const tileElement = event.currentTarget as HTMLElement | null;
         if (!tileElement) return;
 
-        if (!this.gameService.isDebugMode()) {
+        if (!this.gameService.isDebugMode() || !this.isSelfInTurn()) {
             this.showTileInfoModal(position, tileElement);
             return;
         }
@@ -156,7 +193,6 @@ export class GameTileAreaComponent implements OnDestroy {
         });
     }
 
-    @HostListener('document:pointerdown', ['$event'])
     protected onDocumentPointerDown(event: PointerEvent): void {
         if (!this.tileInfoDialogRef) return;
 

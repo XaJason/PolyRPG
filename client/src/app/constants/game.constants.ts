@@ -16,6 +16,7 @@ export const PLAYER_TURN_PRE_TURN_NOTIFICATION = (playerName: string, countdown:
     title: 'PROCHAIN TOUR',
     description: PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown),
     level: 'info',
+    dismissable: true,
     durationMs: PRE_TURN_NOTIFICATION_DURATION_MS,
 });
 
@@ -23,9 +24,11 @@ export const buildActionResultMessage = (message: string): NotificationData => (
     title: "RÉSULTAT D'ACTION",
     description: message,
     level: 'info',
+    dismissable: true,
 });
 
-export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) => `Le tour de ${playerName} commence dans ${countdown} secondes.`;
+export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) =>
+    `Le tour de ${playerName} commence dans ${countdown} seconde${countdown === 1 ? '' : 's'}.`;
 export const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
 export const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
 

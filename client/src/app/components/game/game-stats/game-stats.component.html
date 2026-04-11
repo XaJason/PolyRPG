@@ -2,12 +2,23 @@
     <div class="title">STATS</div>
     <div class="content">
         <div id="player-avatar-info">
-            <img
-                [ngSrc]="'assets/avatars/cropped/avatar' + (selfPlayer()?.avatarIndex ?? 0 + 1) + '.png'"
-                [width]="avatarIconSize"
-                [height]="avatarIconSize"
-                alt="Avatar du joueur"
-            />
+            <div
+                class="avatar-container"
+                [class.team-0]="selfPlayer()?.team === teamEnum.Blue"
+                [class.team-1]="selfPlayer()?.team === teamEnum.Orange"
+            >
+                <img
+                    [ngSrc]="`assets/avatars/cropped/avatar${selfPlayer()?.avatarIndex ?? 0 + 1}.png`"
+                    [width]="avatarIconSize"
+                    [height]="avatarIconSize"
+                    alt="Avatar du joueur"
+                />
+                @if (selfPlayer()?.state?.hasFlag) {
+                <div class="flag-icon">
+                    <mat-icon>flag</mat-icon>
+                </div>
+                }
+            </div>
             <span>{{ selfPlayer()?.name }}</span>
         </div>
         <div id="player-stats">

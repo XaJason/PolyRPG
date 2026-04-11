@@ -216,7 +216,7 @@ export class GameSanctuaryService {
     }
 
     private applySanctuaryEffect(interactionInfo: SanctuaryInteractionInfo, effectMultiplier: number): void {
-        if (effectMultiplier <= 0) return;
+        if (effectMultiplier <= 0) return this.emitSanctuaryInteractionResultMessage(false, 0, interactionInfo);
 
         const player = interactionInfo.player;
         const sanctuaryType = interactionInfo.sanctuaryType;

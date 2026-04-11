@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
     imports: [MatIconModule],
 })
 export class ConfirmationModalComponent {
-    readonly title = input.required<string>();
+    readonly modalTitle = input.required<string>();
     readonly description = input<string>('');
 
     readonly cancelText = input<string>('Annuler');
