@@ -130,7 +130,7 @@ export class GameTileAreaComponent implements OnDestroy {
         const tileElement = event.currentTarget as HTMLElement | null;
         if (!tileElement) return;
 
-        if (!this.gameService.isDebugMode()) {
+        if (!this.gameService.isDebugMode() || !this.isSelfInTurn()) {
             this.showTileInfoModal(position, tileElement);
             return;
         }
