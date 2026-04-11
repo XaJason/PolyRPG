@@ -16,7 +16,6 @@ export class MainPageComponent {
     readonly logoLqSrc = 'assets/misc/logo-new.png';
 
     protected readonly logoLoaded = signal(false);
-    protected readonly avatarsLoaded = signal(false);
 
     readonly teamMembers: string[] = [
         'Jean Gabriel Bergeron',
