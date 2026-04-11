@@ -5,6 +5,9 @@ import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/til
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
 import { GameService } from '@app/services/game/game.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { GamePageUtils } from '@app/utils/game-page.utils';
+import { GameType } from '@common/enum/game-type.enum';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -71,6 +74,10 @@ export class GameTileAreaComponent implements OnDestroy {
         return new Set((this.actionTargetTiles() ?? []).map((target) => this.coordinateKey(target, columns)));
     });
 
+    protected readonly isCtfGame = computed(() => {
+        return this.map()?.gameType === GameType.Ctf;
+    });
+
     protected isPossibleMoveAt(position: Coordinate): boolean {
         const columns = this.columnCount();
         return this.possibleMoveKeys().has(this.coordinateKey(position, columns));
@@ -79,6 +86,24 @@ export class GameTileAreaComponent implements OnDestroy {
     protected isActionTargetAt(position: Coordinate): boolean {
         const columns = this.columnCount();
         return this.actionTargetKeys().has(this.coordinateKey(position, columns));
+    }
+
+    protected isStartPointAt(position: Coordinate, isSelfStartPoint: boolean = false): boolean {
+        if (!this.isStartPointTile(position)) return false;
+
+        const key = GamePageUtils.buildCoordinateKey(position);
+
+        const playerAtStartPoint = this.gameService.startPointOwnerByKeyMap()?.get(key);
+        if (playerAtStartPoint === undefined) return false;
+
+        if (isSelfStartPoint) {
+            const selfPlayer = this.playerService.getPlayer();
+            if (selfPlayer === null) return false;
+
+            return playerAtStartPoint.id === selfPlayer.id;
+        }
+
+        return playerAtStartPoint.id !== '';
     }
 
     ngOnDestroy(): void {
@@ -107,6 +132,14 @@ export class GameTileAreaComponent implements OnDestroy {
         if (!tile?.object) return null;
 
         return this.getObjectTextureUrl(tile.object, position);
+    }
+
+    private isStartPointTile(position: Coordinate): boolean {
+        if (!this.isCtfGame()) return false;
+
+        const tile = this.map()?.tiles[position.x]?.[position.y];
+
+        return tile?.object?.type === MapObjectType.StartPoint;
     }
 
     protected getPlayerTileInfoAt(position: Coordinate): PlayerTileInfo | null {
