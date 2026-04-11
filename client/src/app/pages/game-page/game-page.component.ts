@@ -157,7 +157,7 @@ export class GamePageComponent implements OnInit {
         const self = this.selfPlayer();
         if (!game || !self) return false;
 
-        if (this.isPreTurnNotificationVisible()) return false;
+        if (this.isPreTurnNotificationVisible() || this.isCombatActive()) return false;
 
         if (game.debugMode && self.isHost) return true;
         return this.isSelfInTurn();
