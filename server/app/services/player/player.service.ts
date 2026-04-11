@@ -1,4 +1,6 @@
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
     KICKED_PLAYER_NOT_FOUND_MESSAGE,
@@ -8,11 +10,10 @@ import {
     PLAYER_KICKED_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
 } from '@app/constants/player-errors.constants';
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerSpecsDto } from '@app/model/dto/player/player-specs.dto';
+import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
 import { ErrorSchema } from '@app/model/schema/error.interface';
@@ -21,7 +22,6 @@ import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.in
 import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/utils/player/player-errors.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, validateDto } from '@app/utils/dto-utils';
-import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -62,7 +62,7 @@ export class PlayerService {
             id: playerId,
             stats: blankStats,
             isHost,
-            isVirtual: false,
+            isVirtual: newPlayerInfo.isVirtual,
             state,
         } as PlayerDto;
     }

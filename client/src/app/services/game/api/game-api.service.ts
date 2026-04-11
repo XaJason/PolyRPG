@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SOCKET_ID_HEADER } from '@common/constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
-import { CreateGameRequest, GameInfo } from '@common/interface/game.interface';
+import { AddVirtualPlayerRequest, CreateGameRequest, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
@@ -35,6 +35,13 @@ export class GameApiService {
     addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         const url = `${this.apiUrl}/${gameId}/player`;
         return this.http.post<Player>(url, playerInfo);
+    }
+
+    addVirtualPlayerToGame(gameId: string, payload: AddVirtualPlayerRequest): Observable<Player> {
+        const headers = new HttpHeaders().set(SOCKET_ID_HEADER, this.socketService.getSocketId());
+        return this.http.post<Player>(`${this.apiUrl}/${gameId}/virtual-player`, payload, {
+            headers,
+        });
     }
 
     removePlayerFromGame(gameId: string, playerId: string): Observable<void> {

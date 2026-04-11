@@ -1,5 +1,4 @@
-import { ATTACK_DIRECTIONS } from '@app/constants/game.constants';
-import { MOVEMENTS } from '@common/constants';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
@@ -27,7 +26,7 @@ export namespace GamePageUtils {
 
     export function buildAdjacentCoordinateKeys(selfPosition: Coordinate): Set<string> {
         const adjacentCoordinateKeys = new Set<string>();
-        for (const direction of ATTACK_DIRECTIONS) {
+        for (const direction of ACTIONABLE_DIRECTIONS) {
             const adjacentCoordinate = getCoordinateForDirection(selfPosition, direction);
             adjacentCoordinateKeys.add(buildCoordinateKey(adjacentCoordinate));
         }
@@ -132,7 +131,7 @@ export namespace GamePageUtils {
         if (!selfPosition) return null;
 
         return (
-            ATTACK_DIRECTIONS.find((candidateDirection) => {
+            ACTIONABLE_DIRECTIONS.find((candidateDirection) => {
                 const adjacentCoordinate = getCoordinateForDirection(selfPosition, candidateDirection);
                 return adjacentCoordinate.x === targetCoordinate.x && adjacentCoordinate.y === targetCoordinate.y;
             }) ?? null

@@ -1,4 +1,1 @@
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
-
 export const PRE_TURN_DELAY_SECONDS = 3;
-export const ONE_SECOND_INTERVAL_MILLISECONDS = MILLISECONDS_PER_SECOND;

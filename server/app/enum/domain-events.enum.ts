@@ -24,4 +24,5 @@ export enum DomainEvents {
     SanctuaryInteract = 'SanctuaryInteract',
     FlagTransferRequest = 'FlagTransferRequest',
     FlagTransferResponse = 'FlagTransferResponse',
+    GameOver = 'GameOver',
 }

@@ -13,7 +13,6 @@ import { PlayerGameInfoCardComponent } from '@app/components/player-game-info-ca
 import { DEFAULT_LOBBY_ID } from '@app/constants/app.constants';
 import { WASD_DIRECTIONS } from '@app/constants/directions.constants';
 import {
-    ATTACK_DIRECTIONS,
     AVATAR_ICON_SIZE,
     buildActionResultMessage,
     DEBUG_MODE_TOGGLE_KEY,
@@ -33,6 +32,7 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
@@ -187,7 +187,7 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ATTACK_DIRECTIONS.map((direction) => GamePageUtils.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
+        return ACTIONABLE_DIRECTIONS.map((direction) => GamePageUtils.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
             this.isValidActionTarget(coordinate),
         );
     });
@@ -351,13 +351,16 @@ export class GamePageComponent implements OnInit {
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
         const transferTargetName = GamePageUtils.getTransferTargetNameAt(self, game, targetCoordinate, this.adjacentPlayersByCoordinate());
+        const enemyAtTarget = GamePageUtils.hasEnemyAt(self, this.adjacentPlayersByCoordinate(), targetCoordinate);
 
-        if (GamePageUtils.isDoorAt(game, targetCoordinate)) {
+        if (transferTargetName) {
+            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
+        } else if (enemyAtTarget) {
+            this.gameService.playerAttack(payload);
+        } else if (GamePageUtils.isDoorAt(game, targetCoordinate)) {
             this.gameService.toggleDoor(payload);
         } else if (GamePageUtils.isSanctuaryAt(game, targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
-        } else if (transferTargetName) {
-            this.gameCtfService.sendFlagTransferRequest(transferTargetName);
         } else {
             this.gameService.playerAttack(payload);
         }

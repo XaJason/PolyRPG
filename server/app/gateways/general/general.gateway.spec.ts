@@ -28,7 +28,7 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { buildRoomName } from '@app/utils/socket-room.utils';
-import { SocketRooms } from '@common/enum/rooms.enum';
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';

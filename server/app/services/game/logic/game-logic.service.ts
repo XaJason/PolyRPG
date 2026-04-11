@@ -20,18 +20,16 @@ import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
-import { getStartingPositions } from '@app/utils/game/game-movement.utils';
-import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
-import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized, markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
-import { shuffleArray } from '@app/utils/array.utils';
-import { GameType } from '@common/enum/game-type.enum';
+import { assignStartingPositionsForGame, assignTeamsForGameMode } from '@app/utils/game/game-logic-startup.utils';
+import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { Game } from '@common/interface/game.interface';
-import { Player, TeamNumber } from '@common/interface/player.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { Player } from '@common/interface/player.interface';
+import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
 // AI Declaration: Some of the player leave state bugs were debugged and fixed with the help of AI.
@@ -39,8 +37,6 @@ import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorato
 
 @Injectable()
 export class GameLogicService {
-    private logger = new Logger(GameLogicService.name);
-
     // We're allowing this constructor to have many parameters. Since this service acts as the orchestrator
     // for the game logic and we've done a lot of refactoring into different services to augment modularity,
     // reduce file size and follow good class responsability practices, this is necessary
@@ -67,9 +63,9 @@ export class GameLogicService {
         for (const player of game.players) {
             ensurePlayerTrackedStatsInitialized(player);
         }
-        this.assignTeamsForGameMode(game);
+        assignTeamsForGameMode(game);
 
-        this.assignStartingPositions(game);
+        assignStartingPositionsForGame(game);
         for (const player of game.players) {
             player.state.remainingHealth = player.specs.health;
         }
@@ -104,7 +100,10 @@ export class GameLogicService {
         const game = await this.gameStoreService.getGame(data.gameId);
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
 
-        if (!requesterInfo) return;
+        if (!requesterInfo) {
+            this.handleVirtualSystemEndTurn(game, data.playerId);
+            return;
+        }
         if (requesterInfo.gameId !== data.gameId) return;
 
         if (isPlayerInTurn(requesterInfo.playerId, game)) {
@@ -112,9 +111,21 @@ export class GameLogicService {
             return;
         }
 
+        this.handleDebugHostForcedEndTurn(game, requesterInfo.playerId);
+    }
+
+    private handleVirtualSystemEndTurn(game: Game, playerId: string): void {
+        const virtualPlayer = findPlayerById(playerId, game);
+        if (!virtualPlayer || !virtualPlayer.isVirtual) return;
+        if (!isPlayerInTurn(virtualPlayer.id, game)) return;
+
+        this.turnLifecycleService.endTurn(game, virtualPlayer.id);
+    }
+
+    private handleDebugHostForcedEndTurn(game: Game, requesterPlayerId: string): void {
         if (!game.debugMode) return;
 
-        const requester = findPlayerById(requesterInfo.playerId, game);
+        const requester = findPlayerById(requesterPlayerId, game);
         if (!requester || !requester.isHost) return;
 
         const currentPlayerId = game.turnOrder[game.currentPlayerIndex];
@@ -137,7 +148,7 @@ export class GameLogicService {
         const leavingPlayer = findPlayerById(data.playerId, game);
 
         if (leavingPlayer?.state.hasFlag && leavingPlayer.state.position) {
-            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, 'abandon');
+            this.gameCtfService.dropFlag(game, leavingPlayer.state.position, leavingPlayer.name, { cause: 'abandon' });
         }
 
         this.socketEmitService.emitClosedGameRoom(socketId, game.id, { reason: PLAYER_GAVE_UP_MESSAGE });
@@ -271,6 +282,29 @@ export class GameLogicService {
         const hasUpdatedTransferState = this.gameCtfService.initiateTransfer(game, initiator.name, data.targetPlayerName);
         if (!hasUpdatedTransferState) return;
 
+        const pendingTransfer = game.pendingFlagTransfer;
+        if (!pendingTransfer) {
+            return;
+        }
+
+        const transferTarget = game.players.find((player) => player.name === pendingTransfer.targetName && !player.state.hasLeftGame);
+        if (transferTarget?.isVirtual) {
+            const hasAcceptedTransfer = this.gameCtfService.resolveTransferResponse(game, transferTarget.name, true);
+            if (!hasAcceptedTransfer) {
+                return;
+            }
+
+            await this.gameStoreService.updateGame(game);
+
+            const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
+            if (!transferWinnerCandidate) {
+                return;
+            }
+
+            this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+            return;
+        }
+
         await this.gameStoreService.updateGame(game);
     }
 
@@ -304,39 +338,5 @@ export class GameLogicService {
     @OnEvent(DomainEvents.ResumeTurn, ON_EVENT_OPTIONS)
     resumeTurnHandler(data: InternalResumeTurnPayload): void {
         this.turnLifecycleService.resume(data.gameId);
-    }
-
-    private assignStartingPositions(game: FullGame): void {
-        const availablePositions = getStartingPositions(game.gameMap);
-        const shuffledPositions = shuffleArray(availablePositions);
-
-        for (let i = 0; i < game.players.length; i++) {
-            game.players[i].state.startingPoint = shuffledPositions[i];
-            game.players[i].state.position = { ...shuffledPositions[i] };
-            markVisitedTile(game, game.players[i], game.players[i].state.position);
-        }
-
-        for (let i = game.players.length; i < shuffledPositions.length; i++) {
-            const p = shuffledPositions[i];
-            delete game.gameMap.tiles[p.x][p.y].object;
-        }
-    }
-
-    // AI Declaration: Assign random teams generated with the help of AI
-    private assignTeamsForGameMode(game: FullGame): void {
-        if (game.gameMap.gameType !== GameType.Ctf) {
-            game.players.forEach((player) => {
-                delete player.team;
-            });
-            return;
-        }
-
-        const shuffledPlayers = shuffleArray(game.players);
-        const half = shuffledPlayers.length / 2;
-
-        shuffledPlayers.forEach((player, index) => {
-            const team: TeamNumber = index < half ? 0 : 1;
-            player.team = team;
-        });
     }
 }

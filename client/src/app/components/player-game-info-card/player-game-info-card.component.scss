@@ -30,6 +30,12 @@
         }
     }
 
+    &.virtual-player:not(.current-player) {
+        border-style: dashed;
+        border-color: colors.$tile-selected-background-color;
+        background-color: rgba(colors.$tile-selected-background-color, 0.15);
+    }
+
     &.team-0 {
         img {
             background-color: colors.$team-blue;
@@ -63,6 +69,16 @@
 
 .bold {
     color: colors.$tile-selected-text-color;
+    font-weight: 700;
+}
+
+.virtual-badge {
+    margin-left: constants.$space-xs;
+    padding: 0 constants.$space-xs;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$tile-selected-background-color;
+    color: colors.$tile-selected-text-color;
+    font-size: constants.$font-size-sm;
     font-weight: 700;
 }
 
