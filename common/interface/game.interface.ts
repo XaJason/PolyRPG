@@ -1,3 +1,4 @@
+import { GameStyle } from '../enum/game-style.enum';
 import { GameMap } from './game-map.interface';
 import { Player, PlayerInfo } from './player.interface';
 
@@ -12,6 +13,10 @@ export interface PendingFlagTransfer {
 export interface CreateGameRequest {
     playerInfo: PlayerInfo;
     gameMapId: string;
+}
+
+export interface AddVirtualPlayerRequest {
+    style: GameStyle;
 }
 
 export interface GameInfo {

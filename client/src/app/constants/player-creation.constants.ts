@@ -1,22 +1,90 @@
 import { NotificationData } from '@app/interfaces/notification.interface';
+import { PLAYER_BASE_SPECS } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerSpecs } from '@common/interface/player.interface';
 
-export const MIN_AVATAR_ID = 1;
-export const MAX_AVATAR_ID = 12;
 export const RANDOM_PLAYER_NAME_MAX_SUFFIX_NUMBER = 999;
 
 export const PLAYER_CREATION_DEFAULT_SPECS: PlayerSpecs = {
-    health: 6,
-    speed: 6,
-    attack: 4,
-    defense: 4,
+    ...PLAYER_BASE_SPECS,
     style: GameStyle.Offensive,
 };
 
-export const RANDOM_NAME_PREFIXES: string[] = ['MediumRare', 'Talented', 'Glorious', 'Cooked', 'Cracked', 'FeetLoving', 'Legendary', 'Lowkirken'];
-export const RANDOM_NAME_SUFFIXES: string[] = ['VibeCoder', 'Doomscroller', 'HEC_student', 'Gamer'];
+export const RANDOM_NAME_PREFIXES: string[] = [
+    'MediumRare',
+    'Talented',
+    'Glorious',
+    'Cooked',
+    'Cracked',
+    'FeetLoving',
+    'Legendary',
+    'Lowkirken',
+    'Sigma',
+    'Skibidi',
+    'Gyatt',
+    'Delulu',
+    'Glazing',
+    'Brainrot',
+    'Ohio',
+    'Mewing',
+    'Mogging',
+    'Pookiefied',
+    'NoCap',
+    'Gooning',
+    'Sussy',
+    'GoofyAhh',
+    'Based',
+    'Bussin',
+    'Sweaty',
+    'Aura',
+    'Edging',
+    'Cursed',
+    'Toxic',
+    'Goated',
+    'Malding',
+    'Tryhard',
+    'Gigachad',
+    'Broke',
+];
+
+export const RANDOM_NAME_SUFFIXES: string[] = [
+    'VibeCoder',
+    'Doomscroller',
+    'HEC_student',
+    'Gamer',
+    'Enjoyer',
+    'Pilled',
+    'Maxxer',
+    'Looksmaxxer',
+    'Rizzler',
+    'Glazer',
+    'Grindset',
+    'Gooner',
+    'Ahh',
+    'Frfr',
+    'Shill',
+    'W_Taker',
+    'NPC',
+    'Yapper',
+    'TaxEvader',
+    'DiscordMod',
+    'Kitten',
+    'Goblin',
+    'Gatekeeper',
+    'Chad',
+    'Muncher',
+    'Hater',
+    'Leetcoder',
+    'PolyTechie',
+    'QuantBro',
+    'Edgelord',
+    'CodeMonkey',
+    'Intern',
+    'DebugGod',
+    'Scrub',
+    'Main',
+];
 
 export const buildPlayerCreationErrorMessage = (message: string): NotificationData => ({
     title: 'ERREUR DE CRÉATION DE JOUEUR',

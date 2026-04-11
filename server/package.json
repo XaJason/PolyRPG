@@ -90,6 +90,7 @@
             "app/utils/game/game-combat-respawn.utils.ts",
             "app/utils/game/game-combat-targeting.utils.ts",
             "app/utils/game/game-turn-action.utils.ts",
+            "app/services/game/game-combat-outcome.service.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],

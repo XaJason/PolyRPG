@@ -1,13 +1,13 @@
-import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { buildCtfFlagReturnWinLogMessage } from '@app/constants/game-ctf.constants';
+import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
-import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
+import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
@@ -51,7 +51,7 @@ export class GameCtfWinService {
 
         const fullGame = game as FullGame;
         this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
-        this.cleanupGame(game.id);
+        this.cleanupGame(game.id); // Caller is responsible for cleanup
         return true;
     }
 
@@ -74,19 +74,33 @@ export class GameCtfWinService {
         }
 
         for (const player of activePlayers) {
-            const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
-            if (!socketId) {
-                continue;
-            }
-            this.socketEmitService.emitClosedGameRoom(socketId, game.id, {
-                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
-            });
+            this.notifyTeamEliminationCancellation(game.id, player);
         }
 
         this.socketEmitService.emitGameCancelled(game.id);
         this.gameStoreService.clearFinishedGame(game.id);
         this.cleanupGame(game.id);
         return true;
+    }
+
+    private notifyTeamEliminationCancellation(gameId: string, player: Player): void {
+        const socketId = this.playerService.getSocketIdFromPlayerId(gameId, player.id);
+        if (socketId) {
+            this.socketEmitService.emitClosedGameRoom(socketId, gameId, {
+                reason: CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE,
+            });
+            return;
+        }
+
+        this.handleSocketlessTeamEliminationCancellation(gameId, player);
+    }
+
+    private handleSocketlessTeamEliminationCancellation(gameId: string, player: Player): void {
+        if (!player.isVirtual) {
+            return;
+        }
+
+        this.playerService.unregisterPlayerSocket(gameId, player.id);
     }
 
     private determineCtfWinnerIds(game: Game, player: Player): string[] {

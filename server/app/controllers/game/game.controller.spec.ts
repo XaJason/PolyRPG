@@ -16,6 +16,7 @@ import { GameController } from '@app/controllers/game/game.controller';
 import { GameTestHelper } from '@app/game.test-helper';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
@@ -23,9 +24,11 @@ import { createStubInstance, SinonStubbedInstance } from 'sinon';
 describe('GameController', () => {
     let controller: GameController;
     let gameStoreService: SinonStubbedInstance<GameStoreService>;
+    let turnLifecycleService: SinonStubbedInstance<TurnLifecycleService>;
 
     beforeEach(async () => {
         gameStoreService = createStubInstance(GameStoreService);
+        turnLifecycleService = createStubInstance(TurnLifecycleService);
         const module: TestingModule = await Test.createTestingModule({
             imports: [CacheModule.register()],
             controllers: [GameController],
@@ -33,6 +36,10 @@ describe('GameController', () => {
                 {
                     provide: GameStoreService,
                     useValue: gameStoreService,
+                },
+                {
+                    provide: TurnLifecycleService,
+                    useValue: turnLifecycleService,
                 },
             ],
         }).compile();
@@ -98,6 +105,7 @@ describe('GameController', () => {
         it('should delete game by id', async () => {
             gameStoreService.deleteGame.resolves();
             await controller.deleteGame('game-id');
+            expect(turnLifecycleService.cleanup.calledOnceWithExactly('game-id')).toBe(true);
             expect(gameStoreService.deleteGame.calledOnceWithExactly('game-id')).toBe(true);
         });
     });

@@ -51,6 +51,14 @@
         "home-button",
         "retry-join-modal",
         "game",
-        "ctf"
+        "ctf",
+        "virtual-players",
+        "game-combat",
+        "game-join",
+        "action",
+        "notification",
+        "constants",
+        "ai",
+        "enum"
     ]
 }

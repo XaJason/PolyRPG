@@ -11,7 +11,7 @@
  * takeUntilDestroyed subscriptions alive for the duration of each test.
  *
  * EDGE CASES:
- * - Avatar release when none selected (avatarIndex < MIN_AVATAR_ID): must be skipped
+ * - Avatar release when none selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX): must be skipped
  *   to avoid releasing an invalid index on early page exit.
  * - Player absent from game response: the component must show a popup and redirect home
  *   instead of crashing on undefined (race-condition between join and game mutation).
@@ -31,14 +31,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import {
     GAME_STARTED_KICK_MESSAGE,
-    MIN_AVATAR_ID,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     PLAYER_NOT_FOUND_MESSAGE,
 } from '@app/constants/player-creation.constants';
-import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import { BonusAttribute } from '@app/enums/bonus-attribute.enum';
 import { HttpStatus } from '@app/enums/http-status.enum';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
@@ -49,7 +48,7 @@ import { NotificationService } from '@app/services/notification/notification.ser
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_AVATAR_INDEX, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -187,14 +186,14 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should release the previous avatar before taking the new one', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['selectAvatar'](MIN_AVATAR_ID + 1);
-            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledWith(MIN_AVATAR_ID);
-            expect(avatarSelectionServiceSpy.takeAvatar).toHaveBeenCalledWith(MIN_AVATAR_ID + 1);
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['selectAvatar'](MIN_PLAYER_AVATAR_INDEX + 1);
+            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledWith(MIN_PLAYER_AVATAR_INDEX);
+            expect(avatarSelectionServiceSpy.takeAvatar).toHaveBeenCalledWith(MIN_PLAYER_AVATAR_INDEX + 1);
         });
 
-        it('should not release if no avatar was previously selected (avatarIndex < MIN_AVATAR_ID)', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID - 1;
+        it('should not release if no avatar was previously selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX)', () => {
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX - 1;
             component['selectAvatar'](VALID_AVATAR_INDEX_2);
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
@@ -208,8 +207,8 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should not re-select the currently selected avatar', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['selectAvatar'](MIN_AVATAR_ID);
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['selectAvatar'](MIN_PLAYER_AVATAR_INDEX);
             expect(avatarSelectionServiceSpy.takeAvatar).not.toHaveBeenCalled();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
@@ -346,7 +345,7 @@ describe('PlayerCreationPageComponent', () => {
     describe('isCharacterValid', () => {
         beforeEach(() => {
             component['currentStats'].name = VALID_USERNAME;
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
@@ -477,7 +476,7 @@ describe('PlayerCreationPageComponent', () => {
     describe('Join and redirect', () => {
         beforeEach(() => {
             component['currentStats'].name = 'ValidName';
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
@@ -569,21 +568,21 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should release the selected avatar on destroy when the player has not yet joined', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['hasCreatedOrJoined'] = false;
             component.ngOnDestroy();
-            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledOnceWith(MIN_AVATAR_ID);
+            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledOnceWith(MIN_PLAYER_AVATAR_INDEX);
         });
 
         it('should NOT release the avatar if the player has already successfully joined', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['hasCreatedOrJoined'] = true;
             component.ngOnDestroy();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
 
-        it('should NOT release the avatar if no avatar was selected (avatarIndex < MIN_AVATAR_ID)', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID - 1;
+        it('should NOT release the avatar if no avatar was selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX)', () => {
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX - 1;
             component['hasCreatedOrJoined'] = false;
             component.ngOnDestroy();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();

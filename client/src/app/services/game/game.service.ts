@@ -2,7 +2,7 @@ import { Injectable, Signal, computed, inject } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
-import { Game, GameInfo } from '@common/interface/game.interface';
+import { AddVirtualPlayerRequest, Game, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';
 import {
     ChoosePosturePayload,
@@ -153,6 +153,10 @@ export class GameService {
 
     addPlayerToGame(gameId: string, playerInfo: PlayerInfo): Observable<Player> {
         return this.gameApiService.addPlayerToGame(gameId, playerInfo);
+    }
+
+    addVirtualPlayerToGame(gameId: string, payload: AddVirtualPlayerRequest): Observable<Player> {
+        return this.gameApiService.addVirtualPlayerToGame(gameId, payload);
     }
 
     removePlayerFromGame(gameId: string, playerId: string): Observable<void> {

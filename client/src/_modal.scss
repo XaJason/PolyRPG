@@ -149,6 +149,18 @@
     }
 }
 
+.selection-section {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-md;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: constants.$space-md;
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;

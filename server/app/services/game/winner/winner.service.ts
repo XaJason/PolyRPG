@@ -1,8 +1,12 @@
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { InternalGameOverPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { MILLISECONDS_PER_SECOND } from '@common/constants';
 import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class WinnerService {
@@ -11,6 +15,7 @@ export class WinnerService {
     constructor(
         private readonly socketEmitService: SocketEmitService,
         private readonly gameStoreService: GameStoreService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     handleGameOver(fullGame: FullGame, winnerPlayerIds: string[]): void {
@@ -31,6 +36,9 @@ export class WinnerService {
 
         try {
             this.gameStoreService.clearFinishedGame(fullGame.id);
+            emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.GameOver, {
+                gameId: fullGame.id,
+            } satisfies InternalGameOverPayload);
         } catch (err) {
             this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
         }

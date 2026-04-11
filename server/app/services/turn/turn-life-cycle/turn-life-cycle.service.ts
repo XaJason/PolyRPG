@@ -1,8 +1,10 @@
+import { TurnState } from '@app/enum/turn-state.enum';
 import { ErrorSchema } from '@app/model/schema/error.interface';
 import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { VirtualPlayerTurnService } from '@app/services/game/virtual-player/virtual-player-turn.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnTimeFactoryService } from '@app/services/turn/turn-time/turn-time.factory.service';
@@ -10,7 +12,6 @@ import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service'
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { TurnState } from '@common/enum/turn-state.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { Subscription } from 'rxjs/internal/Subscription';
@@ -31,6 +32,7 @@ export class TurnLifecycleService {
         private readonly gameSanctuaryService: GameSanctuaryService,
         private readonly turnTimeFactoryService: TurnTimeFactoryService,
         private readonly gameCtfService: GameCtfService,
+        private readonly virtualPlayerTurnService: VirtualPlayerTurnService,
     ) {}
 
     initTimer(gameId: string): void {
@@ -48,6 +50,7 @@ export class TurnLifecycleService {
     }
 
     cleanup(gameId: string): void {
+        this.virtualPlayerTurnService.cancelVirtualTurnExecution(gameId);
         this.subscriptions.get(gameId)?.unsubscribe();
         this.subscriptions.delete(gameId);
         this.turnManagers.get(gameId)?.destroy();
@@ -63,10 +66,12 @@ export class TurnLifecycleService {
 
     endTurn(game: Game, playerId: string): void {
         if (!isPlayerInTurn(playerId, game)) return;
+        this.virtualPlayerTurnService.cancelVirtualTurnExecution(game.id);
         this.turnManagers.get(game.id)?.endTurn();
     }
 
     endTurnTimer(gameId: string): void {
+        this.virtualPlayerTurnService.cancelVirtualTurnExecution(gameId);
         this.turnManagers.get(gameId)?.endTurn();
     }
 
@@ -137,10 +142,19 @@ export class TurnLifecycleService {
     private activeTurnPhase(game: Game): void {
         const playerId = game.turnOrder[game.currentPlayerIndex];
         if (!playerId) return;
+
+        const player = findPlayerById(playerId, game);
+        if (!player) return;
+
         this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId: playerId });
+
+        if (player.isVirtual) {
+            void this.virtualPlayerTurnService.executeVirtualTurn(game.id, player.id);
+        }
     }
 
     private async endingTurnPhase(game: Game): Promise<void> {
+        this.virtualPlayerTurnService.cancelVirtualTurnExecution(game.id);
         this.gameCtfService.resolveTransferRefused(game);
         this.socketEmitService.emitTurnEnded(game.id);
 
