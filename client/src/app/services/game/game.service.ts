@@ -54,7 +54,7 @@ export class GameService {
     readonly currentPlayerCount = this.gameStoreService.getCurrentPlayerCount();
     readonly startPointOwnerByKeyMap = this.gameStoreService.startPointOwnerByKeyMap;
 
-    kickPlayer(payload: PlayerKickPayload): void {
+    kickHumanPlayer(payload: PlayerKickPayload): void {
         this.gameCommandService.kickPlayer(payload);
     }
 
@@ -159,7 +159,7 @@ export class GameService {
         return this.gameApiService.addVirtualPlayerToGame(gameId, payload);
     }
 
-    removePlayerFromGame(gameId: string, playerId: string): Observable<void> {
+    removeVirtualPlayer(gameId: string, playerId: string): Observable<void> {
         return this.gameApiService.removePlayerFromGame(gameId, playerId);
     }
 
