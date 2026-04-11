@@ -1,19 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import {
-    MIN_AVATAR_ID,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     PLAYER_NOT_FOUND_MESSAGE,
 } from '@app/constants/player-creation.constants';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { MIN_PLAYER_AVATAR_INDEX } from '@common/constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';
@@ -21,9 +24,6 @@ import { Player, PlayerInfo } from '@common/interface/player.interface';
 import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { NotificationService } from '@app/services/notification/notification.service';
-import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
-import { NotificationData } from '@app/interfaces/notification.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -60,7 +60,7 @@ export class PlayerCreationFlowService {
     }
 
     syncAvatarSelection(previousAvatarIndex: number, nextAvatarIndex: number): void {
-        if (previousAvatarIndex >= MIN_AVATAR_ID) {
+        if (previousAvatarIndex >= MIN_PLAYER_AVATAR_INDEX) {
             this.avatarSelectionService.releaseAvatar(previousAvatarIndex);
         }
 
@@ -68,7 +68,7 @@ export class PlayerCreationFlowService {
     }
 
     cleanupJoinerSession(isJoiner: boolean, hasCreatedOrJoined: boolean, avatarIndex: number): void {
-        if (isJoiner && !hasCreatedOrJoined && avatarIndex >= MIN_AVATAR_ID) {
+        if (isJoiner && !hasCreatedOrJoined && avatarIndex >= MIN_PLAYER_AVATAR_INDEX) {
             this.avatarSelectionService.releaseAvatar(avatarIndex);
         }
 

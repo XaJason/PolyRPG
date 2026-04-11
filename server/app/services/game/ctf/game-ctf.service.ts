@@ -23,23 +23,28 @@ interface TransferInitiationContext {
     direction: FlagTransferDirection;
 }
 
+interface FlagDropOptions {
+    cause: FlagDropCause;
+    excludeDroppedPlayerFromOccupancy?: boolean;
+}
+
 @Injectable()
 export class GameCtfService {
     constructor(private readonly socketEmitService: SocketEmitService) {}
 
-    dropFlag(game: Game, origin: Coordinate, droppedByPlayerName: string, cause: FlagDropCause): boolean {
+    dropFlag(game: Game, origin: Coordinate, droppedByPlayerName: string, options: FlagDropOptions): boolean {
         if (game.gameMap.gameType !== GameType.Ctf) return false;
 
         const droppedByPlayer = this.resolveFlagDropPlayer(game, droppedByPlayerName);
         if (!droppedByPlayer) return false;
 
-        const dropPosition = this.resolveDropPosition(game, origin, droppedByPlayer);
+        const dropPosition = this.resolveDropPosition(game, origin, droppedByPlayer, options);
         if (!dropPosition) return false;
 
         const hasDropped = this.applyFlagDrop(game, droppedByPlayer, dropPosition);
         if (!hasDropped) return false;
 
-        this.emitFlagDropped(game.id, dropPosition, droppedByPlayerName, cause);
+        this.emitFlagDropped(game.id, dropPosition, droppedByPlayerName, options.cause);
 
         return true;
     }
@@ -126,8 +131,9 @@ export class GameCtfService {
         return droppedByPlayer;
     }
 
-    private resolveDropPosition(game: Game, origin: Coordinate, droppedByPlayer: Player): Coordinate | null {
-        return findNearestTile(origin, game.gameMap.tiles, (tile, position) => isFreeForFlagDrop(tile, position, game, droppedByPlayer.id));
+    private resolveDropPosition(game: Game, origin: Coordinate, droppedByPlayer: Player, options: FlagDropOptions): Coordinate | null {
+        const ignoredPlayerId = options.excludeDroppedPlayerFromOccupancy === false ? undefined : droppedByPlayer.id;
+        return findNearestTile(origin, game.gameMap.tiles, (tile, position) => isFreeForFlagDrop(tile, position, game, ignoredPlayerId));
     }
 
     private applyFlagDrop(game: Game, droppedByPlayer: Player, dropPosition: Coordinate): boolean {

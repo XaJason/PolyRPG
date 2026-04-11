@@ -172,7 +172,7 @@ export class GameMovementService {
     private emitNewMoves(player: Player, game: Game): number {
         const newMoves = computeReachableTiles(game, player);
         const socketId = this.playerService.getSocketIdFromPlayerId(game.id, player.id);
-        if (!socketId) return 0;
+        if (!socketId) return newMoves.length;
 
         this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         return newMoves.length;

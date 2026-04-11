@@ -14,6 +14,7 @@ import { AvatarSelectionService } from './services/avatar-selection/avatar-selec
 import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
+import { GameCombatOutcomeService } from './services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
 import { GameCtfWinService } from './services/game/ctf/game-ctf-win.service';
 import { GameCtfService } from './services/game/ctf/game-ctf.service';
@@ -22,6 +23,8 @@ import { GameMovementService } from './services/game/movement/game-movement.serv
 import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
+import { VirtualPlayerActionService } from './services/game/virtual-player/virtual-player-action.service';
+import { VirtualPlayerTurnService } from './services/game/virtual-player/virtual-player-turn.service';
 import { WinnerService } from './services/game/winner/winner.service';
 import { PlayerService } from './services/player/player.service';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
@@ -60,9 +63,12 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameMapValidationService,
         GameStoreService,
         GameStoreCleanerService,
+        VirtualPlayerActionService,
+        VirtualPlayerTurnService,
         GameLogicService,
         GameMovementService,
         GameSanctuaryService,
+        GameCombatOutcomeService,
         GameCombatService,
         GameCtfWinService,
         GameCtfService,
