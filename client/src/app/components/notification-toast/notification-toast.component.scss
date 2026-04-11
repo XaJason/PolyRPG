@@ -31,6 +31,12 @@ $toast-exit-duration: 250ms;
     }
 }
 
+@mixin dismiss-button($color) {
+    background-color: $color;
+    @include mixins.button-hover($color);
+    @include mixins.border($color);
+}
+
 :host {
     min-width: 0;
     width: 100%;
@@ -41,7 +47,7 @@ $toast-exit-duration: 250ms;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    align-items: center;
+    align-items: end;
     gap: constants.$space-md;
     border-radius: constants.$radius-md;
     padding: constants.$space-sm;
@@ -60,6 +66,10 @@ $toast-exit-duration: 250ms;
 .toast-error {
     background-color: colors.$error-notification-background-color;
     @include mixins.border(colors.$error-notification-background-color);
+
+    .dismiss-button {
+        @include dismiss-button(colors.$error-notification-background-color);
+    }
 }
 
 .content {
@@ -92,12 +102,10 @@ $toast-exit-duration: 250ms;
 .dismiss-button {
     font-size: constants.$font-size-md;
     font-weight: 700;
-    background-color: colors.$button-background-color;
     color: colors.$button-text-color;
     padding: constants.$space-xs constants.$space-sm;
     border-radius: constants.$space-sm;
     cursor: pointer;
 
-    @include mixins.button-hover(colors.$button-background-color);
-    @include mixins.border(colors.$button-background-color);
+    @include dismiss-button(colors.$button-background-color);
 }
