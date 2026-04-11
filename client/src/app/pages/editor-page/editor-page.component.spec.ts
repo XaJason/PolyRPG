@@ -51,12 +51,14 @@ describe('EditorPageComponent', () => {
             'initialize',
             'saveMap',
             'isInputValid',
+            'isCreatingNewMap',
             'updateFields',
             'reinitializeMap',
             'getGameMap',
         ]);
 
         editorServiceSpy.getGameMap.and.returnValue(mockGameMap);
+        editorServiceSpy.isCreatingNewMap.and.returnValue(false);
         editorServiceSpy.reinitializeMap.and.returnValue(['Initial Name', 'Initial Description']);
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToAdmin']);
