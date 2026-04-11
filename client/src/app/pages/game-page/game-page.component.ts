@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { FlagTransferModalComponent } from '@app/components/game/game-action-modals/flag-transfer-modal/flag-transfer-modal.component';
@@ -66,6 +66,8 @@ const EMPTY_PLAYER_MAP = new Map<string, Player>();
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- This naming convention is that of the browser, and its case cannot be modified
+    host: { '(window:keyup)': 'onKeyUp($event)' },
 })
 export class GamePageComponent implements OnInit {
     private readonly chatService = inject(ChatService);
@@ -397,7 +399,6 @@ export class GamePageComponent implements OnInit {
         return focusedElement.tagName === 'INPUT' || focusedElement.tagName === 'TEXTAREA';
     }
 
-    @HostListener('window:keyup', ['$event'])
     protected onKeyUp(event: KeyboardEvent): void {
         if (this.isTextInputFocused()) return;
 

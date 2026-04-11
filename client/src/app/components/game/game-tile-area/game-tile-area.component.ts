@@ -1,6 +1,6 @@
 import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
-import { Component, computed, HostListener, inject, input, OnDestroy, output } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, output } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
 import { Team } from '@app/enums/team.enum';
@@ -32,6 +32,8 @@ interface PlayerTileInfo {
     imports: [DialogModule],
     templateUrl: './game-tile-area.component.html',
     styleUrl: './game-tile-area.component.scss',
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- This naming convention is that of the browser, and its case cannot be modified
+    host: { '(document:pointerdown)': 'onDocumentPointerDown($event)' },
 })
 export class GameTileAreaComponent implements OnDestroy {
     private readonly gameService = inject(GameService);
@@ -191,7 +193,6 @@ export class GameTileAreaComponent implements OnDestroy {
         });
     }
 
-    @HostListener('document:pointerdown', ['$event'])
     protected onDocumentPointerDown(event: PointerEvent): void {
         if (!this.tileInfoDialogRef) return;
 
