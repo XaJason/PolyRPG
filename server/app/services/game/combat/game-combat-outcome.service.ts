@@ -96,7 +96,13 @@ export class GameCombatOutcomeService {
         winner.state.numberOfBattlesWon++;
         winner.stats.numberOfBattlesWon++;
 
-        const loser = game.players.find((player) => player.id === playersInCombat.find((id) => id !== winner.id));
+        const loserId = playersInCombat.find((id) => id !== winner.id);
+        if (!loserId) {
+            hooks.checkAndHandleVictory(winner, game);
+            return '';
+        }
+
+        const loser = game.players.find((player) => player.id === loserId);
         if (loser) {
             loser.stats.numberOfBattlesLost++;
         }

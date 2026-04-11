@@ -101,6 +101,9 @@ export class GameLogicService {
         const requesterInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
 
         if (!requesterInfo) {
+            // requesterInfo is absent for virtual players, who have no socket session
+            const player = game?.players.find((candidate) => candidate.id === data.playerId);
+            if (!player?.isVirtual) return;
             this.handleVirtualSystemEndTurn(game, data.playerId);
             return;
         }

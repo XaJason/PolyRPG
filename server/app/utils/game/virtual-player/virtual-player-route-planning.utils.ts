@@ -67,7 +67,12 @@ function shouldUseProjectedRoute(context: ProjectedRouteSelectionContext): boole
 }
 
 function resolveRouteDirections(game: Game, player: Player, objective: VirtualObjective): Direction[] {
-    return findDirectionsTowards(game, player, objective.target as Coordinate, allowsOccupiedObjectiveTarget(objective.mode)) ?? [];
+    if (!objective.target) {
+        return [];
+    }
+
+    const objectiveTarget = objective.target as Coordinate;
+    return findDirectionsTowards(game, player, objectiveTarget, allowsOccupiedObjectiveTarget(objective.mode)) ?? [];
 }
 
 function resolveObjectiveCost(game: Game, player: Player, objective: VirtualObjective): number | null {

@@ -7,7 +7,7 @@ import { IsEnum } from 'class-validator';
 export class AddVirtualPlayerDto implements AddVirtualPlayerRequest {
     @ApiProperty({ enum: GameStyle })
     @IsEnum(GameStyle, {
-        message: "Le profil du joueur virtuel doit etre une valeur valide de l'enumeration GameStyle.",
+        message: "Le profil du joueur virtuel doit être une valeur valide de l'énumération GameStyle.",
     })
     @Expose()
     style: GameStyle;

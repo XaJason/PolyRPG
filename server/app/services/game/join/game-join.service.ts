@@ -63,7 +63,7 @@ export class GameJoinService {
         });
 
         const timeoutPromise = firstValueFrom(timer(GAME_JOIN_TIMEOUT_DELAY_MS));
-        return Promise.race([allPlayersJoinedPromise, timeoutPromise]) as Promise<void>;
+        await Promise.race([allPlayersJoinedPromise, timeoutPromise]);
     }
 
     cleanupGameJoin(gameId: string): void {
