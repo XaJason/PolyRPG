@@ -20,11 +20,11 @@
         <div id="player-name" [class.left-game]="hasLeftGame()">
             @if (isHost()) {
             <mat-icon inline>crown</mat-icon>
+            } @if (player().isVirtual) {
+            <mat-icon inline>robot_2</mat-icon>
             }
             {{ player().name }}
-            @if (player().isVirtual) {
-            <span class="virtual-badge">JV</span>
-            } @if (isMe()) {<span class="bold">(TOI)</span>}
+            @if (isMe()) {<span class="bold">(TOI)</span>}
         </div>
         @if (displayPlayerHealth()) {
         <div class="player-stats-row">

@@ -1,13 +1,13 @@
 <div id="player-container" [class.virtual-player]="player().isVirtual">
     <img id="avatar-image" [src]="avatarUrl()" alt="Avatar du joueur" />
     @if (player().isHost) {
-    <mat-icon id="host-icon" aria-label="Hôte">crown</mat-icon>
+    <mat-icon aria-label="Hôte">crown</mat-icon>
+    } @if (player().isVirtual) {
+    <mat-icon aria-label="JV">robot_2</mat-icon>
     }
     <span id="name">
         {{ player().name }}
-        @if (player().isVirtual) {
-        <span class="virtual-badge">JV</span>
-        } @if (isMe()) {
+        @if (isMe()) {
         <span class="bold">(TOI)</span>
         }
     </span>
