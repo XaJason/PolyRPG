@@ -135,7 +135,8 @@ export class VirtualPlayerTurnService {
         let game: Game;
         try {
             game = await this.gameStoreService.getGame(gameId);
-        } catch {
+        } catch (error) {
+            this.logger.error(`[VirtualPlayerTurnService] Failed to retrieve game ${gameId}:`, error);
             return null;
         }
 

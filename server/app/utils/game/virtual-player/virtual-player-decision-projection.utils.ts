@@ -66,10 +66,15 @@ export function isTraversalCandidateBetterThanStationary(context: TraversalCompa
 }
 
 function resolveBestProjectedDoorCost(context: DoorProjectionContext): number {
+    if (!context.objectiveTarget) {
+        return context.objectiveCost;
+    }
+
+    const objectiveTarget = context.objectiveTarget as Coordinate;
     return resolveBestObjectiveCostThroughDoors({
         game: context.game,
         start: context.position,
-        objectiveTarget: context.objectiveTarget as Coordinate,
+        objectiveTarget,
         playerId: context.player.id,
         allowOccupiedTarget: context.allowOccupiedTarget,
         maxAdditionalDoorOpenings: MAX_PROJECTED_ADDITIONAL_DOOR_OPENINGS,

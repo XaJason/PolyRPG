@@ -41,7 +41,7 @@ export class PlayerAvatarComponent {
 
         if (!this.canKick() || !lobbyId) return;
 
-        this.gameService.kickPlayer({ gameId: lobbyId, kickedPlayerId: this.player().id });
+        this.gameService.kickHumanPlayer({ gameId: lobbyId, kickedPlayerId: this.player().id });
     }
 
     protected onRemoveVirtualClicked(): void {
@@ -50,7 +50,7 @@ export class PlayerAvatarComponent {
         if (!this.canRemoveVirtual() || !lobbyId) return;
 
         this.gameService
-            .removePlayerFromGame(lobbyId, this.player().id)
+            .removeVirtualPlayer(lobbyId, this.player().id)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 error: (error: HttpErrorResponse) => this.handleRemoveVirtualError(error),
