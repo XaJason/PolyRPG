@@ -1,6 +1,7 @@
 import {
     VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH,
-    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS,
 } from '@app/constants/virtual-player.constants';
@@ -127,7 +128,8 @@ export class VirtualPlayerTurnService {
                 break;
             }
 
-            await this.waitFor(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS, abortSignal);
+            const interActionDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
+            await this.waitFor(interActionDelay, abortSignal);
         }
     }
 
