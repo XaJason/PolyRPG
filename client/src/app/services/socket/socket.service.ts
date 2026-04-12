@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { MILLISECONDS_PER_SECOND } from '@common/common.constants';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { environment } from '@env/environment';
 import { Subject } from 'rxjs';

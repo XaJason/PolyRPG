@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GamesService } from '@app/services/games/games.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';

@@ -1,4 +1,4 @@
-import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 
 export function createPlayerError(type: ErrorType, message: string): ErrorSchema {

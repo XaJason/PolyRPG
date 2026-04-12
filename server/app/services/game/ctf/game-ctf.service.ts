@@ -8,7 +8,7 @@ import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { FlagTransferDirection, Game, PendingFlagTransfer } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { FlagDropCause } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable } from '@nestjs/common';
 

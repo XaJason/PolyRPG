@@ -1,7 +1,7 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { InternalGameOverPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { InternalGameOverPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';

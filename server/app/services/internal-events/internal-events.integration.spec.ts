@@ -30,7 +30,7 @@ import {
     PlayerJoinedGameRoomPayload,
     PlayerJoinedLobbyRoomPayload,
     PlayerSocketDisconnectedPayload,
-} from '@app/model/schema/events/domain-event-payloads.interface';
+} from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';

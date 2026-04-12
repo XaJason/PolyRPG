@@ -1,8 +1,8 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
+import { GAME_ID } from '@app/constants/injection-tokens.constants';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { GAME_ID } from '@app/tokens';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
     ActionResultMessagePayload,

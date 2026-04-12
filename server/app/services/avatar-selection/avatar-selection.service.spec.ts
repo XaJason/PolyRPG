@@ -19,9 +19,13 @@
  * - Tests
  */
 
+import {
+    AvatarReleasedPayload,
+    AvatarTakenPayload,
+    PlayerJoinedLobbyRoomPayload,
+} from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { AVATAR_ALREADY_SELECTED_MESSAGE, AVATAR_NOT_SELECTED_MESSAGE } from '@app/constants/avatar-selection.errors.constants';
-import { AvatarReleasedPayload, AvatarTakenPayload, PlayerJoinedLobbyRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';

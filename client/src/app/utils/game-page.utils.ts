@@ -1,4 +1,4 @@
-import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';

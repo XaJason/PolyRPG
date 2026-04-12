@@ -1,7 +1,7 @@
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { InternalGiveUpPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
-import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
+import { InternalGiveUpPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
+import { PlayerSocketInfo } from '@app/common/interfaces/player-socket-info.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { closeGameForLastPlayer, handleHostDisconnected } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';

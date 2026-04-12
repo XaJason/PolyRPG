@@ -23,14 +23,14 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { BAD_MAP_ID_FORMAT_MESSAGE, DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
-import { GameMap } from '@app/model/database/game-map';
+import { GameMap } from '@app/game-map/game-map.schema';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.interface';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { getInvalidMapSizeMessage } from '@app/utils/game-map/game-map-errors.utils';
 import {
@@ -39,7 +39,7 @@ import {
     MAX_GAME_MAP_DESCRIPTION_LENGTH,
     MAX_GAME_MAP_NAME_LENGTH,
     MAX_PREVIEW_IMAGE_SIZE_BYTES,
-} from '@common/constants';
+} from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';

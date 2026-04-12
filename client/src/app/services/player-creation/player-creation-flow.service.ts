@@ -16,7 +16,7 @@ import { NotificationService } from '@app/services/notification/notification.ser
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MIN_PLAYER_AVATAR_INDEX } from '@common/constants';
+import { MIN_PLAYER_AVATAR_INDEX } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { GameInfo } from '@common/interface/game.interface';

@@ -7,7 +7,7 @@ import {
     PLAYER_BASE_SPECS,
     PLAYER_SPEC_BONUS_ATTRIBUTES,
     PLAYER_SPEC_BONUS_VALUE,
-} from '@common/constants';
+} from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Player } from '@common/interface/player.interface';
 

@@ -1,17 +1,14 @@
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findNearestTile } from '@app/utils/game/game-nearest-tile.utils';
-import { WeightedPathOptions, findWeightedPath } from '@app/utils/game/game-weighted-pathfinding.utils';
+import type { WeightedPathCostOptions } from '@app/game/interfaces/game-virtual-player-path.interface';
+import type { WeightedPathOptions } from '@app/game/interfaces/game-weighted-pathfinding.interface';
+import { findWeightedPath } from '@app/utils/game/game-weighted-pathfinding.utils';
 import { isTerrainTileFree } from '@app/utils/game/game.utils';
-import { MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-export interface WeightedPathCostOptions {
-    allowOccupiedTarget?: boolean;
-    openedDoorCoordinate?: Coordinate;
-}
 
 interface PlayerPathCostContext {
     game: Game;
@@ -95,6 +92,13 @@ export function computeWeightedPathCostFromPlayer(
     };
 
     return resolveWeightedPathCostFromPlayer(pathCostContext);
+}
+
+export function buildPathingGameWithoutPlayers(game: Game): Game {
+    return {
+        ...game,
+        players: [],
+    };
 }
 
 export function findNearestFreeCoordinate(game: Game, origin: Coordinate, excludedPlayerId: string): Coordinate | null {

@@ -1,6 +1,14 @@
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import {
+    buildPathingGameWithoutPlayers,
+    computeWeightedPathCost,
+    findNextDirectionTowards,
+    listMovableDirections,
+} from '@app/utils/game/game-virtual-player-path.utils';
+import { isTerrainTileFree } from '@app/utils/game/game.utils';
 import {
     isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
@@ -8,18 +16,15 @@ import {
     resolveSanctuaryCommand,
     selectAttackDirection,
     selectAttackDirectionForTarget,
-} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
+} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
+import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import {
-    VirtualObjective,
     findEnemyFlagHolder,
     findNearestEnemy,
     isEnemyPlayer,
     resolveVirtualObjective,
-} from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
-import { isTerrainTileFree } from '@app/utils/game/game.utils';
-import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
+} from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -212,13 +217,6 @@ function isDefensiveFallbackCandidateBetter(candidate: DefensiveFallbackTargetCa
     }
 
     return isPreferredFurthestTarget(candidate.coordinate, currentBest.coordinate);
-}
-
-function buildPathingGameWithoutPlayers(game: Game): Game {
-    return {
-        ...game,
-        players: [],
-    };
 }
 
 function isPreferredFurthestTarget(candidate: Coordinate, currentBest: Coordinate | null): boolean {

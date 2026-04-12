@@ -1,6 +1,6 @@
 import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
 import { isObjectPassable, isTerrainPassable, isTileOccupied } from '@app/utils/game/game.utils';
-import { MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/common.constants';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';

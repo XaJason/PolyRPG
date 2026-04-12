@@ -1,24 +1,34 @@
+import { InternalEndTurnPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import {
-    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS,
+    VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS,
 } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { VirtualPlayerActionService } from '@app/services/game/virtual-player/virtual-player-action.service';
 import { AbortError } from '@app/utils/errors/abort-error';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
+import {
+    areCoordinatesEqual,
+    isReverseMoveProgressive,
+    isTwoTileOscillation,
+    resolveNextPosition,
+} from '@app/utils/game/virtual-player/virtual-player-turn-cycle.utils';
 import { shouldRebuildVirtualTurnPlan } from '@app/utils/game/virtual-player/virtual-player-turn-plan-validation.utils';
 import {
-    VirtualTurnPlan,
     buildVirtualTurnPlan,
     consumeVirtualTurnPlanCommand,
     peekVirtualTurnPlanCommand,
 } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -38,6 +48,34 @@ interface VirtualTurnState {
 interface AbortableDelayOptions {
     signal: AbortSignal;
 }
+
+interface MovementOscillationStopContext {
+    commandType: VirtualActionType;
+    recentPositions: Coordinate[];
+    gameId: string;
+    playerId: string;
+}
+
+interface ReverseMoveStopContext {
+    command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>;
+    recentPositions: Coordinate[];
+    game: Game;
+    player: Player;
+    objective: VirtualObjective;
+    gameId: string;
+    playerId: string;
+}
+
+interface PreExecutionStopContext {
+    command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>;
+    recentPositions: Coordinate[];
+    turnState: VirtualTurnState;
+    objective: VirtualObjective;
+    gameId: string;
+    playerId: string;
+}
+
+const PREVIOUS_POSITION_OFFSET = 2;
 
 @Injectable()
 export class VirtualPlayerTurnService {
@@ -97,38 +135,136 @@ export class VirtualPlayerTurnService {
 
     private async processVirtualTurnLoop(gameId: string, playerId: string, executionToken: symbol, abortSignal: AbortSignal): Promise<void> {
         let activePlan: VirtualTurnPlan | null = null;
+        const recentPositions: Coordinate[] = [];
 
         while (this.isExecutionCurrent(gameId, executionToken)) {
             const turnState = await this.resolveVirtualTurnState(gameId, playerId);
-            if (!turnState) {
+            if (!turnState) break;
+
+            this.recordPositionSnapshot(recentPositions, turnState.player.state.position);
+            activePlan = this.resolveActivePlan(activePlan, turnState);
+
+            const command = this.resolveNextCommand(activePlan, gameId, playerId);
+            if (!command) break;
+            if (this.shouldStopBeforeCommandExecution({ command, recentPositions, turnState, objective: activePlan.objective, gameId, playerId })) {
                 break;
             }
 
-            if (!activePlan || shouldRebuildVirtualTurnPlan({ plan: activePlan, game: turnState.game, player: turnState.player })) {
-                activePlan = buildVirtualTurnPlan(turnState.game, turnState.player);
-            }
-
-            const command = peekVirtualTurnPlanCommand(activePlan);
-            if (!command) {
-                this.emitVirtualEndTurn(gameId, playerId);
-                break;
-            }
-
-            if (command.type === VirtualActionType.EndTurn) {
-                consumeVirtualTurnPlanCommand(activePlan, command);
-                this.emitVirtualEndTurn(gameId, playerId);
-                break;
-            }
-
-            const shouldEndTurn = await this.virtualPlayerActionService.execute(turnState.game, turnState.player, command);
-            consumeVirtualTurnPlanCommand(activePlan, command);
+            const shouldEndTurn = await this.executeAndConsumeCommand(activePlan, command, turnState, recentPositions);
             if (shouldEndTurn) {
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
             }
 
-            await this.waitFor(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS, abortSignal);
+            const interActionDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
+            await this.waitFor(interActionDelay, abortSignal);
         }
+    }
+
+    private shouldStopBeforeCommandExecution(context: PreExecutionStopContext): boolean {
+        if (
+            this.shouldStopForNonProgressReverseMove({
+                command: context.command,
+                recentPositions: context.recentPositions,
+                game: context.turnState.game,
+                player: context.turnState.player,
+                objective: context.objective,
+                gameId: context.gameId,
+                playerId: context.playerId,
+            })
+        ) {
+            return true;
+        }
+
+        return this.shouldStopForMovementOscillation({
+            commandType: context.command.type,
+            recentPositions: context.recentPositions,
+            gameId: context.gameId,
+            playerId: context.playerId,
+        });
+    }
+
+    private resolveActivePlan(activePlan: VirtualTurnPlan | null, turnState: VirtualTurnState): VirtualTurnPlan {
+        if (!activePlan || shouldRebuildVirtualTurnPlan({ plan: activePlan, game: turnState.game, player: turnState.player })) {
+            return buildVirtualTurnPlan(turnState.game, turnState.player);
+        }
+
+        return activePlan;
+    }
+
+    private resolveNextCommand(activePlan: VirtualTurnPlan, gameId: string, playerId: string): ReturnType<typeof peekVirtualTurnPlanCommand> {
+        const command = peekVirtualTurnPlanCommand(activePlan);
+        if (!command) {
+            this.emitVirtualEndTurn(gameId, playerId);
+            return null;
+        }
+
+        if (command.type === VirtualActionType.EndTurn) {
+            consumeVirtualTurnPlanCommand(activePlan, command);
+            this.emitVirtualEndTurn(gameId, playerId);
+            return null;
+        }
+
+        return command;
+    }
+
+    private shouldStopForMovementOscillation(context: MovementOscillationStopContext): boolean {
+        const { commandType, recentPositions, gameId, playerId } = context;
+        if (commandType !== VirtualActionType.Move || !isTwoTileOscillation(recentPositions, VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH)) {
+            return false;
+        }
+
+        this.logger.warn(`Boucle de déplacement virtuel détectée dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.emitVirtualEndTurn(gameId, playerId);
+        return true;
+    }
+
+    private shouldStopForNonProgressReverseMove(context: ReverseMoveStopContext): boolean {
+        const { command, recentPositions, player, game, objective, gameId, playerId } = context;
+        if (command.type !== VirtualActionType.Move || player.state.remainingActions > 0 || !player.state.position) {
+            return false;
+        }
+
+        const previousPosition = recentPositions.at(-PREVIOUS_POSITION_OFFSET);
+        if (!previousPosition) {
+            return false;
+        }
+
+        const nextPosition = resolveNextPosition(player.state.position, command.direction);
+        if (!areCoordinatesEqual(nextPosition, previousPosition)) {
+            return false;
+        }
+
+        if (
+            isReverseMoveProgressive({
+                game,
+                player,
+                objective,
+                currentPosition: player.state.position,
+                nextPosition,
+            })
+        ) {
+            return false;
+        }
+
+        this.logger.warn(`Mouvement inverse non pertinent détecté dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.emitVirtualEndTurn(gameId, playerId);
+        return true;
+    }
+
+    private async executeAndConsumeCommand(
+        activePlan: VirtualTurnPlan,
+        command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>,
+        turnState: VirtualTurnState,
+        recentPositions: Coordinate[],
+    ): Promise<boolean> {
+        if (command.type !== VirtualActionType.Move) {
+            recentPositions.length = 0;
+        }
+
+        const shouldEndTurn = await this.virtualPlayerActionService.execute(turnState.game, turnState.player, command);
+        consumeVirtualTurnPlanCommand(activePlan, command);
+        return shouldEndTurn;
     }
 
     private async resolveVirtualTurnState(gameId: string, playerId: string): Promise<VirtualTurnState | null> {
@@ -181,6 +317,18 @@ export class VirtualPlayerTurnService {
             }
 
             throw error;
+        }
+    }
+
+    private recordPositionSnapshot(recentPositions: Coordinate[], position: Coordinate | null | undefined): void {
+        if (!position) {
+            recentPositions.length = 0;
+            return;
+        }
+
+        recentPositions.push({ x: position.x, y: position.y });
+        if (recentPositions.length > VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH) {
+            recentPositions.shift();
         }
     }
 }

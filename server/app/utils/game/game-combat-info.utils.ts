@@ -1,6 +1,6 @@
 import { ICE_MALUS, POSTURE_BOOST } from '@app/constants/game-combat.constants';
-import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
-import { BIG_DIE, SMALL_DIE } from '@common/constants';
+import { PostureSelectionContext } from '@app/game/interfaces/posture-selection-context.interface';
+import { BIG_DIE, SMALL_DIE } from '@common/common.constants';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';

@@ -1,5 +1,5 @@
 /**
- * TESTING STRATEGY (SPRINT 3 — classic game mode, combat)
+ * TESTING STRATEGY (SPRINT 3 - classic game mode, combat)
  * Target: `GameCombatService` event handlers `choosePosture` and `handleDisconnectMidFight`.
  * Mocks: constructor dependencies are isolated, including a mocked `GameCombatOutcomeService`, so this file only validates
  * posture-context orchestration and mid-fight disconnect handling without testing combat resolution internals.
@@ -17,7 +17,7 @@
  */
 
 import { GameTestHelper } from '@app/game.test-helper';
-import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
+import { PostureSelectionContext } from '@app/game/interfaces/posture-selection-context.interface';
 import { GameCombatOutcomeService } from '@app/services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from '@app/services/game/combat/game-combat.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';

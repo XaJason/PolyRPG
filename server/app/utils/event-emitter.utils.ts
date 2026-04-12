@@ -1,6 +1,6 @@
 // AI-DECLARATION : Part of the handling of the errors was made using ai.
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
-import { ErrorSchema } from '@app/model/schema/error.interface';
 import { getErrorObject } from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Logger } from '@nestjs/common';
@@ -48,7 +48,9 @@ function logEventRejection(
     } catch {
         const eventNameForLogs = formatEventName(eventName);
         const payloadString = stringifyPayload(payload);
-        logger.error(`Erreur lors du logging d'une rejection pour l'événement "${eventNameForLogs}" avec le payload ${payloadString}.`, error?.stack);
+        const loggingFailureMessage =
+            `Erreur lors du logging d'une rejection pour l'événement "${eventNameForLogs}" ` + `avec le payload ${payloadString}.`;
+        logger.error(loggingFailureMessage, error?.stack);
     }
 }
 

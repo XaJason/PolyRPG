@@ -1,10 +1,10 @@
+import { InternalGameOverPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { InternalGameOverPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { MILLISECONDS_PER_SECOND } from '@common/common.constants';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -19,15 +19,17 @@ export class WinnerService {
     ) {}
 
     handleGameOver(fullGame: FullGame, winnerPlayerIds: string[]): void {
+        const stats = this.ensureGameStatsInitialized(fullGame);
+
         if (fullGame.startedAtMs) {
             fullGame.endedAtMs = Date.now();
-            fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
+            stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
         try {
             this.socketEmitService.emitGameOver(fullGame.id, {
                 winnerPlayerIds,
-                durationInSeconds: fullGame.stats.durationInSeconds ?? 0,
+                durationInSeconds: stats.durationInSeconds ?? 0,
                 endedAtMs: fullGame.endedAtMs,
             });
         } catch (err) {
@@ -42,5 +44,21 @@ export class WinnerService {
         } catch (err) {
             this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
         }
+    }
+
+    private ensureGameStatsInitialized(fullGame: FullGame): FullGame['stats'] {
+        if (fullGame.stats) {
+            return fullGame.stats;
+        }
+
+        fullGame.stats = {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        };
+
+        return fullGame.stats;
     }
 }

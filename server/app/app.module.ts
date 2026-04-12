@@ -1,6 +1,6 @@
 import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
-import { GameMap, gameMapSchema } from '@app/model/database/game-map';
+import { GameMap, gameMapSchema } from '@app/game-map/game-map.schema';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module } from '@nestjs/common';

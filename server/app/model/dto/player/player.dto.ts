@@ -1,5 +1,6 @@
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
-import { Player, TEAM_VALUES, TeamNumber } from '@common/interface/player.interface';
+import { Player, TeamNumber } from '@common/interface/player.interface';
+import { TEAM_VALUES } from '@common/player-team.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';

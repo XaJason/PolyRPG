@@ -17,7 +17,7 @@ import {
     InternalSetDebugModePayload,
     InternalTeleportPayload,
     MessageSentPayload,
-} from '@app/model/schema/events/domain-event-payloads.interface';
+} from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketEvents } from '@common/enum/socket-events.enum';

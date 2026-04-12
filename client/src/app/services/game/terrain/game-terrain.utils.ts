@@ -1,4 +1,4 @@
-import { TILE_MOVEMENT_COST } from '@common/constants';
+import { TILE_MOVEMENT_COST } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Game } from '@common/interface/game.interface';

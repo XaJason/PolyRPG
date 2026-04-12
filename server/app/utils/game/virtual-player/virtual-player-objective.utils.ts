@@ -1,19 +1,14 @@
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
 import { computeWeightedPathCost, findNearestFreeCoordinate, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
-import { MOVEMENTS } from '@common/constants';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { MOVEMENTS } from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-export interface VirtualObjective {
-    mode: VirtualObjectiveMode;
-    target: Coordinate | null;
-    shouldHoldPosition: boolean;
-}
 
 export function resolveVirtualObjective(game: Game, player: Player): VirtualObjective {
     if (game.gameMap.gameType !== GameType.Ctf) {

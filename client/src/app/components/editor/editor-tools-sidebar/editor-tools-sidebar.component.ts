@@ -2,7 +2,7 @@ import { Component, inject, Signal } from '@angular/core';
 import { EditorToolButtonComponent } from '@app/components/editor/editor-tool-button/editor-tool-button.component';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { EditorService } from '@app/services/editor/editor.service';
-import { DEFAULT_TILE_TYPE } from '@common/constants';
+import { DEFAULT_TILE_TYPE } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
