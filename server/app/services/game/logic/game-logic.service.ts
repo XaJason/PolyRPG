@@ -182,6 +182,7 @@ export class GameLogicService {
             },
         });
         this.turnLifecycleService.cleanup(data.gameId);
+        this.gameStoreService.clearFinishedGame(data.gameId);
         this.socketEmitService.emitGameCancelled(data.gameId);
     }
 

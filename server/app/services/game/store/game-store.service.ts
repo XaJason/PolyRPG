@@ -153,6 +153,8 @@ export class GameStoreService {
             return;
         }
 
+        game.isStarted = false;
+
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
