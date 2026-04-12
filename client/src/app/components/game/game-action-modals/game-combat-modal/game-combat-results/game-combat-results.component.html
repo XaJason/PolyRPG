@@ -23,7 +23,7 @@
                     <strong>{{ actor.dieResult }}</strong>
                 </div>
                 <div class="combat-stat-row">
-                    <span>Pénalité:</span><strong>{{ formatSignedValue(actor.penalty) }}</strong>
+                    <span>Pénalité:</span><strong>{{ formatSignedValue(-actor.penalty) }}</strong>
                 </div>
                 <div class="combat-stat-row highlight">
                     <span>Total:</span><strong>{{ actor.total }}</strong>
