@@ -1,5 +1,7 @@
 import {
-    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS,
+    VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS,
+    VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS,
 } from '@app/constants/virtual-player.constants';
@@ -19,6 +21,8 @@ import {
     peekVirtualTurnPlanCommand,
 } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
+import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -97,6 +101,7 @@ export class VirtualPlayerTurnService {
 
     private async processVirtualTurnLoop(gameId: string, playerId: string, executionToken: symbol, abortSignal: AbortSignal): Promise<void> {
         let activePlan: VirtualTurnPlan | null = null;
+        const recentPositions: Coordinate[] = [];
 
         while (this.isExecutionCurrent(gameId, executionToken)) {
             const turnState = await this.resolveVirtualTurnState(gameId, playerId);
@@ -104,31 +109,84 @@ export class VirtualPlayerTurnService {
                 break;
             }
 
-            if (!activePlan || shouldRebuildVirtualTurnPlan({ plan: activePlan, game: turnState.game, player: turnState.player })) {
-                activePlan = buildVirtualTurnPlan(turnState.game, turnState.player);
-            }
+            const playerState = turnState.player.state;
+            this.recordPositionSnapshot(recentPositions, playerState.position);
+            activePlan = this.resolveActivePlan(activePlan, turnState);
 
-            const command = peekVirtualTurnPlanCommand(activePlan);
+            const command = this.resolveNextCommand(activePlan, gameId, playerId);
             if (!command) {
-                this.emitVirtualEndTurn(gameId, playerId);
                 break;
             }
 
-            if (command.type === VirtualActionType.EndTurn) {
-                consumeVirtualTurnPlanCommand(activePlan, command);
-                this.emitVirtualEndTurn(gameId, playerId);
+            if (this.shouldStopForIceOscillation({ commandType: command.type, recentPositions, game: turnState.game, gameId, playerId })) {
                 break;
             }
 
-            const shouldEndTurn = await this.virtualPlayerActionService.execute(turnState.game, turnState.player, command);
-            consumeVirtualTurnPlanCommand(activePlan, command);
+            const shouldEndTurn = await this.executeAndConsumeCommand(activePlan, command, turnState, recentPositions);
             if (shouldEndTurn) {
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
             }
 
-            await this.waitFor(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MS, abortSignal);
+            const interActionDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
+            await this.waitFor(interActionDelay, abortSignal);
         }
+    }
+
+    private resolveActivePlan(activePlan: VirtualTurnPlan | null, turnState: VirtualTurnState): VirtualTurnPlan {
+        if (!activePlan || shouldRebuildVirtualTurnPlan({ plan: activePlan, game: turnState.game, player: turnState.player })) {
+            return buildVirtualTurnPlan(turnState.game, turnState.player);
+        }
+
+        return activePlan;
+    }
+
+    private resolveNextCommand(activePlan: VirtualTurnPlan, gameId: string, playerId: string): ReturnType<typeof peekVirtualTurnPlanCommand> {
+        const command = peekVirtualTurnPlanCommand(activePlan);
+        if (!command) {
+            this.emitVirtualEndTurn(gameId, playerId);
+            return null;
+        }
+
+        if (command.type === VirtualActionType.EndTurn) {
+            consumeVirtualTurnPlanCommand(activePlan, command);
+            this.emitVirtualEndTurn(gameId, playerId);
+            return null;
+        }
+
+        return command;
+    }
+
+    private shouldStopForIceOscillation(params: {
+        commandType: VirtualActionType;
+        recentPositions: Coordinate[];
+        game: Game;
+        gameId: string;
+        playerId: string;
+    }): boolean {
+        const { commandType, recentPositions, game, gameId, playerId } = params;
+        if (commandType !== VirtualActionType.Move || !this.isTwoTileIceOscillation(recentPositions, game)) {
+            return false;
+        }
+
+        this.logger.warn(`Boucle de déplacement virtuel sur glace détectée dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.emitVirtualEndTurn(gameId, playerId);
+        return true;
+    }
+
+    private async executeAndConsumeCommand(
+        activePlan: VirtualTurnPlan,
+        command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>,
+        turnState: VirtualTurnState,
+        recentPositions: Coordinate[],
+    ): Promise<boolean> {
+        if (command.type !== VirtualActionType.Move) {
+            recentPositions.length = 0;
+        }
+
+        const shouldEndTurn = await this.virtualPlayerActionService.execute(turnState.game, turnState.player, command);
+        consumeVirtualTurnPlanCommand(activePlan, command);
+        return shouldEndTurn;
     }
 
     private async resolveVirtualTurnState(gameId: string, playerId: string): Promise<VirtualTurnState | null> {
@@ -182,5 +240,50 @@ export class VirtualPlayerTurnService {
 
             throw error;
         }
+    }
+
+    private recordPositionSnapshot(recentPositions: Coordinate[], position: Coordinate | null | undefined): void {
+        if (!position) {
+            recentPositions.length = 0;
+            return;
+        }
+
+        recentPositions.push({ x: position.x, y: position.y });
+        if (recentPositions.length > VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH) {
+            recentPositions.shift();
+        }
+    }
+
+    private isTwoTileIceOscillation(recentPositions: Coordinate[], game: Game): boolean {
+        if (recentPositions.length < VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH) {
+            return false;
+        }
+
+        const recentOscillationWindow = recentPositions.slice(-VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH);
+        const firstPosition = recentOscillationWindow[0];
+        const secondPosition = recentOscillationWindow[1];
+        if (this.areCoordinatesEqual(firstPosition, secondPosition)) {
+            return false;
+        }
+
+        const isAlternatingWindow = recentOscillationWindow.every((position, index) =>
+            this.areCoordinatesEqual(position, index % 2 === 0 ? firstPosition : secondPosition),
+        );
+        if (!isAlternatingWindow) {
+            return false;
+        }
+
+        return this.isIceTile(game, firstPosition) && this.isIceTile(game, secondPosition);
+    }
+
+    private isIceTile(game: Game, coordinate: Coordinate): boolean {
+        const mapTiles = game.gameMap.tiles;
+        const mapRow = mapTiles[coordinate.x];
+        const tile = mapRow?.[coordinate.y];
+        return tile?.terrainType === MapTerrainType.Ice;
+    }
+
+    private areCoordinatesEqual(first: Coordinate, second: Coordinate): boolean {
+        return first.x === second.x && first.y === second.y;
     }
 }

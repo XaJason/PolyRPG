@@ -1,7 +1,8 @@
-import { isDoorToggleCandidate } from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
-import { VirtualObjective, findNearestEnemy } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { isDoorToggleCandidate } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import {
     isTraversalCandidateBetterThanStationary,
     resolveProjectedObjectiveCostThroughDoor,
@@ -19,8 +20,7 @@ import {
     resolveFirstClosedDoorOnDirections,
     resolveObjectiveCostWithOpenedDoor,
 } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
-import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualObjective, areCoordinatesEqual, findNearestEnemy } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Game } from '@common/interface/game.interface';
@@ -329,10 +329,6 @@ function resolvePreferredObjectiveDoorTarget(game: Game, player: Player, objecti
     }
 
     return resolveFirstClosedDoorOnDirections(game, player.state.position, projectedDirections);
-}
-
-function areCoordinatesEqual(first: ReturnType<typeof getTargetPosition>, second: ReturnType<typeof getTargetPosition>): boolean {
-    return first.x === second.x && first.y === second.y;
 }
 
 function buildDoorCandidate(context: DoorCandidateBuildContext): DoorCandidate {

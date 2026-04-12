@@ -6,8 +6,8 @@ import {
     resolveDefensiveDoorClosureDirection,
     resolveSanctuaryApproachDirection,
     resolveSanctuaryCommand,
-} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
-import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
+} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
+import { VirtualObjective, resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
