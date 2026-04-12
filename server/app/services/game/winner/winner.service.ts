@@ -19,15 +19,17 @@ export class WinnerService {
     ) {}
 
     handleGameOver(fullGame: FullGame, winnerPlayerIds: string[]): void {
+        const stats = this.ensureGameStatsInitialized(fullGame);
+
         if (fullGame.startedAtMs) {
             fullGame.endedAtMs = Date.now();
-            fullGame.stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
+            stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
         try {
             this.socketEmitService.emitGameOver(fullGame.id, {
                 winnerPlayerIds,
-                durationInSeconds: fullGame.stats.durationInSeconds ?? 0,
+                durationInSeconds: stats.durationInSeconds ?? 0,
                 endedAtMs: fullGame.endedAtMs,
             });
         } catch (err) {
@@ -42,5 +44,21 @@ export class WinnerService {
         } catch (err) {
             this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
         }
+    }
+
+    private ensureGameStatsInitialized(fullGame: FullGame): FullGame['stats'] {
+        if (fullGame.stats) {
+            return fullGame.stats;
+        }
+
+        fullGame.stats = {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        };
+
+        return fullGame.stats;
     }
 }

@@ -212,6 +212,29 @@ describe('GameCombatOutcomeService', () => {
                 }),
             );
         });
+
+        it('should not emit a classic game-over log in CTF when forfeit pushes winner to the threshold', async () => {
+            const game = createGame();
+            game.gameMap = { ...game.gameMap, gameType: GameType.Ctf };
+            const winner = game.players.find((player) => player.id === HOST_ID);
+            if (winner) winner.state.numberOfBattlesWon = BATTLES_WON_VICTORY_THRESHOLD - 1;
+            const hooks = createVictoryHook();
+
+            await service.resolveForfeitOutcome({
+                gameId: GAME_ID,
+                game,
+                forfeitWinnerId: HOST_ID,
+                playersInCombat: [HOST_ID, GUEST_ID],
+                hooks,
+            });
+
+            expect(socketEmitService.emitLog).not.toHaveBeenCalledWith(
+                GAME_ID,
+                expect.objectContaining({
+                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                }),
+            );
+        });
     });
 
     describe('resolveCombatOutcome', () => {
@@ -312,6 +335,26 @@ describe('GameCombatOutcomeService', () => {
             expect(gameStoreService.updateGame).not.toHaveBeenCalled();
             expect(socketEmitService.emitCombatFinalResults).not.toHaveBeenCalled();
             expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.objectContaining({ gameId: GAME_ID }));
+        });
+
+        it('should not emit a classic game-over log on attacker victory in CTF at threshold', async () => {
+            const game = createGame();
+            game.gameMap = { ...game.gameMap, gameType: GameType.Ctf };
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 3;
+            targetPlayer.state.remainingHealth = 0;
+            attacker.state.numberOfBattlesWon = BATTLES_WON_VICTORY_THRESHOLD - 1;
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(socketEmitService.emitLog).not.toHaveBeenCalledWith(
+                GAME_ID,
+                expect.objectContaining({
+                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                }),
+            );
         });
     });
 });

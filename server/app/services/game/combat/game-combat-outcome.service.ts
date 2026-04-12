@@ -11,6 +11,7 @@ import { emitCombatResultLogs, emitGameOverLog } from '@app/utils/game/game-comb
 import { respawnPlayer } from '@app/utils/game/game-combat-respawn.utils';
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -120,7 +121,7 @@ export class GameCombatOutcomeService {
             resultText: `${winner.name} gagne le combat (abandon de l'adversaire).`,
         });
 
-        if (winner.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+        if (this.shouldEmitClassicGameOverLog(game, winner)) {
             emitGameOverLog(this.socketEmitService, game, winner);
         }
     }
@@ -150,7 +151,7 @@ export class GameCombatOutcomeService {
             resultText: `${context.attacker.name} gagne le combat contre ${context.targetPlayer.name}.`,
         });
 
-        if (context.attacker.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+        if (this.shouldEmitClassicGameOverLog(context.game, context.attacker)) {
             emitGameOverLog(this.socketEmitService, context.game, context.attacker);
         }
     }
@@ -171,7 +172,7 @@ export class GameCombatOutcomeService {
             resultText: `${context.targetPlayer.name} gagne le combat contre ${context.attacker.name}.`,
         });
 
-        if (context.targetPlayer.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD) {
+        if (this.shouldEmitClassicGameOverLog(context.game, context.targetPlayer)) {
             emitGameOverLog(this.socketEmitService, context.game, context.targetPlayer);
         }
     }
@@ -281,5 +282,9 @@ export class GameCombatOutcomeService {
     private emitInternalResumeTurn(gameId: string): void {
         const resumePayload: InternalResumeTurnPayload = { gameId };
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, resumePayload);
+    }
+
+    private shouldEmitClassicGameOverLog(game: Game, winner: Player): boolean {
+        return game.gameMap.gameType === GameType.Classic && winner.state.numberOfBattlesWon >= BATTLES_WON_VICTORY_THRESHOLD;
     }
 }
