@@ -11,6 +11,7 @@ import { emitCombatResultLogs, emitGameOverLog } from '@app/utils/game/game-comb
 import { respawnPlayer } from '@app/utils/game/game-combat-respawn.utils';
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -81,7 +82,7 @@ export class GameCombatOutcomeService {
             return;
         }
 
-        this.emitInternalResumeTurn(context.game.id);
+        this.resumeOrEndTurnForCurrentPlayer(context.game, context.attacker);
     }
 
     private emitForfeitWinnerNotification(gameId: string, winnerId: string): void {
@@ -128,7 +129,7 @@ export class GameCombatOutcomeService {
 
     private advanceTurnAfterForfeit(gameId: string, winner: Player, game: Game): void {
         if (isPlayerInTurn(winner.id, game)) {
-            this.emitInternalResumeTurn(gameId);
+            this.resumeOrEndTurnForCurrentPlayer(game, winner);
             return;
         }
 
@@ -238,7 +239,7 @@ export class GameCombatOutcomeService {
             this.socketEmitService.emitMoves(socketId, { moves: newMoves });
         }
 
-        this.emitInternalResumeTurn(context.game.id);
+        this.resumeOrEndTurnForCurrentPlayer(context.game, context.attacker, newMoves);
     }
 
     private async handleTargetVictory(context: CombatResolutionContext): Promise<void> {
@@ -288,6 +289,15 @@ export class GameCombatOutcomeService {
     private emitInternalResumeTurn(gameId: string): void {
         const resumePayload: InternalResumeTurnPayload = { gameId };
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.ResumeTurn, resumePayload);
+    }
+
+    private resumeOrEndTurnForCurrentPlayer(game: Game, player: Player, reachableTiles = computeReachableTiles(game, player)): void {
+        if (reachableTiles.length === 0 && !hasUsableAction(game, player)) {
+            this.emitInternalEndTurn(game.id, player.id);
+            return;
+        }
+
+        this.emitInternalResumeTurn(game.id);
     }
 
     private shouldEmitClassicGameOverLog(game: Game, winner: Player): boolean {
