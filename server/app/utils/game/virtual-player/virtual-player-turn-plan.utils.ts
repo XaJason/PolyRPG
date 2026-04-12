@@ -1,6 +1,7 @@
+import { NO_MOVE_BUDGET } from '@app/constants/virtual-player-decision.constants';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { buildPathingGameWithoutPlayers, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
@@ -12,17 +13,18 @@ import {
     selectAttackDirection,
 } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
-import { VirtualObjective, resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
-import { RoutePlan, resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
-import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import type { RoutePlan } from '@app/game/interfaces/virtual-player/virtual-player-route-plan.interface';
+import { resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-const NO_MOVE_BUDGET = -1;
 
 interface PlannedMovementOutcome {
     commands: VirtualAction[];
@@ -42,13 +44,6 @@ interface OptionalActionContext {
     terminalPosition: Coordinate | null;
     objective: VirtualObjective;
     usedBlockedPathFallback: boolean;
-}
-
-export interface VirtualTurnPlan {
-    objective: VirtualObjective;
-    commands: VirtualAction[];
-    nextCommandIndex: number;
-    expectedPosition: Coordinate | null;
 }
 
 export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPlan {

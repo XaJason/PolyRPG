@@ -10,13 +10,13 @@
  *   message must be replaced with the generic INTERNAL_ERROR_MESSAGE constant
  *   to avoid leaking implementation details to the client.
  * - Plain Error (non-ErrorSchema) input: triggers a distinct code path where
- *   getErrorObject converts it to an ErrorSchema — and unlike ErrorSchema errors,
+ *   getErrorObject converts it to an ErrorSchema - and unlike ErrorSchema errors,
  *   this case must always produce a logger call.
  * AI USAGE DECLARATION:
  * - Header comments
  */
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { ErrorInterceptor, INTERNAL_ERROR_MESSAGE } from '@app/interceptors/error.interceptor';
-import { ErrorSchema } from '@app/model/schema/error.interface';
 import * as errorHandler from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';

@@ -1,7 +1,7 @@
 import { MinPriorityQueue } from '@app/utils/game/game-min-priority-queue.utils';
 import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
 import { getTileMovementCost, isCoordinatePassableByTerrain } from '@app/utils/game/game.utils';
-import { MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';

@@ -1,7 +1,4 @@
-export interface PriorityQueueEntry<TValue> {
-    priority: number;
-    value: TValue;
-}
+import type { PriorityQueueEntry } from '@app/game/interfaces/game-min-priority-queue.interface';
 
 export class MinPriorityQueue<TValue> {
     private readonly heap: PriorityQueueEntry<TValue>[] = [];

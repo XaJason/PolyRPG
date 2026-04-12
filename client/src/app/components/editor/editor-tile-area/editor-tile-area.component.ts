@@ -9,7 +9,7 @@ import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.inte
 import { EditorService } from '@app/services/editor/editor.service';
 import { NotificationService } from '@app/services/notification/notification.service';
 import { loadImage } from '@app/utils/image.utils';
-import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
+import { PREVIEW_IMAGE_CONFIG } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';

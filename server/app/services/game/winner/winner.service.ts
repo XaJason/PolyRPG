@@ -1,10 +1,10 @@
+import { InternalGameOverPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { InternalGameOverPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
-import { MILLISECONDS_PER_SECOND } from '@common/constants';
+import { MILLISECONDS_PER_SECOND } from '@common/common.constants';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

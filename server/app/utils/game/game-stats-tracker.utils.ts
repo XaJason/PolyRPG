@@ -1,35 +1,16 @@
-import { FullGame, RuntimeGameState } from '@app/model/schema/full-game.interface';
+import { DEFAULT_PLAYER_TRACKED_STATS, PERCENTAGE_FACTOR, TRACKED_PLAYER_STAT_KEYS } from '@app/constants/game-stats-tracker.constants';
+import { FullGame, RuntimeGameState } from '@app/game/interfaces/full-game.interface';
 import { isTerrainPassable } from '@app/utils/game/game.utils';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { Player, PlayerStats } from '@common/interface/player.interface';
+import { Player } from '@common/interface/player.interface';
 
 interface MapTotals {
     traversableCount: number;
     sanctuaryCount: number;
     doorCount: number;
 }
-
-const PERCENTAGE_FACTOR = 100;
-const TRACKED_PLAYER_STAT_KEYS: readonly (keyof PlayerStats)[] = [
-    'numberOfTurns',
-    'numberOfBattles',
-    'numberOfBattlesWon',
-    'numberOfBattlesLost',
-    'totalHealthLost',
-    'totalDamageDealt',
-    'visitedTilesPercentage',
-];
-const DEFAULT_PLAYER_TRACKED_STATS: Readonly<PlayerStats> = {
-    numberOfTurns: 0,
-    numberOfBattles: 0,
-    numberOfBattlesWon: 0,
-    numberOfBattlesLost: 0,
-    totalHealthLost: 0,
-    totalDamageDealt: 0,
-    visitedTilesPercentage: 0,
-};
 
 function keyOf(pos: Coordinate): string {
     return `${pos.x},${pos.y}`;

@@ -1,3 +1,4 @@
+import { InternalEndTurnPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import {
     VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS,
     VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS,
@@ -7,13 +8,13 @@ import {
 } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { InternalEndTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { VirtualPlayerActionService } from '@app/services/game/virtual-player/virtual-player-action.service';
 import { AbortError } from '@app/utils/errors/abort-error';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
-import { VirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import {
     areCoordinatesEqual,
     isReverseMoveProgressive,
@@ -22,7 +23,6 @@ import {
 } from '@app/utils/game/virtual-player/virtual-player-turn-cycle.utils';
 import { shouldRebuildVirtualTurnPlan } from '@app/utils/game/virtual-player/virtual-player-turn-plan-validation.utils';
 import {
-    VirtualTurnPlan,
     buildVirtualTurnPlan,
     consumeVirtualTurnPlanCommand,
     peekVirtualTurnPlanCommand,

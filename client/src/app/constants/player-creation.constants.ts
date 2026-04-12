@@ -1,5 +1,5 @@
 import { NotificationData } from '@app/interfaces/notification.interface';
-import { PLAYER_BASE_SPECS } from '@common/constants';
+import { PLAYER_BASE_SPECS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerSpecs } from '@common/interface/player.interface';

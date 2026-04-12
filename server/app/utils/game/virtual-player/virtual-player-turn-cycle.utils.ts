@@ -1,23 +1,13 @@
 import { resolveProjectedObjectiveCostThroughDoor } from '@app/utils/game/virtual-player/virtual-player-decision-projection.utils';
 import { allowsOccupiedObjectiveTarget, resolveObjectiveCostAtPosition } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
-import { VirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
-import { MOVEMENTS } from '@common/constants';
+import type { ReverseMoveProgressContext } from '@app/game/interfaces/virtual-player/virtual-player-turn-cycle.interface';
+import { MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { Game } from '@common/interface/game.interface';
-import { Player } from '@common/interface/player.interface';
 
 interface TraversalCostPair {
     currentCost: number;
     nextCost: number;
-}
-
-export interface ReverseMoveProgressContext {
-    game: Game;
-    player: Player;
-    objective: VirtualObjective;
-    currentPosition: Coordinate;
-    nextPosition: Coordinate;
 }
 
 export function isTwoTileOscillation(recentPositions: Coordinate[], historyLength: number): boolean {

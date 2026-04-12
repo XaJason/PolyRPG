@@ -1,4 +1,4 @@
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { shuffleArray } from '@app/utils/array.utils';
 import { getStartingPositions } from '@app/utils/game/game-movement.utils';
 import { markVisitedTile } from '@app/utils/game/game-stats-tracker.utils';

@@ -1,5 +1,6 @@
+import { MAX_ADDITIONAL_DOOR_OPENINGS, NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN } from '@app/constants/virtual-player-decision.constants';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { isDoorToggleCandidate } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
@@ -7,27 +8,26 @@ import {
     isTraversalCandidateBetterThanStationary,
     resolveProjectedObjectiveCostThroughDoor,
 } from '@app/utils/game/virtual-player/virtual-player-decision-projection.utils';
+import type { MovementScoreContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-scoring.interface';
 import {
-    MovementScoreContext,
     allowsOccupiedObjectiveTarget,
     resolveObjectiveCostAfterMove,
     resolveObjectiveCostAtPosition,
     scoreMovementOption,
     shouldPrioritizeObjectivePath,
 } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
+import type { TraversalContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-traversal.interface';
 import {
     buildGameWithAllDoorsOpened,
     resolveFirstClosedDoorOnDirections,
     resolveObjectiveCostWithOpenedDoor,
 } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
-import { VirtualObjective, areCoordinatesEqual, findNearestEnemy } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
-import { ACTIONABLE_DIRECTIONS } from '@common/constants';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { areCoordinatesEqual, findNearestEnemy } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-const NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN = 0;
-const MAX_ADDITIONAL_DOOR_OPENINGS = 1;
 
 interface MoveCandidate {
     direction: Direction;
@@ -45,13 +45,6 @@ interface StationaryCandidate {
     score: number;
     objectiveCost: number;
     projectedObjectiveCost: number;
-}
-
-export interface TraversalContext {
-    game: Game;
-    player: Player;
-    objective: VirtualObjective;
-    defensiveProfile: boolean;
 }
 
 interface MoveCandidateSelectionContext {

@@ -1,4 +1,4 @@
-import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
+import { PostureSelectionContext } from '@app/game/interfaces/posture-selection-context.interface';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';

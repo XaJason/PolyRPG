@@ -1,7 +1,7 @@
 import { ObjectTile } from '@app/interfaces/core/tiles.interface';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { GameMap } from '@common/interface/game-map.interface';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameType } from '@common/enum/game-type.enum';
 

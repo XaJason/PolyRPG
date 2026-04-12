@@ -1,9 +1,8 @@
+import { MAX_PROJECTED_ADDITIONAL_DOOR_OPENINGS } from '@app/constants/virtual-player-decision.constants';
 import { resolveBestObjectiveCostThroughDoors } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-const MAX_PROJECTED_ADDITIONAL_DOOR_OPENINGS = 1;
 
 interface DoorProjectionContext {
     game: Game;

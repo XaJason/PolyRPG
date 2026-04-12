@@ -1,7 +1,7 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_JOIN_TIMEOUT_DELAY_MS } from '@app/constants/game-join.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { GameJoinedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { GameJoinedPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { Game } from '@common/interface/game.interface';

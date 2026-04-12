@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { TURN_DURATION_SECONDS } from '@common/constants';
+import { TURN_DURATION_SECONDS } from '@common/common.constants';
 import { PendingFlagTransfer } from '@common/interface/game.interface';
 import { GameTimerComponent } from '@app/components/game/game-timer/game-timer.component';
 

@@ -1,6 +1,6 @@
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import {
     buildPathingGameWithoutPlayers,
@@ -18,8 +18,8 @@ import {
     selectAttackDirectionForTarget,
 } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import {
-    VirtualObjective,
     findEnemyFlagHolder,
     findNearestEnemy,
     isEnemyPlayer,

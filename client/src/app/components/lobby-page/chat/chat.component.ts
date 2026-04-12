@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ChatService } from '@app/services/chat/chat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { CHAT_MESSAGE_MAX_LENGTH } from '@common/constants';
+import { CHAT_MESSAGE_MAX_LENGTH } from '@common/common.constants';
 
 @Component({
     selector: 'app-chat',

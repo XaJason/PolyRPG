@@ -48,7 +48,7 @@ import { NotificationService } from '@app/services/notification/notification.ser
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_AVATAR_INDEX, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_AVATAR_INDEX, MIN_PLAYER_NAME_LENGTH } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';

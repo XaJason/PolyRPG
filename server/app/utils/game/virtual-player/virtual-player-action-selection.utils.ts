@@ -5,7 +5,7 @@ import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { computeWeightedPathCost, findNextDirectionTowards } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
 import { buildGameWithAllDoorsOpened } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
-import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -14,7 +14,7 @@ import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 
 interface AdjacentEnemyOption {
     direction: Direction;

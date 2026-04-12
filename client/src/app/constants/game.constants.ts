@@ -1,7 +1,7 @@
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { NotificationData } from '@app/interfaces/notification.interface';
-import { TILE_MOVEMENT_COST } from '@common/constants';
+import { TILE_MOVEMENT_COST } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 

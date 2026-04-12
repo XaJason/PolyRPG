@@ -46,20 +46,20 @@ import {
 } from '@app/constants/game-store.errors.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GameTestHelper } from '@app/game.test-helper';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { updateTurnOrder } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -180,7 +180,7 @@ describe('GameStoreService', () => {
     // undefined, breaking toDto/toDtos/validateDto in every subsequent test.
     // All jest.fn() provider mocks are recreated from scratch inside
     // Test.createTestingModule each beforeEach, so resetting them manually is
-    // unnecessary — restoreAllMocks() is sufficient to prevent cross-test leakage.
+    // unnecessary - restoreAllMocks() is sufficient to prevent cross-test leakage.
     afterEach(() => jest.restoreAllMocks());
 
     it('should be defined', () => {

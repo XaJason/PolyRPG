@@ -1,20 +1,11 @@
+import { NO_ADDITIONAL_DOOR_OPENINGS } from '@app/constants/virtual-player-decision.constants';
 import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
-import { MOVEMENTS } from '@common/constants';
+import type { DoorObjectiveCostContext } from '@app/game/interfaces/virtual-player/virtual-player-door-evaluation.interface';
+import { MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
-
-const NO_ADDITIONAL_DOOR_OPENINGS = 0;
-
-export interface DoorObjectiveCostContext {
-    game: Game;
-    start: Coordinate;
-    objectiveTarget: Coordinate;
-    playerId: string;
-    allowOccupiedTarget: boolean;
-    maxAdditionalDoorOpenings?: number;
-}
 
 export function resolveBestObjectiveCostThroughDoors(context: DoorObjectiveCostContext): number {
     const directCost = resolveDirectObjectiveCost(context);

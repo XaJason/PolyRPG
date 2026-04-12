@@ -7,7 +7,7 @@ import { GameModalComponent } from '@app/components/game-modal/game-modal.compon
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GAME_ALREADY_DELETED_MESSAGE, VISIBILITY_CHANGE_ERROR_MESSAGE, WEB_SOCKET_ERROR_MESSAGE } from '@app/constants/admin-page.constants';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';

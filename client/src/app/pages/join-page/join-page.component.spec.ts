@@ -27,7 +27,7 @@
  */
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GamesService } from '@app/services/games/games.service';

@@ -1,14 +1,13 @@
+import { NON_INTERACTABLE_MAP_OBJECT_TYPES } from '@app/constants/game-turn-action.constants';
 import { resolveCombatTarget } from '@app/utils/game/game-combat-targeting.utils';
 import { findPlayerByPosition } from '@app/utils/game/game-player-query.utils';
-import { MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
-
-const NON_INTERACTABLE_MAP_OBJECT_TYPES = new Set<MapObjectType>([MapObjectType.StartPoint, MapObjectType.Flag]);
 
 export function hasUsableAction(game: Game, player: Player): boolean {
     if (player.state.remainingActions <= 0) return false;

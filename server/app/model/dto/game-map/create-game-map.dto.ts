@@ -1,5 +1,5 @@
 import { TileDto } from '@app/model/dto/tile/tile.dto';
-import { MAX_GAME_MAP_DESCRIPTION_LENGTH, MAX_GAME_MAP_NAME_LENGTH } from '@common/constants';
+import { MAX_GAME_MAP_DESCRIPTION_LENGTH, MAX_GAME_MAP_NAME_LENGTH } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { GameMapCreationCall, GameMapCreationResponse } from '@common/interface/game-map.interface';

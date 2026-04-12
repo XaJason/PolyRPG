@@ -1,6 +1,6 @@
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { TurnState } from '@app/enum/turn-state.enum';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';

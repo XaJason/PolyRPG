@@ -1,13 +1,13 @@
+import { DisconnectMidFightPayload, InternalPauseTurnPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
 import { VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MAX_MS, VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MIN_MS } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
+import { CombatOutcomeHooks, CombatVictoryHook } from '@app/game/interfaces/game-combat-outcome-hooks.interface';
+import { PostureSelectionContext } from '@app/game/interfaces/posture-selection-context.interface';
 import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { DisconnectMidFightPayload, InternalPauseTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
-import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
 import { GameCombatOutcomeService } from '@app/services/game/combat/game-combat-outcome.service';
-import { CombatOutcomeHooks, CombatVictoryHook } from '@app/services/game/combat/interfaces/game-combat-outcome-hooks.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
@@ -20,7 +20,7 @@ import { cannotAttack, resolveTargetPlayer } from '@app/utils/game/game-combat-t
 import { applyVirtualPostures } from '@app/utils/game/game-combat-virtual-posture.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
-import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
+import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
