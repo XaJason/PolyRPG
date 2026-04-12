@@ -136,6 +136,13 @@ export class GameTileAreaComponent implements OnDestroy {
         return this.getObjectTextureUrl(tile.object, position);
     }
 
+    protected isObjectCoolingDownAt(position: Coordinate): boolean {
+        const tile = this.map()?.tiles[position.x]?.[position.y];
+        if (!tile?.object) return false;
+
+        return tile.object.cooldown > 0;
+    }
+
     protected isStartPointTile(position: Coordinate): boolean {
         if (!this.isCtfGame()) return false;
 

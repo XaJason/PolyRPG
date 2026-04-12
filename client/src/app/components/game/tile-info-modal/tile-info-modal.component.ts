@@ -40,8 +40,26 @@ export class TileInfoModalComponent {
         const objectType = tile.object?.type;
 
         if (objectType == null) return undefined;
-
         return OBJECT_TILES_INFO[objectType];
+    });
+
+    protected readonly objectExtraInfo: Signal<string | undefined> = computed(() => {
+        if (this.startPointOwnerName()) return `de ${this.startPointOwnerName()}`;
+
+        const map = this.game()?.gameMap;
+        const position = this.position();
+        if (!map) return undefined;
+
+        const tile = map.tiles[position.x][position.y];
+        const object = tile.object;
+
+        if (!object) return undefined;
+
+        if (object.cooldown > 0) {
+            return `(DESACTIVÉE)`;
+        }
+
+        return undefined;
     });
 
     protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
