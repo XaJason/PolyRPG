@@ -1,7 +1,7 @@
 import {
-    VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH,
     VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS,
     VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS,
+    VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS,
     VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS,
 } from '@app/constants/virtual-player.constants';
@@ -13,6 +13,13 @@ import { VirtualPlayerActionService } from '@app/services/game/virtual-player/vi
 import { AbortError } from '@app/utils/errors/abort-error';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
+import { VirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import {
+    areCoordinatesEqual,
+    isReverseMoveProgressive,
+    isTwoTileOscillation,
+    resolveNextPosition,
+} from '@app/utils/game/virtual-player/virtual-player-turn-cycle.utils';
 import { shouldRebuildVirtualTurnPlan } from '@app/utils/game/virtual-player/virtual-player-turn-plan-validation.utils';
 import {
     VirtualTurnPlan,
@@ -21,7 +28,6 @@ import {
     peekVirtualTurnPlanCommand,
 } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
 import { getRandomIntegerInclusive } from '@app/utils/random.utils';
-import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -42,6 +48,34 @@ interface VirtualTurnState {
 interface AbortableDelayOptions {
     signal: AbortSignal;
 }
+
+interface MovementOscillationStopContext {
+    commandType: VirtualActionType;
+    recentPositions: Coordinate[];
+    gameId: string;
+    playerId: string;
+}
+
+interface ReverseMoveStopContext {
+    command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>;
+    recentPositions: Coordinate[];
+    game: Game;
+    player: Player;
+    objective: VirtualObjective;
+    gameId: string;
+    playerId: string;
+}
+
+interface PreExecutionStopContext {
+    command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>;
+    recentPositions: Coordinate[];
+    turnState: VirtualTurnState;
+    objective: VirtualObjective;
+    gameId: string;
+    playerId: string;
+}
+
+const PREVIOUS_POSITION_OFFSET = 2;
 
 @Injectable()
 export class VirtualPlayerTurnService {
@@ -105,20 +139,14 @@ export class VirtualPlayerTurnService {
 
         while (this.isExecutionCurrent(gameId, executionToken)) {
             const turnState = await this.resolveVirtualTurnState(gameId, playerId);
-            if (!turnState) {
-                break;
-            }
+            if (!turnState) break;
 
-            const playerState = turnState.player.state;
-            this.recordPositionSnapshot(recentPositions, playerState.position);
+            this.recordPositionSnapshot(recentPositions, turnState.player.state.position);
             activePlan = this.resolveActivePlan(activePlan, turnState);
 
             const command = this.resolveNextCommand(activePlan, gameId, playerId);
-            if (!command) {
-                break;
-            }
-
-            if (this.shouldStopForIceOscillation({ commandType: command.type, recentPositions, game: turnState.game, gameId, playerId })) {
+            if (!command) break;
+            if (this.shouldStopBeforeCommandExecution({ command, recentPositions, turnState, objective: activePlan.objective, gameId, playerId })) {
                 break;
             }
 
@@ -131,6 +159,29 @@ export class VirtualPlayerTurnService {
             const interActionDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
             await this.waitFor(interActionDelay, abortSignal);
         }
+    }
+
+    private shouldStopBeforeCommandExecution(context: PreExecutionStopContext): boolean {
+        if (
+            this.shouldStopForNonProgressReverseMove({
+                command: context.command,
+                recentPositions: context.recentPositions,
+                game: context.turnState.game,
+                player: context.turnState.player,
+                objective: context.objective,
+                gameId: context.gameId,
+                playerId: context.playerId,
+            })
+        ) {
+            return true;
+        }
+
+        return this.shouldStopForMovementOscillation({
+            commandType: context.command.type,
+            recentPositions: context.recentPositions,
+            gameId: context.gameId,
+            playerId: context.playerId,
+        });
     }
 
     private resolveActivePlan(activePlan: VirtualTurnPlan | null, turnState: VirtualTurnState): VirtualTurnPlan {
@@ -157,19 +208,46 @@ export class VirtualPlayerTurnService {
         return command;
     }
 
-    private shouldStopForIceOscillation(params: {
-        commandType: VirtualActionType;
-        recentPositions: Coordinate[];
-        game: Game;
-        gameId: string;
-        playerId: string;
-    }): boolean {
-        const { commandType, recentPositions, game, gameId, playerId } = params;
-        if (commandType !== VirtualActionType.Move || !this.isTwoTileIceOscillation(recentPositions, game)) {
+    private shouldStopForMovementOscillation(context: MovementOscillationStopContext): boolean {
+        const { commandType, recentPositions, gameId, playerId } = context;
+        if (commandType !== VirtualActionType.Move || !isTwoTileOscillation(recentPositions, VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH)) {
             return false;
         }
 
-        this.logger.warn(`Boucle de déplacement virtuel sur glace détectée dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.logger.warn(`Boucle de déplacement virtuel détectée dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.emitVirtualEndTurn(gameId, playerId);
+        return true;
+    }
+
+    private shouldStopForNonProgressReverseMove(context: ReverseMoveStopContext): boolean {
+        const { command, recentPositions, player, game, objective, gameId, playerId } = context;
+        if (command.type !== VirtualActionType.Move || player.state.remainingActions > 0 || !player.state.position) {
+            return false;
+        }
+
+        const previousPosition = recentPositions.at(-PREVIOUS_POSITION_OFFSET);
+        if (!previousPosition) {
+            return false;
+        }
+
+        const nextPosition = resolveNextPosition(player.state.position, command.direction);
+        if (!areCoordinatesEqual(nextPosition, previousPosition)) {
+            return false;
+        }
+
+        if (
+            isReverseMoveProgressive({
+                game,
+                player,
+                objective,
+                currentPosition: player.state.position,
+                nextPosition,
+            })
+        ) {
+            return false;
+        }
+
+        this.logger.warn(`Mouvement inverse non pertinent détecté dans ${gameId} pour ${playerId}. Fin du tour.`);
         this.emitVirtualEndTurn(gameId, playerId);
         return true;
     }
@@ -249,41 +327,8 @@ export class VirtualPlayerTurnService {
         }
 
         recentPositions.push({ x: position.x, y: position.y });
-        if (recentPositions.length > VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH) {
+        if (recentPositions.length > VIRTUAL_PLAYER_MOVEMENT_OSCILLATION_HISTORY_LENGTH) {
             recentPositions.shift();
         }
-    }
-
-    private isTwoTileIceOscillation(recentPositions: Coordinate[], game: Game): boolean {
-        if (recentPositions.length < VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH) {
-            return false;
-        }
-
-        const recentOscillationWindow = recentPositions.slice(-VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH);
-        const firstPosition = recentOscillationWindow[0];
-        const secondPosition = recentOscillationWindow[1];
-        if (this.areCoordinatesEqual(firstPosition, secondPosition)) {
-            return false;
-        }
-
-        const isAlternatingWindow = recentOscillationWindow.every((position, index) =>
-            this.areCoordinatesEqual(position, index % 2 === 0 ? firstPosition : secondPosition),
-        );
-        if (!isAlternatingWindow) {
-            return false;
-        }
-
-        return this.isIceTile(game, firstPosition) && this.isIceTile(game, secondPosition);
-    }
-
-    private isIceTile(game: Game, coordinate: Coordinate): boolean {
-        const mapTiles = game.gameMap.tiles;
-        const mapRow = mapTiles[coordinate.x];
-        const tile = mapRow?.[coordinate.y];
-        return tile?.terrainType === MapTerrainType.Ice;
-    }
-
-    private areCoordinatesEqual(first: Coordinate, second: Coordinate): boolean {
-        return first.x === second.x && first.y === second.y;
     }
 }
