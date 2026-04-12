@@ -104,18 +104,21 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
 }
 
 export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
+    const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
+    if (shouldDisableDebugMode) {
+        game.debugMode = false;
+    }
+
     if (hasGameAlreadyEnded(game)) {
         // Keep final-stats roster untouched for post-game disconnects.
-    } else if (game.isStarted) {
+        return { shouldDisableDebugMode };
+    }
+
+    if (game.isStarted) {
         handleInGamePlayerLeaving(game, leavingPlayer);
     } else {
         game.players = game.players.filter((player) => player.id !== leavingPlayer.id);
         updateTurnOrder(game);
-    }
-
-    const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
-    if (shouldDisableDebugMode) {
-        game.debugMode = false;
     }
 
     return { shouldDisableDebugMode };
