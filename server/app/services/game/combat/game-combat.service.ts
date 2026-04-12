@@ -1,5 +1,6 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
+import { VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { DisconnectMidFightPayload, InternalPauseTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -12,12 +13,13 @@ import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { emitAsyncWithErrorHandlingAndWait } from '@app/utils/event-emitter.utils';
 import { emitCombatStartLog, emitPrivateCombatRoundLogs } from '@app/utils/game/game-combat-emission.utils';
 import { applyCombatRoundResults, getCombatInfo } from '@app/utils/game/game-combat-info.utils';
 import { cannotAttack, resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
 import { applyVirtualPostures } from '@app/utils/game/game-combat-virtual-posture.utils';
 import { findPlayerById } from '@app/utils/game/game-player-query.utils';
+import { getRandomIntegerInclusive } from '@app/utils/random.utils';
 import { MILLISECONDS_PER_SECOND, POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { Game } from '@common/interface/game.interface';
@@ -26,6 +28,7 @@ import { ChoosePosturePayload } from '@common/interface/socket-emit-payloads.int
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
+import { setTimeout as waitWithTimeout } from 'node:timers/promises';
 
 @Injectable()
 export class GameCombatService {
@@ -58,7 +61,7 @@ export class GameCombatService {
         const targetPlayer = resolveTargetPlayer(attacker, data.direction, game);
         if (!targetPlayer) return;
 
-        this.setupFight(game, attacker.id, targetPlayer.id);
+        await this.setupFight(game, attacker.id, targetPlayer.id);
         emitCombatStartLog(this.socketEmitService, game.id, attacker, targetPlayer);
 
         await this.runCombatRounds(data, game, attacker, targetPlayer);
@@ -139,6 +142,7 @@ export class GameCombatService {
         });
         return true;
     }
+
     private waitForPosturesOrTimeout(gameId: string): Promise<void> {
         return new Promise<void>((resolve) => {
             const context = this.postureSelectionContexts.get(gameId);
@@ -147,39 +151,87 @@ export class GameCombatService {
                 return;
             }
 
-            context.resolve = () => {
-                clearInterval(interval);
-                resolve();
-            };
-
-            this.socketEmitService.emitCombatNextRound(gameId);
-            let remaining = POSTURE_SELECTION_TIMEOUT_DELAY;
-            const socketIds = [
-                this.playerService.getSocketIdFromPlayerId(gameId, context.playersInCombat[0]),
-                this.playerService.getSocketIdFromPlayerId(gameId, context.playersInCombat[1]),
-            ].filter((socketId): socketId is string => !!socketId);
-
-            const interval = setInterval(() => {
-                this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
-                if (--remaining < 0) {
-                    context.resolve?.();
-                }
-            }, MILLISECONDS_PER_SECOND);
-
-            void this.gameStoreService.getGame(gameId).then((game) => {
-                applyVirtualPostures(game, context);
-                this.resolvePosturesIfReady(context);
-            });
+            const interval = this.startCombatCountdown(gameId, context);
+            context.resolve = this.createRoundResolver(interval, resolve);
+            this.scheduleVirtualPostureResolution(gameId, context);
 
             this.resolvePosturesIfReady(context);
         });
+    }
+
+    private createRoundResolver(interval: ReturnType<typeof setInterval>, resolve: () => void): () => void {
+        return () => {
+            clearInterval(interval);
+            resolve();
+        };
+    }
+
+    private startCombatCountdown(gameId: string, context: PostureSelectionContext): ReturnType<typeof setInterval> {
+        this.socketEmitService.emitCombatNextRound(gameId);
+        let remaining = POSTURE_SELECTION_TIMEOUT_DELAY;
+        const socketIds = this.resolveCombatCountdownSocketIds(gameId, context);
+
+        return setInterval(() => {
+            this.socketEmitService.emitCombatCountdownInfo(socketIds, { countdown: remaining });
+            if (--remaining < 0) {
+                context.resolve?.();
+            }
+        }, MILLISECONDS_PER_SECOND);
+    }
+
+    private resolveCombatCountdownSocketIds(gameId: string, context: PostureSelectionContext): string[] {
+        return [
+            this.playerService.getSocketIdFromPlayerId(gameId, context.playersInCombat[0]),
+            this.playerService.getSocketIdFromPlayerId(gameId, context.playersInCombat[1]),
+        ].filter((socketId): socketId is string => Boolean(socketId));
+    }
+
+    private scheduleVirtualPostureResolution(gameId: string, context: PostureSelectionContext): void {
+        void this.gameStoreService
+            .getGame(gameId)
+            .then((game) => this.prepareVirtualPostureResolution(gameId, context, game))
+            .catch((error) => this.logCombatRoundPreparationWarning(gameId, error));
+    }
+
+    private async prepareVirtualPostureResolution(gameId: string, context: PostureSelectionContext, game: Game): Promise<void> {
+        await this.applyVirtualCombatDelayIfNeeded(context, game);
+        if (!this.isContextStillActive(gameId, context)) {
+            return;
+        }
+
+        applyVirtualPostures(game, context);
+        this.resolvePosturesIfReady(context);
+    }
+
+    private async applyVirtualCombatDelayIfNeeded(context: PostureSelectionContext, game: Game): Promise<void> {
+        if (!this.isFullyVirtualCombat(context, game)) {
+            return;
+        }
+
+        const combatTurnDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
+        await waitWithTimeout(combatTurnDelay);
+    }
+
+    private isContextStillActive(gameId: string, context: PostureSelectionContext): boolean {
+        return this.postureSelectionContexts.get(gameId) === context;
+    }
+
+    private logCombatRoundPreparationWarning(gameId: string, error: unknown): void {
+        this.logger.warn(`Impossible de préparer le tour de combat pour ${gameId}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    private isFullyVirtualCombat(context: PostureSelectionContext, game: Game): boolean {
+        const [attackerId, targetPlayerId] = context.playersInCombat;
+        const attacker = findPlayerById(attackerId, game);
+        const targetPlayer = findPlayerById(targetPlayerId, game);
+        return Boolean(attacker?.isVirtual && targetPlayer?.isVirtual);
     }
 
     private resolvePosturesIfReady(context: PostureSelectionContext): void {
         if (context.attackerPosture != null && context.attackedPosture != null) context.resolve?.();
     }
 
-    private setupFight(game: Game, attackerId: string, attackedId: string): void {
+    private async setupFight(game: Game, attackerId: string, attackedId: string): Promise<void> {
         if (!this.postureSelectionContexts.has(game.id)) {
             this.postureSelectionContexts.set(game.id, {
                 playersInCombat: [attackerId, attackedId],
@@ -189,7 +241,7 @@ export class GameCombatService {
                 round: 1,
             });
         }
-        this.emitInternalPauseTurn(game.id);
+        await this.emitInternalPauseTurn(game.id);
 
         const attacker = findPlayerById(attackerId, game);
         const targetPlayer = findPlayerById(attackedId, game);
@@ -224,7 +276,7 @@ export class GameCombatService {
         return false;
     }
 
-    private emitInternalPauseTurn(gameId: string): void {
-        emitAsyncWithErrorHandling(this.eventEmitter, this.logger, DomainEvents.PauseTurn, { gameId } as InternalPauseTurnPayload);
+    private async emitInternalPauseTurn(gameId: string): Promise<void> {
+        await emitAsyncWithErrorHandlingAndWait(this.eventEmitter, this.logger, DomainEvents.PauseTurn, { gameId } as InternalPauseTurnPayload);
     }
 }
