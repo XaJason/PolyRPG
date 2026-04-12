@@ -1,3 +1,13 @@
+import {
+    InternalFlagTransferRequestPayload,
+    InternalFlagTransferResponsePayload,
+    InternalGameOverPayload,
+    InternalSanctuaryInteractionPayload,
+    InternalSetDebugModePayload,
+    InternalTeleportPayload,
+    MessageSentPayload,
+} from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { SocketRooms } from '@app/enum/rooms.enum';
 import { JoinChatRoomPayloadDto } from '@app/model/dto/socket/join-chat-room.payload.dto';
@@ -10,20 +20,12 @@ import { SendMessagePayloadDto } from '@app/model/dto/socket/socket-message.payl
 import { AvatarUpdatePayloadDto, PlayerKickPayloadDto } from '@app/model/dto/socket/socket-player.payload.dto';
 import { SanctuaryInteractionPayloadDto } from '@app/model/dto/socket/socket-sanctuary-interaction.payload.dto';
 import { TeleportPayloadDto } from '@app/model/dto/socket/socket-teleport.payload.dto';
-import {
-    InternalFlagTransferRequestPayload,
-    InternalFlagTransferResponsePayload,
-    InternalSanctuaryInteractionPayload,
-    InternalSetDebugModePayload,
-    InternalTeleportPayload,
-    MessageSentPayload,
-} from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { buildRoomName } from '@app/utils/socket-room.utils';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { AvatarSelection, ChoosePosturePayload, EndTurnPayload, StartGamePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Injectable, Logger, OnModuleDestroy, UsePipes, ValidationPipe } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
@@ -43,6 +45,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
     private readonly socketToAvatarMap = new Map<string, AvatarSelection>();
+    private readonly finishedGames = new Set<string>();
     private readonly logger = new Logger(GeneralGateway.name);
 
     constructor(private readonly eventEmitter: EventEmitter2) {}
@@ -57,6 +60,20 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     private emitInternalEvent<TPayload>(event: DomainEvents, payload: TPayload): void {
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, event, payload);
+    }
+
+    private isGameFinished(gameId: string): boolean {
+        return this.finishedGames.has(gameId);
+    }
+
+    @OnEvent(DomainEvents.GameOver, ON_EVENT_OPTIONS)
+    handleGameOverEvent(data: InternalGameOverPayload): void {
+        this.finishedGames.add(data.gameId);
+    }
+
+    @OnEvent(DomainEvents.StartGame, ON_EVENT_OPTIONS)
+    handleGameStartEvent(data: StartGamePayload): void {
+        this.finishedGames.delete(data.gameId);
     }
 
     async onModuleDestroy(): Promise<void> {
@@ -173,6 +190,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.PlayerMove)
     handlePlayerMove(@MessageBody() data: PlayerMovePayloadDto): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.PlayerMove, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -182,6 +201,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.PlayerAttack)
     handlePlayerAttack(@MessageBody() data: PlayerActionPayloadDto): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.PlayerAttack, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -191,6 +212,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.DoorToggle)
     handleDoorToggle(@MessageBody() data: PlayerActionPayloadDto): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.DoorToggle, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -200,6 +223,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.SanctuaryInteract)
     handleSanctuaryInteract(@ConnectedSocket() socket: Socket, @MessageBody() data: SanctuaryInteractionPayloadDto): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.SanctuaryInteract, {
             gameId: data.gameId,
             playerId: data.playerId,
@@ -248,6 +273,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.SetDebugMode)
     handleSetDebugMode(@ConnectedSocket() socket: Socket, @MessageBody() data: SetDebugModePayLoadDto): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.SetDebugMode, {
             gameId: data.gameId,
             debugMode: data.debugMode,
@@ -257,6 +284,8 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
 
     @SubscribeMessage(SocketEvents.ChoosePosture)
     handleChoosePosture(@MessageBody() data: ChoosePosturePayload): void {
+        if (this.isGameFinished(data.gameId)) return;
+
         this.emitInternalEvent(DomainEvents.ChoosePosture, {
             gameId: data.gameId,
             playerId: data.playerId,
