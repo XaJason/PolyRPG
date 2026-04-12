@@ -85,9 +85,10 @@ export class GameCombatService {
             const currentContext = this.postureSelectionContexts.get(game.id);
             if (!currentContext) break;
 
-            const combatInfo = getCombatInfo(attacker, targetPlayer, currentContext, game);
+            const currentGame = await this.gameStoreService.getFullGame(data.gameId);
+            const combatInfo = getCombatInfo(attacker, targetPlayer, currentContext, currentGame);
             applyCombatRoundResults(attacker, targetPlayer, combatInfo);
-            this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: game.players });
+            this.socketEmitService.emitCombatInfo(data.gameId, { combatInfo, players: currentGame.players });
             emitPrivateCombatRoundLogs({
                 socketEmitService: this.socketEmitService,
                 playerService: this.playerService,
