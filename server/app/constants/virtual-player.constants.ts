@@ -138,14 +138,22 @@ export const VIRTUAL_PLAYER_NAMES: string[] = [
     'ZhouQi',
     'NickWilde',
     'JudyHopps',
+    'MoistCritical',
+    'PlayboiCarti',
+    'KenCarson',
+    'DestroyLonely',
+    'ChrisPaul',
+    'LebronJames',
+    'IYKYK',
+    'ShaquilleOatmeal',
 ];
 
 export const VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE = "Impossible d'ajouter un joueur virtuel : aucun avatar n'est disponible.";
 
-export const VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS = 650;
+export const VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS = 800;
 export const VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS = 2000;
-export const VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS = 650;
-export const VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS = 1000;
-export const VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MIN_MS = 650;
-export const VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MAX_MS = 1000;
+export const VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS = 300;
+export const VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS = 600;
+export const VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MIN_MS = 2000;
+export const VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MAX_MS = 6000;
 export const VIRTUAL_PLAYER_ICE_OSCILLATION_HISTORY_LENGTH = 6;
