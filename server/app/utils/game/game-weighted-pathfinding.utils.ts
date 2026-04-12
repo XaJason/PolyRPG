@@ -1,23 +1,12 @@
 import { MinPriorityQueue } from '@app/utils/game/game-min-priority-queue.utils';
 import { isOutOfBounds } from '@app/utils/game/game-movement.utils';
+import type { WeightedPathOptions, WeightedPathResult } from '@app/game/interfaces/game-weighted-pathfinding.interface';
 import { getTileMovementCost, isTileOccupied } from '@app/utils/game/game.utils';
-import { MOVEMENTS, TILE_MOVEMENT_COST } from '@common/constants';
+import { MOVEMENTS, TILE_MOVEMENT_COST } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
-
-export interface WeightedPathOptions {
-    excludePlayerId?: string;
-    allowOccupiedTarget?: boolean;
-    openedDoorCoordinate?: Coordinate;
-}
-
-export interface WeightedPathResult {
-    totalCost: number;
-    firstDirection: Direction | null;
-    directions: Direction[];
-}
 
 interface PathStep {
     previousKey: string;

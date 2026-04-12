@@ -1,19 +1,24 @@
+import { NO_MOVE_BUDGET } from '@app/constants/virtual-player-decision.constants';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualAction } from '@app/model/schema/virtual-player-action.interface';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { buildPathingGameWithoutPlayers, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import { getTileMovementCost } from '@app/utils/game/game.utils';
 import {
     isDoorToggleCandidate,
     resolveDefensiveDoorClosureDirection,
     resolveSanctuaryApproachDirection,
     resolveSanctuaryCommand,
-} from '@app/services/game/virtual-player/virtual-player-action-selection.utils';
-import { VirtualObjective, resolveVirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
-import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
-import { getTileMovementCost } from '@app/utils/game/game.utils';
+    selectAttackDirection,
+} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import type { RoutePlan } from '@app/game/interfaces/virtual-player/virtual-player-route-plan.interface';
 import { resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
-import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/constants';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
+import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
@@ -21,25 +26,36 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
-const NO_MOVE_BUDGET = -1;
-
 interface PlannedMovementOutcome {
     commands: VirtualAction[];
     finalPosition: Coordinate | null;
     remainingMoves: number;
+    usedBlockedPathFallback: boolean;
 }
 
-export interface VirtualTurnPlan {
+interface ResolvedRoutePlan {
+    routePlan: RoutePlan;
+    usedBlockedPathFallback: boolean;
+}
+
+interface OptionalActionContext {
+    game: Game;
+    player: Player;
+    terminalPosition: Coordinate | null;
     objective: VirtualObjective;
-    commands: VirtualAction[];
-    nextCommandIndex: number;
-    expectedPosition: Coordinate | null;
+    usedBlockedPathFallback: boolean;
 }
 
 export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPlan {
     const objective = resolveVirtualObjective(game, player);
     const movementOutcome = resolveTurnMovementOutcome(game, player, objective);
-    const optionalAction = resolveOptionalAction(game, player, movementOutcome.finalPosition, objective);
+    const optionalAction = resolveOptionalAction({
+        game,
+        player,
+        terminalPosition: movementOutcome.finalPosition,
+        objective,
+        usedBlockedPathFallback: movementOutcome.usedBlockedPathFallback,
+    });
 
     const commands = [...movementOutcome.commands];
     if (optionalAction) {
@@ -128,20 +144,49 @@ function resolvePlannedMovement(game: Game, player: Player, objective: VirtualOb
         return buildEmptyMovementOutcome(playerPosition, player.state.remainingMoves);
     }
 
-    const routePlan = resolveVirtualObjectiveRoutePlan(game, player, objective);
-    if (routePlan.directions.length === 0 && !routePlan.doorTarget) {
+    const resolvedRoutePlan = resolveRoutePlanWithBlockedPathFallback(game, player, objective);
+    if (!hasRoutePlanDirectionsOrDoorTarget(resolvedRoutePlan.routePlan)) {
         return buildEmptyMovementOutcome(playerPosition, player.state.remainingMoves);
     }
 
     const projectedPlayer = createProjectedPlayer(player, playerPosition, player.state.remainingMoves);
-    const commands = collectPlannedMoveCommands(game, projectedPlayer, routePlan.directions);
-    appendDoorToggleCommandIfReachable(commands, game, projectedPlayer, routePlan.doorTarget);
+    const commands = collectPlannedMoveCommands(game, projectedPlayer, resolvedRoutePlan.routePlan.directions);
+    appendDoorToggleCommandIfReachable(commands, game, projectedPlayer, resolvedRoutePlan.routePlan.doorTarget);
 
     return {
         commands,
         finalPosition: cloneCoordinate(projectedPlayer.state.position),
         remainingMoves: projectedPlayer.state.remainingMoves,
+        usedBlockedPathFallback: resolvedRoutePlan.usedBlockedPathFallback,
     };
+}
+
+function resolveRoutePlanWithBlockedPathFallback(game: Game, player: Player, objective: VirtualObjective): ResolvedRoutePlan {
+    const directRoutePlan = resolveVirtualObjectiveRoutePlan(game, player, objective);
+    if (hasRoutePlanDirectionsOrDoorTarget(directRoutePlan)) {
+        return {
+            routePlan: directRoutePlan,
+            usedBlockedPathFallback: false,
+        };
+    }
+
+    const pathingGameWithoutPlayers = buildPathingGameWithoutPlayers(game);
+    const fallbackRoutePlan = resolveVirtualObjectiveRoutePlan(pathingGameWithoutPlayers, player, objective);
+    if (!hasRoutePlanDirectionsOrDoorTarget(fallbackRoutePlan)) {
+        return {
+            routePlan: directRoutePlan,
+            usedBlockedPathFallback: false,
+        };
+    }
+
+    return {
+        routePlan: fallbackRoutePlan,
+        usedBlockedPathFallback: true,
+    };
+}
+
+function hasRoutePlanDirectionsOrDoorTarget(routePlan: RoutePlan): boolean {
+    return routePlan.directions.length > 0 || !!routePlan.doorTarget;
 }
 
 function canPlanMovement(position: Coordinate | null | undefined, target: Coordinate | null, remainingMoves: number): position is Coordinate {
@@ -153,6 +198,7 @@ function buildEmptyMovementOutcome(position: Coordinate | null | undefined, rema
         commands: [],
         finalPosition: cloneCoordinate(position),
         remainingMoves,
+        usedBlockedPathFallback: false,
     };
 }
 
@@ -210,14 +256,33 @@ function collectPlannedMoveCommands(game: Game, projectedPlayer: Player, routeDi
     return commands;
 }
 
-function resolveOptionalAction(game: Game, player: Player, terminalPosition: Coordinate | null, objective: VirtualObjective): VirtualAction | null {
-    if (!terminalPosition || player.state.remainingActions <= 0) {
+function resolveOptionalAction(context: OptionalActionContext): VirtualAction | null {
+    if (!context.terminalPosition || context.player.state.remainingActions <= 0) {
         return null;
     }
 
-    const actionProbePlayer = createProjectedPlayer(player, terminalPosition, NO_MOVE_BUDGET);
-    const actionCandidate = selectVirtualCommand(game, actionProbePlayer);
-    return isOptionalActionCommand(actionCandidate, game, objective) ? actionCandidate : null;
+    const actionProbePlayer = createProjectedPlayer(context.player, context.terminalPosition, NO_MOVE_BUDGET);
+    if (context.usedBlockedPathFallback) {
+        const blockedPathCombatCommand = resolveBlockedPathCombatCommand(context.game, actionProbePlayer);
+        if (blockedPathCombatCommand) {
+            return blockedPathCombatCommand;
+        }
+    }
+
+    const actionCandidate = selectVirtualCommand(context.game, actionProbePlayer);
+    return isOptionalActionCommand(actionCandidate, context.game, context.objective) ? actionCandidate : null;
+}
+
+function resolveBlockedPathCombatCommand(game: Game, player: Player): Extract<VirtualAction, { type: VirtualActionType.Attack }> | null {
+    const attackDirection = selectAttackDirection(game, player);
+    if (attackDirection === null) {
+        return null;
+    }
+
+    return {
+        type: VirtualActionType.Attack,
+        direction: attackDirection,
+    };
 }
 
 function isOptionalActionCommand(command: VirtualAction, game: Game, objective: VirtualObjective): boolean {

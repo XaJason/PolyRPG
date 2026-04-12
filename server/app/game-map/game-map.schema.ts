@@ -1,4 +1,4 @@
-import { FullGameMap } from '@app/model/schema/full-game-map.interface';
+import { FullGameMap } from '@app/game-map/interfaces/full-game-map.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { Tile } from '@common/interface/tile.interface';

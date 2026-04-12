@@ -19,7 +19,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameService } from '@app/services/game/game.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/constants';
+import { POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/common.constants';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game } from '@common/interface/game.interface';

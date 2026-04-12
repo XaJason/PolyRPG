@@ -1,6 +1,6 @@
+import { InternalTeleportPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { InternalTeleportPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -11,7 +11,7 @@ import { findPlayerById, findPlayerByPosition, isPlayerInTurn } from '@app/utils
 import { markDoorManipulated, markVisitedTile, recordFlagHolder } from '@app/utils/game/game-stats-tracker.utils';
 import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { getTileMovementCost, isTerrainTileFree } from '@app/utils/game/game.utils';
-import { MOVEMENTS } from '@common/constants';
+import { MOVEMENTS } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';

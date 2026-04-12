@@ -1,11 +1,11 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { shuffleArray } from '@app/utils/array.utils';
 import { getStartingPositions } from '@app/utils/game/game-movement.utils';
 import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player } from '@common/interface/player.interface';

@@ -1,4 +1,4 @@
-import { MAX_PLAYER_NAME_LENGTH, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MIN_PLAYER_NAME_LENGTH } from '@common/common.constants';
 import { PlayerInfo } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';

@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- Theres a lot of tests to do */
 /**
- * TESTING STRATEGY (SPRINT 3 — classic game mode, combat)
- * Target: `@app/utils/game/game-combat-info.utils` — `getCombatInfo`, `applyCombatRoundResults`, `rollDice`.
+ * TESTING STRATEGY (SPRINT 3 - classic game mode, combat)
+ * Target: `@app/utils/game/game-combat-info.utils` - `getCombatInfo`, `applyCombatRoundResults`, `rollDice`.
  * No socket or persistent `Game`: `Game` and `Player` built via `GameTestHelper` + edited `tiles` grids.
  * Determinism: `jest.spyOn(..., 'rollDice')` and/or `jest.spyOn(Math, 'random')` to fix rolls without replacing the whole RNG module.
  *
@@ -12,7 +12,7 @@
  * - `rollDice`: faces 1 and N (uniform generator bounds).
  *
  * EDGE CASES:
- * - `null` postures: no bonus (timeout / no choice — not the “both chosen” flow).
+ * - `null` postures: no bonus (timeout / no choice - not the "both chosen" flow).
  * - Negative damage before clamp: must become 0 (no healing from combat).
  * - Toggling `game.debugMode` between `getCombatInfo` calls: dice must not stay stuck on the previous mode.
  * - Both fighters on ice: each gets the malus (tile symmetry).
@@ -21,17 +21,17 @@
  */
 
 import { ICE_MALUS, POSTURE_BOOST } from '@app/constants/game-combat.constants';
-import { PostureSelectionContext } from '@app/model/schema/posture-selection-context.interface';
-import * as GameCombatInfoUtils from '@app/utils/game/game-combat-info.utils';
 import { GameTestHelper } from '@app/game.test-helper';
-import { BIG_DIE, SMALL_DIE } from '@common/constants';
+import { PostureSelectionContext } from '@app/game/interfaces/posture-selection-context.interface';
+import * as GameCombatInfoUtils from '@app/utils/game/game-combat-info.utils';
+import { BIG_DIE, SMALL_DIE } from '@common/common.constants';
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game } from '@common/interface/game.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
 import { Player, PlayerSpecs, PlayerState, PlayerStats } from '@common/interface/player.interface';
-import { GameMapTestHelper } from '@common/game-map.test-helper';
 
 const MOCK_ROLL_THREE = 3;
 const DEBUG_STUB_ROLL = 99;

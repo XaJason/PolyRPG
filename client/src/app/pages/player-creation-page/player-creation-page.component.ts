@@ -28,7 +28,7 @@ import {
     MIN_PLAYER_NAME_LENGTH,
     PLAYER_NAME_VALID_PATTERN,
     PLAYER_SPEC_BONUS_VALUE,
-} from '@common/constants';
+} from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game, GameInfo } from '@common/interface/game.interface';
 import { PlayerInfo, PlayerSpecs } from '@common/interface/player.interface';

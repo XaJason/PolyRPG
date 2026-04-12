@@ -1,5 +1,5 @@
-import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
-import { MOVEMENTS } from '@common/constants';
+import { ExtendedMapObject } from '@app/game-map/interfaces/extended-map-object.interface';
+import { MOVEMENTS } from '@common/common.constants';
 import { ImpassableObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';

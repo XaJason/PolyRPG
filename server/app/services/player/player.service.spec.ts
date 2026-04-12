@@ -23,6 +23,7 @@
  * - Tests
  */
 
+import { PlayerJoinedGameRoomPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import {
@@ -37,7 +38,6 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -46,7 +46,7 @@ import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import { isUUID } from 'class-validator';
 
-// ── Spec-only constants ──────────────────────────────────────────────────────
+// Spec-only constants
 const MOCK_SOCKET_ID = 'socket-123';
 const MOCK_GAME_ID = 'game-456';
 const MOCK_PLAYER_ID = 'player-789';

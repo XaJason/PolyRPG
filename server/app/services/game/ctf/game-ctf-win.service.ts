@@ -1,6 +1,6 @@
 import { buildCtfFlagReturnWinLogMessage } from '@app/constants/game-ctf.constants';
 import { CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE } from '@app/constants/game-store.errors.constants';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { WinnerService } from '@app/services/game/winner/winner.service';

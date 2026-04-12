@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { SocketService } from '@app/services/socket/socket.service';
-import { SOCKET_ID_HEADER } from '@common/constants';
+import { SOCKET_ID_HEADER } from '@common/common.constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { AddVirtualPlayerRequest, CreateGameRequest, GameInfo } from '@common/interface/game.interface';
 import { Player, PlayerInfo } from '@common/interface/player.interface';

@@ -1,8 +1,3 @@
-import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
-import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
-import { DomainEvents } from '@app/enum/domain-events.enum';
-import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
-import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import {
     InternalEndTurnPayload,
     InternalFlagTransferRequestPayload,
@@ -13,8 +8,13 @@ import {
     InternalSanctuaryInteractionPayload,
     InternalSetDebugModePayload,
     InternalTeleportPayload,
-} from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+} from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { PLAYER_GAVE_UP_MESSAGE } from '@app/constants/game-page.constants';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
+import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
+import { StartGamePayloadDto } from '@app/model/dto/socket/socket-game-start.payload.dto';
 import { GameCtfWinService } from '@app/services/game/ctf/game-ctf-win.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';

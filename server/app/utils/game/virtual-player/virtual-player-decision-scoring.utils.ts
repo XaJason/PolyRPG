@@ -1,29 +1,24 @@
+import {
+    DEFAULT_ENEMY_DISTANCE,
+    DEFENSIVE_ADJACENT_PENALTY,
+    DEFENSIVE_DISTANCE_WEIGHT,
+    ENEMY_DISTANCE_PENALTY,
+    FLAG_CAPTURE_BONUS,
+    OBJECTIVE_DISTANCE_WEIGHT,
+    OBJECTIVE_PRIORITY_WEIGHT,
+    OFFENSIVE_ADJACENT_BONUS,
+    RETURN_FLAG_WEIGHT,
+    UNREACHABLE_OBJECTIVE_DISTANCE,
+} from '@app/constants/virtual-player-decision.constants';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { VirtualObjective, countAdjacentEnemies, isFlagAt } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
+import type { MovementScoreContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-scoring.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { countAdjacentEnemies, isFlagAt } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-const DEFAULT_ENEMY_DISTANCE = 5;
-const UNREACHABLE_OBJECTIVE_DISTANCE = 1000;
-const OBJECTIVE_DISTANCE_WEIGHT = 4;
-const OBJECTIVE_PRIORITY_WEIGHT = 2;
-const RETURN_FLAG_WEIGHT = 3;
-const DEFENSIVE_DISTANCE_WEIGHT = 3;
-const DEFENSIVE_ADJACENT_PENALTY = 6;
-const OFFENSIVE_ADJACENT_BONUS = 2;
-const ENEMY_DISTANCE_PENALTY = 1;
-const FLAG_CAPTURE_BONUS = 50;
-
-export interface MovementScoreContext {
-    game: Game;
-    player: Player;
-    objective: VirtualObjective;
-    nearestEnemy: Player | null;
-    defensiveProfile: boolean;
-}
 
 export function shouldPrioritizeObjectivePath(mode: VirtualObjectiveMode): boolean {
     return (

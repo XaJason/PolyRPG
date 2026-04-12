@@ -24,7 +24,7 @@ import {
     PLAYER_TURN_WAITING_TEXT,
     PRE_TURN_DELAY_SECONDS,
 } from '@app/constants/game.constants';
-import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages';
+import { buildGameOverClassicReasonMessage, buildGameOverCTFReasonMessage } from '@app/constants/messages.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
@@ -32,7 +32,7 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ACTIONABLE_DIRECTIONS } from '@common/constants';
+import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
@@ -250,22 +250,17 @@ export class GamePageComponent implements OnInit {
     }
 
     private setupGameOverHandlers(): void {
-        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ winnerPlayerId }) => {
-            if (this.gameOverRedirectTimeoutId) {
-                return;
-            }
+        this.gameService.onGameOver$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((payload) => {
+            if (this.gameOverRedirectTimeoutId) return;
 
             const game = this.game();
             if (game === null) return;
 
+            const winnerPlayerId = payload.winnerPlayerId ?? payload.winnerPlayerIds?.[0];
             this.displayGameOverNotification(game, winnerPlayerId);
 
             const gameId = game.id;
             this.gameOverRedirectTimeoutId = timer(GAME_OVER_REDIRECT_DELAY_MS).subscribe(() => {
-                if (!gameId) {
-                    this.navigationService.goHome();
-                    return;
-                }
                 this.navigationService.goToFinalStats(gameId);
             });
         });

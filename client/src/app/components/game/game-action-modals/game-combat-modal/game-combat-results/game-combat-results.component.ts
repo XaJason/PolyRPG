@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { BIG_DIE, SMALL_DIE } from '@common/constants';
+import { BIG_DIE, SMALL_DIE } from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';

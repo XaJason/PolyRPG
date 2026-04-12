@@ -9,12 +9,12 @@
  *
  * EDGE CASES:
  * - Whitespace-only description: visually indistinguishable from empty but
- *   is a non-empty string — must be explicitly rejected, not caught by a
+ *   is a non-empty string - must be explicitly rejected, not caught by a
  *   simple falsy check.
  * - Exact boundary surface ratio (50% land): confirms the comparison uses
  *   strict less-than rather than less-than-or-equal.
  * - Map full of walls for connectivity: no land tile means the BFS/DFS never
- *   visits any node — must return true (vacuously connected) rather than
+ *   visits any node - must return true (vacuously connected) rather than
  *   crashing or returning false.
  * - Floating point coordinates: a coordinate like (0.42, 0.91) is within the
  *   grid's numeric range yet must be rejected since tile indices are integers.
@@ -34,22 +34,22 @@ import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constant
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameType } from '@common/enum/game-type.enum';
 
-import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
 import {
     ERROR_DESCRIPTION_INVALID,
+    ERROR_INVALID_DOOR_PLACEMENT,
     ERROR_INVALID_FLAG_PLACEMENT,
     ERROR_INVALID_SANCTUARY_TILES,
     ERROR_INVALID_SANCTUARY_TILE_TYPE,
-    ERROR_INVALID_DOOR_PLACEMENT,
     ERROR_MAP_NOT_CONNECTED,
     ERROR_NO_OBJECT_ON_DOOR,
     ERROR_TOO_MANY_FLAGS,
     ERROR_UNEXPECTED_FLAGS,
 } from '@app/constants/game-map-validation.constants';
-import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/utils/game-map/game-map-validation-messages.utils';
+import { ExtendedMapObject } from '@app/game-map/interfaces/extended-map-object.interface';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { isCoordinateInMap, isPassableObject, isPassableTile, isPassableTileType } from '@app/utils/game-map-validation.utils';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { getGameMapSizeError, getRatioError, getStartPointsCountError } from '@app/utils/game-map/game-map-validation-messages.utils';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';

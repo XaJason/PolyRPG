@@ -6,7 +6,7 @@ import { AddVirtualPlayerDto } from '@app/model/dto/player/add-virtual-player.dt
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
-import { SOCKET_ID_HEADER } from '@common/constants';
+import { SOCKET_ID_HEADER } from '@common/common.constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { CacheInterceptor } from '@nestjs/cache-manager';

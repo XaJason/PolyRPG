@@ -1,7 +1,7 @@
 import { MIN_GAME_MAP_LAND_TILE_RATIO } from '@app/constants/validation.constants';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { ExtendedMapObject } from '@app/model/schema/game-map/extended-map-object.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
+import { ExtendedMapObject } from '@app/game-map/interfaces/extended-map-object.interface';
 import {
     ERROR_DESCRIPTION_INVALID,
     ERROR_INACCESSIBLE_SANCTUARY,
@@ -23,7 +23,7 @@ import {
     getRatioError,
     getStartPointsCountError,
 } from '@app/utils/game-map/game-map-validation-messages.utils';
-import { MAP_SIZES_INFOS, MOVEMENTS } from '@common/constants';
+import { MAP_SIZES_INFOS, MOVEMENTS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';

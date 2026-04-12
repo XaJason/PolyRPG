@@ -1,8 +1,7 @@
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Coordinate } from './coordinate.interface';
 
-export const TEAM_VALUES = [0, 1] as const;
-export type TeamNumber = (typeof TEAM_VALUES)[number];
+export type TeamNumber = 0 | 1;
 
 export interface PlayerSpecs {
     health: number;

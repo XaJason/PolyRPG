@@ -1,16 +1,12 @@
-import { VirtualObjective } from '@app/services/game/virtual-player/virtual-player-objective.utils';
 import { computeWeightedPathCostFromPlayer, findDirectionsTowards } from '@app/utils/game/game-virtual-player-path.utils';
 import { allowsOccupiedObjectiveTarget } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
 import { buildGameWithAllDoorsOpened, resolveFirstClosedDoorOnDirections } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import type { RoutePlan } from '@app/game/interfaces/virtual-player/virtual-player-route-plan.interface';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-
-export interface RoutePlan {
-    directions: Direction[];
-    doorTarget: Coordinate | null;
-}
 
 interface DoorAwareRouteContext {
     game: Game;
