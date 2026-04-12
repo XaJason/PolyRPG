@@ -15,8 +15,8 @@ export function rollDice(sides: number): number {
 // AI use declaration
 // AI broke down initial function into small bits so limit size
 export function applyCombatRoundResults(attacker: Player, targetPlayer: Player, combatInfo: [PlayerCombatInfo, PlayerCombatInfo]): void {
-    attacker.state.remainingHealth -= combatInfo[1].damageDealt;
-    targetPlayer.state.remainingHealth -= combatInfo[0].damageDealt;
+    attacker.state.remainingHealth = Math.max(0, attacker.state.remainingHealth - combatInfo[1].damageDealt);
+    targetPlayer.state.remainingHealth = Math.max(0, targetPlayer.state.remainingHealth - combatInfo[0].damageDealt);
 
     attacker.stats.totalHealthLost += combatInfo[1].damageDealt;
     attacker.stats.totalDamageDealt += combatInfo[0].damageDealt;
