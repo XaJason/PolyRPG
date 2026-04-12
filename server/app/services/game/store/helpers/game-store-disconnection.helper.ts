@@ -1,7 +1,7 @@
-import { DomainEvents } from '@app/enum/domain-events.enum';
 import { InternalGiveUpPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
-import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { PlayerSocketInfo } from '@app/common/interfaces/player-socket-info.interface';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { closeGameForLastPlayer, handleHostDisconnected } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';
@@ -41,10 +41,15 @@ interface LastPlayerCloseContext {
     socketEmitService: SocketEmitService;
 }
 
+function hasGameAlreadyEnded(game: FullGame): boolean {
+    return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
+}
+
 export async function handlePlayerDisconnectedContext(context: GameStoreDisconnectionContext): Promise<void> {
     const disconnectedPlayer = context.game.players.find((player) => player.id === context.playerInfo.playerId);
+    const gameAlreadyEnded = hasGameAlreadyEnded(context.game);
 
-    if (disconnectedPlayer?.isHost && !context.game.isStarted) {
+    if (disconnectedPlayer?.isHost && !context.game.isStarted && !gameAlreadyEnded) {
         handleHostDisconnected(context.playerInfo.gameId, context.game.players, {
             games: context.games,
             playerService: context.playerService,
@@ -121,7 +126,7 @@ function emitLeaveEvents(
 }
 
 function closeGameWhenOneActivePlayerRemains(context: LastPlayerCloseContext): void {
-    if (!context.game.isStarted || context.game.turnOrder.length > 1) {
+    if (!context.game.isStarted || context.game.turnOrder.length > 1 || hasGameAlreadyEnded(context.game)) {
         return;
     }
 

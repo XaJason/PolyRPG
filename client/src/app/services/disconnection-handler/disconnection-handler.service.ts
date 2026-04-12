@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Subscription, timer } from 'rxjs';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import { RoutePath } from '@app/enums/routes.enum';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -10,7 +10,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
-import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
+import { Subscription, timer } from 'rxjs';
 
 const DISCONNECTION_HANDLER_CONFIG = {
     cleanupDelayMs: 200,

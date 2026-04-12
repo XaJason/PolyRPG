@@ -27,6 +27,10 @@ interface PlayerDepartureResult {
     shouldDisableDebugMode: boolean;
 }
 
+function hasGameAlreadyEnded(game: FullGame): boolean {
+    return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
+}
+
 export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
     const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
     const game: FullGame = {
@@ -100,7 +104,9 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
 }
 
 export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
-    if (game.isStarted) {
+    if (hasGameAlreadyEnded(game)) {
+        // Keep final-stats roster untouched for post-game disconnects.
+    } else if (game.isStarted) {
         handleInGamePlayerLeaving(game, leavingPlayer);
     } else {
         game.players = game.players.filter((player) => player.id !== leavingPlayer.id);
