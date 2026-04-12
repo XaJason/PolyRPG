@@ -80,9 +80,12 @@ export namespace GamePageUtils {
         }
 
         const objectAtPosition = game.gameMap.tiles.at(position.x)?.at(position.y)?.object;
-        return (
-            !!objectAtPosition && (objectAtPosition.type === MapObjectType.CombatSanctuary || objectAtPosition.type === MapObjectType.HealthSanctuary)
-        );
+        if (!objectAtPosition) return false;
+        if (objectAtPosition.type !== MapObjectType.CombatSanctuary && objectAtPosition.type !== MapObjectType.HealthSanctuary) return false;
+
+        if (objectAtPosition.cooldown > 0) return false;
+
+        return true;
     }
 
     export function hasEnemyAt(self: Player | null, adjacentPlayersByCoordinate: Map<string, Player>, targetCoordinate: Coordinate): boolean {
