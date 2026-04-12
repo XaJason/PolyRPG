@@ -219,7 +219,9 @@ export class GameCombatOutcomeService {
     private async handleAttackerVictory(context: CombatResolutionContext): Promise<void> {
         context.attacker.state.numberOfBattlesWon++;
         context.attacker.stats.numberOfBattlesWon++;
+        context.attacker.stats.numberOfBattles++;
         context.targetPlayer.stats.numberOfBattlesLost++;
+        context.targetPlayer.stats.numberOfBattles++;
 
         const targetDefeatPosition = context.targetPlayer.state.position;
         respawnPlayer(context.targetPlayer, context.game);
@@ -242,7 +244,9 @@ export class GameCombatOutcomeService {
     private async handleTargetVictory(context: CombatResolutionContext): Promise<void> {
         context.targetPlayer.state.numberOfBattlesWon++;
         context.targetPlayer.stats.numberOfBattlesWon++;
+        context.targetPlayer.stats.numberOfBattles++;
         context.attacker.stats.numberOfBattlesLost++;
+        context.attacker.stats.numberOfBattles++;
 
         const attackerDefeatPosition = context.attacker.state.position;
         respawnPlayer(context.attacker, context.game);
@@ -257,6 +261,8 @@ export class GameCombatOutcomeService {
     }
 
     private async handleBothDead(context: CombatResolutionContext): Promise<void> {
+        context.attacker.stats.numberOfBattles++;
+        context.targetPlayer.stats.numberOfBattles++;
         const attackerDefeatPosition = context.attacker.state.position;
         const targetDefeatPosition = context.targetPlayer.state.position;
 
