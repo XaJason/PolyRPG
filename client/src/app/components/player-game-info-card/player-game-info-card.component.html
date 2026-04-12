@@ -30,7 +30,7 @@
         </div>
         @if (displayPlayerHealth()) {
         <div class="player-stats-row">
-            {{ player().state.remainingHealth }} {{ player().state.remainingHealth === 1 ? 'vie restante' : 'vies restantes' }}
+            {{ player().state.remainingHealth }} {{ player().state.remainingHealth === 1 ? 'point de vie restant' : 'points de vie restants' }}
         </div>
         } @else {
         <div class="player-stats-row">
