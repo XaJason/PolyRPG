@@ -7,7 +7,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
 export const AVATAR_ICON_SIZE = 96;
 export const DEBUG_MODE_TOGGLE_KEY = 'm';
-export const GAME_OVER_REDIRECT_DELAY_MS = 2000;
+export const GAME_OVER_REDIRECT_DELAY_MS = 5000;
 export const PRE_TURN_DELAY_SECONDS = 3;
 export const PRE_TURN_NOTIFICATION_DURATION_MS = 3000;
 
