@@ -1,6 +1,6 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { BATTLES_WON_VICTORY_THRESHOLD } from '@app/constants/game-logic.constants';
-import { VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS } from '@app/constants/virtual-player.constants';
+import { VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MAX_MS, VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MIN_MS } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { PlayerActionPayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { DisconnectMidFightPayload, InternalPauseTurnPayload } from '@app/model/schema/events/domain-event-payloads.interface';
@@ -208,7 +208,7 @@ export class GameCombatService {
             return;
         }
 
-        const combatTurnDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_INTER_ACTION_DELAY_MIN_MS, VIRTUAL_PLAYER_INTER_ACTION_DELAY_MAX_MS);
+        const combatTurnDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MIN_MS, VIRTUAL_PLAYER_COMBAT_TURN_DELAY_MAX_MS);
         await waitWithTimeout(combatTurnDelay);
     }
 
