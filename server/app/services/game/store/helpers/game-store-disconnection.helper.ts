@@ -3,7 +3,7 @@ import { PlayerSocketInfo } from '@app/common/interfaces/player-socket-info.inte
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
-import { closeGameForLastPlayer, handleHostDisconnected } from '@app/services/game/store/helpers/game-store-state.helper';
+import { closeGameForLastPlayer, handleHostDisconnected, hasGameAlreadyEnded } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 
@@ -39,10 +39,6 @@ interface LastPlayerCloseContext {
     games: Map<string, FullGame>;
     playerService: PlayerService;
     socketEmitService: SocketEmitService;
-}
-
-function hasGameAlreadyEnded(game: FullGame): boolean {
-    return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
 }
 
 export async function handlePlayerDisconnectedContext(context: GameStoreDisconnectionContext): Promise<void> {
