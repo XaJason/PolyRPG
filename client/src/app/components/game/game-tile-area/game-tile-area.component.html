@@ -16,6 +16,7 @@
                 alt="Object"
                 [class.start-point-self]="isSelfStartPointAt({ x, y })"
                 [class.start-point]="isStartPointTile({ x, y })"
+                [class.cooling-down]="isObjectCoolingDownAt({ x, y })"
             />
             } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
             <img

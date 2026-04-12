@@ -82,6 +82,10 @@ $team-glow-colors: (
                 pointer-events: none;
             }
 
+            .tile-object.cooling-down {
+                filter: grayscale(100%) brightness(0.8);
+            }
+
             .tile-object.start-point-self {
                 transform-origin: center;
                 animation: breathing-scale-object 1.5s ease-in-out infinite;
