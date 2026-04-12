@@ -97,6 +97,13 @@ export function computeWeightedPathCostFromPlayer(
     return resolveWeightedPathCostFromPlayer(pathCostContext);
 }
 
+export function buildPathingGameWithoutPlayers(game: Game): Game {
+    return {
+        ...game,
+        players: [],
+    };
+}
+
 export function findNearestFreeCoordinate(game: Game, origin: Coordinate, excludedPlayerId: string): Coordinate | null {
     return findNearestTile(origin, game.gameMap.tiles, (_tile, position) => {
         return isTerrainTileFree(position, {

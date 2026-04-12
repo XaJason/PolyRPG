@@ -135,6 +135,9 @@ export const VIRTUAL_PLAYER_NAMES: string[] = [
     'Springtrap',
     'PuppetTheMarionette',
     'LeandroBarbosa',
+    'ZhouQi',
+    'NickWilde',
+    'JudyHopps',
 ];
 
 export const VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE = "Impossible d'ajouter un joueur virtuel : aucun avatar n'est disponible.";
