@@ -188,9 +188,16 @@ export class GamePageComponent implements OnInit {
             return [];
         }
 
-        return ACTIONABLE_DIRECTIONS.map((direction) => GamePageUtils.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
-            this.isValidActionTarget(coordinate),
-        );
+        let validActionTargets: Coordinate[] = [];
+
+        for (const direction of ACTIONABLE_DIRECTIONS) {
+            const targetCoordinate = GamePageUtils.getCoordinateForDirection(selfPosition, direction);
+
+            const validTargetsForDirection = this.getValidActionTarget(targetCoordinate);
+            validActionTargets = validActionTargets.concat(validTargetsForDirection);
+        }
+
+        return validActionTargets;
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
@@ -324,10 +331,12 @@ export class GamePageComponent implements OnInit {
     protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
         const game = this.game();
         const self = this.selfPlayer();
-        const direction = GamePageUtils.getDirectionForAdjacentTargetTile(self?.state.position, targetCoordinate);
-
+        const direction = GamePageUtils.getDirectionForActionTarget(self?.state.position, game, targetCoordinate);
+        const isClickedTileActionable = this.actionTargetTiles().some(
+            (coordinate) => coordinate.x === targetCoordinate.x && coordinate.y === targetCoordinate.y,
+        );
         const isActionReady = !!game && !!self && direction !== null;
-        const canDoAction = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
+        const canDoAction = isActionReady && isClickedTileActionable && this.isActionTargetSelectionActive() && this.canExecuteAction();
 
         if (!canDoAction) {
             return;
@@ -384,8 +393,8 @@ export class GamePageComponent implements OnInit {
         return this.actionTargetTiles().length > 0;
     }
 
-    private isValidActionTarget(coordinate: Coordinate): boolean {
-        return GamePageUtils.isValidActionTarget(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
+    private getValidActionTarget(coordinate: Coordinate): Coordinate[] {
+        return GamePageUtils.getActionTargetAt(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
     }
 
     private isTextInputFocused(): boolean {
@@ -409,8 +418,7 @@ export class GamePageComponent implements OnInit {
         if (direction === null) return;
 
         // Block initiator movement while a transfer is pending
-        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName()) return;
-        if (!this.canInteractDuringTurn()) return;
+        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName() || !this.canInteractDuringTurn()) return;
 
         const game = this.game();
         const self = this.selfPlayer();

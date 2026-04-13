@@ -76,11 +76,13 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
         textureUrl: 'assets/tiles/start.png',
         name: 'Point de départ',
         effect: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
+        tileSize: 1,
     },
     [MapObjectType.HealthSanctuary]: {
         textureUrl: 'assets/tiles/health_sanctuary.png',
         name: 'Sanctuaire de soin',
         effect: 'Sanctuaire permettant de régénérer la vie du joueur.',
+        tileSize: 2,
         tiledTextureUrls: [
             ['assets/tiles/health_sanctuary_tl.png', 'assets/tiles/health_sanctuary_tr.png'],
             ['assets/tiles/health_sanctuary_bl.png', 'assets/tiles/health_sanctuary_br.png'],
@@ -90,6 +92,7 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
         textureUrl: 'assets/tiles/combat_sanctuary.png',
         name: 'Sanctuaire de combat',
         effect: "Sanctuaire permettant de régénérer les points d'action du joueur.",
+        tileSize: 2,
         tiledTextureUrls: [
             ['assets/tiles/combat_sanctuary_tl.png', 'assets/tiles/combat_sanctuary_tr.png'],
             ['assets/tiles/combat_sanctuary_bl.png', 'assets/tiles/combat_sanctuary_br.png'],
@@ -99,5 +102,6 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
         textureUrl: 'assets/tiles/flag.png',
         name: 'Drapeau',
         effect: 'Drapeau à capturer. Objectif CTF.',
+        tileSize: 1,
     },
 };
