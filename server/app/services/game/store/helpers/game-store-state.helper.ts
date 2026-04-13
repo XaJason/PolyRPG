@@ -27,7 +27,7 @@ interface PlayerDepartureResult {
     shouldDisableDebugMode: boolean;
 }
 
-function hasGameAlreadyEnded(game: FullGame): boolean {
+export function hasGameAlreadyEnded(game: FullGame): boolean {
     return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
 }
 

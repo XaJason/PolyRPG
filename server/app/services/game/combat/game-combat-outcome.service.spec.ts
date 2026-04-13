@@ -25,6 +25,7 @@ import { GameCombatOutcomeService } from '@app/services/game/combat/game-combat-
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
+import * as reachabilityUtils from '@app/utils/game/game-movement-reachability.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
 import { Game } from '@common/interface/game.interface';
@@ -282,6 +283,26 @@ describe('GameCombatOutcomeService', () => {
             expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.objectContaining({ gameId: GAME_ID }));
         });
 
+        it('should emit EndTurn instead of ResumeTurn on attacker victory when no movement or action is available', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            const reachableSpy = jest.spyOn(reachabilityUtils, 'computeReachableTiles').mockReturnValue([]);
+            attacker.state.remainingHealth = 3;
+            attacker.state.remainingActions = 0;
+            targetPlayer.state.remainingHealth = 0;
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+                DomainEvents.EndTurn,
+                expect.objectContaining({ gameId: GAME_ID, playerId: attacker.id, socketId: HOST_SOCKET }),
+            );
+            expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.anything());
+            reachableSpy.mockRestore();
+        });
+
         it('should update stats, notify sockets, and emit EndTurn for attacker on defender victory', async () => {
             const game = createGame();
             const attacker = game.players[0];
@@ -335,6 +356,26 @@ describe('GameCombatOutcomeService', () => {
             expect(gameStoreService.updateGame).not.toHaveBeenCalled();
             expect(socketEmitService.emitCombatFinalResults).not.toHaveBeenCalled();
             expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.objectContaining({ gameId: GAME_ID }));
+        });
+
+        it('should emit EndTurn when combat continues but attacker has no movement or action left', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            const reachableSpy = jest.spyOn(reachabilityUtils, 'computeReachableTiles').mockReturnValue([]);
+            attacker.state.remainingHealth = 4;
+            attacker.state.remainingActions = 0;
+            targetPlayer.state.remainingHealth = 2;
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+                DomainEvents.EndTurn,
+                expect.objectContaining({ gameId: GAME_ID, playerId: attacker.id, socketId: HOST_SOCKET }),
+            );
+            expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.anything());
+            reachableSpy.mockRestore();
         });
 
         it('should not emit a classic game-over log on attacker victory in CTF at threshold', async () => {
