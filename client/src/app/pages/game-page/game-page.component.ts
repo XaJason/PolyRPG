@@ -32,7 +32,6 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
@@ -165,7 +164,7 @@ export class GamePageComponent implements OnInit {
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
         const hasRemainingActions = !!self && self.state.remainingActions > 0;
-        const hasInteractableObjectNearby = this.hasInteractableTileNearby();
+        const hasInteractableObjectNearby = this.actionTargetTiles().length > 0;
         return this.canInteractDuringTurn() && hasRemainingActions && hasInteractableObjectNearby;
     });
 
@@ -183,21 +182,12 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly actionTargetTiles = computed(() => {
-        const selfPosition = this.selfPlayer()?.state.position;
-        if (!selfPosition) {
-            return [];
-        }
-
-        let validActionTargets: Coordinate[] = [];
-
-        for (const direction of ACTIONABLE_DIRECTIONS) {
-            const targetCoordinate = GamePageUtils.getCoordinateForDirection(selfPosition, direction);
-
-            const validTargetsForDirection = this.getValidActionTarget(targetCoordinate);
-            validActionTargets = validActionTargets.concat(validTargetsForDirection);
-        }
-
-        return validActionTargets;
+        return GamePageUtils.buildActionTargetTiles(
+            this.selfPlayer()?.state.position,
+            this.selfPlayer(),
+            this.game(),
+            this.adjacentPlayersByCoordinate(),
+        );
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
@@ -387,14 +377,6 @@ export class GamePageComponent implements OnInit {
         this.gameService.interactWithSanctuary(payload);
 
         this.showSanctuaryInteractionModal.set(null);
-    }
-
-    private hasInteractableTileNearby(): boolean {
-        return this.actionTargetTiles().length > 0;
-    }
-
-    private getValidActionTarget(coordinate: Coordinate): Coordinate[] {
-        return GamePageUtils.getActionTargetAt(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
     }
 
     private isTextInputFocused(): boolean {

@@ -103,8 +103,6 @@ export namespace GamePageUtils {
 
         const sanctuaryOrigin = objectAtPosition.origin
             ? {
-                  // Multi-tile object origins are persisted as { x: column, y: row }.
-                  // Convert to the game coordinate convention { x: row, y: column }.
                   x: objectAtPosition.origin.y,
                   y: objectAtPosition.origin.x,
               }
@@ -180,6 +178,25 @@ export namespace GamePageUtils {
         }
 
         return [];
+    }
+
+    export function buildActionTargetTiles(
+        selfPosition: Coordinate | null | undefined,
+        self: Player | null,
+        game: Game | null,
+        adjacentPlayersByCoordinate: Map<string, Player>,
+    ): Coordinate[] {
+        if (!selfPosition) {
+            return [];
+        }
+
+        const validActionTargets: Coordinate[] = [];
+        for (const direction of ACTIONABLE_DIRECTIONS) {
+            const targetCoordinate = getCoordinateForDirection(selfPosition, direction);
+            validActionTargets.push(...getActionTargetAt(self, game, targetCoordinate, adjacentPlayersByCoordinate));
+        }
+
+        return validActionTargets;
     }
 
     export function getDirectionForAdjacentTargetTile(selfPosition: Coordinate | null | undefined, targetCoordinate: Coordinate): Direction | null {
