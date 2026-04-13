@@ -293,6 +293,25 @@ describe('handleSanctuaryInteraction', () => {
         );
     });
 
+    it.each([
+        { sanctuaryType: MapObjectType.HealthSanctuary, description: 'health sanctuary' },
+        { sanctuaryType: MapObjectType.CombatSanctuary, description: 'combat sanctuary' },
+    ])('should set the cooldown on the sanctuary tile after interaction with a $description', async ({ sanctuaryType }) => {
+        const game = createGame({
+            gameMap: {
+                ...GameMapTestHelper.mockGameMap,
+                gameType: GameType.Classic,
+                tiles: buildTiles4x4WithSanctuary(sanctuaryType as MapObjectType.HealthSanctuary | MapObjectType.CombatSanctuary),
+            },
+        });
+        gameStoreService.getFullGame.mockResolvedValue(game as Awaited<ReturnType<GameStoreService['getFullGame']>>);
+
+        await service.handleSanctuaryInteraction(basePayload());
+
+        const updated = gameStoreService.updateGame.mock.calls[0][0] as Game;
+        expect(tilesHaveCooldown(updated.gameMap.tiles, SANCTUARY_COOLDOWN_TURNS)).toBe(true);
+    });
+
     it('should not stack combat sanctuary bonus while a bonus is already active', async () => {
         const game = createGame({
             gameMap: {
