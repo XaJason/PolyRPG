@@ -86,7 +86,7 @@ export class GameLogicService {
         const result = await this.gameMovementService.handlePlayerMove(data);
         if (!result) return;
 
-        if (this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
+        if (await this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
             return;
         }
 
@@ -305,7 +305,7 @@ export class GameLogicService {
                 return;
             }
 
-            this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+            await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
             return;
         }
 
@@ -331,7 +331,7 @@ export class GameLogicService {
         const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
         if (!transferWinnerCandidate) return;
 
-        this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+        await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
