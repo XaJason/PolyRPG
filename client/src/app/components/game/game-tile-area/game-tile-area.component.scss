@@ -83,7 +83,8 @@ $team-glow-colors: (
             }
 
             .tile-object.cooling-down {
-                filter: grayscale(100%) brightness(0.8);
+                filter: saturate(30%) brightness(0.8);
+                opacity: 0.7;
             }
 
             .tile-object.start-point-self {
