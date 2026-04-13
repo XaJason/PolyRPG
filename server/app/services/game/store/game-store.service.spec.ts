@@ -404,6 +404,21 @@ describe('GameStoreService', () => {
             expect(games[1].id).toBe(game2.id);
         });
 
+        it('excludes games that have already ended', async () => {
+            const activeGame = gameToFullGame(GameTestHelper.mockGameWithId(MOCK_GAME_ID_1) as Game);
+            const endedGame = {
+                ...gameToFullGame(GameTestHelper.mockGameWithId(MOCK_GAME_ID_2) as Game),
+                endedAtMs: Date.now(),
+            };
+            addGameToService(activeGame);
+            addGameToService(endedGame);
+
+            const games = await service.getAllGames();
+
+            expect(games).toHaveLength(1);
+            expect(games[0].id).toBe(activeGame.id);
+        });
+
         it('passes available games through the GameInfoDto mapper', async () => {
             addGameToService(MOCK_FULL_GAME);
 
@@ -739,6 +754,13 @@ describe('GameStoreService', () => {
         });
 
         it.each([
+            {
+                setup: 'game has already ended',
+                editGame: (g: FullGame) => {
+                    g.endedAtMs = Date.now();
+                },
+                expectedMessage: GAME_IS_STARTED_MESSAGE,
+            },
             {
                 setup: 'game is already started',
                 editGame: (g: FullGame) => {
