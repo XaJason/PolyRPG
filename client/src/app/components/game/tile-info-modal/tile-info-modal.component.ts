@@ -27,7 +27,9 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
+
         return TERRAIN_TILES_INFO[tile.terrainType];
     });
 
@@ -36,12 +38,38 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
+
         const objectType = tile.object?.type;
 
         if (objectType == null) return undefined;
-
         return OBJECT_TILES_INFO[objectType];
+    });
+
+    protected readonly objectExtraInfo: Signal<string> = computed(() => {
+        if (this.startPointOwnerName()) return `de ${this.startPointOwnerName()}`;
+
+        return '';
+    });
+
+    protected readonly isObjectCoolingDown: Signal<boolean> = computed(() => {
+        const map = this.game()?.gameMap;
+        const position = this.position();
+        if (!map) return false;
+
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return false;
+
+        const object = tile.object;
+
+        if (!object) return false;
+
+        if (object.cooldown > 0) {
+            return true;
+        }
+
+        return false;
     });
 
     protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
