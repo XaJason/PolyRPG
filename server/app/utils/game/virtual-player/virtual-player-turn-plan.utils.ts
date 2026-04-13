@@ -2,6 +2,9 @@ import { NO_MOVE_BUDGET } from '@app/constants/virtual-player-decision.constants
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
 import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import type { RoutePlan } from '@app/game/interfaces/virtual-player/virtual-player-route-plan.interface';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { buildPathingGameWithoutPlayers, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
@@ -13,14 +16,11 @@ import {
     selectAttackDirection,
 } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
-import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import { resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
-import type { RoutePlan } from '@app/game/interfaces/virtual-player/virtual-player-route-plan.interface';
 import { resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
-import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
+import { isDefensiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
 import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -94,7 +94,7 @@ function resolveTurnMovementOutcome(game: Game, player: Player, objective: Virtu
 }
 
 function shouldUseDefensiveFallbackPathPlanning(game: Game, player: Player): boolean {
-    if (game.gameMap.gameType === GameType.Ctf || player.specs.style !== GameStyle.Defensive) {
+    if (game.gameMap.gameType === GameType.Ctf || !isDefensiveVirtualPlayer(player)) {
         return false;
     }
 
@@ -114,7 +114,7 @@ function shouldUseDefensiveFallbackPathPlanning(game: Game, player: Player): boo
 }
 
 function shouldUseObjectivePathPlanning(game: Game, player: Player): boolean {
-    if (game.gameMap.gameType !== GameType.Ctf && player.specs.style === GameStyle.Defensive) {
+    if (game.gameMap.gameType !== GameType.Ctf && isDefensiveVirtualPlayer(player)) {
         return false;
     }
 

@@ -1,4 +1,5 @@
 import { GameStyle } from '@common/enum/game-style.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { Coordinate } from './coordinate.interface';
 
 export type TeamNumber = 0 | 1;
@@ -34,6 +35,7 @@ export interface PlayerInfo {
     specs: PlayerSpecs;
     stats: PlayerStats;
     isVirtual: boolean;
+    virtualPlayerType?: VirtualPlayerType;
 }
 
 export interface PlayerState {

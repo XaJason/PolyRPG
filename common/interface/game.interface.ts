@@ -1,4 +1,4 @@
-import { GameStyle } from '../enum/game-style.enum';
+import { VirtualPlayerType } from '../enum/virtual-player-type.enum';
 import { GameMap } from './game-map.interface';
 import { Player, PlayerInfo } from './player.interface';
 
@@ -16,7 +16,7 @@ export interface CreateGameRequest {
 }
 
 export interface AddVirtualPlayerRequest {
-    style: GameStyle;
+    virtualPlayerType: VirtualPlayerType;
 }
 
 export interface GameInfo {

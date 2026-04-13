@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { resolveVirtualPlayerUiState } from '@app/constants/virtual-player-ui.constants';
 import { Team } from '@app/enums/team.enum';
 import { PlayerService } from '@app/services/player/player.service';
 import { Player } from '@common/interface/player.interface';
@@ -36,6 +37,15 @@ export class PlayerGameInfoCardComponent {
     });
 
     protected readonly hasLeftGame = computed(() => {
-        return this.player().state.hasLeftGame ?? false;
+        const player = this.player();
+        return player?.state.hasLeftGame ?? false;
     });
+
+    protected readonly virtualPlayerUiState = computed(() => {
+        const player = this.player();
+        return resolveVirtualPlayerUiState(player?.isVirtual ?? false, player?.virtualPlayerType);
+    });
+    protected readonly virtualPlayerTypeIndicator = computed(() => this.virtualPlayerUiState().indicator);
+    protected readonly isDefensiveVirtualPlayer = computed(() => this.virtualPlayerUiState().isDefensiveVirtualPlayer);
+    protected readonly isAggressiveVirtualPlayer = computed(() => this.virtualPlayerUiState().isAggressiveVirtualPlayer);
 }

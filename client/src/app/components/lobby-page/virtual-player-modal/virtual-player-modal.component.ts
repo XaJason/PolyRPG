@@ -1,6 +1,6 @@
 import { Component, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { GameStyle } from '@common/enum/game-style.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 
 @Component({
     selector: 'app-virtual-player-modal',
@@ -9,18 +9,18 @@ import { GameStyle } from '@common/enum/game-style.enum';
     imports: [MatIconModule],
 })
 export class VirtualPlayerModalComponent {
-    readonly confirm = output<GameStyle>();
+    readonly confirm = output<VirtualPlayerType>();
     readonly cancel = output<void>();
 
-    protected readonly gameStyleEnum = GameStyle;
-    protected selectedStyle: GameStyle = GameStyle.Offensive;
+    protected readonly virtualPlayerTypeEnum = VirtualPlayerType;
+    protected selectedVirtualPlayerType: VirtualPlayerType = VirtualPlayerType.Aggressive;
 
-    protected selectStyle(style: GameStyle): void {
-        this.selectedStyle = style;
+    protected selectVirtualPlayerType(type: VirtualPlayerType): void {
+        this.selectedVirtualPlayerType = type;
     }
 
     protected onConfirm(): void {
-        this.confirm.emit(this.selectedStyle);
+        this.confirm.emit(this.selectedVirtualPlayerType);
     }
 
     protected onCancel(): void {

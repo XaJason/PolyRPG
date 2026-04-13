@@ -5,16 +5,24 @@
         <div class="selection-section">
             <h3 class="section-title">Sélectionner un profil</h3>
             <div class="options-grid">
-                <div class="option-box" [class.selected]="selectedStyle === gameStyleEnum.Offensive" (click)="selectStyle(gameStyleEnum.Offensive)">
+                <div
+                    class="option-box"
+                    [class.selected]="selectedVirtualPlayerType === virtualPlayerTypeEnum.Aggressive"
+                    (click)="selectVirtualPlayerType(virtualPlayerTypeEnum.Aggressive)"
+                >
                     <mat-icon>swords</mat-icon>
                     <div class="content">
-                        <span class="size-label">Offensif</span>
+                        <span class="size-label">Agressif</span>
                     </div>
                 </div>
-                <div class="option-box" [class.selected]="selectedStyle === gameStyleEnum.Defensive" (click)="selectStyle(gameStyleEnum.Defensive)">
-                    <mat-icon>health_cross</mat-icon>
+                <div
+                    class="option-box"
+                    [class.selected]="selectedVirtualPlayerType === virtualPlayerTypeEnum.Defensive"
+                    (click)="selectVirtualPlayerType(virtualPlayerTypeEnum.Defensive)"
+                >
+                    <mat-icon>shield</mat-icon>
                     <div class="content">
-                        <span class="size-label">Tank</span>
+                        <span class="size-label">Défensif</span>
                     </div>
                 </div>
             </div>
