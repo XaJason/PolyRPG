@@ -113,14 +113,12 @@
                     <strong>--</strong>
                     }
                 </div>
+                @if (hasCtfGlobalStat()) {
                 <div class="global-stat-row">
                     <span>Joueurs différents ayant détenu le drapeau</span>
-                    @if (hasCtfGlobalStat()) {
                     <strong>{{ flagHoldersCount() }}</strong>
-                    } @else {
-                    <strong>--</strong>
-                    }
                 </div>
+                }
             </div>
         </section>
     </div>

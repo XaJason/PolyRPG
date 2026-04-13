@@ -1,9 +1,15 @@
-<div id="player-container" [class.virtual-player]="player().isVirtual">
+<div
+    id="player-container"
+    [class.virtual-player]="player().isVirtual"
+    [class.virtual-player-aggressive]="isAggressiveVirtualPlayer()"
+    [class.virtual-player-defensive]="isDefensiveVirtualPlayer()"
+>
     <img id="avatar-image" [src]="avatarUrl()" alt="Avatar du joueur" />
     @if (player().isHost) {
     <mat-icon aria-label="Hôte">crown</mat-icon>
     } @if (player().isVirtual) {
     <mat-icon aria-label="JV">robot_2</mat-icon>
+    <mat-icon [attr.aria-label]="virtualPlayerTypeIndicator().ariaLabel">{{ virtualPlayerTypeIndicator().iconName }}</mat-icon>
     }
     <span id="name">
         {{ player().name }}

@@ -59,6 +59,7 @@
         "notification",
         "constants",
         "ai",
-        "enum"
+        "enum",
+        "ui/ux"
     ]
 }

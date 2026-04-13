@@ -29,11 +29,19 @@
         }
     }
 
-    &.virtual-player {
+    &.virtual-player-aggressive {
         @include mixins.dashed-border(colors.$tile-background-color);
 
         &.current-player {
             @include mixins.dashed-border(colors.$tile-selected-background-color);
+        }
+    }
+
+    &.virtual-player-defensive {
+        @include mixins.dotted-border(colors.$tile-background-color);
+
+        &.current-player {
+            @include mixins.dotted-border(colors.$tile-selected-background-color);
         }
     }
 

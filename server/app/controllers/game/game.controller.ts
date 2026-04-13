@@ -182,7 +182,7 @@ export class GameController {
         @Body() virtualPlayerInfo: AddVirtualPlayerDto,
         @Headers(SOCKET_ID_HEADER) requesterSocketId: string,
     ): Promise<Player> {
-        return this.gameStore.addVirtualPlayerToGame(id, virtualPlayerInfo.style, requesterSocketId);
+        return this.gameStore.addVirtualPlayerToGame(id, virtualPlayerInfo.virtualPlayerType, requesterSocketId);
     }
 
     @ApiNoContentResponse({

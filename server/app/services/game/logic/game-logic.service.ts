@@ -86,7 +86,7 @@ export class GameLogicService {
         const result = await this.gameMovementService.handlePlayerMove(data);
         if (!result) return;
 
-        if (this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
+        if (await this.gameCtfWinService.resolveFlagReturnWin(result.game, result.playerId)) {
             return;
         }
 
@@ -194,13 +194,7 @@ export class GameLogicService {
     ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
         if (leavingPlayer) {
-            this.socketEmitService.emitLog(game.id, {
-                log: {
-                    text: `${leavingPlayer.name} a abandonné la partie.`,
-                    playersInvolved: [leavingPlayer.name],
-                    time: new Date().toISOString(),
-                },
-            });
+            this.emitGiveUpLog(game.id, leavingPlayer.name);
         }
 
         if (wasCurrentPlayer) {
@@ -222,6 +216,11 @@ export class GameLogicService {
         }
         if (!game) return;
 
+        const leavingPlayer = findPlayerById(data.playerId, game);
+        if (leavingPlayer) {
+            this.emitGiveUpLog(game.id, leavingPlayer.name);
+        }
+
         if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
             return;
         }
@@ -232,6 +231,16 @@ export class GameLogicService {
         }
 
         this.turnLifecycleService.emitCurrentTurnMoves(game);
+    }
+
+    private emitGiveUpLog(gameId: string, playerName: string): void {
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: `${playerName} a abandonné la partie.`,
+                playersInvolved: [playerName],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
@@ -305,7 +314,7 @@ export class GameLogicService {
                 return;
             }
 
-            this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+            await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
             return;
         }
 
@@ -331,7 +340,7 @@ export class GameLogicService {
         const transferWinnerCandidate = this.gameCtfWinService.resolveTransferWinnerCandidate(game, pendingTransfer);
         if (!transferWinnerCandidate) return;
 
-        this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+        await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)

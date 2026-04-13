@@ -1,3 +1,5 @@
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
+import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
@@ -14,13 +16,11 @@ import {
 } from '@app/constants/game-store.errors.constants';
 import { VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { ErrorSchema } from '@app/common/interfaces/error.interface';
-import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
-import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
 import { handlePlayerDisconnectedContext } from '@app/services/game/store/helpers/game-store-disconnection.helper';
@@ -28,6 +28,7 @@ import {
     applyPlayerDeparture,
     assignStartingPointToPlayer,
     createInitialGame,
+    hasGameAlreadyEnded,
     unregisterPlayerSockets,
     updateTurnOrder,
 } from '@app/services/game/store/helpers/game-store-state.helper';
@@ -37,8 +38,8 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -161,6 +162,10 @@ export class GameStoreService {
     async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
 
+        if (hasGameAlreadyEnded(game)) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
+        }
+
         if (game.isStarted) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
         }
@@ -191,7 +196,7 @@ export class GameStoreService {
         return player;
     }
 
-    async addVirtualPlayerToGame(gameId: string, style: GameStyle, requesterSocketId: string): Promise<Player> {
+    async addVirtualPlayerToGame(gameId: string, virtualPlayerType: VirtualPlayerType, requesterSocketId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
         const requesterSocketInfo = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
         const requesterPlayerId = requesterSocketInfo?.gameId === gameId ? requesterSocketInfo.playerId : null;
@@ -201,7 +206,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
-        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, style);
+        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, virtualPlayerType);
         if (!virtualPlayerInfo) {
             return Promise.reject({ type: ErrorType.Conflict, message: VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } as ErrorSchema);
         }
@@ -239,7 +244,7 @@ export class GameStoreService {
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
-        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
+        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted && !hasGameAlreadyEnded(game));
         return toDtos(GameInfoDto, availableGames);
     }
 
