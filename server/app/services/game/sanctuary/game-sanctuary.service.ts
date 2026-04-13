@@ -276,7 +276,7 @@ export class GameSanctuaryService {
         const sanctuaryCoordinates = getSanctuaryCoordinates(sanctuaryOrigin);
 
         for (const sanctuaryCoordinate of sanctuaryCoordinates) {
-            const sanctuaryTile = game.gameMap.tiles[sanctuaryCoordinate.x][sanctuaryCoordinate.y];
+            const sanctuaryTile = game.gameMap.tiles[sanctuaryCoordinate.y][sanctuaryCoordinate.x];
             const sanctuaryObject = sanctuaryTile.object;
             if (!sanctuaryObject || !this.isSanctuaryType(sanctuaryObject.type)) continue;
 
