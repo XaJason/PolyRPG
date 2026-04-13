@@ -194,13 +194,7 @@ export class GameLogicService {
     ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
         if (leavingPlayer) {
-            this.socketEmitService.emitLog(game.id, {
-                log: {
-                    text: `${leavingPlayer.name} a abandonné la partie.`,
-                    playersInvolved: [leavingPlayer.name],
-                    time: new Date().toISOString(),
-                },
-            });
+            this.emitGiveUpLog(game.id, leavingPlayer.name);
         }
 
         if (wasCurrentPlayer) {
@@ -224,13 +218,7 @@ export class GameLogicService {
 
         const leavingPlayer = findPlayerById(data.playerId, game);
         if (leavingPlayer) {
-            this.socketEmitService.emitLog(game.id, {
-                log: {
-                    text: `${leavingPlayer.name} a abandonné la partie.`,
-                    playersInvolved: [leavingPlayer.name],
-                    time: new Date().toISOString(),
-                },
-            });
+            this.emitGiveUpLog(game.id, leavingPlayer.name);
         }
 
         if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
@@ -243,6 +231,16 @@ export class GameLogicService {
         }
 
         this.turnLifecycleService.emitCurrentTurnMoves(game);
+    }
+
+    private emitGiveUpLog(gameId: string, playerName: string): void {
+        this.socketEmitService.emitLog(gameId, {
+            log: {
+                text: `${playerName} a abandonné la partie.`,
+                playersInvolved: [playerName],
+                time: new Date().toISOString(),
+            },
+        });
     }
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
