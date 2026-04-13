@@ -7,6 +7,7 @@ export const MAP_LOADING_ERROR_MESSAGE: NotificationData = {
 };
 
 const GAME_OVER_TITLE = 'PARTIE TERMINÉE';
+const COMBAT_END_TITLE = 'COMBAT TERMINÉ';
 
 export const buildGameOverClassicReasonMessage = (winnerName: string): string => `Partie terminée: ${winnerName} a atteint 3 victoires.`;
 export const buildGameOverCTFReasonMessage = (winnerName: string): string =>
@@ -29,3 +30,9 @@ export const GAME_OVER_FALLBACK_MESSAGE: NotificationData = {
     description: 'La partie est terminée.',
     level: 'info',
 };
+
+export const buildCombatEndMessage = (message: string): NotificationData => ({
+    title: COMBAT_END_TITLE,
+    description: message,
+    dismissable: true,
+});

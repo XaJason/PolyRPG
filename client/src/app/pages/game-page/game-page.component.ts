@@ -24,7 +24,7 @@ import {
     PLAYER_TURN_WAITING_TEXT,
     PRE_TURN_DELAY_SECONDS,
 } from '@app/constants/game.constants';
-import { buildGameOverClassicMessage, buildGameOverCTFMessage, GAME_OVER_FALLBACK_MESSAGE } from '@app/constants/messages.constants';
+import * as Messages from '@app/constants/messages.constants';
 import { ChatService } from '@app/services/chat/chat.service';
 import { LogsService } from '@app/services/game-logs/logs.service';
 import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
@@ -89,7 +89,6 @@ export class GamePageComponent implements OnInit {
     protected readonly isGameReady = signal(false);
     protected readonly movementBlocked = this.gameCtfService.movementBlocked;
     protected readonly pendingFlagTransferRequest = this.gameCtfService.pendingIncomingTransfer;
-
     protected readonly showSanctuaryInteractionModal = signal<Direction | null>(null);
 
     protected readonly currentTurnPlayerId = this.gameService.getCurrentTurnPlayerId();
@@ -245,7 +244,7 @@ export class GamePageComponent implements OnInit {
 
     private setupCombatEndHandler(): void {
         this.gameService.onCombatFinalResults$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: CombatFinalResultsPayload) => {
-            this.notificationService.show({ title: 'COMBAT TERMINÉ', description: data.message, dismissable: true });
+            this.notificationService.show(Messages.buildCombatEndMessage(data.message));
         });
     }
 
@@ -255,7 +254,7 @@ export class GamePageComponent implements OnInit {
 
             const game = this.game();
             if (game === null) {
-                this.notificationService.show(GAME_OVER_FALLBACK_MESSAGE);
+                this.notificationService.show(Messages.GAME_OVER_FALLBACK_MESSAGE);
                 return;
             }
 
@@ -278,7 +277,9 @@ export class GamePageComponent implements OnInit {
     private displayGameOverNotification(game: Game, winnerPlayerId?: string) {
         const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
         const gameOverNotification =
-            game.gameMap.gameType === GameType.Classic ? buildGameOverClassicMessage(winnerName) : buildGameOverCTFMessage(winnerName);
+            game.gameMap.gameType === GameType.Classic
+                ? Messages.buildGameOverClassicMessage(winnerName)
+                : Messages.buildGameOverCTFMessage(winnerName);
         this.notificationService.show(gameOverNotification);
     }
 
