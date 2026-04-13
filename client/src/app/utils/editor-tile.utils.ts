@@ -1,3 +1,4 @@
+import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
 import { ObjectTile } from '@app/interfaces/core/tiles.interface';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -15,7 +16,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
         name: 'Point de départ',
         description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
         maxInstances: mapConfig.maxStartPoints,
-        tileSize: 1,
+        tileSize: OBJECT_TILES_INFO[MapObjectType.StartPoint].tileSize,
         type: MapObjectType.StartPoint,
     });
     objects.push({
@@ -23,7 +24,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
         name: 'Sanctuaire de soin',
         description: 'Sanctuaire permettant de régénérer la vie du joueur. Occupe 2x2 tuiles.',
         maxInstances: mapConfig.maxSanctuaries,
-        tileSize: 2,
+        tileSize: OBJECT_TILES_INFO[MapObjectType.HealthSanctuary].tileSize,
         type: MapObjectType.HealthSanctuary,
     });
     objects.push({
@@ -31,7 +32,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
         name: 'Sanctuaire de combat',
         description: "Sanctuaire permettant de régénérer les points d'action du joueur. Occupe 2x2 tuiles.",
         maxInstances: mapConfig.maxSanctuaries,
-        tileSize: 2,
+        tileSize: OBJECT_TILES_INFO[MapObjectType.CombatSanctuary].tileSize,
         type: MapObjectType.CombatSanctuary,
     });
 
@@ -41,7 +42,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
             name: 'Drapeau',
             description: 'Drapeau à capturer. Objectif CTF.',
             maxInstances: 1,
-            tileSize: 1,
+            tileSize: OBJECT_TILES_INFO[MapObjectType.Flag].tileSize,
             type: MapObjectType.Flag,
         });
     }
