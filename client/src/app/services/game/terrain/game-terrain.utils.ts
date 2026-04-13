@@ -1,3 +1,4 @@
+import { GamePageUtils } from '@app/utils/game-page.utils';
 import { TILE_MOVEMENT_COST } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
@@ -28,7 +29,7 @@ export function isFreeTerrainTile(position: Coordinate, game: Game | null): bool
 
     if (isOutOfBounds(position, map)) return false;
 
-    const tile = map.tiles[position.x][position.y];
+    const tile = GamePageUtils.getTileAt(map, position);
     if (!tile || tile.object) return false;
     if (TILE_MOVEMENT_COST[tile.terrainType] === -1) return false;
 

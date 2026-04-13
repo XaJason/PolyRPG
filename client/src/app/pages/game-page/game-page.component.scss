@@ -159,6 +159,8 @@ app-messages {
         width: max-content;
         max-width: calc(100% - 2 * constants.$space-sm);
         transform: translateX(-50%);
+        opacity: 80%;
+        pointer-events: none;
     }
 
     .action-help-card {

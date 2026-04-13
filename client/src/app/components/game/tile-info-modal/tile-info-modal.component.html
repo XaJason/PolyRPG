@@ -14,11 +14,11 @@
             </div>
         </section>
         } @if (objectTileInfo(); as objectInfo) {
-        <section class="info-section">
+        <section class="info-section" [class.disabled]="isObjectCoolingDown()">
             <img class="info-thumbnail" [src]="objectInfo.textureUrl" alt="Texture de la tuile d'objet" />
             <div class="info-content">
-                <div class="section-label">Objet</div>
-                <div class="section-title">{{ objectInfo.name }} {{ startPointOwnerName() ? `de ${startPointOwnerName()}` : `` }}</div>
+                <div class="section-label">Objet{{ isObjectCoolingDown() ? ' (en repos)' : '' }}</div>
+                <div class="section-title">{{ objectInfo.name }} {{ objectExtraInfo() }}</div>
                 <div class="section-description">{{ objectInfo.effect }}</div>
             </div>
         </section>

@@ -32,7 +32,6 @@ import { GameService } from '@app/services/game/game.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
@@ -47,6 +46,7 @@ import { NotificationService } from '@app/services/notification/notification.ser
 import { GamePageUtils } from '@app/utils/game-page.utils';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Subscription, timer } from 'rxjs';
+import { GameActionData } from '@app/interfaces/game/game-action-info.interface';
 
 const EMPTY_PLAYER_MAP = new Map<string, Player>();
 
@@ -165,7 +165,7 @@ export class GamePageComponent implements OnInit {
     protected readonly canExecuteAction = computed(() => {
         const self = this.selfPlayer();
         const hasRemainingActions = !!self && self.state.remainingActions > 0;
-        const hasInteractableObjectNearby = this.hasInteractableTileNearby();
+        const hasInteractableObjectNearby = this.actionTargetTiles().length > 0;
         return this.canInteractDuringTurn() && hasRemainingActions && hasInteractableObjectNearby;
     });
 
@@ -183,14 +183,12 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly actionTargetTiles = computed(() => {
-        const selfPosition = this.selfPlayer()?.state.position;
-        if (!selfPosition) {
-            return [];
-        }
-
-        return ACTIONABLE_DIRECTIONS.map((direction) => GamePageUtils.getCoordinateForDirection(selfPosition, direction)).filter((coordinate) =>
-            this.isValidActionTarget(coordinate),
-        );
+        const actionData: GameActionData = {
+            adjacentPlayersByCoordinate: this.adjacentPlayersByCoordinate(),
+            game: this.game(),
+            self: this.selfPlayer(),
+        };
+        return GamePageUtils.buildActionTargetTiles(actionData);
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
@@ -324,7 +322,13 @@ export class GamePageComponent implements OnInit {
     protected onActionTargetTileClick(targetCoordinate: Coordinate): void {
         const game = this.game();
         const self = this.selfPlayer();
-        const direction = GamePageUtils.getDirectionForAdjacentTargetTile(self?.state.position, targetCoordinate);
+        const direction = GamePageUtils.getDirectionForActionTarget(self?.state.position, game, targetCoordinate);
+        const isClickedTileActionable = this.actionTargetTiles().some(
+            (coordinate) => coordinate.x === targetCoordinate.x && coordinate.y === targetCoordinate.y,
+        );
+        if (!isClickedTileActionable) {
+            return;
+        }
 
         const isActionReady = !!game && !!self && direction !== null;
         const canDoAction = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
@@ -350,7 +354,9 @@ export class GamePageComponent implements OnInit {
         if (self === null) return;
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
-        const transferTargetName = GamePageUtils.getTransferTargetNameAt(self, game, targetCoordinate, this.adjacentPlayersByCoordinate());
+
+        const actionData: GameActionData = { game, self, adjacentPlayersByCoordinate: this.adjacentPlayersByCoordinate() };
+        const transferTargetName = GamePageUtils.getTransferTargetNameAt(actionData, targetCoordinate);
         const enemyAtTarget = GamePageUtils.hasEnemyAt(self, this.adjacentPlayersByCoordinate(), targetCoordinate);
 
         if (transferTargetName) {
@@ -380,14 +386,6 @@ export class GamePageComponent implements OnInit {
         this.showSanctuaryInteractionModal.set(null);
     }
 
-    private hasInteractableTileNearby(): boolean {
-        return this.actionTargetTiles().length > 0;
-    }
-
-    private isValidActionTarget(coordinate: Coordinate): boolean {
-        return GamePageUtils.isValidActionTarget(this.selfPlayer(), this.game(), coordinate, this.adjacentPlayersByCoordinate());
-    }
-
     private isTextInputFocused(): boolean {
         const focusedElement = this.document.activeElement;
         if (!focusedElement) {
@@ -409,8 +407,7 @@ export class GamePageComponent implements OnInit {
         if (direction === null) return;
 
         // Block initiator movement while a transfer is pending
-        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName()) return;
-        if (!this.canInteractDuringTurn()) return;
+        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName() || !this.canInteractDuringTurn()) return;
 
         const game = this.game();
         const self = this.selfPlayer();

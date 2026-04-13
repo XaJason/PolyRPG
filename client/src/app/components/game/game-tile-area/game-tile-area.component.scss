@@ -31,6 +31,26 @@ $team-glow-colors: (
     }
 }
 
+@mixin tile-indicator($indicator-color) {
+    position: relative;
+
+    &::before {
+        $dot-ratio: 50%;
+        content: '';
+        position: absolute;
+        top: $dot-ratio;
+        left: $dot-ratio;
+        width: $dot-ratio;
+        height: $dot-ratio;
+        display: block;
+        transform: translate(-$dot-ratio, -$dot-ratio);
+        box-sizing: border-box;
+        border-radius: 50%;
+        background-color: $indicator-color;
+        @include mixins.border($indicator-color);
+    }
+}
+
 :host {
     container-type: size;
     width: 100%;
@@ -60,11 +80,6 @@ $team-glow-colors: (
             min-width: 0;
             min-height: 0;
 
-            &.tile-action-target {
-                outline: 2px solid rgba(255, 212, 0, 0.85);
-                outline-offset: -2px;
-            }
-
             .tile-base {
                 display: block;
                 width: 100%;
@@ -80,6 +95,11 @@ $team-glow-colors: (
                 inset: 0;
                 object-fit: contain;
                 pointer-events: none;
+            }
+
+            .tile-object.cooling-down {
+                filter: saturate(30%) brightness(0.8);
+                opacity: 0.7;
             }
 
             .tile-object.start-point-self {
@@ -113,28 +133,11 @@ $team-glow-colors: (
 }
 
 .tile-possible-move {
-    position: relative;
-
-    &::before {
-        $dot-ratio: 50%;
-        content: '';
-        position: absolute;
-        top: $dot-ratio;
-        left: $dot-ratio;
-        width: $dot-ratio;
-        height: $dot-ratio;
-        display: block;
-        transform: translate(-$dot-ratio, -$dot-ratio);
-        box-sizing: border-box;
-        border-radius: 50%;
-        background-color: colors.$stats-cube-background-color;
-        @include mixins.border(colors.$stats-cube-background-color);
-    }
+    @include tile-indicator(colors.$stats-cube-background-color);
 }
 
-.tile-action-target-overlay {
-    box-sizing: border-box;
-    border: constants.$space-xs solid colors.$tile-possible-action-color;
+.tile-possible-action {
+    @include tile-indicator(colors.$tile-possible-action-color);
 }
 
 .breathing-tile {

@@ -23,6 +23,10 @@
     border-radius: constants.$radius-sm;
     background-color: colors.$tile-background-color;
     @include mixins.border(colors.$tile-background-color);
+
+    &.disabled {
+        @include mixins.disabled(colors.$text-color, colors.$tile-background-color);
+    }
 }
 
 .info-thumbnail {
@@ -52,7 +56,7 @@
     font-weight: 600;
     letter-spacing: 0.0625rem;
     text-transform: uppercase;
-    color: colors.$input-placeholder-color;
+    opacity: 70%;
 }
 
 .section-title {
