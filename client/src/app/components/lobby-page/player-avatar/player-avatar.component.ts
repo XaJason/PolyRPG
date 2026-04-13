@@ -3,7 +3,7 @@ import { Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { buildLobbyErrorMessage, REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE } from '@app/constants/lobby-page.constants';
-import { isDefensiveVirtualPlayerType, resolveVirtualPlayerTypeIndicator } from '@app/constants/virtual-player-ui.constants';
+import { resolveVirtualPlayerUiState } from '@app/constants/virtual-player-ui.constants';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NotificationService } from '@app/services/notification/notification.service';
@@ -31,11 +31,13 @@ export class PlayerAvatarComponent {
     protected readonly canRemoveVirtual = computed(() => this.playerService.isHost() && this.player().isVirtual);
 
     protected readonly isMe = computed(() => this.playerService.getPlayer()?.id === this.player().id);
-    protected readonly virtualPlayerTypeIndicator = computed(() => resolveVirtualPlayerTypeIndicator(this.player().virtualPlayerType));
-    protected readonly isDefensiveVirtualPlayer = computed(
-        () => this.player().isVirtual && isDefensiveVirtualPlayerType(this.player().virtualPlayerType),
-    );
-    protected readonly isAggressiveVirtualPlayer = computed(() => this.player().isVirtual && !this.isDefensiveVirtualPlayer());
+    protected readonly virtualPlayerUiState = computed(() => {
+        const player = this.player();
+        return resolveVirtualPlayerUiState(player?.isVirtual ?? false, player?.virtualPlayerType);
+    });
+    protected readonly virtualPlayerTypeIndicator = computed(() => this.virtualPlayerUiState().indicator);
+    protected readonly isDefensiveVirtualPlayer = computed(() => this.virtualPlayerUiState().isDefensiveVirtualPlayer);
+    protected readonly isAggressiveVirtualPlayer = computed(() => this.virtualPlayerUiState().isAggressiveVirtualPlayer);
 
     protected avatarUrl = computed(() => {
         const avatarIndex = this.player().avatarIndex;
