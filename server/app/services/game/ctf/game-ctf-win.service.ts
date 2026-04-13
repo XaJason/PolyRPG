@@ -51,7 +51,8 @@ export class GameCtfWinService {
 
         const fullGame = game as FullGame;
         await this.gameStoreService.updateGame(fullGame);
-        this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
+        const persistedGame = await this.gameStoreService.getFullGame(game.id);
+        this.winnerService.handleGameOver(persistedGame, winnerPlayerIds, player.id);
         this.cleanupGame(game.id); // Caller is responsible for cleanup
         return true;
     }

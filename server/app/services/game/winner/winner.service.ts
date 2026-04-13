@@ -19,14 +19,17 @@ export class WinnerService {
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
-    handleGameOver(fullGame: FullGame, winnerPlayerIds: string[]): void {
+    handleGameOver(fullGame: FullGame, winnerPlayerIds: string[], turnPlayerId?: string): void {
         const stats = this.ensureGameStatsInitialized(fullGame);
-        this.incrementCurrentTurnCounter(fullGame);
+        this.incrementTurnCounter(fullGame, turnPlayerId);
 
         if (fullGame.startedAtMs) {
             fullGame.endedAtMs = Date.now();
             stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
+
+        // Push final per-player stats to clients before the game-over event.
+        this.socketEmitService.emitUpdateGame({ game: fullGame });
 
         try {
             this.socketEmitService.emitGameOver(fullGame.id, {
@@ -48,18 +51,18 @@ export class WinnerService {
         }
     }
 
-    private incrementCurrentTurnCounter(fullGame: FullGame): void {
-        const currentTurnPlayerId = fullGame.turnOrder[fullGame.currentPlayerIndex];
-        if (!currentTurnPlayerId) {
+    private incrementTurnCounter(fullGame: FullGame, turnPlayerId?: string): void {
+        const playerId = turnPlayerId ?? fullGame.turnOrder[fullGame.currentPlayerIndex];
+        if (!playerId) {
             return;
         }
 
-        const currentTurnPlayer = findPlayerById(currentTurnPlayerId, fullGame);
-        if (!currentTurnPlayer) {
+        const playerInTurn = findPlayerById(playerId, fullGame);
+        if (!playerInTurn) {
             return;
         }
 
-        currentTurnPlayer.stats.numberOfTurns++;
+        playerInTurn.stats.numberOfTurns++;
     }
 
     private ensureGameStatsInitialized(fullGame: FullGame): FullGame['stats'] {

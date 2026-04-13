@@ -29,6 +29,7 @@ import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-quer
 import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { GameType } from '@common/enum/game-type.enum';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter/dist/decorators/on-event.decorator';
 
@@ -162,6 +163,7 @@ export class GameLogicService {
         }
 
         if (game.turnOrder.length <= 1) {
+            this.incrementCtfTurnCounterIfNeeded(game, leavingPlayer, wasCurrentPlayer);
             this.handleGameEndAfterGiveUp(game, data);
             return;
         }
@@ -193,6 +195,7 @@ export class GameLogicService {
         wasCurrentPlayer: boolean,
     ): Promise<void> {
         this.socketEmitService.emitPlayerLeft(data.gameId, { leavingPlayerId: data.playerId });
+        this.incrementCtfTurnCounterIfNeeded(game, leavingPlayer, wasCurrentPlayer);
         if (leavingPlayer) {
             this.socketEmitService.emitLog(game.id, {
                 log: {
@@ -238,11 +241,20 @@ export class GameLogicService {
         }
 
         if (data.wasCurrentPlayer) {
+            this.incrementCtfTurnCounterIfNeeded(game, leavingPlayer, true);
             this.turnLifecycleService.endTurnTimer(data.gameId);
             return;
         }
 
         this.turnLifecycleService.emitCurrentTurnMoves(game);
+    }
+
+    private incrementCtfTurnCounterIfNeeded(game: Game, leavingPlayer: Player | null, wasCurrentPlayer: boolean): void {
+        if (!wasCurrentPlayer || game.gameMap.gameType !== GameType.Ctf || !leavingPlayer) {
+            return;
+        }
+
+        leavingPlayer.stats.numberOfTurns++;
     }
 
     @OnEvent(DomainEvents.Teleport, ON_EVENT_OPTIONS)
