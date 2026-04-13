@@ -27,7 +27,9 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
+
         return TERRAIN_TILES_INFO[tile.terrainType];
     });
 
@@ -36,7 +38,9 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
+
         const objectType = tile.object?.type;
 
         if (objectType == null) return undefined;
@@ -54,7 +58,9 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return false;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return false;
+
         const object = tile.object;
 
         if (!object) return false;
