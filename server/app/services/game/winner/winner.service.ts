@@ -4,6 +4,7 @@ import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
+import { findPlayerById } from '@app/utils/game/game-player-query.utils';
 import { MILLISECONDS_PER_SECOND } from '@common/common.constants';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -18,13 +19,17 @@ export class WinnerService {
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
-    handleGameOver(fullGame: FullGame, winnerPlayerIds: string[]): void {
+    handleGameOver(fullGame: FullGame, winnerPlayerIds: string[], turnPlayerId?: string): void {
         const stats = this.ensureGameStatsInitialized(fullGame);
+        this.incrementTurnCounter(fullGame, turnPlayerId);
 
         if (fullGame.startedAtMs) {
             fullGame.endedAtMs = Date.now();
             stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
+
+        // Push final per-player stats to clients before the game-over event.
+        this.socketEmitService.emitUpdateGame({ game: fullGame });
 
         try {
             this.socketEmitService.emitGameOver(fullGame.id, {
@@ -44,6 +49,20 @@ export class WinnerService {
         } catch (err) {
             this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
         }
+    }
+
+    private incrementTurnCounter(fullGame: FullGame, turnPlayerId?: string): void {
+        const playerId = turnPlayerId ?? fullGame.turnOrder[fullGame.currentPlayerIndex];
+        if (!playerId) {
+            return;
+        }
+
+        const playerInTurn = findPlayerById(playerId, fullGame);
+        if (!playerInTurn) {
+            return;
+        }
+
+        playerInTurn.stats.numberOfTurns++;
     }
 
     private ensureGameStatsInitialized(fullGame: FullGame): FullGame['stats'] {

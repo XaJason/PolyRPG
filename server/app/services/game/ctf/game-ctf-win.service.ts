@@ -25,7 +25,7 @@ export class GameCtfWinService {
         private readonly gameJoinService: GameJoinService,
     ) {}
 
-    resolveFlagReturnWin(game: Game, playerId: string): boolean {
+    async resolveFlagReturnWin(game: Game, playerId: string): Promise<boolean> {
         if (game.gameMap.gameType !== GameType.Ctf) {
             return false;
         }
@@ -50,7 +50,8 @@ export class GameCtfWinService {
         this.emitCtfFlagReturnWinLog(game, winnerPlayerIds);
 
         const fullGame = game as FullGame;
-        this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
+        await this.gameStoreService.updateGame(fullGame);
+        this.winnerService.handleGameOver(fullGame, winnerPlayerIds, player.id);
         this.cleanupGame(game.id); // Caller is responsible for cleanup
         return true;
     }
