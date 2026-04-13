@@ -50,7 +50,6 @@ export class GameCtfWinService {
         this.emitCtfFlagReturnWinLog(game, winnerPlayerIds);
 
         const fullGame = game as FullGame;
-        this.incrementCurrentTurnCounter(fullGame);
         await this.gameStoreService.updateGame(fullGame);
         this.winnerService.handleGameOver(fullGame, winnerPlayerIds);
         this.cleanupGame(game.id); // Caller is responsible for cleanup
@@ -142,20 +141,6 @@ export class GameCtfWinService {
                 time: new Date().toISOString(),
             },
         });
-    }
-
-    private incrementCurrentTurnCounter(game: FullGame): void {
-        const currentTurnPlayerId = game.turnOrder[game.currentPlayerIndex];
-        if (!currentTurnPlayerId) {
-            return;
-        }
-
-        const currentTurnPlayer = findPlayerById(currentTurnPlayerId, game);
-        if (!currentTurnPlayer) {
-            return;
-        }
-
-        currentTurnPlayer.stats.numberOfTurns++;
     }
 
     private cleanupGame(gameId: string): void {
