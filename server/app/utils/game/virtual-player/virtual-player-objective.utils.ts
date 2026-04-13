@@ -1,9 +1,9 @@
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import { computeWeightedPathCost, findNearestFreeCoordinate, getManhattanDistance } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
-import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { isAggressiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
 import { MOVEMENTS } from '@common/common.constants';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -100,7 +100,7 @@ function resolveCtfObjective(game: Game, player: Player): VirtualObjective | nul
 }
 
 function resolveEnemyHolderObjective(game: Game, player: Player, enemyFlagHolder: Player): VirtualObjective {
-    if (player.specs.style === GameStyle.Offensive) {
+    if (isAggressiveVirtualPlayer(player)) {
         return { mode: VirtualObjectiveMode.ChaseFlagHolder, target: enemyFlagHolder.state.position ?? null, shouldHoldPosition: false };
     }
 

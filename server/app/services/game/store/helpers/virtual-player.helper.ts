@@ -9,9 +9,16 @@ import {
     PLAYER_SPEC_BONUS_VALUE,
 } from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { Player } from '@common/interface/player.interface';
 
-export function buildVirtualPlayerInfo(existingPlayers: Player[], selectedAvatars: Set<number>, style: GameStyle): NewPlayerInfoDto | null {
+const VIRTUAL_PLAYER_GAME_STYLES: readonly GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
+
+export function buildVirtualPlayerInfo(
+    existingPlayers: Player[],
+    selectedAvatars: Set<number>,
+    virtualPlayerType: VirtualPlayerType,
+): NewPlayerInfoDto | null {
     const avatarIndex = pickRandomAvailableAvatar(selectedAvatars);
     if (typeof avatarIndex === 'undefined') {
         return null;
@@ -20,8 +27,9 @@ export function buildVirtualPlayerInfo(existingPlayers: Player[], selectedAvatar
     return {
         avatarIndex,
         name: pickRandomVirtualPlayerName(existingPlayers),
-        specs: createVirtualPlayerSpecs(style),
+        specs: createVirtualPlayerSpecs(),
         isVirtual: true,
+        virtualPlayerType,
     } as NewPlayerInfoDto;
 }
 
@@ -32,10 +40,10 @@ function pickRandomVirtualPlayerName(existingPlayers: Player[]): string {
     return pickRandomValue(namesPool);
 }
 
-function createVirtualPlayerSpecs(style: GameStyle): Player['specs'] {
+function createVirtualPlayerSpecs(): Player['specs'] {
     const specs: Player['specs'] = {
         ...PLAYER_BASE_SPECS,
-        style,
+        style: pickRandomValue(VIRTUAL_PLAYER_GAME_STYLES),
     };
     const bonusAttribute = pickRandomValue(PLAYER_SPEC_BONUS_ATTRIBUTES);
     specs[bonusAttribute] += PLAYER_SPEC_BONUS_VALUE;
