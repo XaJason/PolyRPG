@@ -222,6 +222,17 @@ export class GameLogicService {
         }
         if (!game) return;
 
+        const leavingPlayer = findPlayerById(data.playerId, game);
+        if (leavingPlayer) {
+            this.socketEmitService.emitLog(game.id, {
+                log: {
+                    text: `${leavingPlayer.name} a abandonné la partie.`,
+                    playersInvolved: [leavingPlayer.name],
+                    time: new Date().toISOString(),
+                },
+            });
+        }
+
         if (this.gameCtfWinService.cancelGameIfTeamEliminated(game)) {
             return;
         }
