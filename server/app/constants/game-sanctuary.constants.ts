@@ -1,8 +1,8 @@
 export const SANCTUARY_INTERACTION_ACTION_COST = 1;
 export const SANCTUARY_HEAL_PER_STACK = 2;
 export const SANCTUARY_COMBAT_BONUS_PER_STACK = 1;
-export const SANCTUARY_COOLDOWN_TURNS = 2;
-export const SANCTUARY_COMBAT_BONUS_TURNS = 2;
+export const SANCTUARY_COOLDOWN_TURNS = 3;
+export const SANCTUARY_COMBAT_BONUS_TURNS = 3;
 export const DOUBLE_OR_NOTHING_SUCCESS_RATE = 0.5;
 
 export const buildHealthSanctuaryInteractionMessage = (hasWon: boolean, addedHealth: number): string => {
