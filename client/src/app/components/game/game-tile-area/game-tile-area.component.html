@@ -2,12 +2,7 @@
     @for (row of map()?.tiles; track $index; let x = $index) {
     <div class="tile-row">
         @for (column of row; track $index; let y = $index) {
-        <div
-            class="tile-cell"
-            (contextmenu)="handleRightClick($event, { x, y })"
-            [class.tile-action-target]="isActionModeActive() && isActionTargetAt({ x, y })"
-            (click)="onTileClick({ x, y })"
-        >
+        <div class="tile-cell" (contextmenu)="handleRightClick($event, { x, y })" (click)="onTileClick({ x, y })">
             <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
             @if (getObjectOverlayUrl({ x, y }); as objectUrl) {
             <img
@@ -30,7 +25,7 @@
             } @if (isPossibleMoveAt({ x, y })) {
             <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
             } @if (isActionModeActive() && isActionTargetAt({ x, y })) {
-            <div class="tile-base tile-overlay tile-action-target-overlay"></div>
+            <div class="tile-base tile-overlay tile-possible-action breathing-tile"></div>
             }
         </div>
         }
