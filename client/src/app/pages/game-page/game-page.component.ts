@@ -46,6 +46,7 @@ import { NotificationService } from '@app/services/notification/notification.ser
 import { GamePageUtils } from '@app/utils/game-page.utils';
 import { findPlayerById } from '@app/utils/player-lookup.utils';
 import { Subscription, timer } from 'rxjs';
+import { GameActionData } from '@app/interfaces/game/game-action-info.interface';
 
 const EMPTY_PLAYER_MAP = new Map<string, Player>();
 
@@ -182,12 +183,12 @@ export class GamePageComponent implements OnInit {
     });
 
     protected readonly actionTargetTiles = computed(() => {
-        return GamePageUtils.buildActionTargetTiles(
-            this.selfPlayer()?.state.position,
-            this.selfPlayer(),
-            this.game(),
-            this.adjacentPlayersByCoordinate(),
-        );
+        const actionData: GameActionData = {
+            adjacentPlayersByCoordinate: this.adjacentPlayersByCoordinate(),
+            game: this.game(),
+            self: this.selfPlayer(),
+        };
+        return GamePageUtils.buildActionTargetTiles(actionData);
     });
 
     protected readonly avatarIconSize = AVATAR_ICON_SIZE;
@@ -325,8 +326,12 @@ export class GamePageComponent implements OnInit {
         const isClickedTileActionable = this.actionTargetTiles().some(
             (coordinate) => coordinate.x === targetCoordinate.x && coordinate.y === targetCoordinate.y,
         );
+        if (!isClickedTileActionable) {
+            return;
+        }
+
         const isActionReady = !!game && !!self && direction !== null;
-        const canDoAction = isActionReady && isClickedTileActionable && this.isActionTargetSelectionActive() && this.canExecuteAction();
+        const canDoAction = isActionReady && this.isActionTargetSelectionActive() && this.canExecuteAction();
 
         if (!canDoAction) {
             return;
@@ -349,7 +354,9 @@ export class GamePageComponent implements OnInit {
         if (self === null) return;
 
         const payload: PlayerActionPayload = { gameId: game.id, playerId: self.id, direction };
-        const transferTargetName = GamePageUtils.getTransferTargetNameAt(self, game, targetCoordinate, this.adjacentPlayersByCoordinate());
+
+        const actionData: GameActionData = { game, self, adjacentPlayersByCoordinate: this.adjacentPlayersByCoordinate() };
+        const transferTargetName = GamePageUtils.getTransferTargetNameAt(actionData, targetCoordinate);
         const enemyAtTarget = GamePageUtils.hasEnemyAt(self, this.adjacentPlayersByCoordinate(), targetCoordinate);
 
         if (transferTargetName) {

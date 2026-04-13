@@ -1,18 +1,25 @@
 import { OBJECT_TILES_INFO } from '@app/constants/game.constants';
+import { GameActionData } from '@app/interfaces/game/game-action-info.interface';
 import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
+import { GameMap } from '@common/interface/game-map.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+import { MapObject, Tile } from '@common/interface/tile.interface';
 
 // AI use disclaimer
 // All logic was extracted from the GamePageComponent and put into separate functions with the use of AI
 // The logic itself was not modified, except for some minor adjustments needed to make it work outside of the component context
 // (e.g. passing parameters instead of using class properties).
 export namespace GamePageUtils {
+    export function getTileAt(map: GameMap | undefined, position: Coordinate): Tile | undefined {
+        return map?.tiles.at(position.x)?.at(position.y);
+    }
+
     export function buildCoordinateKey(position: Coordinate): string {
         return `${position.x}:${position.y}`;
     }
@@ -71,7 +78,7 @@ export namespace GamePageUtils {
             return false;
         }
 
-        const terrainAtPosition = game.gameMap.tiles.at(position.x)?.at(position.y)?.terrainType;
+        const terrainAtPosition = getTileAt(game.gameMap, position)?.terrainType;
         return terrainAtPosition === MapTerrainType.OpenDoor || terrainAtPosition === MapTerrainType.ClosedDoor;
     }
 
@@ -101,19 +108,24 @@ export namespace GamePageUtils {
         const objectAtPosition = getObjectAt(game, position);
         if (!objectAtPosition || !isSanctuary(objectAtPosition.type) || objectAtPosition.cooldown > 0) return [];
 
-        const sanctuaryOrigin = objectAtPosition.origin
-            ? {
-                  x: objectAtPosition.origin.y,
-                  y: objectAtPosition.origin.x,
-              }
-            : position;
+        let sanctuaryOrigin;
+
+        if (objectAtPosition.origin) {
+            sanctuaryOrigin = {
+                x: objectAtPosition.origin.y,
+                y: objectAtPosition.origin.x,
+            };
+        } else {
+            sanctuaryOrigin = position;
+        }
+
         const sanctuaryTileSize = OBJECT_TILES_INFO[objectAtPosition.type].tileSize;
 
         return buildObjectTileCoordinates(game, sanctuaryOrigin, sanctuaryTileSize);
     }
 
-    function getObjectAt(game: Game, position: Coordinate) {
-        return game.gameMap.tiles.at(position.x)?.at(position.y)?.object ?? null;
+    function getObjectAt(game: Game, position: Coordinate): MapObject | null {
+        return getTileAt(game.gameMap, position)?.object ?? null;
     }
 
     function buildObjectTileCoordinates(game: Game, origin: Coordinate, tileSize: number): Coordinate[] {
@@ -142,12 +154,9 @@ export namespace GamePageUtils {
         return !isSameTeam;
     }
 
-    export function getTransferTargetNameAt(
-        self: Player | null,
-        game: Game | null,
-        targetCoordinate: Coordinate,
-        adjacentPlayersByCoordinate: Map<string, Player>,
-    ): string | null {
+    export function getTransferTargetNameAt(actionData: GameActionData, targetCoordinate: Coordinate): string | null {
+        const { self, game, adjacentPlayersByCoordinate } = actionData;
+
         if (!self || !game || game.gameMap.gameType !== GameType.Ctf) {
             return null;
         }
@@ -160,15 +169,11 @@ export namespace GamePageUtils {
         return transferTarget?.name ?? null;
     }
 
-    export function getActionTargetAt(
-        self: Player | null,
-        game: Game | null,
-        coordinate: Coordinate,
-        adjacentPlayersByCoordinate: Map<string, Player>,
-    ): Coordinate[] {
+    export function getActionTargetAt(actionData: GameActionData, coordinate: Coordinate): Coordinate[] {
+        const { self, game, adjacentPlayersByCoordinate } = actionData;
+
         const isActionnablePlayer =
-            hasEnemyAt(self, adjacentPlayersByCoordinate, coordinate) ||
-            getTransferTargetNameAt(self, game, coordinate, adjacentPlayersByCoordinate) !== null;
+            hasEnemyAt(self, adjacentPlayersByCoordinate, coordinate) || getTransferTargetNameAt(actionData, coordinate) !== null;
         const isActionnableTile = isDoorAt(game, coordinate);
 
         if (isActionnablePlayer || isActionnableTile) return [coordinate];
@@ -180,12 +185,9 @@ export namespace GamePageUtils {
         return [];
     }
 
-    export function buildActionTargetTiles(
-        selfPosition: Coordinate | null | undefined,
-        self: Player | null,
-        game: Game | null,
-        adjacentPlayersByCoordinate: Map<string, Player>,
-    ): Coordinate[] {
+    export function buildActionTargetTiles(actionData: GameActionData): Coordinate[] {
+        const selfPosition = actionData.self?.state.position;
+
         if (!selfPosition) {
             return [];
         }
@@ -193,7 +195,7 @@ export namespace GamePageUtils {
         const validActionTargets: Coordinate[] = [];
         for (const direction of ACTIONABLE_DIRECTIONS) {
             const targetCoordinate = getCoordinateForDirection(selfPosition, direction);
-            validActionTargets.push(...getActionTargetAt(self, game, targetCoordinate, adjacentPlayersByCoordinate));
+            validActionTargets.push(...getActionTargetAt(actionData, targetCoordinate));
         }
 
         return validActionTargets;
@@ -216,7 +218,9 @@ export namespace GamePageUtils {
         targetCoordinate: Coordinate,
     ): Direction | null {
         const directDirection = getDirectionForAdjacentTargetTile(selfPosition, targetCoordinate);
-        if (directDirection !== null || !selfPosition || !game || !isSanctuaryAt(game, targetCoordinate)) {
+        const invalidGame = directDirection !== null || !selfPosition || !game;
+
+        if (invalidGame || !isSanctuaryAt(game, targetCoordinate)) {
             return directDirection;
         }
 
