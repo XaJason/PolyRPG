@@ -364,10 +364,6 @@ deploy:server:
                 npm ci
                 npm run build
 
-                # Create /var/log/messages file if not exists
-                [[ -f /var/log/messages ]] || sudo touch /var/log/messages
-                sudo chmod 777 /var/log/messages
-
-                # Launch the server in background and append output to /var/log/messages for CloudWatch
-                PORT=${SERVER_PORT} forever start -a -l /var/log/messages out/server/app/index.js
+                # Launch the server in background and append output to ./server.log
+                PORT=${SERVER_PORT} forever start -a -l ./server.log out/server/app/index.js
             "
