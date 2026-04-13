@@ -92,10 +92,7 @@ export namespace GamePageUtils {
         }
 
         const objectAtPosition = getObjectAt(game, position);
-        if (!objectAtPosition) return false;
-        if (!isSanctuary(objectAtPosition.type)) return false;
-
-        if (objectAtPosition.cooldown > 0) return false;
+        if (!objectAtPosition || !isSanctuary(objectAtPosition.type) || objectAtPosition.cooldown > 0) return false;
 
         return true;
     }
@@ -105,8 +102,12 @@ export namespace GamePageUtils {
             return [];
         }
 
+        if (!isSanctuaryAt(game, position)) {
+            return [];
+        }
+
         const objectAtPosition = getObjectAt(game, position);
-        if (!objectAtPosition || !isSanctuary(objectAtPosition.type) || objectAtPosition.cooldown > 0) return [];
+        if (!objectAtPosition) return [];
 
         let sanctuaryOrigin;
 
@@ -133,7 +134,7 @@ export namespace GamePageUtils {
 
         for (let x = origin.x; x < origin.x + tileSize; x++) {
             for (let y = origin.y; y < origin.y + tileSize; y++) {
-                if (!game.gameMap.tiles.at(x)?.at(y)) {
+                if (!getTileAt(game.gameMap, { x, y })) {
                     continue;
                 }
 
@@ -172,11 +173,11 @@ export namespace GamePageUtils {
     export function getActionTargetAt(actionData: GameActionData, coordinate: Coordinate): Coordinate[] {
         const { self, game, adjacentPlayersByCoordinate } = actionData;
 
-        const isActionnablePlayer =
+        const isActionablePlayer =
             hasEnemyAt(self, adjacentPlayersByCoordinate, coordinate) || getTransferTargetNameAt(actionData, coordinate) !== null;
-        const isActionnableTile = isDoorAt(game, coordinate);
+        const isActionableTile = isDoorAt(game, coordinate);
 
-        if (isActionnablePlayer || isActionnableTile) return [coordinate];
+        if (isActionablePlayer || isActionableTile) return [coordinate];
 
         if (isSanctuaryAt(game, coordinate)) {
             return getSanctuaryTileCoordinates(game, coordinate);

@@ -43,23 +43,27 @@ export class TileInfoModalComponent {
         return OBJECT_TILES_INFO[objectType];
     });
 
-    protected readonly objectExtraInfo: Signal<string | undefined> = computed(() => {
+    protected readonly objectExtraInfo: Signal<string> = computed(() => {
         if (this.startPointOwnerName()) return `de ${this.startPointOwnerName()}`;
 
+        return '';
+    });
+
+    protected readonly isObjectCoolingDown: Signal<boolean> = computed(() => {
         const map = this.game()?.gameMap;
         const position = this.position();
-        if (!map) return undefined;
+        if (!map) return false;
 
         const tile = map.tiles[position.x][position.y];
         const object = tile.object;
 
-        if (!object) return undefined;
+        if (!object) return false;
 
         if (object.cooldown > 0) {
-            return `(DESACTIVÉE)`;
+            return true;
         }
 
-        return undefined;
+        return false;
     });
 
     protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
