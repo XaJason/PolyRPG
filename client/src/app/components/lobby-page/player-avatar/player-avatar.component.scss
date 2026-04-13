@@ -18,10 +18,14 @@ $avatar-image-size: 96px;
     @include mixins.border(colors.$card-background-color);
 }
 
-#player-container.virtual-player {
-    border-style: dashed;
-    border-color: colors.$tile-selected-background-color;
+#player-container.virtual-player-aggressive {
+    @include mixins.dashed-border(colors.$tile-selected-background-color);
     background-color: rgba(colors.$tile-selected-background-color, 0.15);
+}
+
+#player-container.virtual-player-defensive {
+    @include mixins.dotted-border(colors.$tile-background-color);
+    background-color: rgba(colors.$tile-background-color, 0.15);
 }
 
 #avatar-image {

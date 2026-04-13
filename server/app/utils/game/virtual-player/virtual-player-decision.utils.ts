@@ -1,6 +1,7 @@
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
 import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import {
     buildPathingGameWithoutPlayers,
@@ -18,15 +19,14 @@ import {
     selectAttackDirectionForTarget,
 } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
 import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
-import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import {
     findEnemyFlagHolder,
     findNearestEnemy,
     isEnemyPlayer,
     resolveVirtualObjective,
 } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import { isAggressiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
 import { Direction } from '@common/enum/direction.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -42,7 +42,7 @@ export function selectVirtualCommand(game: Game, player: Player): VirtualAction 
     }
 
     const objective = resolveVirtualObjective(game, player);
-    if (player.specs.style === GameStyle.Offensive) {
+    if (isAggressiveVirtualPlayer(player)) {
         return selectOffensiveCommand(game, player, objective);
     }
 
@@ -50,7 +50,7 @@ export function selectVirtualCommand(game: Game, player: Player): VirtualAction 
 }
 
 function selectNonCtfCommand(game: Game, player: Player): VirtualAction {
-    return player.specs.style === GameStyle.Offensive ? selectNonCtfOffensiveCommand(game, player) : selectNonCtfDefensiveCommand(game, player);
+    return isAggressiveVirtualPlayer(player) ? selectNonCtfOffensiveCommand(game, player) : selectNonCtfDefensiveCommand(game, player);
 }
 
 function selectNonCtfOffensiveCommand(game: Game, player: Player): VirtualAction {

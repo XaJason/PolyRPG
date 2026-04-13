@@ -38,8 +38,8 @@ import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -196,7 +196,7 @@ export class GameStoreService {
         return player;
     }
 
-    async addVirtualPlayerToGame(gameId: string, style: GameStyle, requesterSocketId: string): Promise<Player> {
+    async addVirtualPlayerToGame(gameId: string, virtualPlayerType: VirtualPlayerType, requesterSocketId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
         const requesterSocketInfo = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
         const requesterPlayerId = requesterSocketInfo?.gameId === gameId ? requesterSocketInfo.playerId : null;
@@ -206,7 +206,7 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
-        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, style);
+        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, virtualPlayerType);
         if (!virtualPlayerInfo) {
             return Promise.reject({ type: ErrorType.Conflict, message: VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } as ErrorSchema);
         }

@@ -23,8 +23,8 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
-import { GameStyle } from '@common/enum/game-style.enum';
 import { GameType } from '@common/enum/game-type.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
 
@@ -133,14 +133,14 @@ export class LobbyPageComponent implements OnInit {
         this.gameService.startGame({ gameId });
     }
 
-    protected addVirtualPlayer(style: GameStyle): void {
+    protected addVirtualPlayer(virtualPlayerType: VirtualPlayerType): void {
         this.showVirtualPlayerModal.set(false);
 
         const lobby = this.lobby();
         if (!lobby || !this.playerService.isHost()) return;
 
         this.gameService
-            .addVirtualPlayerToGame(lobby.id, { style })
+            .addVirtualPlayerToGame(lobby.id, { virtualPlayerType })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 error: (error: HttpErrorResponse) => this.handleAddVirtualPlayerError(error),

@@ -1,10 +1,10 @@
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
 import { listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { areCoordinatesEqual, resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
-import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtual-player-turn-plan.interface';
 import { peekVirtualTurnPlanCommand } from '@app/utils/game/virtual-player/virtual-player-turn-plan.utils';
-import { GameStyle } from '@common/enum/game-style.enum';
+import { isDefensiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
 import { GameType } from '@common/enum/game-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
@@ -38,7 +38,7 @@ export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationC
 }
 
 function hasObjectiveChanged(context: VirtualTurnPlanValidationContext): boolean {
-    if (context.game.gameMap.gameType !== GameType.Ctf && context.player.specs.style === GameStyle.Defensive) {
+    if (context.game.gameMap.gameType !== GameType.Ctf && isDefensiveVirtualPlayer(context.player)) {
         return false;
     }
 

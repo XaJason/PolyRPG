@@ -4,6 +4,8 @@
     [class.team-1]="player().team === teamEnum.Orange"
     [class.current-player]="isCurrentPlayer()"
     [class.virtual-player]="player().isVirtual"
+    [class.virtual-player-aggressive]="isAggressiveVirtualPlayer()"
+    [class.virtual-player-defensive]="isDefensiveVirtualPlayer()"
 >
     <div class="avatar-container">
         <img
@@ -24,6 +26,7 @@
             <mat-icon inline>crown</mat-icon>
             } @if (player().isVirtual) {
             <mat-icon inline>robot_2</mat-icon>
+            <mat-icon inline [attr.aria-label]="virtualPlayerTypeIndicator().ariaLabel">{{ virtualPlayerTypeIndicator().iconName }}</mat-icon>
             }
             {{ player().name }}
             @if (isMe()) {<span class="bold">(TOI)</span>}
