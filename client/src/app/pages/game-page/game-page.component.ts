@@ -365,7 +365,7 @@ export class GamePageComponent implements OnInit {
             this.gameService.playerAttack(payload);
         } else if (GamePageUtils.isDoorAt(game, targetCoordinate)) {
             this.gameService.toggleDoor(payload);
-        } else if (GamePageUtils.isSanctuaryAt(game, targetCoordinate)) {
+        } else if (GamePageUtils.isSanctuaryInteractableAt(game, self, targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
         } else {
             this.gameService.playerAttack(payload);

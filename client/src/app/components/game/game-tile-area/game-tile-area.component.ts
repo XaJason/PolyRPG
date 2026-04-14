@@ -138,9 +138,19 @@ export class GameTileAreaComponent implements OnDestroy {
 
     protected isObjectCoolingDownAt(position: Coordinate): boolean {
         const tile = GamePageUtils.getTileAt(this.map(), position);
-        if (!tile?.object) return false;
+        const object = tile?.object;
+        if (!object) return false;
 
-        return tile.object.cooldown > 0;
+        if (!GamePageUtils.isSanctuary(object.type)) return object.cooldown > 0;
+
+        return GamePageUtils.isSanctuaryCoolingDownForPlayerAt(this.gameService.getGame()(), this.getLiveSelfPlayer(), position);
+    }
+
+    private getLiveSelfPlayer(): Player | null {
+        const selfPlayerId = this.playerService.getPlayer()?.id;
+        if (!selfPlayerId) return null;
+
+        return (this.players() ?? []).find((player) => player.id === selfPlayerId) ?? null;
     }
 
     protected isStartPointTile(position: Coordinate): boolean {

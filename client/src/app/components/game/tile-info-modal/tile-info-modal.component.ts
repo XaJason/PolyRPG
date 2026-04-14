@@ -4,6 +4,7 @@ import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.const
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { GameService } from '@app/services/game/game.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { GamePageUtils } from '@app/utils/game-page.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
@@ -17,6 +18,7 @@ import { Player } from '@common/interface/player.interface';
 export class TileInfoModalComponent {
     private readonly data = inject(DIALOG_DATA);
     private readonly gameService = inject(GameService);
+    private readonly playerService = inject(PlayerService);
 
     protected readonly game = this.gameService.getGame();
 
@@ -53,8 +55,18 @@ export class TileInfoModalComponent {
         return '';
     });
 
+    protected readonly selfPlayer: Signal<Player | null> = computed(() => {
+        const selfPlayerId = this.playerService.getPlayer()?.id;
+        if (!selfPlayerId) {
+            return null;
+        }
+
+        return this.game()?.players.find((player) => player.id === selfPlayerId) ?? null;
+    });
+
     protected readonly isObjectCoolingDown: Signal<boolean> = computed(() => {
-        const map = this.game()?.gameMap;
+        const game = this.game();
+        const map = game?.gameMap;
         const position = this.position();
         if (!map) return false;
 
@@ -65,11 +77,11 @@ export class TileInfoModalComponent {
 
         if (!object) return false;
 
-        if (object.cooldown > 0) {
-            return true;
+        if (!GamePageUtils.isSanctuary(object.type)) {
+            return object.cooldown > 0;
         }
 
-        return false;
+        return GamePageUtils.isSanctuaryCoolingDownForPlayerAt(game ?? null, this.selfPlayer(), position);
     });
 
     protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
