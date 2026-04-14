@@ -30,7 +30,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     objects.push({
         textureUrl: 'assets/tiles/combat_sanctuary.png',
         name: 'Sanctuaire de combat',
-        description: "Sanctuaire permettant de régénérer les points d'action du joueur. Occupe 2x2 tuiles.",
+        description: "Sanctuaire donnant un bonus de +1 d'attaque et +1 de défense jusqu'à la fin du prochain tour du joueur. Occupe 2x2 tuiles.",
         maxInstances: mapConfig.maxSanctuaries,
         tileSize: OBJECT_TILES_INFO[MapObjectType.CombatSanctuary].tileSize,
         type: MapObjectType.CombatSanctuary,
