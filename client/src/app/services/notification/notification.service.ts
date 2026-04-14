@@ -2,11 +2,12 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentRef, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { NotificationViewportComponent } from '@app/components/notification-viewport/notification-viewport.component';
+import {
+    DEFAULT_MAX_VISIBLE_NOTIFICATIONS,
+    DEFAULT_NOTIFICATION_DURATION_MS,
+    NOTIFICATION_EXIT_ANIMATION_MS,
+} from '@app/constants/notification.constants';
 import { NotificationData, NotificationToast, NotificationHandle } from '@app/interfaces/notification.interface';
-
-const DEFAULT_DURATION_MS = 3000;
-const DEFAULT_MAX_VISIBLE_NOTIFICATIONS = 5;
-const NOTIFICATION_EXIT_ANIMATION_MS = 250;
 
 // AI Declaration: Part of the state management for the notification system was suggested by AI
 
@@ -135,7 +136,7 @@ export class NotificationService {
             description: options.description,
             level: options.level ?? 'info',
             dismissable: options.dismissable ?? false,
-            durationMs: options.durationMs ?? DEFAULT_DURATION_MS,
+            durationMs: options.durationMs ?? DEFAULT_NOTIFICATION_DURATION_MS,
             isLeaving: false,
         };
     }
