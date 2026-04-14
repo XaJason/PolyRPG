@@ -404,7 +404,7 @@ export class GamePageComponent implements OnInit {
         }
 
         const direction = WASD_DIRECTIONS[event.code];
-        if (direction === null) return;
+        if (direction === undefined) return;
 
         const isModalOpen = this.showSanctuaryInteractionModal() !== null || !!this.pendingFlagTransferRequest() || this.isCombatActive();
         if (isModalOpen || !this.canInteractDuringTurn()) return;

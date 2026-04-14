@@ -16,12 +16,13 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Tile } from '@common/interface/tile.interface';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Coordinate } from '@common/interface/coordinate.interface';
 
 const ground = (): Tile => ({ terrainType: MapTerrainType.Ground, object: undefined });
 
 const makeGrid = (rows: number, cols: number): Tile[][] => Array.from({ length: rows }, () => Array.from({ length: cols }, ground));
 
-const makePlayer = (id: string, name: string, pos: { x: number; y: number }, start: { x: number; y: number }): Player => ({
+const makePlayer = (id: string, name: string, pos: Coordinate, start: Coordinate): Player => ({
     ...GameTestHelper.mockHostPlayer,
     id,
     name,

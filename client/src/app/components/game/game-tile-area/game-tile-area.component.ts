@@ -2,6 +2,7 @@ import { Dialog, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay } from '@angular/cdk/overlay';
 import { Component, computed, inject, input, OnDestroy, output } from '@angular/core';
 import { TileInfoModalComponent } from '@app/components/game/tile-info-modal/tile-info-modal.component';
+import { TILE_INFO_MODAL_CONFIG } from '@app/constants/game-tile-area.constants';
 import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.constants';
 import { Team } from '@app/enums/team.enum';
 import { GameService } from '@app/services/game/game.service';
@@ -14,11 +15,6 @@ import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
 import { Player, TeamNumber } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
-
-const TILE_INFO_MODAL_CONFIG = {
-    marginPx: 16,
-    panelClass: 'tile-info-modal-panel',
-} as const;
 
 interface PlayerTileInfo {
     avatarUrl: string;
