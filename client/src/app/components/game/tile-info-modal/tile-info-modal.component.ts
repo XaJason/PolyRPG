@@ -81,7 +81,7 @@ export class TileInfoModalComponent {
             return object.cooldown > 0;
         }
 
-        return GamePageUtils.isSanctuaryCoolingDownForPlayerAt(game ?? null, this.selfPlayer(), position);
+        return GamePageUtils.isSanctuaryCoolingDownForPlayerAt(game, this.selfPlayer(), position);
     });
 
     protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {

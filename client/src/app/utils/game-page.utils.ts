@@ -275,6 +275,10 @@ export namespace GamePageUtils {
 
     export function hasActiveCombatSanctuaryBonus(player: Player | null): boolean {
         const sanctuaryBonus = player?.state.combatSanctuaryBonus;
-        return (sanctuaryBonus?.isActive ?? false) || (sanctuaryBonus?.turnsRemaining ?? 0) > 0;
+
+        const isActive = sanctuaryBonus?.isActive ?? false;
+        const turnsRemaining = sanctuaryBonus?.turnsRemaining ?? 0;
+
+        return isActive || turnsRemaining > 0;
     }
 }
