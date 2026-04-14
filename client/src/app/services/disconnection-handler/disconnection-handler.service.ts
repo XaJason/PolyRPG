@@ -11,12 +11,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
 import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
-
-const DISCONNECTION_HANDLER_CONFIG = {
-    cleanupDelayMs: 200,
-    refreshGiveUpReasonStorageKey: 'refreshGiveUpReason.',
-    refreshGiveUpMessage: 'Vous avez abandonné la partie.',
-} as const;
+import { DISCONNECTION_HANDLER_CONFIG } from '@app/constants/disconnection-handler.constants';
 
 @Injectable({
     providedIn: 'root',
