@@ -91,7 +91,7 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
     [MapObjectType.CombatSanctuary]: {
         textureUrl: 'assets/tiles/combat_sanctuary.png',
         name: 'Sanctuaire de combat',
-        effect: "Sanctuaire permettant de régénérer les points d'action du joueur.",
+        effect: "Sanctuaire donnant un bonus de +1 d'attaque et +1 de défense jusqu'à la fin du prochain tour du joueur.",
         tileSize: 2,
         tiledTextureUrls: [
             ['assets/tiles/combat_sanctuary_tl.png', 'assets/tiles/combat_sanctuary_tr.png'],

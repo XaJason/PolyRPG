@@ -87,14 +87,37 @@ export namespace GamePageUtils {
     }
 
     export function isSanctuaryAt(game: Game | null, position: Coordinate): boolean {
-        if (!game) {
+        const sanctuaryObject = getSanctuaryObjectAt(game, position);
+        if (!sanctuaryObject || sanctuaryObject.cooldown > 0) return false;
+
+        return true;
+    }
+
+    export function isSanctuaryCoolingDownForPlayerAt(game: Game | null, self: Player | null, position: Coordinate): boolean {
+        const sanctuaryObject = getSanctuaryObjectAt(game, position);
+        if (!sanctuaryObject) {
             return false;
         }
 
-        const objectAtPosition = getObjectAt(game, position);
-        if (!objectAtPosition || !isSanctuary(objectAtPosition.type) || objectAtPosition.cooldown > 0) return false;
+        if (sanctuaryObject.cooldown > 0) {
+            return true;
+        }
 
-        return true;
+        const isCombatSanctuary = sanctuaryObject.type === MapObjectType.CombatSanctuary;
+        if (!isCombatSanctuary) {
+            return false;
+        }
+
+        return hasActiveCombatSanctuaryBonus(self);
+    }
+
+    export function isSanctuaryInteractableAt(game: Game | null, self: Player | null, position: Coordinate): boolean {
+        const sanctuaryObject = getSanctuaryObjectAt(game, position);
+        if (!sanctuaryObject) {
+            return false;
+        }
+
+        return !isSanctuaryCoolingDownForPlayerAt(game, self, position);
     }
 
     export function getSanctuaryTileCoordinates(game: Game | null, position: Coordinate): Coordinate[] {
@@ -127,6 +150,19 @@ export namespace GamePageUtils {
 
     function getObjectAt(game: Game, position: Coordinate): MapObject | null {
         return getTileAt(game.gameMap, position)?.object ?? null;
+    }
+
+    function getSanctuaryObjectAt(game: Game | null, position: Coordinate): MapObject | null {
+        if (!game) {
+            return null;
+        }
+
+        const objectAtPosition = getObjectAt(game, position);
+        if (!objectAtPosition || !isSanctuary(objectAtPosition.type)) {
+            return null;
+        }
+
+        return objectAtPosition;
     }
 
     function buildObjectTileCoordinates(game: Game, origin: Coordinate, tileSize: number): Coordinate[] {
@@ -176,10 +212,11 @@ export namespace GamePageUtils {
         const isActionablePlayer =
             hasEnemyAt(self, adjacentPlayersByCoordinate, coordinate) || getTransferTargetNameAt(actionData, coordinate) !== null;
         const isActionableTile = isDoorAt(game, coordinate);
+        const isInteractableSanctuary = isSanctuaryInteractableAt(game, self, coordinate);
 
         if (isActionablePlayer || isActionableTile) return [coordinate];
 
-        if (isSanctuaryAt(game, coordinate)) {
+        if (isInteractableSanctuary) {
             return getSanctuaryTileCoordinates(game, coordinate);
         }
 
@@ -234,5 +271,14 @@ export namespace GamePageUtils {
         }
 
         return null;
+    }
+
+    export function hasActiveCombatSanctuaryBonus(player: Player | null): boolean {
+        const sanctuaryBonus = player?.state.combatSanctuaryBonus;
+
+        const isActive = sanctuaryBonus?.isActive ?? false;
+        const turnsRemaining = sanctuaryBonus?.turnsRemaining ?? 0;
+
+        return isActive || turnsRemaining > 0;
     }
 }

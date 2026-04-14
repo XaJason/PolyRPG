@@ -365,7 +365,7 @@ export class GamePageComponent implements OnInit {
             this.gameService.playerAttack(payload);
         } else if (GamePageUtils.isDoorAt(game, targetCoordinate)) {
             this.gameService.toggleDoor(payload);
-        } else if (GamePageUtils.isSanctuaryAt(game, targetCoordinate)) {
+        } else if (GamePageUtils.isSanctuaryInteractableAt(game, self, targetCoordinate)) {
             this.showSanctuaryInteractionModal.set(direction);
         } else {
             this.gameService.playerAttack(payload);
@@ -406,8 +406,8 @@ export class GamePageComponent implements OnInit {
         const direction = WASD_DIRECTIONS[event.code];
         if (direction === null) return;
 
-        // Block initiator movement while a transfer is pending
-        if (this.game()?.pendingFlagTransfer?.initiatorName === this.localPlayerName() || !this.canInteractDuringTurn()) return;
+        const isModalOpen = this.showSanctuaryInteractionModal() !== null || !!this.pendingFlagTransferRequest() || this.isCombatActive();
+        if (isModalOpen || !this.canInteractDuringTurn()) return;
 
         const game = this.game();
         const self = this.selfPlayer();
