@@ -35,8 +35,8 @@ export class TurnLifecycleService {
         private readonly virtualPlayerTurnService: VirtualPlayerTurnService,
     ) {}
 
-    initTimer(gameId: string): void {
-        const timer = this.turnTimeFactoryService.create(gameId);
+    async initTimer(gameId: string): Promise<void> {
+        const timer = await this.turnTimeFactoryService.create(gameId);
         this.turnManagers.set(gameId, timer);
 
         const sub = timer.phase$.subscribe((phase) => {

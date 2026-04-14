@@ -2,22 +2,26 @@ import { PRE_TURN_DELAY_SECONDS } from '@app/constants/turn-manager.constants';
 import { TurnState } from '@app/enum/turn-state.enum';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { MILLISECONDS_PER_SECOND, TURN_DURATION_SECONDS } from '@common/common.constants';
+import { Injectable } from '@nestjs/common';
 import { BehaviorSubject, interval, Subscription } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
+@Injectable()
 export class TurnTimeService {
     private timerSubscription: Subscription | undefined;
     private phaseSubject = new BehaviorSubject<TurnState>(TurnState.Idle);
     private countdownSubject = new BehaviorSubject<number>(0);
 
+    private gameId: string | null = null;
     private remainingOnPause: number | null = null;
 
     phase$ = this.phaseSubject.asObservable();
 
-    constructor(
-        private readonly gameId: string,
-        private readonly socketEmitService: SocketEmitService,
-    ) {}
+    constructor(private readonly socketEmitService: SocketEmitService) {}
+
+    initialize(gameId: string): void {
+        this.gameId = gameId;
+    }
 
     pause(): void {
         this.remainingOnPause = this.countdownSubject.value;
@@ -31,9 +35,10 @@ export class TurnTimeService {
     }
 
     startTurn(): void {
+        const gameId = this.requireGameId();
         this.stopTimer();
         this.phaseSubject.next(TurnState.Starting);
-        this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: PRE_TURN_DELAY_SECONDS });
+        this.socketEmitService.emitCountdownInfo(gameId, { countdown: PRE_TURN_DELAY_SECONDS });
         this.runPreTurnCountdown(PRE_TURN_DELAY_SECONDS);
     }
 
@@ -50,13 +55,14 @@ export class TurnTimeService {
     }
 
     private runPreTurnCountdown(remaining: number): void {
+        const gameId = this.requireGameId();
         this.timerSubscription = interval(MILLISECONDS_PER_SECOND)
             .pipe(take(remaining))
             .subscribe({
                 next: () => {
                     remaining--;
                     this.countdownSubject.next(remaining);
-                    this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: remaining });
+                    this.socketEmitService.emitCountdownInfo(gameId, { countdown: remaining });
                 },
                 complete: () => {
                     this.startCountdown();
@@ -70,8 +76,9 @@ export class TurnTimeService {
     }
 
     private runTurnCountdown(remaining: number): void {
+        const gameId = this.requireGameId();
         this.countdownSubject.next(remaining);
-        this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: remaining });
+        this.socketEmitService.emitCountdownInfo(gameId, { countdown: remaining });
 
         this.timerSubscription = interval(MILLISECONDS_PER_SECOND)
             .pipe(
@@ -81,7 +88,7 @@ export class TurnTimeService {
             .subscribe({
                 next: (time) => {
                     this.countdownSubject.next(time);
-                    this.socketEmitService.emitCountdownInfo(this.gameId, { countdown: time });
+                    this.socketEmitService.emitCountdownInfo(gameId, { countdown: time });
                 },
                 complete: () => {
                     this.endTurn();
@@ -94,5 +101,13 @@ export class TurnTimeService {
             this.timerSubscription.unsubscribe();
             this.timerSubscription = undefined;
         }
+    }
+
+    private requireGameId(): string {
+        if (this.gameId === null) {
+            throw new Error('TurnTimeService must be initialized before use.');
+        }
+
+        return this.gameId;
     }
 }
