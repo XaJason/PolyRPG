@@ -30,6 +30,7 @@ import { PlayerService } from './services/player/player.service';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from './services/turn/turn-life-cycle/turn-life-cycle.service';
 import { TurnTimeFactoryService } from './services/turn/turn-time/turn-time.factory.service';
+import { TurnTimeService } from './services/turn/turn-time/turn-time.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
@@ -79,6 +80,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         ChatMessageService,
         TurnLifecycleService,
         TurnTimeFactoryService,
+        TurnTimeService,
         Logger,
     ],
 })

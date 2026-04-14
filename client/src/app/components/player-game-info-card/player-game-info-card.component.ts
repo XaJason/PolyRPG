@@ -1,12 +1,11 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { AVATAR_ICON_SIZE } from '@app/constants/game.constants';
 import { resolveVirtualPlayerUiState } from '@app/constants/virtual-player-ui.constants';
 import { Team } from '@app/enums/team.enum';
 import { PlayerService } from '@app/services/player/player.service';
 import { Player } from '@common/interface/player.interface';
-
-const AVATAR_ICON_SIZE = 96;
 
 @Component({
     selector: 'app-player-game-info-card',

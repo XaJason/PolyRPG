@@ -73,7 +73,7 @@ export class GameLogicService {
         await this.gameStoreService.updateGame(game);
         await this.gameJoinService.waitForAllPlayersGameJoined(data.gameId, game);
 
-        this.turnLifecycleService.initTimer(data.gameId);
+        await this.turnLifecycleService.initTimer(data.gameId);
 
         this.socketEmitService.emitGameStarted(data.gameId);
         this.gameJoinService.cleanupGameJoin(data.gameId);

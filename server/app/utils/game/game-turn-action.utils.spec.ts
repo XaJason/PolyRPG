@@ -21,6 +21,7 @@ import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player, PlayerSpecs, PlayerState, PlayerStats } from '@common/interface/player.interface';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Coordinate } from '@common/interface/coordinate.interface';
 
 const clonePlayer = (
     p: Player,
@@ -37,7 +38,7 @@ const clonePlayer = (
     stats: { ...p.stats, ...overrides.stats },
 });
 
-const at = (x: number, y: number): Partial<PlayerState> => ({ position: { x, y } });
+const at = (position: Coordinate): Partial<PlayerState> => ({ position });
 
 const classicGame = (players: Player[]): Game => ({
     ...GameTestHelper.mockGameWithId('turn-action'),
@@ -48,10 +49,10 @@ const classicGame = (players: Player[]): Game => ({
 describe('hasUsableAction', () => {
     it('should return true when the player has an action and an enemy is cardinally adjacent', () => {
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0), remainingActions: 1 },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }), remainingActions: 1 },
         });
         const p2 = clonePlayer(GameTestHelper.mockPlayer, {
-            state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) },
+            state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) },
         });
         const game = classicGame([p1, p2]);
 
@@ -60,10 +61,10 @@ describe('hasUsableAction', () => {
 
     it('should return false when remainingActions is 0 even if an enemy is adjacent', () => {
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0), remainingActions: 0 },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }), remainingActions: 0 },
         });
         const p2 = clonePlayer(GameTestHelper.mockPlayer, {
-            state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) },
+            state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) },
         });
         const game = classicGame([p1, p2]);
 
@@ -74,10 +75,10 @@ describe('hasUsableAction', () => {
         const tiles = GameMapTestHelper.mockTiles.map((row) => row.map((t) => ({ ...t })));
         tiles[0][1] = { terrainType: MapTerrainType.ClosedDoor, object: undefined };
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0), remainingActions: 1 },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }), remainingActions: 1 },
         });
         const p2 = clonePlayer(GameTestHelper.mockPlayer, {
-            state: { ...GameTestHelper.mockPlayer.state, ...at(1, 1) },
+            state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 1, y: 1 }) },
         });
         const game: Game = {
             ...classicGame([p1, p2]),
@@ -94,7 +95,7 @@ describe('hasUsableAction', () => {
             object: { type: MapObjectType.HealthSanctuary, cooldown: 3 },
         };
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0), remainingActions: 1 },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }), remainingActions: 1 },
         });
         const game: Game = {
             ...classicGame([p1]),

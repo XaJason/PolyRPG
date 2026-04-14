@@ -5,6 +5,7 @@ import { MOVEMENTS } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { MapObject } from '@common/interface/tile.interface';
@@ -30,7 +31,7 @@ export function hasUsableAction(game: Game, player: Player): boolean {
     });
 }
 
-function hasToggleableAdjacentDoor(game: Game, adjacentTargets: { x: number; y: number }[]): boolean {
+function hasToggleableAdjacentDoor(game: Game, adjacentTargets: Coordinate[]): boolean {
     return adjacentTargets.some((target) => {
         const tile = game.gameMap.tiles[target.x]?.[target.y];
         if (!tile) return false;
@@ -43,7 +44,7 @@ function hasToggleableAdjacentDoor(game: Game, adjacentTargets: { x: number; y: 
     });
 }
 
-function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTargets: { x: number; y: number }[]): boolean {
+function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTargets: Coordinate[]): boolean {
     if (game.gameMap.gameType !== GameType.Ctf) return false;
     if (player.team === undefined) return false;
 
