@@ -23,6 +23,7 @@ import { Direction } from '@common/enum/direction.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player, PlayerSpecs, PlayerState, PlayerStats } from '@common/interface/player.interface';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
+import { Coordinate } from '@common/interface/coordinate.interface';
 
 const makeGame = (players: Player[], currentPlayerIndex = 0): Game => ({
     ...GameTestHelper.mockGameWithId('game-targeting'),
@@ -47,12 +48,12 @@ const clonePlayer = (
     stats: { ...p.stats, ...overrides.stats },
 });
 
-const at = (x: number, y: number): Partial<PlayerState> => ({ position: { x, y } });
+const at = (position: Coordinate): Partial<PlayerState> => ({ position });
 
 describe('resolveCombatTarget', () => {
     it('should return the adjacent enemy on a cardinal direction', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) } });
         const game = makeGame([p1, p2]);
 
         expect(resolveCombatTarget(p1, { x: 0, y: 1 }, game)).toBe(p2);
@@ -61,11 +62,11 @@ describe('resolveCombatTarget', () => {
     it('should return null when the target is on the same team (ally)', () => {
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
             team: 0,
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) },
         });
         const p2 = clonePlayer(GameTestHelper.mockPlayer, {
             team: 0,
-            state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) },
+            state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) },
         });
         const game = makeGame([p1, p2]);
 
@@ -73,15 +74,15 @@ describe('resolveCombatTarget', () => {
     });
 
     it('should return null when the offset is diagonal rather than cardinal', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(1, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 1, y: 1 }) } });
         const game = makeGame([p1, p2]);
 
         expect(resolveCombatTarget(p1, { x: 1, y: 1 }, game)).toBeNull();
     });
 
     it('should return null when no player occupies the tile', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
         const game = makeGame([p1]);
 
         expect(resolveCombatTarget(p1, { x: 0, y: 1 }, game)).toBeNull();
@@ -95,8 +96,8 @@ describe('cannotAttack', () => {
     });
 
     it('should return true when it is not the attacker’s turn', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) } });
         const game = makeGame([p1, p2], 1);
 
         expect(cannotAttack(p1, p1.id, game)).toBe(true);
@@ -104,17 +105,17 @@ describe('cannotAttack', () => {
 
     it('should return true when remainingActions is 0', () => {
         const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
-            state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0), remainingActions: 0 },
+            state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }), remainingActions: 0 },
         });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) } });
         const game = makeGame([p1, p2], 0);
 
         expect(cannotAttack(p1, p1.id, game)).toBe(true);
     });
 
     it('should return false when the active player has an action and is in turn', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) } });
         const game = makeGame([p1, p2], 0);
 
         expect(cannotAttack(p1, p1.id, game)).toBe(false);
@@ -123,8 +124,8 @@ describe('cannotAttack', () => {
 
 describe('resolveTargetPlayer', () => {
     it('should resolve the enemy in the chosen direction', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(0, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 0, y: 1 }) } });
         const game = makeGame([p1, p2]);
         const payload: Pick<PlayerActionPayloadDto, 'direction'> = { direction: Direction.Right };
 
@@ -132,14 +133,14 @@ describe('resolveTargetPlayer', () => {
     });
 
     it('should return null when the adjacent tile in that direction has no player', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
         const game = makeGame([p1]);
         expect(resolveTargetPlayer(p1, Direction.Right, game)).toBeNull();
     });
 
     it('should return null when the direction points outside the map bounds', () => {
-        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at(0, 0) } });
-        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at(1, 1) } });
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, { state: { ...GameTestHelper.mockHostPlayer.state, ...at({ x: 0, y: 0 }) } });
+        const p2 = clonePlayer(GameTestHelper.mockPlayer, { state: { ...GameTestHelper.mockPlayer.state, ...at({ x: 1, y: 1 }) } });
         const game = makeGame([p1, p2]);
         expect(resolveTargetPlayer(p1, Direction.Up, game)).toBeNull();
     });
