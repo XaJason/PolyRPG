@@ -101,13 +101,14 @@ export class GameMovementService {
         };
     }
 
-    async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
+    async toggleDoor(data: PlayerActionPayloadDto): Promise<MovementResult | null> {
         const game = await this.gameStoreService.getFullGame(data.gameId);
 
         const context = this.resolveDoorToggleContext(data, game);
         if (!context) return;
+        const player = context.player;
 
-        context.player.state.remainingActions--;
+        player.state.remainingActions--;
         const wasOpen = context.tile.terrainType === MapTerrainType.OpenDoor;
         context.tile.terrainType = wasOpen ? MapTerrainType.ClosedDoor : MapTerrainType.OpenDoor;
         markDoorManipulated(game, context.doorPosition);
@@ -115,13 +116,20 @@ export class GameMovementService {
 
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `${context.player.name} a ${wasOpen ? 'fermé' : 'ouvert'} une porte.`,
-                playersInvolved: [context.player.name],
+                text: `${player.name} a ${wasOpen ? 'fermé' : 'ouvert'} une porte.`,
+                playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },
         });
 
-        this.emitNewMoves(context.player, game);
+        this.emitNewMoves(player, game);
+        const shouldEndTurn = player.state.remainingActions === 0 && !hasUsableAction(game, player);
+
+        return {
+            game,
+            shouldEndTurn,
+            playerId: data.playerId,
+        };
     }
 
     private resolveDoorToggleContext(data: PlayerActionPayloadDto, game: Game): DoorToggleContext | null {
