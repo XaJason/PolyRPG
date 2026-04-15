@@ -98,6 +98,11 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
         return;
     }
 
+    if (leavingPlayerTurnIndex === -1) return;
+    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
+
+    gameToUpdate.currentPlayerIndex--;
+
     const startingPoint = leavingPlayer.state.startingPoint;
     if (!startingPoint) return;
 
@@ -105,11 +110,6 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
     if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
 
     tile.object = undefined;
-
-    if (leavingPlayerTurnIndex === -1) return;
-    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
-
-    gameToUpdate.currentPlayerIndex--;
 }
 
 export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
