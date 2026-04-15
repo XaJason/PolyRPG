@@ -25,6 +25,13 @@ interface DoorClosureCandidate {
     doorPosition: Coordinate;
 }
 
+interface DoorClosureSelectionContext {
+    game: Game;
+    player: Player;
+    doorCandidates: DoorClosureCandidate[];
+    baseNearestEnemyCost: number;
+}
+
 export function selectAttackDirection(game: Game, player: Player): Direction | null {
     if (player.state.remainingActions <= 0) {
         return null;
@@ -51,9 +58,11 @@ export function resolveSanctuaryCommand(game: Game, player: Player): VirtualActi
         return null;
     }
 
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
     for (const direction of ACTIONABLE_DIRECTIONS) {
         const targetPosition = getTargetPosition(player, direction);
-        const targetRow = game.gameMap.tiles[targetPosition.x];
+        const targetRow = mapTiles[targetPosition.x];
         const targetTile = targetRow?.[targetPosition.y];
         const mapObject = targetTile?.object;
         if (!mapObject || mapObject.cooldown > 0) {
@@ -79,7 +88,12 @@ export function resolveDefensiveDoorClosureDirection(game: Game, player: Player)
         return null;
     }
 
-    return selectBestDoorClosureDirection(game, player, doorCandidates, baseNearestEnemyCost);
+    return selectBestDoorClosureDirection({
+        game,
+        player,
+        doorCandidates,
+        baseNearestEnemyCost,
+    });
 }
 
 function resolveBaseDefensiveDoorClosureCost(game: Game, player: Player): number | null {
@@ -104,12 +118,8 @@ function resolveOpenDoorClosureCandidates(game: Game, player: Player): DoorClosu
     return candidates;
 }
 
-function selectBestDoorClosureDirection(
-    game: Game,
-    player: Player,
-    doorCandidates: DoorClosureCandidate[],
-    baseNearestEnemyCost: number,
-): Direction | null {
+function selectBestDoorClosureDirection(context: DoorClosureSelectionContext): Direction | null {
+    const { game, player, doorCandidates, baseNearestEnemyCost } = context;
     let bestDirection: Direction | null = null;
     let bestNearestEnemyCost = baseNearestEnemyCost;
 
@@ -134,7 +144,9 @@ function resolveSimulatedNearestEnemyCost(game: Game, player: Player, doorPositi
 }
 
 function isOpenDoorToggleCandidate(game: Game, player: Player, targetPosition: Coordinate): boolean {
-    const targetRow = game.gameMap.tiles[targetPosition.x];
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const targetRow = mapTiles[targetPosition.x];
     const targetTile = targetRow?.[targetPosition.y];
     if (!targetTile || targetTile.terrainType !== MapTerrainType.OpenDoor || !!targetTile.object) {
         return false;
@@ -148,7 +160,9 @@ function isOpenDoorToggleCandidate(game: Game, player: Player, targetPosition: C
 }
 
 export function isDoorToggleCandidate(game: Game, player: Player, targetPosition: Coordinate): boolean {
-    const targetRow = game.gameMap.tiles[targetPosition.x];
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const targetRow = mapTiles[targetPosition.x];
     const targetTile = targetRow?.[targetPosition.y];
     if (!targetTile || targetTile.terrainType !== MapTerrainType.ClosedDoor || !!targetTile.object) {
         return false;
@@ -168,8 +182,10 @@ function compareEnemyPriority(left: AdjacentEnemyOption, right: AdjacentEnemyOpt
         return rightFlagPriority - leftFlagPriority;
     }
 
-    const leftRemainingHealth = left.player.state.remainingHealth;
-    const rightRemainingHealth = right.player.state.remainingHealth;
+    const leftState = left.player.state;
+    const rightState = right.player.state;
+    const leftRemainingHealth = leftState.remainingHealth;
+    const rightRemainingHealth = rightState.remainingHealth;
     return leftRemainingHealth - rightRemainingHealth;
 }
 
@@ -199,9 +215,12 @@ function resolveNearestEnemyPathCostToPlayer(game: Game, player: Player): number
             continue;
         }
 
-        const candidateCost = computeWeightedPathCost(game, enemyPosition, playerPosition, {
-            excludePlayerId: candidate.id,
-            allowOccupiedTarget: true,
+        const candidateCost = computeWeightedPathCost(game, enemyPosition, {
+            target: playerPosition,
+            options: {
+                excludePlayerId: candidate.id,
+                allowOccupiedTarget: true,
+            },
         });
         if (candidateCost === null) {
             continue;
@@ -216,7 +235,9 @@ function resolveNearestEnemyPathCostToPlayer(game: Game, player: Player): number
 }
 
 function buildDoorClosedSimulation(game: Game, doorCoordinate: Coordinate): Game {
-    const simulatedTiles = game.gameMap.tiles.map((row, rowIndex) =>
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const simulatedTiles = mapTiles.map((row, rowIndex) =>
         row.map((tile, colIndex) => {
             if (rowIndex !== doorCoordinate.x || colIndex !== doorCoordinate.y) {
                 return tile;
@@ -232,7 +253,7 @@ function buildDoorClosedSimulation(game: Game, doorCoordinate: Coordinate): Game
     return {
         ...game,
         gameMap: {
-            ...game.gameMap,
+            ...gameMap,
             tiles: simulatedTiles,
         },
     };

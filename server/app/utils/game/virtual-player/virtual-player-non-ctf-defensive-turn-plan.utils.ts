@@ -99,7 +99,9 @@ export function buildNonCtfDefensiveTurnPlan(game: Game, player: Player): Virtua
 
 function appendFleeMovementCommands(context: FleeMovementContext): void {
     const { game, projectedPlayer, commands, visitedPositions } = context;
-    const maxSteps = game.gameMap.tiles.length * (game.gameMap.tiles[0]?.length ?? 0);
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const maxSteps = mapTiles.length * (mapTiles[0]?.length ?? 0);
     for (let stepCount = 0; stepCount < maxSteps; stepCount++) {
         if (!canContinueFleeLoop(projectedPlayer)) {
             return;
@@ -142,7 +144,7 @@ function isStrictlyBetterFleeTarget(targetSelection: FleeTargetSelection | null)
 
 function resolveFleeStep(context: FleeStepContext): FleeStep | null {
     const { game, projectedPlayer, bestCoordinate, visitedPositions } = context;
-    const nextDirection = findNextDirectionTowards(game, projectedPlayer, bestCoordinate);
+    const nextDirection = findNextDirectionTowards(game, projectedPlayer, { target: bestCoordinate });
     if (nextDirection === null || !projectedPlayer.state.position) {
         return null;
     }
@@ -245,9 +247,12 @@ function resolveThreatValue(game: Game, coordinate: Coordinate, enemySources: En
     let nearestEnemyCost = Number.POSITIVE_INFINITY;
 
     for (const enemySource of enemySources) {
-        const enemyPathCost = computeWeightedPathCost(game, enemySource.position, coordinate, {
-            excludePlayerId: enemySource.id,
-            allowOccupiedTarget: true,
+        const enemyPathCost = computeWeightedPathCost(game, enemySource.position, {
+            target: coordinate,
+            options: {
+                excludePlayerId: enemySource.id,
+                allowOccupiedTarget: true,
+            },
         });
         if (enemyPathCost === null) {
             continue;
@@ -266,9 +271,12 @@ function resolveAdjacentHealingShrineAction(game: Game, player: Player): Extract
         return null;
     }
 
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
     for (const direction of ACTIONABLE_DIRECTIONS) {
         const targetPosition = getTargetPosition(player, direction);
-        const targetTile = game.gameMap.tiles[targetPosition.x]?.[targetPosition.y];
+        const targetRow = mapTiles[targetPosition.x];
+        const targetTile = targetRow?.[targetPosition.y];
         if (targetTile?.object?.type !== MapObjectType.HealthSanctuary || targetTile.object.cooldown > 0) {
             continue;
         }

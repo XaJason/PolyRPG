@@ -240,7 +240,8 @@ function collectPlannedMoveCommands(game: Game, projectedPlayer: Player, routeDi
 }
 
 function resolveOptionalAction(context: OptionalActionContext): VirtualAction | null {
-    if (!context.terminalPosition || context.player.state.remainingActions <= 0) {
+    const playerState = context.player.state;
+    if (!context.terminalPosition || playerState.remainingActions <= 0) {
         return null;
     }
 

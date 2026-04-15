@@ -1,6 +1,9 @@
 import { MAX_ADDITIONAL_DOOR_OPENINGS, NON_PRIORITY_DOOR_IMPROVEMENT_MARGIN } from '@app/constants/virtual-player-decision.constants';
 import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import type { MovementScoreContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-scoring.interface';
+import type { TraversalContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-traversal.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { findDirectionsTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { isDoorToggleCandidate } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
@@ -8,7 +11,6 @@ import {
     isTraversalCandidateBetterThanStationary,
     resolveProjectedObjectiveCostThroughDoor,
 } from '@app/utils/game/virtual-player/virtual-player-decision-projection.utils';
-import type { MovementScoreContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-scoring.interface';
 import {
     allowsOccupiedObjectiveTarget,
     resolveObjectiveCostAfterMove,
@@ -16,16 +18,15 @@ import {
     scoreMovementOption,
     shouldPrioritizeObjectivePath,
 } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
-import type { TraversalContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-traversal.interface';
 import {
     buildGameWithAllDoorsOpened,
     resolveFirstClosedDoorOnDirections,
     resolveObjectiveCostWithOpenedDoor,
 } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
-import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
 import { areCoordinatesEqual, findNearestEnemy } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 
@@ -102,7 +103,8 @@ export function resolveTraversalAction(context: TraversalContext): VirtualAction
 }
 
 function resolveStationaryCandidate(context: TraversalContext): StationaryCandidate | null {
-    const currentPosition = context.player.state.position;
+    const playerState = context.player.state;
+    const currentPosition = playerState.position;
     if (!currentPosition) {
         return null;
     }
@@ -115,27 +117,43 @@ function resolveStationaryCandidate(context: TraversalContext): StationaryCandid
         nearestEnemy,
         defensiveProfile: context.defensiveProfile,
     };
-
-    const objectiveCost = resolveObjectiveCostAtPosition(context.game, context.player, context.objective, currentPosition);
-    const projectedObjectiveCost = resolveProjectedObjectiveCostThroughDoor({
-        game: context.game,
-        player: context.player,
-        position: currentPosition,
-        objectiveTarget: context.objective.target,
-        objectiveCost,
-        allowOccupiedTarget: allowsOccupiedObjectiveTarget(context.objective.mode),
-    });
-    const score = scoreMovementOption(scoreContext, currentPosition, objectiveCost);
+    const stationaryObjectiveCost = resolveStationaryObjectiveCost(context, currentPosition);
+    const score = scoreMovementOption(scoreContext, currentPosition, stationaryObjectiveCost.objectiveCost);
     return {
         score,
+        objectiveCost: stationaryObjectiveCost.objectiveCost,
+        projectedObjectiveCost: stationaryObjectiveCost.projectedObjectiveCost,
+    };
+}
+
+function resolveStationaryObjectiveCost(
+    context: TraversalContext,
+    currentPosition: Coordinate,
+): { objectiveCost: number; projectedObjectiveCost: number } {
+    const objectiveCost = resolveObjectiveCostAtPosition({
+        game: context.game,
+        player: context.player,
+        objective: context.objective,
+        position: currentPosition,
+    });
+
+    return {
         objectiveCost,
-        projectedObjectiveCost,
+        projectedObjectiveCost: resolveProjectedObjectiveCostThroughDoor({
+            game: context.game,
+            player: context.player,
+            position: currentPosition,
+            objectiveTarget: context.objective.target,
+            objectiveCost,
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(context.objective.mode),
+        }),
     };
 }
 
 function resolveBestMoveCandidate(selectionContext: MoveCandidateSelectionContext): MoveCandidate | null {
     const { context, movableDirections } = selectionContext;
-    if (context.player.state.remainingMoves < 0 || movableDirections.length === 0) {
+    const playerState = context.player.state;
+    if (playerState.remainingMoves < 0 || movableDirections.length === 0) {
         return null;
     }
 
@@ -204,7 +222,12 @@ function resolveWorthwhileDoorCandidate(
 function buildMoveCandidate(evaluationContext: MoveCandidateEvaluationContext): MoveCandidate {
     const { scoreContext, direction } = evaluationContext;
     const nextPosition = getTargetPosition(scoreContext.player, direction);
-    const objectiveCost = resolveObjectiveCostAfterMove(scoreContext.game, scoreContext.player, scoreContext.objective, nextPosition);
+    const objectiveCost = resolveObjectiveCostAfterMove({
+        game: scoreContext.game,
+        player: scoreContext.player,
+        objective: scoreContext.objective,
+        nextPosition,
+    });
     const projectedObjectiveCost = resolveProjectedObjectiveCostThroughDoor({
         game: scoreContext.game,
         player: scoreContext.player,
@@ -316,7 +339,11 @@ function resolvePreferredObjectiveDoorTarget(game: Game, player: Player, objecti
     }
 
     const projectedGame = buildGameWithAllDoorsOpened(game);
-    const projectedDirections = findDirectionsTowards(projectedGame, player, objective.target, allowsOccupiedObjectiveTarget(objective.mode)) ?? [];
+    const projectedDirections =
+        findDirectionsTowards(projectedGame, player, {
+            target: objective.target,
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+        }) ?? [];
     if (projectedDirections.length === 0) {
         return null;
     }
@@ -337,10 +364,7 @@ function buildDoorCandidate(context: DoorCandidateBuildContext): DoorCandidate {
         context.targetPosition,
     );
 
-    return {
-        direction: context.direction,
-        objectiveCost,
-    };
+    return { direction: context.direction, objectiveCost };
 }
 
 function resolveBestTraversalAction(selectionContext: TraversalSelectionContext): VirtualAction | null {

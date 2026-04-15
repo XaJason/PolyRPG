@@ -78,12 +78,15 @@ function resolveChaseMoveDirection(game: Game, player: Player): Direction | null
         return null;
     }
 
-    const currentCost = computeWeightedPathCost(game, currentPosition, enemyPosition);
+    const currentCost = computeWeightedPathCost(game, currentPosition, { target: enemyPosition });
     if (currentCost === null) {
         return null;
     }
 
-    const chaseDirection = findNextDirectionTowards(game, player, enemyPosition, true);
+    const chaseDirection = findNextDirectionTowards(game, player, {
+        target: enemyPosition,
+        allowOccupiedTarget: true,
+    });
     if (chaseDirection === null) {
         return null;
     }
@@ -110,7 +113,7 @@ interface ChaseMoveContext {
 function validateChaseMoveProgress(context: ChaseMoveContext): Direction | null {
     const { game, player, chaseDirection, currentCost, enemyPosition, movableDirections } = context;
     const nextPosition = getTargetPosition(player, chaseDirection);
-    const nextCost = computeWeightedPathCost(game, nextPosition, enemyPosition);
+    const nextCost = computeWeightedPathCost(game, nextPosition, { target: enemyPosition });
 
     // Move is good if it reduces cost or reaches adjacent position
     if (nextCost !== null && nextCost < currentCost) {
@@ -143,12 +146,19 @@ interface ProgressContext {
     target: Coordinate;
 }
 
+interface AttackFallbackContext {
+    game: Game;
+    player: Player;
+    attackDirection: Direction | null;
+    objective: VirtualObjective;
+}
+
 function findProgressDirections(context: ProgressContext, movableDirections: Direction[]): Direction[] {
     const { game, player, currentCost, target } = context;
     const progressDirections: Direction[] = [];
     for (const dir of movableDirections) {
         const testPos = getTargetPosition(player, dir);
-        const testCost = computeWeightedPathCost(game, testPos, target);
+        const testCost = computeWeightedPathCost(game, testPos, { target });
         if (testCost !== null && testCost < currentCost) {
             progressDirections.push(dir);
         }
@@ -210,7 +220,7 @@ function selectDefensiveCommand(game: Game, player: Player, objective: VirtualOb
         return sanctuaryAction;
     }
 
-    return resolveAttackFallback(game, player, attackDirection, objective);
+    return resolveAttackFallback({ game, player, attackDirection, objective });
 }
 
 function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualObjective, attackDirection: Direction | null): VirtualAction | null {
@@ -225,7 +235,8 @@ function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualOb
     return { type: VirtualActionType.EndTurn };
 }
 
-function resolveAttackFallback(game: Game, player: Player, attackDirection: Direction | null, objective: VirtualObjective): VirtualAction {
+function resolveAttackFallback(context: AttackFallbackContext): VirtualAction {
+    const { game, player, attackDirection, objective } = context;
     if (shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)) {
         return { type: VirtualActionType.EndTurn };
     }

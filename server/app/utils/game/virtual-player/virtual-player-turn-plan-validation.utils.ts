@@ -17,7 +17,10 @@ interface VirtualTurnPlanValidationContext {
 }
 
 export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationContext): boolean {
-    if (context.plan.nextCommandIndex >= context.plan.commands.length) {
+    const plan = context.plan;
+    const playerState = context.player.state;
+
+    if (plan.nextCommandIndex >= plan.commands.length) {
         return true;
     }
 
@@ -25,11 +28,11 @@ export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationC
         return true;
     }
 
-    if (!areOptionalCoordinatesEqual(context.plan.expectedPosition, context.player.state.position)) {
+    if (!areOptionalCoordinatesEqual(plan.expectedPosition, playerState.position)) {
         return true;
     }
 
-    const nextCommand = peekVirtualTurnPlanCommand(context.plan);
+    const nextCommand = peekVirtualTurnPlanCommand(plan);
     if (!nextCommand) {
         return true;
     }
@@ -38,16 +41,18 @@ export function shouldRebuildVirtualTurnPlan(context: VirtualTurnPlanValidationC
 }
 
 function hasObjectiveChanged(context: VirtualTurnPlanValidationContext): boolean {
-    if (context.game.gameMap.gameType !== GameType.Ctf && isDefensiveVirtualPlayer(context.player)) {
+    const gameMap = context.game.gameMap;
+    if (gameMap.gameType !== GameType.Ctf && isDefensiveVirtualPlayer(context.player)) {
         return false;
     }
 
     const currentObjective = resolveVirtualObjective(context.game, context.player);
-    if (currentObjective.mode !== context.plan.objective.mode) {
+    const plannedObjective = context.plan.objective;
+    if (currentObjective.mode !== plannedObjective.mode) {
         return true;
     }
 
-    return !areOptionalCoordinatesEqual(currentObjective.target, context.plan.objective.target);
+    return !areOptionalCoordinatesEqual(currentObjective.target, plannedObjective.target);
 }
 
 function isNextCommandInvalid(command: VirtualAction, game: Game, player: Player): boolean {

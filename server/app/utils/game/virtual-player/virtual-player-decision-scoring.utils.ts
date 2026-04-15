@@ -11,14 +11,28 @@ import {
     UNREACHABLE_OBJECTIVE_DISTANCE,
 } from '@app/constants/virtual-player-decision.constants';
 import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
-import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
-import { getTileMovementCost } from '@app/utils/game/game.utils';
 import type { MovementScoreContext } from '@app/game/interfaces/virtual-player/virtual-player-decision-scoring.interface';
 import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
+import { getTileMovementCost } from '@app/utils/game/game.utils';
 import { countAdjacentEnemies, isFlagAt } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
+
+interface ObjectiveCostAtPositionContext {
+    game: Game;
+    player: Player;
+    objective: VirtualObjective;
+    position: Coordinate;
+}
+
+interface ObjectiveCostAfterMoveContext {
+    game: Game;
+    player: Player;
+    objective: VirtualObjective;
+    nextPosition: Coordinate;
+}
 
 export function shouldPrioritizeObjectivePath(mode: VirtualObjectiveMode): boolean {
     return (
@@ -33,31 +47,37 @@ export function allowsOccupiedObjectiveTarget(mode: VirtualObjectiveMode): boole
     return mode === VirtualObjectiveMode.ChaseFlagHolder || mode === VirtualObjectiveMode.EngageEnemy;
 }
 
-export function resolveObjectiveCostAtPosition(game: Game, player: Player, objective: VirtualObjective, position: Coordinate): number {
-    if (!objective.target) {
+export function resolveObjectiveCostAtPosition(context: ObjectiveCostAtPositionContext): number {
+    if (!context.objective.target) {
         return 0;
     }
 
-    const weightedPathCost = computeWeightedPathCost(game, position, objective.target, {
-        excludePlayerId: player.id,
-        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+    const weightedPathCost = computeWeightedPathCost(context.game, context.position, {
+        target: context.objective.target,
+        options: {
+            excludePlayerId: context.player.id,
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(context.objective.mode),
+        },
     });
     return normalizeTraversalCost(weightedPathCost);
 }
 
-export function resolveObjectiveCostAfterMove(game: Game, player: Player, objective: VirtualObjective, nextPosition: Coordinate): number {
-    if (!objective.target) {
+export function resolveObjectiveCostAfterMove(context: ObjectiveCostAfterMoveContext): number {
+    if (!context.objective.target) {
         return 0;
     }
 
-    const immediateMovementCost = getTileMovementCost(game, nextPosition);
+    const immediateMovementCost = getTileMovementCost(context.game, context.nextPosition);
     if (immediateMovementCost < 0) {
         return Number.POSITIVE_INFINITY;
     }
 
-    const remainingCost = computeWeightedPathCost(game, nextPosition, objective.target, {
-        excludePlayerId: player.id,
-        allowOccupiedTarget: allowsOccupiedObjectiveTarget(objective.mode),
+    const remainingCost = computeWeightedPathCost(context.game, context.nextPosition, {
+        target: context.objective.target,
+        options: {
+            excludePlayerId: context.player.id,
+            allowOccupiedTarget: allowsOccupiedObjectiveTarget(context.objective.mode),
+        },
     });
     const normalizedRemainingCost = normalizeTraversalCost(remainingCost);
     if (!Number.isFinite(normalizedRemainingCost)) {
@@ -84,7 +104,8 @@ export function scoreMovementOption(scoreContext: MovementScoreContext, nextPosi
         score += adjacentEnemies * OFFENSIVE_ADJACENT_BONUS;
     }
 
-    if (!scoreContext.player.state.hasFlag && isFlagAt(scoreContext.game, nextPosition)) {
+    const playerState = scoreContext.player.state;
+    if (!playerState.hasFlag && isFlagAt(scoreContext.game, nextPosition)) {
         score += FLAG_CAPTURE_BONUS;
     }
 
@@ -97,9 +118,12 @@ function resolveWeightedEnemyDistance(scoreContext: MovementScoreContext, nextPo
         return DEFAULT_ENEMY_DISTANCE;
     }
 
-    const enemyPathCost = computeWeightedPathCost(scoreContext.game, nextPosition, enemyPosition, {
-        excludePlayerId: scoreContext.player.id,
-        allowOccupiedTarget: true,
+    const enemyPathCost = computeWeightedPathCost(scoreContext.game, nextPosition, {
+        target: enemyPosition,
+        options: {
+            excludePlayerId: scoreContext.player.id,
+            allowOccupiedTarget: true,
+        },
     });
 
     return enemyPathCost ?? DEFAULT_ENEMY_DISTANCE;

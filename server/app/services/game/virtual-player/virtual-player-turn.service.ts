@@ -75,6 +75,20 @@ interface PreExecutionStopContext {
     playerId: string;
 }
 
+interface ProcessVirtualTurnLoopContext {
+    gameId: string;
+    playerId: string;
+    executionToken: symbol;
+    abortSignal: AbortSignal;
+}
+
+interface ExecuteAndConsumeCommandContext {
+    activePlan: VirtualTurnPlan;
+    command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>;
+    turnState: VirtualTurnState;
+    recentPositions: Coordinate[];
+}
+
 const PREVIOUS_POSITION_OFFSET = 2;
 
 @Injectable()
@@ -96,7 +110,7 @@ export class VirtualPlayerTurnService {
         try {
             const thinkDelay = getRandomIntegerInclusive(VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS, VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS);
             await this.waitFor(thinkDelay, abortSignal);
-            await this.processVirtualTurnLoop(gameId, playerId, executionToken, abortSignal);
+            await this.processVirtualTurnLoop({ gameId, playerId, executionToken, abortSignal });
         } catch (error) {
             if (this.isAbortError(error)) {
                 return;
@@ -133,7 +147,8 @@ export class VirtualPlayerTurnService {
         return executionContext;
     }
 
-    private async processVirtualTurnLoop(gameId: string, playerId: string, executionToken: symbol, abortSignal: AbortSignal): Promise<void> {
+    private async processVirtualTurnLoop(context: ProcessVirtualTurnLoopContext): Promise<void> {
+        const { gameId, playerId, executionToken, abortSignal } = context;
         let activePlan: VirtualTurnPlan | null = null;
         const recentPositions: Coordinate[] = [];
 
@@ -141,7 +156,8 @@ export class VirtualPlayerTurnService {
             const turnState = await this.resolveVirtualTurnState(gameId, playerId);
             if (!turnState) break;
 
-            this.recordPositionSnapshot(recentPositions, turnState.player.state.position);
+            const playerState = turnState.player.state;
+            this.recordPositionSnapshot(recentPositions, playerState.position);
             activePlan = this.resolveActivePlan(activePlan, turnState);
 
             const command = this.resolveNextCommand(activePlan, gameId, playerId);
@@ -150,7 +166,12 @@ export class VirtualPlayerTurnService {
                 break;
             }
 
-            const shouldEndTurn = await this.executeAndConsumeCommand(activePlan, command, turnState, recentPositions);
+            const shouldEndTurn = await this.executeAndConsumeCommand({
+                activePlan,
+                command,
+                turnState,
+                recentPositions,
+            });
             if (shouldEndTurn) {
                 this.emitVirtualEndTurn(gameId, playerId);
                 break;
@@ -252,12 +273,8 @@ export class VirtualPlayerTurnService {
         return true;
     }
 
-    private async executeAndConsumeCommand(
-        activePlan: VirtualTurnPlan,
-        command: NonNullable<ReturnType<typeof peekVirtualTurnPlanCommand>>,
-        turnState: VirtualTurnState,
-        recentPositions: Coordinate[],
-    ): Promise<boolean> {
+    private async executeAndConsumeCommand(context: ExecuteAndConsumeCommandContext): Promise<boolean> {
+        const { activePlan, command, turnState, recentPositions } = context;
         if (command.type !== VirtualActionType.Move) {
             recentPositions.length = 0;
         }
