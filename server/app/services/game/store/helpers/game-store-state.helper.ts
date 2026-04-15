@@ -84,6 +84,7 @@ export function updateTurnOrder(game: FullGame): void {
 export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer: Player): void {
     const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
     gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
+    const startingPoint = leavingPlayer.state.startingPoint;
     leavingPlayer.state.hasLeftGame = true;
     leavingPlayer.state.position = undefined;
     leavingPlayer.state.startingPoint = undefined;
@@ -95,19 +96,15 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
 
     if (leavingPlayerTurnIndex === gameToUpdate.currentPlayerIndex) {
         gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
-        return;
+    } else if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < gameToUpdate.currentPlayerIndex) {
+        gameToUpdate.currentPlayerIndex--;
     }
 
-    if (leavingPlayerTurnIndex === -1) return;
-    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
-
-    gameToUpdate.currentPlayerIndex--;
-
-    const startingPoint = leavingPlayer.state.startingPoint;
     if (!startingPoint) return;
 
     const tiles = gameToUpdate.gameMap.tiles;
     const tile = tiles[startingPoint.x]?.[startingPoint.y];
+
     if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
 
     tile.object = undefined;
