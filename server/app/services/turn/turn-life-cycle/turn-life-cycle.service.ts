@@ -11,6 +11,7 @@ import { TurnTimeFactoryService } from '@app/services/turn/turn-time/turn-time.f
 import { TurnTimeService } from '@app/services/turn/turn-time/turn-time.service';
 import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -147,6 +148,13 @@ export class TurnLifecycleService {
         if (!player) return;
 
         this.socketEmitService.emitTurnStarted(game.id, { currentTurnPlayerId: playerId });
+
+        const hasMoves = computeReachableTiles(game, player).length > 0;
+        const hasActions = hasUsableAction(game, player);
+        if (!hasMoves && !hasActions) {
+            this.endTurn(game, playerId);
+            return;
+        }
 
         if (player.isVirtual) {
             void this.virtualPlayerTurnService.executeVirtualTurn(game.id, player.id);
