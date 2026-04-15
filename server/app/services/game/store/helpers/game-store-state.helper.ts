@@ -8,6 +8,7 @@ import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracke
 import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Player } from '@common/interface/player.interface';
 
 interface InitialGameContext {
@@ -96,6 +97,14 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
         gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
         return;
     }
+
+    const startingPoint = leavingPlayer.state.startingPoint;
+    if (!startingPoint) return;
+
+    const tile = gameToUpdate.gameMap.tiles[startingPoint.x]?.[startingPoint.y];
+    if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
+
+    tile.object = undefined;
 
     if (leavingPlayerTurnIndex === -1) return;
     if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
