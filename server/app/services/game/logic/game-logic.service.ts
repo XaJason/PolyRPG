@@ -254,7 +254,11 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.DoorToggle, ON_EVENT_OPTIONS)
     async toggleDoor(data: PlayerActionPayloadDto): Promise<void> {
-        await this.gameMovementService.toggleDoor(data);
+        const result = await this.gameMovementService.toggleDoor(data);
+        if (!result) return;
+        if (result.shouldEndTurn) {
+            this.turnLifecycleService.endTurn(result.game, result.playerId);
+        }
     }
 
     @OnEvent(DomainEvents.SanctuaryInteract, ON_EVENT_OPTIONS)
