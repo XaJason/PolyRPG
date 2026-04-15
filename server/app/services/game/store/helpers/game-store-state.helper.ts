@@ -8,6 +8,7 @@ import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracke
 import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Player } from '@common/interface/player.interface';
 
 interface InitialGameContext {
@@ -83,6 +84,7 @@ export function updateTurnOrder(game: FullGame): void {
 export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer: Player): void {
     const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
     gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
+    const startingPoint = leavingPlayer.state.startingPoint;
     leavingPlayer.state.hasLeftGame = true;
     leavingPlayer.state.position = undefined;
     leavingPlayer.state.startingPoint = undefined;
@@ -94,13 +96,18 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
 
     if (leavingPlayerTurnIndex === gameToUpdate.currentPlayerIndex) {
         gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
-        return;
+    } else if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < gameToUpdate.currentPlayerIndex) {
+        gameToUpdate.currentPlayerIndex--;
     }
 
-    if (leavingPlayerTurnIndex === -1) return;
-    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
+    if (!startingPoint) return;
 
-    gameToUpdate.currentPlayerIndex--;
+    const tiles = gameToUpdate.gameMap.tiles;
+    const tile = tiles[startingPoint.x]?.[startingPoint.y];
+
+    if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
+
+    tile.object = undefined;
 }
 
 export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
