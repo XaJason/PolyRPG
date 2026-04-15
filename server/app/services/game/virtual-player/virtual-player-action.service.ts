@@ -1,15 +1,22 @@
-import { DomainEvents } from '@app/enum/domain-events.enum';
-import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { InternalSanctuaryInteractionPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { DomainEvents } from '@app/enum/domain-events.enum';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import { PlayerActionPayloadDto, PlayerMovePayloadDto } from '@app/model/dto/socket/socket-game-action.payload.dto';
 import { emitAsyncWithErrorHandlingAndWait } from '@app/utils/event-emitter.utils';
 import { Direction } from '@common/enum/direction.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+interface SanctuaryInteractionExecutionContext {
+    gameId: string;
+    playerId: string;
+    direction: Direction;
+    mode: SanctuaryInteractionMode;
+}
 
 @Injectable()
 export class VirtualPlayerActionService {
@@ -28,7 +35,12 @@ export class VirtualPlayerActionService {
                 await this.executeDoorToggle(game.id, player.id, command.direction);
                 return false;
             case VirtualActionType.Sanctuary:
-                await this.executeSanctuaryInteraction(game.id, player.id, command.direction, command.mode);
+                await this.executeSanctuaryInteraction({
+                    gameId: game.id,
+                    playerId: player.id,
+                    direction: command.direction,
+                    mode: command.mode,
+                });
                 return false;
             default:
                 return true;
@@ -51,7 +63,8 @@ export class VirtualPlayerActionService {
         await emitAsyncWithErrorHandlingAndWait(this.eventEmitter, this.logger, DomainEvents.DoorToggle, actionPayload);
     }
 
-    private async executeSanctuaryInteraction(gameId: string, playerId: string, direction: Direction, mode: SanctuaryInteractionMode): Promise<void> {
+    private async executeSanctuaryInteraction(context: SanctuaryInteractionExecutionContext): Promise<void> {
+        const { gameId, playerId, direction, mode } = context;
         const sanctuaryPayload: InternalSanctuaryInteractionPayload = {
             gameId,
             playerId,

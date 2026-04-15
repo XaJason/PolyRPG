@@ -1,6 +1,6 @@
 import { NO_ADDITIONAL_DOOR_OPENINGS } from '@app/constants/virtual-player-decision.constants';
-import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import type { DoorObjectiveCostContext } from '@app/game/interfaces/virtual-player/virtual-player-door-evaluation.interface';
+import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
@@ -42,8 +42,10 @@ export function resolveObjectiveCostWithOpenedDoor(context: DoorObjectiveCostCon
 
 export function getClosedDoorCoordinates(game: Game): Coordinate[] {
     const closedDoors: Coordinate[] = [];
-    for (let rowIndex = 0; rowIndex < game.gameMap.tiles.length; rowIndex++) {
-        const rowTiles = game.gameMap.tiles[rowIndex];
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    for (let rowIndex = 0; rowIndex < mapTiles.length; rowIndex++) {
+        const rowTiles = mapTiles[rowIndex];
         for (let columnIndex = 0; columnIndex < rowTiles.length; columnIndex++) {
             const tile = rowTiles[columnIndex];
             if (tile.terrainType === MapTerrainType.ClosedDoor && !tile.object) {
@@ -56,7 +58,9 @@ export function getClosedDoorCoordinates(game: Game): Coordinate[] {
 }
 
 export function buildGameWithAllDoorsOpened(game: Game): Game {
-    const projectedTiles = game.gameMap.tiles.map((rowTiles) =>
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const projectedTiles = mapTiles.map((rowTiles) =>
         rowTiles.map((tile) => {
             if (tile.terrainType !== MapTerrainType.ClosedDoor || !!tile.object) {
                 return tile;
@@ -72,7 +76,7 @@ export function buildGameWithAllDoorsOpened(game: Game): Game {
     return {
         ...game,
         gameMap: {
-            ...game.gameMap,
+            ...gameMap,
             tiles: projectedTiles,
         },
     };
@@ -80,6 +84,8 @@ export function buildGameWithAllDoorsOpened(game: Game): Game {
 
 export function resolveFirstClosedDoorOnDirections(game: Game, start: Coordinate, directions: Direction[]): Coordinate | null {
     let currentPosition = start;
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
     for (const direction of directions) {
         const movement = MOVEMENTS[direction];
         if (!movement) {
@@ -90,7 +96,8 @@ export function resolveFirstClosedDoorOnDirections(game: Game, start: Coordinate
             x: currentPosition.x + movement.x,
             y: currentPosition.y + movement.y,
         };
-        const tile = game.gameMap.tiles[nextPosition.x]?.[nextPosition.y];
+        const nextRow = mapTiles[nextPosition.x];
+        const tile = nextRow?.[nextPosition.y];
         if (!tile) {
             return null;
         }
@@ -106,21 +113,26 @@ export function resolveFirstClosedDoorOnDirections(game: Game, start: Coordinate
 }
 
 function resolveDirectObjectiveCost(context: DoorObjectiveCostContext): number {
-    const pathCost = computeWeightedPathCost(context.game, context.start, context.objectiveTarget, {
-        excludePlayerId: context.playerId,
-        allowOccupiedTarget: context.allowOccupiedTarget,
+    const pathCost = computeWeightedPathCost(context.game, context.start, {
+        target: context.objectiveTarget,
+        options: {
+            excludePlayerId: context.playerId,
+            allowOccupiedTarget: context.allowOccupiedTarget,
+        },
     });
     return pathCost ?? Number.POSITIVE_INFINITY;
 }
 
 function buildGameWithOpenedDoor(game: Game, openedDoorCoordinate: Coordinate): Game {
-    const targetRow = game.gameMap.tiles[openedDoorCoordinate.x];
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const targetRow = mapTiles[openedDoorCoordinate.x];
     const targetTile = targetRow?.[openedDoorCoordinate.y];
     if (!targetTile || targetTile.terrainType !== MapTerrainType.ClosedDoor || !!targetTile.object) {
         return game;
     }
 
-    const projectedTiles = game.gameMap.tiles.map((rowTiles, rowIndex) =>
+    const projectedTiles = mapTiles.map((rowTiles, rowIndex) =>
         rowTiles.map((tile, columnIndex) => {
             if (rowIndex !== openedDoorCoordinate.x || columnIndex !== openedDoorCoordinate.y) {
                 return tile;
@@ -136,7 +148,7 @@ function buildGameWithOpenedDoor(game: Game, openedDoorCoordinate: Coordinate): 
     return {
         ...game,
         gameMap: {
-            ...game.gameMap,
+            ...gameMap,
             tiles: projectedTiles,
         },
     };

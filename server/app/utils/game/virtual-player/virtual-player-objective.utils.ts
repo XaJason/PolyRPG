@@ -63,7 +63,7 @@ export function countAdjacentEnemies(game: Game, player: Player, position: Coord
 
     for (const movement of Object.values(MOVEMENTS)) {
         const adjacentCoordinate = { x: position.x + movement.x, y: position.y + movement.y };
-        const adjacentEnemy = game.players.find((candidate) => isEnemyAtCoordinate(game, player, candidate, adjacentCoordinate));
+        const adjacentEnemy = game.players.find((candidate) => isEnemyAtCoordinate({ game, player, candidate, coordinate: adjacentCoordinate }));
         if (adjacentEnemy) {
             enemyCount++;
         }
@@ -159,7 +159,8 @@ function isEnemyFlagHolder(game: Game, player: Player, candidate: Player): boole
     return isEnemyPlayer(game, player, candidate);
 }
 
-function isEnemyAtCoordinate(game: Game, player: Player, candidate: Player, coordinate: Coordinate): boolean {
+function isEnemyAtCoordinate(context: EnemyCoordinateContext): boolean {
+    const { game, player, candidate, coordinate } = context;
     const candidatePosition = candidate.state.position;
     if (!candidatePosition || candidate.state.hasLeftGame) {
         return false;
@@ -188,7 +189,9 @@ function findFlagCoordinate(game: Game): Coordinate | null {
 }
 
 function getMapObjectAtCoordinate(game: Game, coordinate: Coordinate) {
-    const row = game.gameMap.tiles[coordinate.x];
+    const gameMap = game.gameMap;
+    const mapTiles = gameMap.tiles;
+    const row = mapTiles[coordinate.x];
     const tile = row?.[coordinate.y];
     return tile?.object;
 }
@@ -205,18 +208,33 @@ interface EnemyDistanceCandidate {
     manhattanDistance: number;
 }
 
+interface EnemyCoordinateContext {
+    game: Game;
+    player: Player;
+    candidate: Player;
+    coordinate: Coordinate;
+}
+
+interface EnemyDistanceBuildContext {
+    game: Game;
+    player: Player;
+    playerPosition: Coordinate;
+    enemy: Player;
+}
+
 function findNearestEnemyWithWeightedDistance(nearestEnemyContext: NearestEnemyContext): Player | null {
     const { game, player, playerPosition } = nearestEnemyContext;
 
     const candidates = game.players
         .filter((candidate) => isEnemyPlayer(game, player, candidate) && !!candidate.state.position)
-        .map((enemy) => buildEnemyDistanceCandidate(game, player, playerPosition, enemy));
+        .map((enemy) => buildEnemyDistanceCandidate({ game, player, playerPosition, enemy }));
 
     candidates.sort((left, right) => compareEnemyDistanceCandidate(left, right));
     return candidates[0]?.enemy ?? null;
 }
 
-function buildEnemyDistanceCandidate(game: Game, player: Player, playerPosition: Coordinate, enemy: Player): EnemyDistanceCandidate {
+function buildEnemyDistanceCandidate(context: EnemyDistanceBuildContext): EnemyDistanceCandidate {
+    const { game, player, playerPosition, enemy } = context;
     const enemyPosition = enemy.state.position;
     if (!enemyPosition) {
         return {
@@ -227,9 +245,12 @@ function buildEnemyDistanceCandidate(game: Game, player: Player, playerPosition:
     }
 
     const weightedDistance =
-        computeWeightedPathCost(game, playerPosition, enemyPosition, {
-            excludePlayerId: player.id,
-            allowOccupiedTarget: true,
+        computeWeightedPathCost(game, playerPosition, {
+            target: enemyPosition,
+            options: {
+                excludePlayerId: player.id,
+                allowOccupiedTarget: true,
+            },
         }) ?? Number.POSITIVE_INFINITY;
 
     return {
