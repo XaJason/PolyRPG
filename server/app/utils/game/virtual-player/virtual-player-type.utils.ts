@@ -1,17 +1,16 @@
-import { GameStyle } from '@common/enum/game-style.enum';
 import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { Player } from '@common/interface/player.interface';
 
 export function resolveVirtualPlayerType(player: Player): VirtualPlayerType {
-    if (player.virtualPlayerType === VirtualPlayerType.Defensive) {
-        return VirtualPlayerType.Defensive;
+    if (!player.isVirtual) {
+        throw new Error(`Player ${player.id} is not virtual.`);
     }
 
-    if (player.virtualPlayerType === VirtualPlayerType.Aggressive) {
-        return VirtualPlayerType.Aggressive;
+    if (player.virtualPlayerType == null) {
+        throw new Error(`Missing virtual player type for player ${player.id}.`);
     }
 
-    return player.specs.style === GameStyle.Defensive ? VirtualPlayerType.Defensive : VirtualPlayerType.Aggressive;
+    return player.virtualPlayerType;
 }
 
 export function isAggressiveVirtualPlayer(player: Player): boolean {
