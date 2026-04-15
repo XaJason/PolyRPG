@@ -68,7 +68,14 @@ export class GameTileAreaComponent implements OnDestroy {
     private readonly possibleMoveKeys = computed(() => {
         const columns = this.columnCount();
         const possibleMoves = this.isSelfInTurn() ? this.possibleMoves() ?? [] : [];
-        return new Set(possibleMoves.map((move) => this.coordinateKey(move, columns)));
+        const possibleMoveKeys = new Set(possibleMoves.map((move) => this.coordinateKey(move, columns)));
+
+        const selfPosition = this.getLiveSelfPlayer()?.state.position;
+        if (this.isSelfInTurn() && selfPosition) {
+            possibleMoveKeys.add(this.coordinateKey(selfPosition, columns));
+        }
+
+        return possibleMoveKeys;
     });
 
     private readonly actionTargetKeys = computed(() => {
