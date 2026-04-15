@@ -106,7 +106,8 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
     const startingPoint = leavingPlayer.state.startingPoint;
     if (!startingPoint) return;
 
-    const tile = gameToUpdate.gameMap.tiles[startingPoint.x]?.[startingPoint.y];
+    const tiles = gameToUpdate.gameMap.tiles;
+    const tile = tiles[startingPoint.x]?.[startingPoint.y];
     if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
 
     tile.object = undefined;
