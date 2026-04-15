@@ -8,14 +8,9 @@ import type { VirtualTurnPlan } from '@app/game/interfaces/virtual-player/virtua
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
 import { buildPathingGameWithoutPlayers, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
 import { getTileMovementCost } from '@app/utils/game/game.utils';
-import {
-    isDoorToggleCandidate,
-    resolveDefensiveDoorClosureDirection,
-    resolveSanctuaryApproachDirection,
-    resolveSanctuaryCommand,
-    selectAttackDirection,
-} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
-import { resolveNonCtfDefensiveFallbackTarget, selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
+import { isDoorToggleCandidate, selectAttackDirection } from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
+import { selectVirtualCommand } from '@app/utils/game/virtual-player/virtual-player-decision.utils';
+import { buildNonCtfDefensiveTurnPlan } from '@app/utils/game/virtual-player/virtual-player-non-ctf-defensive-turn-plan.utils';
 import { resolveVirtualObjective } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
 import { resolveVirtualObjectiveRoutePlan } from '@app/utils/game/virtual-player/virtual-player-route-planning.utils';
 import { isDefensiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
@@ -46,7 +41,18 @@ interface OptionalActionContext {
     usedBlockedPathFallback: boolean;
 }
 
+interface DoorToggleAppendContext {
+    commands: VirtualAction[];
+    game: Game;
+    projectedPlayer: Player;
+    doorTarget: Coordinate | null;
+}
+
 export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPlan {
+    if (shouldUseNonCtfDefensiveTurnPlan(game, player)) {
+        return buildNonCtfDefensiveTurnPlan(game, player);
+    }
+
     const objective = resolveVirtualObjective(game, player);
     const movementOutcome = resolveTurnMovementOutcome(game, player, objective);
     const optionalAction = resolveOptionalAction({
@@ -74,43 +80,14 @@ export function buildVirtualTurnPlan(game: Game, player: Player): VirtualTurnPla
     };
 }
 
+function shouldUseNonCtfDefensiveTurnPlan(game: Game, player: Player): boolean {
+    return game.gameMap.gameType !== GameType.Ctf && isDefensiveVirtualPlayer(player);
+}
+
 function resolveTurnMovementOutcome(game: Game, player: Player, objective: VirtualObjective): PlannedMovementOutcome {
-    if (shouldUseDefensiveFallbackPathPlanning(game, player)) {
-        const fallbackTarget = resolveNonCtfDefensiveFallbackTarget(game, player);
-        if (fallbackTarget) {
-            const fallbackObjective = {
-                mode: VirtualObjectiveMode.EngageEnemy,
-                target: fallbackTarget,
-                shouldHoldPosition: false,
-            };
-
-            return resolvePlannedMovement(game, player, fallbackObjective);
-        }
-    }
-
     return shouldUseObjectivePathPlanning(game, player)
         ? resolvePlannedMovement(game, player, objective)
         : buildEmptyMovementOutcome(player.state.position, player.state.remainingMoves);
-}
-
-function shouldUseDefensiveFallbackPathPlanning(game: Game, player: Player): boolean {
-    if (game.gameMap.gameType === GameType.Ctf || !isDefensiveVirtualPlayer(player)) {
-        return false;
-    }
-
-    if (resolveSanctuaryCommand(game, player)) {
-        return false;
-    }
-
-    if (resolveSanctuaryApproachDirection(game, player) !== null) {
-        return false;
-    }
-
-    if (resolveDefensiveDoorClosureDirection(game, player) !== null) {
-        return false;
-    }
-
-    return true;
 }
 
 function shouldUseObjectivePathPlanning(game: Game, player: Player): boolean {
@@ -151,7 +128,12 @@ function resolvePlannedMovement(game: Game, player: Player, objective: VirtualOb
 
     const projectedPlayer = createProjectedPlayer(player, playerPosition, player.state.remainingMoves);
     const commands = collectPlannedMoveCommands(game, projectedPlayer, resolvedRoutePlan.routePlan.directions);
-    appendDoorToggleCommandIfReachable(commands, game, projectedPlayer, resolvedRoutePlan.routePlan.doorTarget);
+    appendDoorToggleCommandIfReachable({
+        commands,
+        game,
+        projectedPlayer,
+        doorTarget: resolvedRoutePlan.routePlan.doorTarget,
+    });
 
     return {
         commands,
@@ -202,7 +184,8 @@ function buildEmptyMovementOutcome(position: Coordinate | null | undefined, rema
     };
 }
 
-function appendDoorToggleCommandIfReachable(commands: VirtualAction[], game: Game, projectedPlayer: Player, doorTarget: Coordinate | null): void {
+function appendDoorToggleCommandIfReachable(context: DoorToggleAppendContext): void {
+    const { commands, game, projectedPlayer, doorTarget } = context;
     if (!doorTarget || projectedPlayer.state.remainingActions <= 0 || !projectedPlayer.state.position) {
         return;
     }

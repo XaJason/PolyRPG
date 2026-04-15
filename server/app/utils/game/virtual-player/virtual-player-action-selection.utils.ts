@@ -1,43 +1,28 @@
 import { SANCTUARY_HEAL_PER_STACK } from '@app/constants/game-sanctuary.constants';
-import { findEnemyFlagHolder, isEnemyPlayer } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 import { resolveTargetPlayer } from '@app/utils/game/game-combat-targeting.utils';
 import { getTargetPosition } from '@app/utils/game/game-movement.utils';
-import { computeWeightedPathCost, findNextDirectionTowards } from '@app/utils/game/game-virtual-player-path.utils';
+import { computeWeightedPathCost } from '@app/utils/game/game-virtual-player-path.utils';
 import { isTileOccupied } from '@app/utils/game/game.utils';
-import { buildGameWithAllDoorsOpened } from '@app/utils/game/virtual-player/virtual-player-door-evaluation.utils';
-import { ACTIONABLE_DIRECTIONS, MOVEMENTS } from '@common/common.constants';
+import { findEnemyFlagHolder, isEnemyPlayer } from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import { ACTIONABLE_DIRECTIONS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
-import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
 
 interface AdjacentEnemyOption {
     direction: Direction;
     player: Player;
 }
 
-interface SanctuaryApproachCandidate {
-    position: Coordinate;
-    pathCost: number;
-}
-
 interface DoorClosureCandidate {
     direction: Direction;
     doorPosition: Coordinate;
-}
-
-interface SanctuaryApproachDirectionContext {
-    game: Game;
-    projectedGame: Game;
-    player: Player;
-    origin: Coordinate;
-    sanctuaryCoordinate: Coordinate;
-    direction: Direction;
 }
 
 export function selectAttackDirection(game: Game, player: Player): Direction | null {
@@ -81,25 +66,6 @@ export function resolveSanctuaryCommand(game: Game, player: Player): VirtualActi
     }
 
     return null;
-}
-
-export function resolveSanctuaryApproachDirection(game: Game, player: Player): Direction | null {
-    const playerPosition = player.state.position;
-    if (!playerPosition || (player.state.remainingMoves <= 0 && player.state.remainingActions <= 0)) {
-        return null;
-    }
-
-    const approachTarget = resolveNearestSanctuaryApproachTarget(game, player, playerPosition);
-    if (!approachTarget) {
-        return null;
-    }
-
-    if (approachTarget.x === playerPosition.x && approachTarget.y === playerPosition.y) {
-        return null;
-    }
-
-    const projectedGame = buildGameWithAllDoorsOpened(game);
-    return findNextDirectionTowards(projectedGame, player, approachTarget);
 }
 
 export function resolveDefensiveDoorClosureDirection(game: Game, player: Player): Direction | null {
@@ -220,108 +186,6 @@ function getAdjacentEnemies(game: Game, player: Player): AdjacentEnemyOption[] {
     return adjacentEnemies;
 }
 
-function resolveNearestSanctuaryApproachTarget(game: Game, player: Player, origin: Coordinate): Coordinate | null {
-    const sanctuaryCoordinates = collectUsableSanctuaryCoordinates(game, player);
-    let bestCandidate: SanctuaryApproachCandidate | null = null;
-
-    for (const sanctuaryCoordinate of sanctuaryCoordinates) {
-        const candidate = resolveBestApproachForSanctuary(game, player, origin, sanctuaryCoordinate);
-        if (!candidate) {
-            continue;
-        }
-
-        bestCandidate = resolvePreferredApproachCandidate(bestCandidate, candidate);
-    }
-
-    return bestCandidate?.position ?? null;
-}
-
-function collectUsableSanctuaryCoordinates(game: Game, player: Player): Coordinate[] {
-    const coordinates: Coordinate[] = [];
-
-    for (let x = 0; x < game.gameMap.tiles.length; x++) {
-        const row = game.gameMap.tiles[x];
-        for (let y = 0; y < row.length; y++) {
-            if (!isUsableSanctuaryObject(player, row[y].object)) {
-                continue;
-            }
-
-            coordinates.push({ x, y });
-        }
-    }
-
-    return coordinates;
-}
-
-function resolveBestApproachForSanctuary(
-    game: Game,
-    player: Player,
-    origin: Coordinate,
-    sanctuaryCoordinate: Coordinate,
-): SanctuaryApproachCandidate | null {
-    const projectedGame = buildGameWithAllDoorsOpened(game);
-    let bestApproach: SanctuaryApproachCandidate | null = null;
-
-    for (const direction of ACTIONABLE_DIRECTIONS) {
-        const context: SanctuaryApproachDirectionContext = {
-            game,
-            projectedGame,
-            player,
-            origin,
-            sanctuaryCoordinate,
-            direction,
-        };
-        const candidate = resolveSanctuaryApproachCandidateForDirection(context);
-        if (!candidate) {
-            continue;
-        }
-
-        bestApproach = resolvePreferredApproachCandidate(bestApproach, candidate);
-    }
-
-    return bestApproach;
-}
-
-function resolveSanctuaryApproachCandidateForDirection(context: SanctuaryApproachDirectionContext): SanctuaryApproachCandidate | null {
-    const offset = MOVEMENTS[context.direction];
-    const candidatePosition = {
-        x: context.sanctuaryCoordinate.x - offset.x,
-        y: context.sanctuaryCoordinate.y - offset.y,
-    };
-
-    const pathCost =
-        computeWeightedPathCost(context.projectedGame, context.origin, candidatePosition, {
-            excludePlayerId: context.player.id,
-        }) ?? null;
-    if (pathCost === null) {
-        return null;
-    }
-
-    return {
-        position: candidatePosition,
-        pathCost,
-    };
-}
-
-function resolvePreferredApproachCandidate(
-    currentBest: SanctuaryApproachCandidate | null,
-    candidate: SanctuaryApproachCandidate,
-): SanctuaryApproachCandidate {
-    if (!currentBest || candidate.pathCost < currentBest.pathCost) {
-        return candidate;
-    }
-
-    if (candidate.pathCost > currentBest.pathCost) {
-        return currentBest;
-    }
-
-    return isPreferredCoordinate(candidate.position, currentBest.position) ? candidate : currentBest;
-}
-
-function isUsableSanctuaryObject(player: Player, mapObject?: { type: MapObjectType; cooldown: number }): boolean {
-    return !!mapObject && mapObject.cooldown <= 0 && isSanctuaryWorthUsing(player, mapObject.type);
-}
-
 function resolveNearestEnemyPathCostToPlayer(game: Game, player: Player): number | null {
     const playerPosition = player.state.position;
     if (!playerPosition) {
@@ -372,14 +236,6 @@ function buildDoorClosedSimulation(game: Game, doorCoordinate: Coordinate): Game
             tiles: simulatedTiles,
         },
     };
-}
-
-function isPreferredCoordinate(candidate: Coordinate, current: Coordinate): boolean {
-    return candidate.x === current.x ? candidate.y < current.y : candidate.x < current.x;
-}
-
-function isSanctuaryWorthUsing(player: Player, objectType: MapObjectType): boolean {
-    return isHealthSanctuaryWorthUsing(player, objectType) || isCombatSanctuaryWorthUsing(player, objectType);
 }
 
 function isHealthSanctuaryWorthUsing(player: Player, objectType: MapObjectType): boolean {
