@@ -356,7 +356,6 @@ export class GameLogicService {
 
     private shouldEndTurnAfterFlagTransfer(game: Game, initiator: Player): boolean {
         if (!initiator) return false;
-        if (initiator.state.remainingMoves > 0) return false;
         const availableMoves = computeReachableTiles(game, initiator);
         if (availableMoves.length > 0) return false;
         if (hasUsableAction(game, initiator)) return false;
