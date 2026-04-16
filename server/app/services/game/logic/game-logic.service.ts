@@ -30,6 +30,7 @@ import { computeReachableTiles } from '@app/utils/game/game-movement-reachabilit
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
+import { hasGameAlreadyEnded } from '@app/services/game/store/helpers/game-store-state.helper';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';

@@ -27,7 +27,7 @@ export function hasUsableAction(game: Game, player: Player): boolean {
 
     return adjacentTargets.some((target) => {
         const tile = game.gameMap.tiles[target.x]?.[target.y];
-        return isInteractableMapObject(tile?.object);
+        return isInteractableMapObject(tile?.object, player);
     });
 }
 
@@ -66,12 +66,16 @@ function hasAvailableAdjacentFlagTransfer(game: Game, player: Player, adjacentTa
     });
 }
 
-function isInteractableMapObject(mapObject: MapObject | undefined): boolean {
+function isInteractableMapObject(mapObject: MapObject | undefined, player: Player): boolean {
     if (!mapObject) return false;
     if (NON_INTERACTABLE_MAP_OBJECT_TYPES.has(mapObject.type)) return false;
 
     const isInactiveSanctuary =
         (mapObject.type === MapObjectType.HealthSanctuary || mapObject.type === MapObjectType.CombatSanctuary) && mapObject.cooldown > 0;
 
-    return !isInactiveSanctuary;
+    const combatBonus = player.state.combatSanctuaryBonus;
+    const hasActiveCombatSanctuaryBonus = combatBonus?.isActive && (combatBonus.turnsRemaining ?? 0) > 0;
+    const isDisabledCombatSanctuary = mapObject.type === MapObjectType.CombatSanctuary && hasActiveCombatSanctuaryBonus;
+
+    return !isInactiveSanctuary && !isDisabledCombatSanctuary;
 }
