@@ -268,7 +268,7 @@ export class GameLogicService {
 
     @OnEvent(DomainEvents.SetDebugMode, ON_EVENT_OPTIONS)
     async setDebugMode(data: InternalSetDebugModePayload): Promise<void> {
-        const game = await this.gameStoreService.getGame(data.gameId);
+        const game = await this.gameStoreService.getFullGame(data.gameId);
         const socketPlayerInfo = this.playerService.getPlayerAndGameFromSocketId(data.socketId);
         if (!socketPlayerInfo || socketPlayerInfo.gameId !== data.gameId) return;
 
@@ -276,7 +276,7 @@ export class GameLogicService {
         if (!player || !player.isHost) return;
 
         game.debugMode = data.debugMode;
-        await this.gameStoreService.updateGame(game);
+        await this.gameStoreService.updateGame({ id: data.gameId, debugMode: data.debugMode });
         this.socketEmitService.emitDebugInfo(data.gameId, { isDebugActive: game.debugMode });
         this.socketEmitService.emitLog(data.gameId, {
             log: {
