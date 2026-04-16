@@ -83,13 +83,16 @@
         "collectCoverageFrom": [
             "app/gateways/general/general.gateway.ts",
             "app/services/game/combat/game-combat.service.ts",
+            "app/services/game/combat/game-combat-outcome.service.ts",
             "app/services/socket-emit/socket-emit.service.ts",
             "app/utils/game/game-combat-info.utils.ts",
+            "app/utils/game/game-combat-emission.utils.ts",
             "app/utils/game/game-combat-logs.utils.ts",
             "app/utils/game/game-combat-respawn.utils.ts",
+            "app/utils/game/game-combat-socket.utils.ts",
             "app/utils/game/game-combat-targeting.utils.ts",
             "app/utils/game/game-turn-action.utils.ts",
-            "app/services/game/combat/game-combat-outcome.service.ts",
+            "app/utils/game/game-combat-virtual-posture.utils.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],

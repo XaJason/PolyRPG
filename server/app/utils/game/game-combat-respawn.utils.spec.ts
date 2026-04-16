@@ -76,4 +76,49 @@ describe('findRespawnPosition', () => {
             { x: 1, y: 0 },
         ]).toContainEqual(pos);
     });
+
+    it('should keep current position when the player has no starting point', () => {
+        const baseLoser = makePlayer('loser', 'Loser', { x: 1, y: 1 }, { x: 0, y: 0 });
+        const loserWithoutStart = {
+            ...baseLoser,
+            state: {
+                ...baseLoser.state,
+                startingPoint: undefined,
+            },
+        } as Player;
+        const tiles = makeGrid(2, 2);
+        const game: Game = {
+            ...GameTestHelper.mockGameWithId('respawn-3'),
+            players: [loserWithoutStart],
+            gameMap: {
+                ...GameMapTestHelper.mockGameMap,
+                tiles,
+            },
+        };
+
+        const pos = findRespawnPosition(loserWithoutStart, game);
+
+        expect(pos).toEqual({ x: 1, y: 1 });
+    });
+
+    it('should fallback to starting point when no free respawn tile exists', () => {
+        const loser = makePlayer('loser', 'Loser', { x: 1, y: 1 }, { x: 0, y: 0 });
+        const blockerA = makePlayer('blocker-a', 'Blocker A', { x: 0, y: 0 }, { x: 0, y: 0 });
+        const blockerB = makePlayer('blocker-b', 'Blocker B', { x: 0, y: 1 }, { x: 0, y: 1 });
+        const blockerC = makePlayer('blocker-c', 'Blocker C', { x: 1, y: 0 }, { x: 1, y: 0 });
+        const blockerD = makePlayer('blocker-d', 'Blocker D', { x: 1, y: 1 }, { x: 1, y: 1 });
+        const tiles = makeGrid(2, 2);
+        const game: Game = {
+            ...GameTestHelper.mockGameWithId('respawn-4'),
+            players: [loser, blockerA, blockerB, blockerC, blockerD],
+            gameMap: {
+                ...GameMapTestHelper.mockGameMap,
+                tiles,
+            },
+        };
+
+        const pos = findRespawnPosition(loser, game);
+
+        expect(pos).toEqual({ x: 0, y: 0 });
+    });
 });

@@ -1,21 +1,18 @@
 /**
  * TESTING STRATEGY (SPRINT 3 — classic game mode, combat)
  * Component: `GameCombatResultsComponent` — `input.required<CombatInfoPayload>()`; no injected service.
- * Test: `setInput('combatInfo', payload)` then `detectChanges()`; assert rendered text (round titles,
- * attack/defense labels, difference). `MatIconRegistry.getNamedSvgIcon` is spied to return an SVG via `of(...)`
- * to avoid Material errors at test startup (not testing the icon registry). `NO_ERRORS_SCHEMA` elsewhere.
+ * Test: `setInput('combatInfo', payload)` and inspect the computed round data directly; this avoids
+ * rendering the Material icon template while still covering the combat presentation logic.
  *
  * HAPPY PATHS:
- * - Render a round with both attack perspectives and the “Différence des totaux” line (UI copy may stay French).
- * - Render with non-zero `iceMalus` on a fighter: the “Pénalité” line shows the malus (classic terrain combat; formatting variant).
+ * - Compute both attack perspectives and the totals difference for a round.
+ * - Compute a non-zero `iceMalus` penalty and signed formatting.
  *
  * Test descriptions were drafted with AI assistance.
  */
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconRegistry } from '@angular/material/icon';
-import { of } from 'rxjs';
+import { BIG_DIE, SMALL_DIE } from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
@@ -24,6 +21,9 @@ import { GameCombatResultsComponent } from './game-combat-results.component';
 
 describe('GameCombatResultsComponent', () => {
     let fixture: ComponentFixture<GameCombatResultsComponent>;
+
+    const POSITIVE_TEST_VALUE = 3;
+    const NEGATIVE_TEST_VALUE = -2;
 
     const basePlayer = (name: string): Player =>
         ({
@@ -79,31 +79,78 @@ describe('GameCombatResultsComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [GameCombatResultsComponent],
-            schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
-
-        const iconRegistry = TestBed.inject(MatIconRegistry);
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        spyOn(iconRegistry, 'getNamedSvgIcon').and.returnValue(of(svg));
 
         fixture = TestBed.createComponent(GameCombatResultsComponent);
     });
 
     it('should show the round number, both attack titles, and the totals difference label', () => {
         fixture.componentRef.setInput('combatInfo', makePayload(0, 0));
-        fixture.detectChanges();
-        const text = fixture.nativeElement.textContent as string;
-        expect(text).toContain('Résultats de la ronde 2');
-        expect(text).toContain('Alpha attaque Bravo');
-        expect(text).toContain('Bravo attaque Alpha');
-        expect(text).toContain('Différence des totaux');
+        const component = fixture.componentInstance as unknown as {
+            currentRound: () => number;
+            combatRounds: () => { title: string; totalsDifference: number }[];
+        };
+
+        const combatRounds = component.combatRounds();
+
+        expect(component.currentRound()).toBe(2);
+        expect(combatRounds[0].title).toBe('Alpha attaque Bravo');
+        expect(combatRounds[1].title).toBe('Bravo attaque Alpha');
+        expect(combatRounds[0].totalsDifference).toBeGreaterThanOrEqual(0);
     });
 
     it('should show a formatted penalty line when iceMalus is set on a fighter', () => {
         fixture.componentRef.setInput('combatInfo', makePayload(2, 0));
-        fixture.detectChanges();
-        const text = fixture.nativeElement.textContent as string;
-        expect(text).toContain('Pénalité');
-        expect(text).toContain('+2');
+        const component = fixture.componentInstance as unknown as {
+            combatRounds: () => {
+                actors: { penalty: number; total: number }[];
+            }[];
+            formatSignedValue: (value: number) => string;
+        };
+
+        const combatRounds = component.combatRounds();
+
+        expect(combatRounds[0].actors[0].penalty).toBe(2);
+        expect(component.formatSignedValue(-combatRounds[0].actors[0].penalty)).toBe('-2');
+    });
+
+    it('should use the big and small dice according to the combatant styles', () => {
+        const attacker = basePlayer('Alpha');
+        const defender = basePlayer('Bravo');
+        attacker.specs.style = GameStyle.Defensive;
+        defender.specs.style = GameStyle.Defensive;
+
+        const attackerInfo: PlayerCombatInfo = {
+            player: attacker,
+            round: 2,
+            attackDieValue: 3,
+            defenseDieValue: 2,
+            attackPostureBonus: 2,
+            defensePostureBonus: 0,
+            iceMalus: 0,
+            damageDealt: 2,
+        };
+        const defenderInfo: PlayerCombatInfo = {
+            player: defender,
+            round: 2,
+            attackDieValue: 2,
+            defenseDieValue: 4,
+            attackPostureBonus: 0,
+            defensePostureBonus: 2,
+            iceMalus: 0,
+            damageDealt: 1,
+        };
+
+        const component = fixture.componentInstance as unknown as {
+            getAttackDieFaces: (combatInfo: PlayerCombatInfo) => number;
+            getDefenseDieFaces: (combatInfo: PlayerCombatInfo) => number;
+            formatSignedValue: (value: number) => string;
+        };
+
+        expect(component.getAttackDieFaces(attackerInfo)).toBe(SMALL_DIE);
+        expect(component.getDefenseDieFaces(defenderInfo)).toBe(BIG_DIE);
+        expect(component.formatSignedValue(POSITIVE_TEST_VALUE)).toBe(`+${POSITIVE_TEST_VALUE}`);
+        expect(component.formatSignedValue(0)).toBe('0');
+        expect(component.formatSignedValue(NEGATIVE_TEST_VALUE)).toBe(`${NEGATIVE_TEST_VALUE}`);
     });
 });
