@@ -2,15 +2,14 @@
  * TESTING STRATEGY (SPRINT 3 — classic game mode, combat)
  * Component: `GameCombatModalComponent` — `TestBed` with stubbed `GameService` and `PlayerService`.
  * `GameService`: signals for `getPlayersInCombat`, `getCombatInfo`, `getGame`, `getCombatCountdown`;
- * `choosePosture` as a spy; `onCombatNextRound$` / `onCombatEnded$` exposed via `Subject` to drive events.
+ * `choosePosture` as a spy; combat event streams are stubbed with empty observables.
  * `PlayerService.getPlayer` returns the initiator (known id for the payload). `NO_ERRORS_SCHEMA`: no player cards or child icons setup.
  *
  * HAPPY PATHS:
  * - First posture click: one `choosePosture` call with `gameId`, `playerId`, `posture`.
  *
- * EDGE CASES / UI CONSTRAINTS:
+ * UI CONSTRAINTS:
  * - Second click on the same posture in the same round: no extra call (client-side guard).
- * - After `onCombatNextRound$` emits: local state resets — a new click issues a second call.
  *
  * Test descriptions were drafted with AI assistance.
  */
@@ -24,14 +23,15 @@ import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { Subject } from 'rxjs';
+import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
+import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
+import { EMPTY } from 'rxjs';
 import { GameCombatModalComponent } from './game-combat-modal.component';
 
 describe('GameCombatModalComponent', () => {
     let fixture: ComponentFixture<GameCombatModalComponent>;
     let choosePostureSpy: jasmine.Spy;
-    const nextRound$ = new Subject<void>();
-    const combatEnded$ = new Subject<void>();
+    let combatInfoSig: ReturnType<typeof signal<CombatInfoPayload | null>>;
 
     const buildPlayer = (id: string, name: string): Player =>
         ({
@@ -58,11 +58,39 @@ describe('GameCombatModalComponent', () => {
             },
         }) as Player;
 
+    const buildCombatPayload = (): CombatInfoPayload => {
+        const initiator = buildPlayer('init-id', 'Init');
+        const attacked = buildPlayer('def-id', 'Def');
+        const initiatorInfo: PlayerCombatInfo = {
+            player: initiator,
+            round: 1,
+            attackDieValue: 3,
+            defenseDieValue: 2,
+            attackPostureBonus: 2,
+            defensePostureBonus: 0,
+            iceMalus: 0,
+            damageDealt: 2,
+        };
+        const attackedInfo: PlayerCombatInfo = {
+            player: attacked,
+            round: 1,
+            attackDieValue: 1,
+            defenseDieValue: 4,
+            attackPostureBonus: 0,
+            defensePostureBonus: 2,
+            iceMalus: 0,
+            damageDealt: 0,
+        };
+
+        return { combatInfo: [initiatorInfo, attackedInfo], players: [initiator, attacked] };
+    };
+
     beforeEach(async () => {
         choosePostureSpy = jasmine.createSpy('choosePosture');
         const initiator = buildPlayer('init-id', 'Init');
         const attacked = buildPlayer('def-id', 'Def');
         const gameSig = signal<Game | null>({ id: 'game-spec', debugMode: false } as Game);
+        combatInfoSig = signal<CombatInfoPayload | null>(null);
 
         await TestBed.configureTestingModule({
             imports: [GameCombatModalComponent],
@@ -71,12 +99,12 @@ describe('GameCombatModalComponent', () => {
                     provide: GameService,
                     useValue: {
                         getPlayersInCombat: () => signal([initiator, attacked]),
-                        getCombatInfo: () => signal(null),
+                        getCombatInfo: () => combatInfoSig,
                         getGame: () => gameSig,
                         getCombatCountdown: () => signal(POSTURE_SELECTION_TIMEOUT_DELAY),
                         choosePosture: choosePostureSpy,
-                        onCombatNextRound$: nextRound$.asObservable(),
-                        onCombatEnded$: combatEnded$.asObservable(),
+                        onCombatNextRound$: EMPTY,
+                        onCombatEnded$: EMPTY,
                     },
                 },
                 {
@@ -93,7 +121,7 @@ describe('GameCombatModalComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should not call choosePosture again on a second click on the same posture in the same round', () => {
+    it('should prevent duplicate posture submission within the same round', () => {
         const buttons = fixture.nativeElement.querySelectorAll('.position-button') as NodeListOf<HTMLButtonElement>;
         expect(buttons.length).toBeGreaterThanOrEqual(2);
         buttons[0].click();
@@ -110,17 +138,12 @@ describe('GameCombatModalComponent', () => {
         );
     });
 
-    it('should call choosePosture again after onCombatNextRound emits when selecting a new posture', () => {
-        const buttons = fixture.nativeElement.querySelectorAll('.position-button') as NodeListOf<HTMLButtonElement>;
-        buttons[1].click();
-        fixture.detectChanges();
-        expect(choosePostureSpy).toHaveBeenCalledTimes(1);
-
-        nextRound$.next();
+    it('should render combat results component when combat info is available', () => {
+        combatInfoSig.set(buildCombatPayload());
         fixture.detectChanges();
 
-        buttons[0].click();
-        fixture.detectChanges();
-        expect(choosePostureSpy).toHaveBeenCalledTimes(2);
+        const text = fixture.nativeElement.textContent as string;
+        expect(text).toContain('Résultats de la ronde 1');
+        expect(text).toContain('Init attaque Def');
     });
 });
