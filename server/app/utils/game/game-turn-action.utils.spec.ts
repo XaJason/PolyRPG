@@ -104,4 +104,52 @@ describe('hasUsableAction', () => {
 
         expect(hasUsableAction(game, p1)).toBe(false);
     });
+
+    it('should return false when combat sanctuary is adjacent and player has active bonus', () => {
+        const tiles = GameMapTestHelper.mockTiles.map((row) => row.map((t) => ({ ...t })));
+        tiles[0][1] = {
+            terrainType: MapTerrainType.Ground,
+            object: { type: MapObjectType.CombatSanctuary, cooldown: 0 },
+        };
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
+            state: {
+                ...GameTestHelper.mockHostPlayer.state,
+                ...at({ x: 0, y: 0 }),
+                remainingActions: 1,
+                combatSanctuaryBonus: {
+                    isActive: true,
+                    value: 1,
+                    turnsRemaining: 1,
+                },
+            },
+        });
+        const game: Game = {
+            ...classicGame([p1]),
+            gameMap: { ...GameMapTestHelper.mockGameMap, gameType: GameType.Classic, tiles },
+        };
+
+        expect(hasUsableAction(game, p1)).toBe(false);
+    });
+
+    it('should return true when combat sanctuary is adjacent and player has no active bonus', () => {
+        const tiles = GameMapTestHelper.mockTiles.map((row) => row.map((t) => ({ ...t })));
+        tiles[0][1] = {
+            terrainType: MapTerrainType.Ground,
+            object: { type: MapObjectType.CombatSanctuary, cooldown: 0 },
+        };
+        const p1 = clonePlayer(GameTestHelper.mockHostPlayer, {
+            state: {
+                ...GameTestHelper.mockHostPlayer.state,
+                ...at({ x: 0, y: 0 }),
+                remainingActions: 1,
+                combatSanctuaryBonus: undefined,
+            },
+        });
+        const game: Game = {
+            ...classicGame([p1]),
+            gameMap: { ...GameMapTestHelper.mockGameMap, gameType: GameType.Classic, tiles },
+        };
+
+        expect(hasUsableAction(game, p1)).toBe(true);
+    });
 });
