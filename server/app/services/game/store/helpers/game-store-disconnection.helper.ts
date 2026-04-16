@@ -87,7 +87,7 @@ async function handleNonHostDisconnectedContext(context: NonHostDisconnectionCon
 
     await context.removePlayerFromGameState(context.gameId, context.playerId, game);
 
-    if (!hasGameAlreadyEnded(game)) {
+    if (!gameAlreadyEnded) {
         emitLeaveEvents(context, leavingPlayer, wasCurrentPlayer);
     }
 

@@ -28,8 +28,8 @@ export class WinnerService {
             stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
-        // Push final per-player stats to clients before the game-over event.
-        this.socketEmitService.emitUpdateGame({ game: fullGame });
+        // Keep the canonical in-memory game aligned with the final emitted snapshot.
+        this.gameStoreService.updateGameState(fullGame.id, fullGame);
 
         try {
             this.socketEmitService.emitGameOver(fullGame.id, {
