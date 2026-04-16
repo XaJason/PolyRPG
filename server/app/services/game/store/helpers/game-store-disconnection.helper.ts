@@ -76,6 +76,7 @@ export async function handlePlayerDisconnectedContext(context: GameStoreDisconne
 
 async function handleNonHostDisconnectedContext(context: NonHostDisconnectionContext): Promise<void> {
     const game = await context.getFullGame(context.gameId);
+    const gameAlreadyEnded = hasGameAlreadyEnded(game);
     const leavingPlayer = game.players.find((player) => player.id === context.playerId);
     const leavingPlayerTurnIndex = game.turnOrder.indexOf(context.playerId);
     const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
@@ -86,7 +87,7 @@ async function handleNonHostDisconnectedContext(context: NonHostDisconnectionCon
 
     await context.removePlayerFromGameState(context.gameId, context.playerId, game);
 
-    if (!hasGameAlreadyEnded(game)) {
+    if (!gameAlreadyEnded) {
         emitLeaveEvents(context, leavingPlayer, wasCurrentPlayer);
     }
 
