@@ -84,7 +84,7 @@ export class LobbyPageComponent implements OnInit {
         ];
     });
 
-    protected isStartDisabled(lobby: GameInfo): boolean {
+    private isStartDisabled(lobby: GameInfo): boolean {
         if (lobby.isStarted || lobby.players.length < 2) {
             return true;
         }
@@ -93,7 +93,7 @@ export class LobbyPageComponent implements OnInit {
         return isCtf && lobby.players.length % 2 !== 0;
     }
 
-    protected getStartDisabledTooltip(lobby: GameInfo): string | undefined {
+    private getStartDisabledTooltip(lobby: GameInfo): string | undefined {
         if (lobby.players.length < 2) {
             return START_DISABLED_TOO_FEW_PLAYERS_MESSAGE;
         }
