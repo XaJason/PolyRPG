@@ -21,6 +21,7 @@ import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { GameMovementService } from '@app/services/game/movement/game-movement.service';
 import { GameSanctuaryService } from '@app/services/game/sanctuary/game-sanctuary.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
+import { hasGameAlreadyEnded } from '@app/services/game/store/helpers/game-store-state.helper';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
@@ -217,6 +218,10 @@ export class GameLogicService {
             game = null;
         }
         if (!game) return;
+
+        if (hasGameAlreadyEnded(game)) {
+            return;
+        }
 
         const leavingPlayer = findPlayerById(data.playerId, game);
         if (leavingPlayer) {
