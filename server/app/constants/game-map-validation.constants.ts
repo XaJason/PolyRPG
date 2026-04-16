@@ -1,7 +1,7 @@
 export const ERROR_DESCRIPTION_INVALID = 'La description du jeu doit contenir au moins un caractère non nul.';
 export const ERROR_MAP_NOT_CONNECTED = 'Toutes les tuiles de terrain devraient être connectées entre elles.';
 export const ERROR_INVALID_START_POINT_PLACEMENT = 'Chaque point de départ devrait être placé sur une tuile de terrain.';
-export const ERROR_INVALID_DOOR_PLACEMENT = 'Toutes les portes doivent être placées entre deux murs.';
+export const ERROR_INVALID_DOOR_PLACEMENT = 'Chaque porte doit être placée entre deux murs sur le même axe.';
 export const ERROR_INVALID_SANCTUARY_TILE_TYPE = 'Un sanctuaire doit être placé sur une tuile de terrain.';
 export const ERROR_INACCESSIBLE_SANCTUARY = 'Chaque sanctuaire doit avoir au moins une case adjacente atteignable.';
 export const ERROR_INVALID_SANCTUARY_TILES = 'Un sanctuaire doit être composé de tuiles adjacentes de type valide.';
