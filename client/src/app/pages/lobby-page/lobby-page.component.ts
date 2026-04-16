@@ -13,6 +13,8 @@ import {
     buildLobbyMessage,
     LOBBY_NOT_FOUND_MESSAGE,
     PLAYER_KICKED_MESSAGE,
+    START_DISABLED_CTF_ODD_PLAYERS_MESSAGE,
+    START_DISABLED_TOO_FEW_PLAYERS_MESSAGE,
     START_GAME_BUTTON_LABEL,
 } from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
@@ -76,18 +78,32 @@ export class LobbyPageComponent implements OnInit {
                 icon: 'play_arrow',
                 label: START_GAME_BUTTON_LABEL,
                 disabled: this.isStartDisabled(lobby),
+                disabledTooltip: this.getStartDisabledTooltip(lobby),
                 action: () => this.startGame(lobby.id),
             },
         ];
     });
 
-    protected isStartDisabled(lobby: GameInfo): boolean {
+    private isStartDisabled(lobby: GameInfo): boolean {
         if (lobby.isStarted || lobby.players.length < 2) {
             return true;
         }
 
         const isCtf = lobby.gameMap.gameType === GameType.Ctf;
         return isCtf && lobby.players.length % 2 !== 0;
+    }
+
+    private getStartDisabledTooltip(lobby: GameInfo): string | undefined {
+        if (lobby.players.length < 2) {
+            return START_DISABLED_TOO_FEW_PLAYERS_MESSAGE;
+        }
+
+        const isCtf = lobby.gameMap.gameType === GameType.Ctf;
+        const hasOddPlayers = lobby.players.length % 2 !== 0;
+        if (isCtf && hasOddPlayers) {
+            return START_DISABLED_CTF_ODD_PLAYERS_MESSAGE;
+        }
+        return undefined;
     }
 
     protected readonly showVirtualPlayerModal = signal(false);
