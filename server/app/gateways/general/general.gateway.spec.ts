@@ -20,6 +20,10 @@
  * - Previous chat room eviction: handleJoinChatRoom must leave any existing chat room
  *   before joining a new one, preventing a socket from listening in two chat rooms.
  *
+ * Sprint 3 adds:
+ * - Combat message handlers: `handlePlayerAttack` and `handleChoosePosture` domain-event emission.
+ * - Game-over guard behavior: combat events are ignored when the game is marked finished.
+ *
  * AI USAGE DECLARATION:
  * - Header comments
  * - Tests
@@ -32,6 +36,8 @@ import { SocketRooms } from '@app/enum/rooms.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
+import { Direction } from '@common/enum/direction.enum';
+import { CombatPosture } from '@common/enum/combat-posture.enum';
 
 const MOCK_GAME_ID = 'game-123';
 const MOCK_SOCKET_ID = 'test-socket-id';
@@ -229,6 +235,52 @@ describe('GeneralGateway', () => {
     });
 
     describe('Event Emission Handlers', () => {
+        describe('handlePlayerAttack', () => {
+            it('should emit PlayerAttack with gameId, playerId and direction for an active game', () => {
+                gateway.handlePlayerAttack({ gameId: MOCK_GAME_ID, playerId: MOCK_PLAYER_ID, direction: Direction.Left });
+
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.PlayerAttack, {
+                    gameId: MOCK_GAME_ID,
+                    playerId: MOCK_PLAYER_ID,
+                    direction: Direction.Left,
+                });
+            });
+
+            it('should not emit PlayerAttack when the game is marked as finished', () => {
+                gateway.handleGameOverEvent({ gameId: MOCK_GAME_ID });
+
+                gateway.handlePlayerAttack({ gameId: MOCK_GAME_ID, playerId: MOCK_PLAYER_ID, direction: Direction.Right });
+
+                expect(mockEventEmitter.emitAsync).not.toHaveBeenCalledWith(
+                    DomainEvents.PlayerAttack,
+                    expect.objectContaining({ gameId: MOCK_GAME_ID }),
+                );
+            });
+        });
+
+        describe('handleChoosePosture', () => {
+            it('should emit ChoosePosture for an active game', () => {
+                gateway.handleChoosePosture({ gameId: MOCK_GAME_ID, playerId: MOCK_PLAYER_ID, posture: CombatPosture.Offensive });
+
+                expect(mockEventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ChoosePosture, {
+                    gameId: MOCK_GAME_ID,
+                    playerId: MOCK_PLAYER_ID,
+                    posture: CombatPosture.Offensive,
+                });
+            });
+
+            it('should not emit ChoosePosture when the game is marked as finished', () => {
+                gateway.handleGameOverEvent({ gameId: MOCK_GAME_ID });
+
+                gateway.handleChoosePosture({ gameId: MOCK_GAME_ID, playerId: MOCK_PLAYER_ID, posture: CombatPosture.Defensive });
+
+                expect(mockEventEmitter.emitAsync).not.toHaveBeenCalledWith(
+                    DomainEvents.ChoosePosture,
+                    expect.objectContaining({ gameId: MOCK_GAME_ID }),
+                );
+            });
+        });
+
         describe('handleAvatarTaken', () => {
             it('should emit AvatarTaken with the correct gameId and avatarIndex', () => {
                 gateway.handleAvatarTaken(mockSocket, { gameId: MOCK_GAME_ID, avatarIndex: MOCK_AVATAR_INDEX });

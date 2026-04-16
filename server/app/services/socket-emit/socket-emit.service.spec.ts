@@ -15,6 +15,8 @@
  * missing socket), ClosedGameRoomToLobby, MessageReceived (with and without
  * sender guard), removeSocketFromGameRooms (player leaves waiting view, all
  * three game rooms vacated for that socket).
+ * Sprint 3 adds: combat-specific emission checks for CombatInitialized,
+ * CombatInfo, CombatCountdownInfo, CombatEnded, and CombatFinalResults.
  *
  * EDGE CASES:
  * - emitClosedGameRoom with a missing socket: room cleanup and emission must still complete
@@ -34,6 +36,7 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
+import { CombatInfoPayload, CombatInitializedPayload } from '@common/interface/socket-emit-payloads.interface';
 import { Server, Socket } from 'socket.io';
 
 const DEFAULT_GAME_ID = 'game-1';
@@ -205,6 +208,75 @@ describe('SocketEmitService', () => {
             service.emitPlayerTeleported(DEFAULT_GAME_ID, payload);
 
             expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.PlayerTeleported, payload);
+        });
+    });
+
+    describe('combat emission methods', () => {
+        it('emits CombatInitialized to the game room', () => {
+            const payload: CombatInitializedPayload = {
+                playersInCombat: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
+            };
+
+            service.emitCombatInitialized(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.CombatInitialized, payload);
+        });
+
+        it('emits CombatInfo to the game room', () => {
+            const payload: CombatInfoPayload = {
+                combatInfo: [
+                    {
+                        player: GameTestHelper.mockHostPlayer,
+                        round: 1,
+                        attackDieValue: 3,
+                        defenseDieValue: 2,
+                        attackPostureBonus: 2,
+                        defensePostureBonus: 0,
+                        iceMalus: 0,
+                        damageDealt: 2,
+                    },
+                    {
+                        player: GameTestHelper.mockPlayer,
+                        round: 1,
+                        attackDieValue: 1,
+                        defenseDieValue: 4,
+                        attackPostureBonus: 0,
+                        defensePostureBonus: 2,
+                        iceMalus: 0,
+                        damageDealt: 0,
+                    },
+                ],
+                players: [GameTestHelper.mockHostPlayer, GameTestHelper.mockPlayer],
+            };
+
+            service.emitCombatInfo(DEFAULT_GAME_ID, payload);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.CombatInfo, payload);
+        });
+
+        it('emits CombatCountdownInfo to each provided socket id', () => {
+            const payload = { countdown: 4 };
+
+            service.emitCombatCountdownInfo([VALID_SOCKET_ID, EXCLUDED_SOCKET_ID], payload);
+
+            expect(mockServer.to).toHaveBeenCalledWith(VALID_SOCKET_ID);
+            expect(mockServer.to).toHaveBeenCalledWith(EXCLUDED_SOCKET_ID);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvents.CombatCountdownInfo, payload);
+            expect(mockServer.emit).toHaveBeenCalledTimes(2);
+        });
+
+        it('emits CombatEnded to the game room', () => {
+            service.emitCombatEnded(DEFAULT_GAME_ID);
+
+            expectRoomEmission(`${SocketRooms.GameRoom}${DEFAULT_GAME_ID}`, SocketEvents.CombatEnded);
+        });
+
+        it('emits CombatFinalResults to the winner or loser socket', () => {
+            const payload = { message: 'Victoire!' };
+
+            service.emitCombatFinalResults(VALID_SOCKET_ID, payload);
+
+            expectRoomEmission(VALID_SOCKET_ID, SocketEvents.CombatFinalResults, payload);
         });
     });
 
