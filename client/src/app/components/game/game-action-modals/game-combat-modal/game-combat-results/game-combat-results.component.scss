@@ -52,6 +52,14 @@
 
 .combat-actor-title {
     font-weight: 600;
+    line-height: 1.2;
+    min-height: calc(2 * 1.2em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
 .combat-round-difference {
