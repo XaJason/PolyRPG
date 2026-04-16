@@ -11,6 +11,13 @@
         min-width: constants.$avatar-md;
         width: constants.$avatar-md;
         height: constants.$avatar-md;
+
+        @media (max-height: constants.$breakpoint-sm) or (max-width: constants.$breakpoint-md) {
+            min-width: constants.$avatar-sm;
+            width: constants.$avatar-sm;
+            height: constants.$avatar-sm;
+        }
+
         object-fit: contain;
         background-color: colors.$tile-background-color;
         border-radius: constants.$radius-sm;
@@ -19,9 +26,35 @@
 
     span {
         font-size: constants.$font-size-md;
+
+        @media (max-width: constants.$breakpoint-md) {
+            font-size: constants.$font-size-sm;
+        }
+
         font-weight: 600;
         word-break: break-word;
         color: colors.$text-color;
+    }
+
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+        padding: 0;
+        line-height: 0;
+
+        &.team-0 {
+            img {
+                background-color: colors.$team-blue;
+                @include mixins.border(colors.$team-blue);
+            }
+        }
+
+        &.team-1 {
+            img {
+                background-color: colors.$team-orange;
+                @include mixins.border(colors.$team-orange);
+            }
+        }
     }
 }
 

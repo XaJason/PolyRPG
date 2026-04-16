@@ -2,21 +2,30 @@
     @for (row of map()?.tiles; track $index; let x = $index) {
     <div class="tile-row">
         @for (column of row; track $index; let y = $index) {
-        <div
-            class="tile-cell"
-            (contextmenu)="handleRightClick($event, x, y)"
-            [class.tile-action-target]="isActionModeActive() && isActionTargetAt(x, y)"
-            (click)="onTileClick(x, y)"
-        >
+        <div class="tile-cell" (contextmenu)="handleRightClick($event, { x, y })" (click)="onTileClick({ x, y })">
             <img class="tile-base tile-terrain" [src]="getTerrainTextureUrl(column.terrainType)" />
-            @if (isStartingPointAt(x, y)) {
-            <img class="tile-base tile-overlay tile-starting-point" [src]="startingPointIconUrl" alt="Starting point" />
-            } @if (getPlayerIconAt(x, y); as playerIconUrl) {
-            <img class="tile-base tile-overlay tile-player" [src]="playerIconUrl" alt="Player" />
-            } @if (isPossibleMoveAt(x, y)) {
+            @if (getObjectOverlayUrl({ x, y }); as objectUrl) {
+            <img
+                class="tile-base tile-overlay tile-object"
+                [src]="objectUrl"
+                alt="Object"
+                [class.start-point-self]="isSelfStartPointAt({ x, y })"
+                [class.start-point]="isStartPointTile({ x, y })"
+                [class.cooling-down]="isObjectCoolingDownAt({ x, y })"
+            />
+            } @if (getPlayerTileInfoAt({ x, y }); as playerTileInfo) {
+            <img
+                class="tile-base tile-overlay tile-player"
+                [src]="playerTileInfo.avatarUrl"
+                alt="Player"
+                [class.is-self]="playerTileInfo.isSelf"
+                [class.team-0]="playerTileInfo.teamIndex === teamEnum.Blue"
+                [class.team-1]="playerTileInfo.teamIndex === teamEnum.Orange"
+            />
+            } @if (isPossibleMoveAt({ x, y })) {
             <div class="tile-base tile-overlay tile-possible-move breathing-tile"></div>
-            } @if (isActionModeActive() && isActionTargetAt(x, y)) {
-            <div class="tile-base tile-overlay tile-action-target-overlay"></div>
+            } @if (isActionModeActive() && isActionTargetAt({ x, y })) {
+            <div class="tile-base tile-overlay tile-possible-action breathing-tile"></div>
             }
         </div>
         }

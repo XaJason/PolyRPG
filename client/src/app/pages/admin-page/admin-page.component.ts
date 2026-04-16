@@ -7,14 +7,14 @@ import { GameModalComponent } from '@app/components/game-modal/game-modal.compon
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
 import { GAME_ALREADY_DELETED_MESSAGE, VISIBILITY_CHANGE_ERROR_MESSAGE, WEB_SOCKET_ERROR_MESSAGE } from '@app/constants/admin-page.constants';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMapInfo } from '@common/interface/game-map.interface';
 import { switchMap } from 'rxjs';
 
@@ -28,7 +28,7 @@ export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
     private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
 
     protected games: GameMapInfo[] = [];
     protected gameImages: Map<string, string> = new Map();
@@ -36,6 +36,7 @@ export class AdminPageComponent implements OnInit {
 
     protected navbarButtons: NavBarButton[] = [
         {
+            id: 0,
             icon: 'add',
             label: 'Créer un nouveau jeu',
             action: () => this.openCreateModal(),
@@ -59,7 +60,7 @@ export class AdminPageComponent implements OnInit {
                     this.fetchImages();
                 },
                 error: () => {
-                    this.popupMessageService.showPopup(WEB_SOCKET_ERROR_MESSAGE);
+                    this.notificationService.show(WEB_SOCKET_ERROR_MESSAGE);
                     this.navigationService.goHome();
                 },
             });
@@ -71,7 +72,7 @@ export class AdminPageComponent implements OnInit {
         const exists = newData.some((game) => game.id === this.pendingDeleteId);
         if (exists) return;
 
-        this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
+        this.notificationService.show(GAME_ALREADY_DELETED_MESSAGE);
         this.pendingDeleteId = '';
     }
 
@@ -82,7 +83,7 @@ export class AdminPageComponent implements OnInit {
                 this.fetchImages();
             },
             error: () => {
-                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
+                this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
                 this.navigationService.goHome();
             },
         });
@@ -113,7 +114,7 @@ export class AdminPageComponent implements OnInit {
         this.gameMapService.deleteGameMap(id).subscribe({
             error: (err) => {
                 if (err.status === HttpStatusCode.NotFound) {
-                    this.popupMessageService.showPopup(GAME_ALREADY_DELETED_MESSAGE);
+                    this.notificationService.show(GAME_ALREADY_DELETED_MESSAGE);
                 }
                 this.loadGames();
             },
@@ -124,7 +125,7 @@ export class AdminPageComponent implements OnInit {
         const newVisibility = !game.isVisible;
         this.gameMapService.updateVisibility(game.id, newVisibility).subscribe({
             error: () => {
-                this.popupMessageService.showPopup(VISIBILITY_CHANGE_ERROR_MESSAGE);
+                this.notificationService.show(VISIBILITY_CHANGE_ERROR_MESSAGE);
             },
         });
     }

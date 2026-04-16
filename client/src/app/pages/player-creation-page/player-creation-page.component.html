@@ -1,4 +1,4 @@
-<app-nav-bar title="CRÉATION DE PERSONNAGE" />
+<app-nav-bar navTitle="CRÉATION DE PERSONNAGE" />
 <app-retry-join-modal [isVisible]="showRetryJoinModal()" (retryJoin)="joinGame()" />
 <div class="top-content">
     <div class="column">
@@ -22,7 +22,7 @@
                 <app-stat-row
                     statIcon="health_cross"
                     [tooltip]="statDescriptions.health"
-                    [cubes]="getStatArray(currentStats.stats.health, bonusAttribute.Health)"
+                    [cubes]="getStatArray(currentStats.specs.health, bonusAttribute.Health)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Health"
                     bonusTooltip="+2 points de vie"
@@ -32,42 +32,58 @@
                 <app-stat-row
                     statIcon="speed"
                     [tooltip]="statDescriptions.speed"
-                    [cubes]="getStatArray(currentStats.stats.speed, bonusAttribute.Speed)"
+                    [cubes]="getStatArray(currentStats.specs.speed, bonusAttribute.Speed)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Speed"
                     bonusTooltip="+2 points de rapidité"
                     bonusIcon="bolt"
                     (bonusClick)="selectBonus(bonusAttribute.Speed)"
                 />
-                <app-stat-row statIcon="swords" [tooltip]="statDescriptions.attack" [cubes]="getStatArray(currentStats.stats.attack, 'attack')" />
+                <app-stat-row statIcon="swords" [tooltip]="statDescriptions.attack" [cubes]="getStatArray(currentStats.specs.attack, 'attack')" />
                 <app-stat-row
                     statIcon="security"
                     [tooltip]="statDescriptions.defense"
-                    [cubes]="getStatArray(currentStats.stats.defense, 'defense')"
+                    [cubes]="getStatArray(currentStats.specs.defense, 'defense')"
                 />
             </div>
             <div class="mode-button-container">
                 <div
                     class="mode-button"
-                    [class.selected]="currentStats.stats.style === gameStyle.Offensive"
+                    [class.selected]="currentStats.specs.style === gameStyle.Offensive"
                     (click)="selectGameStyle(gameStyle.Offensive)"
                 >
                     <div>Combattant</div>
-                    <div class="mode-description">Dés: D6 Attaque, D4 Défense. Dégâts privilégiés.</div>
+                    <div class="mode-description">Dégâts privilégiés</div>
+                    <div class="mode-dice">
+                        <span class="mode-dice-entry">
+                            <mat-icon svgIcon="d6"></mat-icon>
+                            Attaque
+                        </span>
+                        <span class="mode-dice-entry">
+                            <mat-icon svgIcon="d4"></mat-icon>
+                            Défense
+                        </span>
+                    </div>
                 </div>
                 <div
                     class="mode-button"
-                    [class.selected]="currentStats.stats.style === gameStyle.Defensive"
+                    [class.selected]="currentStats.specs.style === gameStyle.Defensive"
                     (click)="selectGameStyle(gameStyle.Defensive)"
                 >
                     <div>Tank</div>
-                    <div class="mode-description">Dés: D4 Attaque, D6 Défense. Survie privilégiée.</div>
+                    <div class="mode-description">Survie privilégiée</div>
+                    <div class="mode-dice">
+                        <span class="mode-dice-entry">
+                            <mat-icon svgIcon="d4"></mat-icon>
+                            Attaque
+                        </span>
+                        <span class="mode-dice-entry">
+                            <mat-icon svgIcon="d6"></mat-icon>
+                            Défense
+                        </span>
+                    </div>
                 </div>
             </div>
-            <button class="large-icon-button" id="random" (click)="generateRandomPlayer()" aria-label="Randomize stats">
-                <mat-icon>shuffle</mat-icon>
-                <span>Aléatoire</span>
-            </button>
         </div>
     </div>
     <div class="avatar-display">
@@ -87,10 +103,16 @@
             <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
 
-        <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
-            <mat-icon>play_arrow</mat-icon>
-            <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
-        </button>
+        <div class="button-container">
+            <button class="large-icon-button" (click)="generateRandomPlayer()" aria-label="Randomize stats">
+                <mat-icon>shuffle</mat-icon>
+                <span>Aléatoire</span>
+            </button>
+            <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+                <mat-icon>play_arrow</mat-icon>
+                <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
+            </button>
+        </div>
     </div>
 </div>
 <div class="card column bottom-bar">

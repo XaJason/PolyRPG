@@ -1,9 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { InternalGameOverPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
+import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -15,6 +17,7 @@ export class GameStoreCleanerService {
     constructor(
         private readonly gameStoreService: GameStoreService,
         private readonly playerService: PlayerService,
+        private readonly turnLifecycleService: TurnLifecycleService,
     ) {}
 
     @OnEvent(DomainEvents.PlayerSocketDisconnected, ON_EVENT_OPTIONS)
@@ -24,6 +27,11 @@ export class GameStoreCleanerService {
     @OnEvent(DomainEvents.PlayerJoinedAvailableGamesRoom, ON_EVENT_OPTIONS)
     async handleJoinAvailableGamesRoom(): Promise<void> {
         await this.requestSweep();
+    }
+
+    @OnEvent(DomainEvents.GameOver, ON_EVENT_OPTIONS)
+    handleGameOver(data: InternalGameOverPayload): void {
+        this.turnLifecycleService.cleanup(data.gameId);
     }
 
     private async requestSweep(): Promise<void> {
@@ -57,6 +65,7 @@ export class GameStoreCleanerService {
 
     private async handleGame(game: FullGame): Promise<void> {
         try {
+            this.turnLifecycleService.cleanup(game.id);
             await this.gameStoreService.deleteGame(game.id);
             this.logger.warn(`Deleted ghost game ${game.id} during sweep`);
         } catch (error) {
@@ -81,11 +90,11 @@ export class GameStoreCleanerService {
     }
 
     private handleStartedGame(game: FullGame): boolean {
-        const allPlayersMarkedAsLeft = game.players.every((player) => player.state.hasLeftGame === true);
+        const allPlayersMarkedAsLeft = game.players.every((player) => player.state.hasLeftGame);
         if (allPlayersMarkedAsLeft) return true;
 
         const hasActivePlayer = game.players.some(
-            (player) => this.playerService.hasSocketMappingForPlayer(game.id, player.id) && player.state.hasLeftGame !== true,
+            (player) => this.playerService.hasSocketMappingForPlayer(game.id, player.id) && !player.state.hasLeftGame,
         );
 
         return !hasActivePlayer;

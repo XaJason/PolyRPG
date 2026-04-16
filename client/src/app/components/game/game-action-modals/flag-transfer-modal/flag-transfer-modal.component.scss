@@ -1,0 +1,33 @@
+@use 'modal';
+@use 'colors';
+@use 'constants';
+@use 'mixins';
+
+.countdown-track {
+    width: 100%;
+    height: constants.$space-md;
+    background-color: colors.$tile-background-color;
+    border-radius: constants.$radius-sm;
+    overflow: hidden;
+    @include mixins.border(colors.$tile-background-color);
+}
+
+.countdown-fill {
+    height: 100%;
+    background-color: colors.$button-selected-background-color;
+    transition: width constants.$transition-default;
+
+    &.low-time {
+        background-color: colors.$error-color;
+    }
+}
+
+.modal-content {
+    position: relative;
+}
+
+.timer {
+    position: absolute;
+    top: constants.$space-md;
+    right: constants.$space-md;
+}

@@ -1,7 +1,8 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Subscription, timer } from 'rxjs';
+import { DISCONNECTION_HANDLER_CONFIG } from '@app/constants/disconnection-handler.constants';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import { RoutePath } from '@app/enums/routes.enum';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -10,10 +11,7 @@ import { SessionLeaveService } from '@app/services/session-leave/session-leave.s
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ClosedGameRoomPayload } from '@common/interface/socket-emit-payloads.interface';
-
-const DISCONNECT_CLEANUP_DELAY_MS = 200;
-const REFRESH_GIVE_UP_REASON_STORAGE_KEY = 'refreshGiveUpReason.';
-const REFRESH_GIVE_UP_MESSAGE = 'Vous avez abandonné la partie.';
+import { Subscription, timer } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -34,7 +32,7 @@ export class DisconnectionHandlerService {
             return;
         }
 
-        sessionStorage.setItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY, REFRESH_GIVE_UP_MESSAGE);
+        sessionStorage.setItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey, DISCONNECTION_HANDLER_CONFIG.refreshGiveUpMessage);
         this.socketService.disconnect();
     };
 
@@ -82,7 +80,7 @@ export class DisconnectionHandlerService {
 
         this.hasHandledCurrentDisconnect = true;
         this.clearCleanupTimeout();
-        this.sessionLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome(buildLobbyMessage(reason));
     }
 
     private handleDisconnection(): void {
@@ -94,7 +92,7 @@ export class DisconnectionHandlerService {
 
         // ClosedGameRoom can be emitted right before server-forced disconnect.
         // Delay fallback cleanup slightly so reasoned leave flow can display its popup.
-        this.cleanupTimeout = timer(DISCONNECT_CLEANUP_DELAY_MS).subscribe(() => {
+        this.cleanupTimeout = timer(DISCONNECTION_HANDLER_CONFIG.cleanupDelayMs).subscribe(() => {
             if (this.hasHandledCurrentDisconnect || !this.isOnLobbyRoute()) {
                 return;
             }
@@ -105,14 +103,14 @@ export class DisconnectionHandlerService {
     }
 
     private consumeStoredRefreshGiveUpReason(): void {
-        const reason = sessionStorage.getItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        const reason = sessionStorage.getItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey);
         if (!reason) {
             return;
         }
 
-        sessionStorage.removeItem(REFRESH_GIVE_UP_REASON_STORAGE_KEY);
+        sessionStorage.removeItem(DISCONNECTION_HANDLER_CONFIG.refreshGiveUpReasonStorageKey);
         this.hasHandledCurrentDisconnect = true;
-        this.sessionLeaveService.leaveToHome(reason);
+        this.sessionLeaveService.leaveToHome({ title: 'ABANDON', description: reason });
     }
 
     private shouldTreatRefreshAsGiveUp(): boolean {

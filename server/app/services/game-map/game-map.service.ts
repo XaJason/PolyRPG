@@ -1,20 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 
 import { DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
-import { GameMap, GameMapDocument } from '@app/model/database/game-map';
+import { GameMap, GameMapDocument } from '@app/game-map/game-map.schema';
+import { FullGameMap } from '@app/game-map/interfaces/full-game-map.interface';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { FullGameMap } from '@app/model/schema/full-game-map.interface';
-import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { escapeRegExp, toDto, toDtos, validateDto } from '@app/utils/dto-utils';
-import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/constants';
+import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/utils/game-map/game-map-errors.utils';
+import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -23,6 +23,8 @@ import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
 
 @Injectable()
 export class GameMapService {
+    private readonly logger = new Logger(GameMapService.name);
+
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
@@ -33,7 +35,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
             return toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return Promise.reject(`Echec de la recuperation des cartes de jeu : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu.', error);
         }
     }
 
@@ -44,7 +46,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
             return toDto(GameMapDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Echec de la recuperation de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu.', error);
         }
     }
 
@@ -54,7 +56,7 @@ export class GameMapService {
             const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
             return toDto(GameMapDto, gameMap);
         } catch (error) {
-            return Promise.reject(`Echec de la recuperation de la carte de jeu par nom : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu par nom.', error);
         }
     }
 
@@ -99,7 +101,7 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMap);
             return created._id.toString();
         } catch (error) {
-            return Promise.reject(`Echec de l'insertion de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError("Échec de l'insertion de la carte de jeu.", error);
         }
     }
 
@@ -114,7 +116,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return Promise.reject(`Echec de la suppression de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError('Échec de la suppression de la carte de jeu.', error);
         }
     }
 
@@ -127,9 +129,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return Promise.reject(
-                `Echec de la modification de la visibilite de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`,
-            );
+            return this.rejectUserFacingError('Échec de la modification de la visibilité de la carte de jeu.', error);
         }
     }
 
@@ -176,7 +176,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return Promise.reject(`Echec de la modification de la carte de jeu : ${error instanceof Error ? error.message : String(error)}`);
+            return this.rejectUserFacingError('Échec de la modification de la carte de jeu.', error);
         }
     }
 
@@ -190,9 +190,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return Promise.reject(
-                `Echec de la definition de l'image de previsualisation : ${error instanceof Error ? error.message : String(error)}`,
-            );
+            return this.rejectUserFacingError("Échec de la définition de l'image de prévisualisation.", error);
         }
     }
 
@@ -211,9 +209,7 @@ export class GameMapService {
 
             return toDto(GameMapPreviewResponseDto, gameMap);
         } catch (error) {
-            return Promise.reject(
-                `Echec de la recuperation de l'image de previsualisation : ${error instanceof Error ? error.message : String(error)}`,
-            );
+            return this.rejectUserFacingError("Échec de la récupération de l'image de prévisualisation.", error);
         }
     }
 
@@ -233,9 +229,13 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
             return toDtos(GameMapInfoDto, gameMaps);
         } catch (error) {
-            return Promise.reject(
-                `Echec de la recuperation des cartes de jeu par filtre : ${error instanceof Error ? error.message : String(error)}`,
-            );
+            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu par filtre.', error);
         }
+    }
+
+    private rejectUserFacingError(userMessageFr: string, error: unknown): Promise<never> {
+        const details = error instanceof Error ? error.message : String(error);
+        this.logger.error(`${userMessageFr} Détails: ${details}`);
+        return Promise.reject(userMessageFr);
     }
 }

@@ -1,5 +1,5 @@
 import { HTTP_SERVER_ERROR_STATUS_MIN, INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
-import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { getErrorObject, getErrorResponseCode } from '@app/utils/error-handler.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { CallHandler, ExecutionContext, HttpException, Injectable, Logger, NestInterceptor } from '@nestjs/common';

@@ -6,8 +6,10 @@ import { ActivatedRoute } from '@angular/router';
 import { EditorLevelInfoSidebarComponent } from '@app/components/editor/editor-level-info-sidebar/editor-level-info-sidebar.component';
 import { EditorTileAreaComponent } from '@app/components/editor/editor-tile-area/editor-tile-area.component';
 import { EditorToolsSidebarComponent } from '@app/components/editor/editor-tools-sidebar/editor-tools-sidebar.component';
+import { ConfirmationModalComponent } from '@app/components/modals/confirmation-modal/confirmation-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
+    buildValidationErrorNotification,
     EDITOR_ERROR_TYPE_MESSAGES,
     EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE,
     INVALID_NAME_DESCRIPTION_MESSAGE,
@@ -18,7 +20,7 @@ import { ErrorResponse } from '@app/interfaces/error.interface';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { EditorService } from '@app/services/editor/editor.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMap } from '@common/interface/game-map.interface';
 
 @Component({
@@ -30,6 +32,7 @@ import { GameMap } from '@common/interface/game-map.interface';
         NavBarComponent,
         EditorLevelInfoSidebarComponent,
         EditorToolsSidebarComponent,
+        ConfirmationModalComponent,
     ],
     templateUrl: './editor-page.component.html',
     styleUrl: './editor-page.component.scss',
@@ -37,25 +40,33 @@ import { GameMap } from '@common/interface/game-map.interface';
 export class EditorPageComponent implements OnInit {
     private editorService = inject(EditorService);
     private navigationService = inject(NavigationService);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
     private route = inject(ActivatedRoute);
     private readonly errorTypeMessages: ErrorTypeMessages = EDITOR_ERROR_TYPE_MESSAGES;
 
     protected readonly navbarHomeOverride: NavBarButton = {
+        id: 0,
         icon: 'arrow_back',
-        action: () => this.goToAdmin(),
+        action: () => this.displayQuitModal.set(true),
     };
 
     protected readonly navbarButtons: NavBarButton[] = [
         {
+            id: 0,
             icon: 'restart_alt',
             action: () => this.onReinitializeClicked(),
         },
         {
+            id: 1,
             icon: 'save',
             action: () => this.onSaveClicked(),
         },
     ];
+
+    protected readonly displayQuitModal = signal(false);
+    protected readonly exitModalDescription = this.editorService.isCreatingNewMap()
+        ? `Votre jeu ne sera pas créé.`
+        : 'Vos modifications ne seront pas enregistrées.';
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 
@@ -88,18 +99,18 @@ export class EditorPageComponent implements OnInit {
         this.mapDescriptionInput.set(sanitizedDescription);
         this.editorService.updateFields(sanitizedName, sanitizedDescription);
 
-        this.popupMessageService.dismissPopup();
+        this.notificationService.dismissAll();
 
         if (this.editorService.isInputValid()) {
             this.editorService.saveMap(this.tileArea().createMapPreviewImage()).subscribe({
                 next: () => {
-                    this.popupMessageService.showPopup(SAVED_SUCCESSFULLY_MESSAGE);
+                    this.notificationService.show(SAVED_SUCCESSFULLY_MESSAGE);
                     this.goToAdmin();
                 },
                 error: (error: HttpErrorResponse) => this.handleSaveError(error),
             });
         } else {
-            this.popupMessageService.showPopup(INVALID_NAME_DESCRIPTION_MESSAGE);
+            this.notificationService.show(INVALID_NAME_DESCRIPTION_MESSAGE);
         }
     }
 
@@ -113,11 +124,13 @@ export class EditorPageComponent implements OnInit {
             for (const message of messages) {
                 errorMessage += `\n• ${message}`;
             }
-            this.popupMessageService.showPopup(errorMessage);
+
+            const multipleErrors = messages.length > 1;
+            this.notificationService.show(buildValidationErrorNotification(errorMessage, multipleErrors));
         } else if (typeof response.message === 'string' && response.message.length > 0) {
-            this.popupMessageService.showPopup(`${typeMessage}:\n• ${response.message}`);
+            this.notificationService.show(buildValidationErrorNotification(`${typeMessage}:\n• ${response.message}`));
         } else {
-            this.popupMessageService.showPopup(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
+            this.notificationService.show(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
         }
     }
 

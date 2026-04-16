@@ -1,16 +1,22 @@
+import { SocketRooms } from '@app/enum/rooms.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
 import { buildRoomName } from '@app/utils/socket-room.utils';
-import { SocketRooms } from '@common/enum/rooms.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import {
+    ActionResultMessagePayload,
     AvatarPayload,
     ClosedGameRoomPayload,
+    CombatCountdownInfoPayload,
+    CombatFinalResultsPayload,
+    CombatInfoPayload,
+    CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
     LobbyNotificationPayload,
+    LogPayload,
     MovesPayload,
     PlayerAttackedPayload,
     PlayerJoinedPayload,
@@ -137,7 +143,7 @@ export class SocketEmitService {
     }
 
     emitMoves(socketId: string, data: MovesPayload): void {
-        this.generalGateway.getServer().to(socketId).emit(SocketEvents.Moves, data);
+        this.getServer().to(socketId).emit(SocketEvents.Moves, data);
     }
 
     emitTurnStarted(gameId: string, data: TurnStartedPayload): void {
@@ -178,5 +184,60 @@ export class SocketEmitService {
     emitGameCancelled(gameId: string): void {
         const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
         this.getServer().to(roomName).emit(SocketEvents.GameCancelled);
+    }
+
+    emitLog(gameId: string, data: Omit<LogPayload, 'gameId'>, explicitSocketIds?: string[]): void {
+        if (this.generalGateway.isGameFinished(gameId)) {
+            return;
+        }
+
+        const server = this.getServer();
+        const payload: LogPayload = { gameId, ...data };
+        if (explicitSocketIds && explicitSocketIds.length > 0) {
+            const [firstSocketId, ...remainingSocketIds] = explicitSocketIds;
+            let emitter = server.to(firstSocketId);
+            for (const socketId of remainingSocketIds) {
+                emitter = emitter.to(socketId);
+            }
+            emitter.emit(SocketEvents.Log, payload);
+        } else {
+            const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+            server.to(roomName).emit(SocketEvents.Log, payload);
+        }
+    }
+
+    emitCombatInitialized(gameId: string, data: CombatInitializedPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInitialized, data);
+    }
+
+    emitCombatInfo(gameId: string, data: CombatInfoPayload): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatInfo, data);
+    }
+
+    emitCombatCountdownInfo(socketIds: string[], data: CombatCountdownInfoPayload): void {
+        const server = this.getServer();
+        for (const socketId of socketIds) {
+            server.to(socketId).emit(SocketEvents.CombatCountdownInfo, data);
+        }
+    }
+
+    emitCombatNextRound(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatNextRound);
+    }
+
+    emitCombatEnded(gameId: string): void {
+        const roomName = buildRoomName(SocketRooms.GameRoom, gameId);
+        this.getServer().to(roomName).emit(SocketEvents.CombatEnded);
+    }
+
+    emitCombatFinalResults(socketId: string, data: CombatFinalResultsPayload): void {
+        this.getServer().to(socketId).emit(SocketEvents.CombatFinalResults, data);
+    }
+
+    emitActionResultMessage(socketId: string, data: ActionResultMessagePayload): void {
+        this.getServer().to(socketId).emit(SocketEvents.ActionResultMessage, data);
     }
 }

@@ -1,8 +1,9 @@
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
-import { Game } from '@common/interface/game.interface';
-import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsUUID, ValidateBy } from 'class-validator';
+import { Game, PendingFlagTransfer } from '@common/interface/game.interface';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsInt, IsOptional, IsUUID, ValidateBy, ValidateNested } from 'class-validator';
+import { GameStatsDto } from './game-stats.dto';
 
 export class GameDto extends GameInfoDto implements Game {
     @ApiProperty()
@@ -44,4 +45,15 @@ export class GameDto extends GameInfoDto implements Game {
     @IsUUID(undefined, { each: true, message: "Chaque identifiant de joueur dans l'ordre des joueurs doit être un UUID valide." })
     @Expose()
     turnOrder: string[];
+
+    @ApiProperty()
+    @ValidateNested()
+    @Type(() => GameStatsDto)
+    @Expose()
+    stats: GameStatsDto;
+
+    @ApiPropertyOptional()
+    @IsOptional()
+    @Expose()
+    pendingFlagTransfer?: PendingFlagTransfer | null;
 }

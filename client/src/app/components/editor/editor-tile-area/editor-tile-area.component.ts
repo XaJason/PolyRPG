@@ -7,9 +7,9 @@ import { MouseButton } from '@app/enums/mouse-button.enum';
 import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { EditorService } from '@app/services/editor/editor.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { loadImage } from '@app/utils/image.utils';
-import { PREVIEW_IMAGE_CONFIG } from '@common/constants';
+import { PREVIEW_IMAGE_CONFIG } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -29,7 +29,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
     private destroyRef = inject(DestroyRef);
     private document = inject(DOCUMENT);
     private editorService = inject(EditorService);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
 
     readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('editorCanvas');
     private context: CanvasRenderingContext2D | null = null;
@@ -186,6 +186,9 @@ export class EditorTileAreaComponent implements AfterViewInit {
         tiles.forEach((row, y) => {
             row.forEach((tile, x) => {
                 if (!tile.object) return;
+                if (tile.object.origin) {
+                    if (tile.object.origin.x !== x || tile.object.origin.y !== y) return;
+                }
                 const type = tile.object.type;
                 const texture = this.objectTextures.get(type);
                 const tileSize = this.getObjectTiles().find((objTile) => objTile.type === type)?.tileSize || 1;
@@ -304,14 +307,14 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     protected onTilePlacementResult(result: ToolResult): void {
         if (result === ToolResult.Impossible) {
-            this.popupMessageService.showPopup(IMPOSSIBLE_PLACEMENT_MESSAGE);
+            this.notificationService.showIfUnique(IMPOSSIBLE_PLACEMENT_MESSAGE);
         } else {
-            this.popupMessageService.dismissPopup();
+            this.notificationService.dismissAll();
         }
     }
 
     protected onTexturesLoadError(): void {
-        this.popupMessageService.showPopup(TEXTURE_LOAD_ERROR_MESSAGE);
+        this.notificationService.show(TEXTURE_LOAD_ERROR_MESSAGE);
     }
 
     // AI Declaration: Function generated with Google Antigravity Agent (Gemini 3 Pro High)

@@ -7,7 +7,7 @@
     }
 </div>
 @if (hasBonus()) {
-<button class="icon-button" [class.selected]="bonusSelected()" (click)="bonusClick.emit()" [matTooltip]="bonusTooltip()" matTooltipPosition="above">
+<button class="icon-button" [class.selected]="bonusSelected()" (click)="bonusClick.emit()" [matTooltip]="bonusTooltip()" matTooltipPosition="right">
     <span>+</span>
     <mat-icon>{{ bonusIcon() }}</mat-icon>
 </button>

@@ -8,9 +8,11 @@
  * SocketEmitService is mocked to suppress real WebSocket broadcasts and assert
  * emission call signatures without a live server.
  *
+ * CORE SCENARIOS:
+ * - Name conflict resolution with taken suffixes: resolveUniqueName must pick
+ *   the lowest available suffix.
+ *
  * EDGE CASES:
- * - Multiple suffixes taken: resolveUniqueName must keep incrementing until a free
- *   slot is found so every joiner always receives a unique name.
  * - unregisterPlayerSocket on unknown player: must be a silent no-op with no emission
  *   because the caller is already responsible for any notifications.
  * - removePlayerSocket on unregistered socket: must return immediately without
@@ -21,6 +23,7 @@
  * - Tests
  */
 
+import { PlayerJoinedGameRoomPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import {
@@ -35,7 +38,6 @@ import { GameTestHelper } from '@app/game.test-helper';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { PlayerInfoDto } from '@app/model/dto/player/player-info.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { ErrorType } from '@common/enum/error-type.enum';
@@ -44,7 +46,7 @@ import * as classTransformer from 'class-transformer';
 import * as classValidator from 'class-validator';
 import { isUUID } from 'class-validator';
 
-// ── Spec-only constants ──────────────────────────────────────────────────────
+// Spec-only constants
 const MOCK_SOCKET_ID = 'socket-123';
 const MOCK_GAME_ID = 'game-456';
 const MOCK_PLAYER_ID = 'player-789';
@@ -111,14 +113,14 @@ describe('PlayerService', () => {
         expect(service).toBeDefined();
     });
 
-    describe('generatePlayerId', () => {
+    describe('ID generation (generatePlayerId)', () => {
         it('should generate a valid UUID', () => {
             const playerId = service['generatePlayerId']();
             expect(isUUID(playerId)).toBe(true);
         });
     });
 
-    describe('createPlayer', () => {
+    describe('Player creation (createPlayer)', () => {
         it.each([true, false])('should create a player with isHost=%s', async (isHost) => {
             const playerInfo = GameTestHelper.mockPlayerInfo as PlayerInfoDto;
             await expect(service.createPlayer(playerInfo, isHost)).resolves.toMatchObject({
@@ -144,20 +146,21 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('getBlankPlayerState', () => {
+    describe('Default state builder (getBlankPlayerState)', () => {
         it('should return a blank player state based on player stats', () => {
-            const playerStats = GameTestHelper.mockPlayerStats;
-            const playerState = service.getBlankPlayerState(playerStats);
+            const playerSpecs = GameTestHelper.mockPlayerSpecs;
+            const playerState = service.getBlankPlayerState(playerSpecs);
             expect(playerState).toEqual({
-                remainingHealth: playerStats.health,
-                remainingMoves: playerStats.speed,
+                remainingHealth: playerSpecs.health,
+                remainingMoves: playerSpecs.speed,
                 remainingActions: PLAYER_ACTIONS_PER_TURN,
                 numberOfBattlesWon: 0,
+                hasFlag: false,
             });
         });
     });
 
-    describe('canInsertPlayer', () => {
+    describe('Insertion validation (canInsertPlayer)', () => {
         let player1: PlayerDto;
         let player2: PlayerDto;
 
@@ -195,7 +198,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('resolveUniqueName', () => {
+    describe('Name conflict resolution (resolveUniqueName)', () => {
         it('should return the desired name if no conflict exists', () => {
             const players = [{ ...GameTestHelper.mockPlayer, name: MOCK_NAME_OTHER }] as PlayerDto[];
             expect(service.resolveUniqueName(MOCK_NAME_UNIQUE, players)).toBe(MOCK_NAME_UNIQUE);
@@ -224,7 +227,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('handlePlayerJoinedGameRoom', () => {
+    describe('Socket registration on join (handlePlayerJoinedGameRoom)', () => {
         it('should store player socket information when joining game room', () => {
             const payload = createJoinedPayload();
 
@@ -235,7 +238,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('removePlayerSocket', () => {
+    describe('Socket removal with disconnect emit (removePlayerSocket)', () => {
         const payload = createJoinedPayload();
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -274,7 +277,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('unregisterPlayerSocket', () => {
+    describe('Silent socket unregister (unregisterPlayerSocket)', () => {
         const payload = createJoinedPayload();
         beforeEach(() => {
             service.handlePlayerJoinedGameRoom(payload);
@@ -307,7 +310,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('getPlayerAndGameFromSocketId', () => {
+    describe('Lookup by socket ID (getPlayerAndGameFromSocketId)', () => {
         const payload = createJoinedPayload();
 
         beforeEach(() => {
@@ -342,7 +345,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('getSocketIdFromPlayerId', () => {
+    describe('Lookup socket by player ID (getSocketIdFromPlayerId)', () => {
         const payload = createJoinedPayload();
 
         beforeEach(() => {
@@ -377,7 +380,7 @@ describe('PlayerService', () => {
         });
     });
 
-    describe('kickPlayer', () => {
+    describe('Kick permissions and side effects (kickPlayer)', () => {
         let host: PlayerDto;
         let player: PlayerDto;
         let hostJoined: PlayerJoinedGameRoomPayload;

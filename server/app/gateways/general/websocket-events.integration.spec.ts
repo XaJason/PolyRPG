@@ -26,7 +26,7 @@
 
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { GeneralGateway } from '@app/gateways/general/general.gateway';
-import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';

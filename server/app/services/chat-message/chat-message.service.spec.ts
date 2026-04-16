@@ -2,17 +2,19 @@
  * TEST STRATEGY
  * Validation category: Server service logic + Event-driven architecture
  *
- * EDGE CASES:
+ * CORE SCENARIOS:
+ * - Message transformation: timestamp generation and payload structure
+ *
+ * ERROR SCENARIOS:
  * - handleMessageSent: Player not found from socket ID (500 Internal)
  * - handleMessageSent: Player not found in game (500 Internal)
  * - handleMessageSent: Game not found (propagated from GameStoreService)
- * - Message transformation: Timestamp generation and payload structure
  */
 
 import { PLAYER_NOT_FOUND_FROM_SOCKET_MESSAGE, PLAYER_NOT_FOUND_IN_GAME_MESSAGE } from '@app/constants/chat-message.errors.constants';
 import { GameTestHelper } from '@app/game.test-helper';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { ChatMessageService } from '@app/services/chat-message/chat-message.service';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { PlayerService } from '@app/services/player/player.service';

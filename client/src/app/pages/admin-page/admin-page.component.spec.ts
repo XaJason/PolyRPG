@@ -19,7 +19,7 @@ import { DeleteAction } from '@app/enums/delete-action.enum';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -30,7 +30,7 @@ describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let gameMapServiceSpy: jasmine.SpyObj<GameMapService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let reloadSubject: Subject<void>;
     let gameMapUpdatedSubject: Subject<void>;
 
@@ -63,7 +63,7 @@ describe('AdminPageComponent', () => {
             gameMapUpdated$: gameMapUpdatedSubject,
         });
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
 
         const socketServiceSpy = jasmine.createSpyObj('SocketService', [], {
             onReloadRequested$: reloadSubject.asObservable(),
@@ -76,7 +76,7 @@ describe('AdminPageComponent', () => {
                 { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
             ],
         });
         component = TestBed.inject(AdminPageComponent);
@@ -124,7 +124,7 @@ describe('AdminPageComponent', () => {
             component.ngOnInit();
             gameMapUpdatedSubject.next();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
 
@@ -133,7 +133,7 @@ describe('AdminPageComponent', () => {
 
             component.ngOnInit();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
     });
@@ -173,7 +173,7 @@ describe('AdminPageComponent', () => {
 
             component['handleDeleteAction']({ selectedAction: DeleteAction.Confirm, id: '1' });
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
         });
     });
@@ -211,7 +211,7 @@ describe('AdminPageComponent', () => {
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of([mockGames[1]]));
             gameMapUpdatedSubject.next();
 
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalled();
+            expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('');
         });
 
@@ -220,12 +220,12 @@ describe('AdminPageComponent', () => {
             component.ngOnInit();
 
             component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
-            popupMessageServiceSpy.showPopup.calls.reset();
+            notificationServiceSpy.show.calls.reset();
 
             gameMapServiceSpy.getAllGameMaps.and.returnValue(of(mockGames));
             gameMapUpdatedSubject.next();
 
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
             expect(component['pendingDeleteId']).toBe('1');
         });
     });

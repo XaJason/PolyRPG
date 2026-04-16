@@ -366,3 +366,67 @@ Vérifier le format (ne pas oublier le `/` à la fin), le flag protégée et le 
 ## J'ai tout fait, mais le pipeline ne marche toujours pas
 
 Prendre une grande respiration. S'assurer d'avoir bien mis les noms de variables, vérifier les fins de lignes de chaque variable. Ne serait-ce qu'un espace en trop peut faire échouer tout le déploiement. N'utilisez pas de variables protégées dans les variables CI/CD.
+
+# SSL and Nginx pour le backend
+
+## Installer nginx
+
+```sh
+sudo yum update -y
+sudo yum install nginx -y
+sudo systemctl enable nginx
+sudo systemctl start nginx
+```
+
+### Creation de la configuration nginx
+
+```sh
+sudo nano /etc/nginx/nginx.conf
+```
+
+Ajouter la configuration suivante dans le fichier :
+
+```
+server {
+    listen 80;
+    server_name yourdomain.com; # Remplacez par votre nom de domaine ou adresse IP
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+Verifier la configuration de nginx et redémarrer le service
+
+```sh
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+## Installer certbot
+
+### Pointer le domaine vers votre serveur
+Assurez-vous que le domaine que vous souhaitez utiliser point vers le server (soit l'ip ou le DNS d'amazon), respectivement avec un enregistrement de type A ou CNAME.
+
+### Modifier les groupes de sécurité
+Ajouter une règle entrante pour le port 80 (HTTP) et 443 (HTTPS)
+
+## Obtenir un certificat SSL avec certbot
+
+```sh
+sudo yum install python3-pip augeas-libs -y
+sudo pip3 install certbot certbot-nginx
+sudo ln -s /usr/local/bin/certbot /usr/bin/certbot
+sudo certbot --nginx -d yourdomain.com
+```
+
+Tout devrait être configuré automatiquement par certbot. Vous devriez maintenant être en mesure d'accéder à votre serveur via HTTPS sur le port 443 (pas besoin de `:3000` ou `:443` dans l'URL).

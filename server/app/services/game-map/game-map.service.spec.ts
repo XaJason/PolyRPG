@@ -23,23 +23,23 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { BAD_MAP_ID_FORMAT_MESSAGE, DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
-import { GameMap } from '@app/model/database/game-map';
+import { GameMap } from '@app/game-map/game-map.schema';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { getInvalidMapSizeMessage } from '@app/services/game-map/game-map-errors.utils';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
+import { getInvalidMapSizeMessage } from '@app/utils/game-map/game-map-errors.utils';
 import {
     DEFAULT_TILE_TYPE,
     MAP_SIZES_INFOS,
     MAX_GAME_MAP_DESCRIPTION_LENGTH,
     MAX_GAME_MAP_NAME_LENGTH,
     MAX_PREVIEW_IMAGE_SIZE_BYTES,
-} from '@common/constants';
+} from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -126,7 +126,7 @@ describe('GameMapService', () => {
         it('should reject when database query fails', async () => {
             mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getAllGameMaps()).rejects.toContain('Echec de la recuperation des cartes de jeu');
+            await expect(service.getAllGameMaps()).rejects.toContain('Échec de la récupération des cartes de jeu.');
         });
     });
 
@@ -162,7 +162,7 @@ describe('GameMapService', () => {
             const validId = getRandomId();
             mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMap(validId)).rejects.toContain('Echec de la recuperation de la carte de jeu');
+            await expect(service.getGameMap(validId)).rejects.toContain('Échec de la récupération de la carte de jeu.');
         });
     });
 
@@ -190,7 +190,7 @@ describe('GameMapService', () => {
         it('should reject when database query fails', async () => {
             mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMapByName('test')).rejects.toContain('Echec de la recuperation de la carte de jeu par nom');
+            await expect(service.getGameMapByName('test')).rejects.toContain('Échec de la récupération de la carte de jeu par nom.');
         });
     });
 
@@ -348,7 +348,7 @@ describe('GameMapService', () => {
             mockLean.mockResolvedValue(null);
             mockGameMapModel.create.mockRejectedValue(DB_ERROR);
 
-            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain("Echec de l'insertion de la carte de jeu");
+            await expect(service.addGameMap(MOCK_CREATE_GAME_MAP_DTO)).rejects.toContain("Échec de l'insertion de la carte de jeu.");
         });
 
         it('should reject when name is too long', async () => {
@@ -404,7 +404,7 @@ describe('GameMapService', () => {
         it('should reject when database delete fails', async () => {
             mockGameMapModel.deleteOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.deleteGameMap(validId)).rejects.toContain('Echec de la suppression de la carte de jeu');
+            await expect(service.deleteGameMap(validId)).rejects.toContain('Échec de la suppression de la carte de jeu.');
         });
     });
 
@@ -441,7 +441,7 @@ describe('GameMapService', () => {
             mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
             await expect(service.setGameMapVisibility(validId, true)).rejects.toContain(
-                'Echec de la modification de la visibilite de la carte de jeu',
+                'Échec de la modification de la visibilité de la carte de jeu.',
             );
         });
     });
@@ -606,7 +606,7 @@ describe('GameMapService', () => {
             mockValidationService.validateGameMap.mockReturnValue(null);
             mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Echec de la modification de la carte de jeu');
+            await expect(service.modifyGameMap(updateDto)).rejects.toContain('Échec de la modification de la carte de jeu.');
         });
 
         it('should reject when name is too long', async () => {
@@ -679,7 +679,7 @@ describe('GameMapService', () => {
         it('should reject when database update fails', async () => {
             mockGameMapModel.updateOne.mockRejectedValue(DB_ERROR);
 
-            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toMatch(/Echec de la definition de l'image de previsualisation/);
+            await expect(service.setGameMapPreviewImage(previewDto)).rejects.toContain("Échec de la définition de l'image de prévisualisation.");
         });
     });
 
@@ -734,7 +734,7 @@ describe('GameMapService', () => {
             mockLean.mockRejectedValue(DB_ERROR);
 
             await expect(service.getGameMapPreviewImage(GameMapTestHelper.mockGameMap.id)).rejects.toContain(
-                "Echec de la recuperation de l'image de previsualisation",
+                "Échec de la récupération de l'image de prévisualisation.",
             );
         });
     });
@@ -792,7 +792,7 @@ describe('GameMapService', () => {
             const filters: GameMapFilters = {};
             mockLean.mockRejectedValue(DB_ERROR);
 
-            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Echec de la recuperation des cartes de jeu par filtre');
+            await expect(service.getGameMapsByFilter(filters)).rejects.toContain('Échec de la récupération des cartes de jeu par filtre.');
         });
     });
 

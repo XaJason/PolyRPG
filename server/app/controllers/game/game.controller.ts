@@ -2,9 +2,11 @@ import { NoContentInterceptor } from '@app/interceptors/no-content.interceptor';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
+import { AddVirtualPlayerDto } from '@app/model/dto/player/add-virtual-player.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
-import { SOCKET_ID_HEADER } from '@common/constants';
+import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-life-cycle.service';
+import { SOCKET_ID_HEADER } from '@common/common.constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { CacheInterceptor } from '@nestjs/cache-manager';
@@ -24,7 +26,10 @@ import {
 @ApiTags('Game')
 @Controller('game')
 export class GameController {
-    constructor(private readonly gameStore: GameStoreService) {}
+    constructor(
+        private readonly gameStore: GameStoreService,
+        private readonly turnLifecycleService: TurnLifecycleService,
+    ) {}
 
     @ApiCreatedResponse({
         description: 'Create a new game and return its ID',
@@ -106,6 +111,7 @@ export class GameController {
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete('/:id')
     async deleteGame(@Param('id') id: string): Promise<void> {
+        this.turnLifecycleService.cleanup(id);
         return this.gameStore.deleteGame(id);
     }
 
@@ -149,6 +155,34 @@ export class GameController {
     @Post('/:id/player')
     async addPlayerToGame(@Param('id') id: string, @Body() playerInfo: NewPlayerInfoDto): Promise<Player> {
         return this.gameStore.addPlayerToGame(playerInfo, id);
+    }
+
+    @ApiCreatedResponse({
+        description: 'Add a virtual player to a game',
+    })
+    @ApiBadRequestResponse({
+        description: 'Return BAD_REQUEST http status if the request body is invalid',
+    })
+    @ApiNotFoundResponse({
+        description: 'Return NOT_FOUND http status if the specified game does not exist',
+    })
+    @ApiConflictResponse({
+        description: 'Return CONFLICT http status if the game is already started or full',
+    })
+    @ApiForbiddenResponse({
+        description: 'Return FORBIDDEN http status if requester is not the host',
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
+    })
+    @HttpCode(HttpStatus.CREATED)
+    @Post('/:id/virtual-player')
+    async addVirtualPlayerToGame(
+        @Param('id') id: string,
+        @Body() virtualPlayerInfo: AddVirtualPlayerDto,
+        @Headers(SOCKET_ID_HEADER) requesterSocketId: string,
+    ): Promise<Player> {
+        return this.gameStore.addVirtualPlayerToGame(id, virtualPlayerInfo.virtualPlayerType, requesterSocketId);
     }
 
     @ApiNoContentResponse({

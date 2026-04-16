@@ -13,6 +13,12 @@ export abstract class TerrainTool extends EditorTool {
         map.tiles[point.y][point.x].terrainType = this.terrainTile.type;
     }
 
+    protected placeAlternativeTile(map: GameMap, point: Coordinate) {
+        if (!this.terrainTile.alternateType) return;
+
+        map.tiles[point.y][point.x].terrainType = this.terrainTile.alternateType;
+    }
+
     getType(): MapTerrainType {
         return this.terrainTile.type;
     }

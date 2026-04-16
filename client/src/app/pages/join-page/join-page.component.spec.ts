@@ -3,7 +3,7 @@
  * Verifies JoinPageComponent class logic in isolation: game loading and filtering,
  * image fetching, navigation, and hover state management.
  * All four injected services (GamesService, GameMapService, NavigationService,
- * PopupMessageService) are replaced with Jasmine spies so no real HTTP or
+ * NotificationService) are replaced with Jasmine spies so no real HTTP or
  * navigation calls are made. Child component imports are stripped via
  * overrideComponent to keep this a pure unit test with no template dependencies.
  *
@@ -27,12 +27,12 @@
  */
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GamesService } from '@app/services/games/games.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameMap, GameMapPreviewResponse } from '@common/interface/game-map.interface';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
@@ -56,7 +56,7 @@ describe('JoinPageComponent', () => {
     let gamesServiceSpy: jasmine.SpyObj<GamesService>;
     let gameMapServiceSpy: jasmine.SpyObj<GameMapService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let availableGamesUpdated$: Subject<void>;
 
     beforeEach(async () => {
@@ -67,7 +67,7 @@ describe('JoinPageComponent', () => {
         });
         gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getGameMapPreview']);
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToPlayerPage']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
 
         gamesServiceSpy.getAllGames.and.returnValue(of([]));
         gameMapServiceSpy.getGameMapPreview.and.returnValue(of({ id: 'map-1', previewImage: '' } as GameMapPreviewResponse));
@@ -78,7 +78,7 @@ describe('JoinPageComponent', () => {
                 { provide: GamesService, useValue: gamesServiceSpy },
                 { provide: GameMapService, useValue: gameMapServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
             ],
         })
             .overrideComponent(JoinPageComponent, {
@@ -135,7 +135,7 @@ describe('JoinPageComponent', () => {
             gamesServiceSpy.getAllGames.and.returnValue(throwError(() => new Error('network error')));
             fixture.detectChanges();
             expect(component['games']).toEqual([]);
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(MAP_LOADING_ERROR_MESSAGE);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(MAP_LOADING_ERROR_MESSAGE);
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
 

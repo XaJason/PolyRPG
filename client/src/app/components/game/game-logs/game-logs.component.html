@@ -1,0 +1,15 @@
+<div class="content scroll-container" #logsContainer>
+    @for (log of logs(); track log.id) {
+    <article class="log-message" aria-live="polite">
+        <header class="log-header">
+            @if (log.playersInvolved.length) {
+            <div class="log-players">
+                <strong>{{ log.playersLabel }}</strong>
+            </div>
+            }
+        </header>
+        <div class="log-text">{{ log.text }}</div>
+        <time class="log-time" [attr.datetime]="log.time">{{ log.time }}</time>
+    </article>
+    }
+</div>

@@ -1,8 +1,11 @@
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
+import { InternalPlayerKickPayload, PlayerSocketDisconnectedPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
 import {
     buildPlayerKickedLobbyMessage,
+    CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE,
     GAME_CLOSED_MESSAGE,
     GAME_IS_FULL_MESSAGE,
     GAME_IS_STARTED_MESSAGE,
@@ -11,44 +14,37 @@ import {
     GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE,
     PLAYER_NOT_FOUND_IN_GAME_MESSAGE,
 } from '@app/constants/game-store.errors.constants';
+import { VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } from '@app/constants/virtual-player.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { GameInfoDto } from '@app/model/dto/game/game-info.dto';
 import { GameDto } from '@app/model/dto/game/game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import {
-    InternalGiveUpPayload,
-    InternalPlayerKickPayload,
-    PlayerSocketDisconnectedPayload,
-} from '@app/model/schema/events/domain-event-payloads.interface';
-import { FullGame } from '@app/model/schema/full-game.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameCtfService } from '@app/services/game/ctf/game-ctf.service';
+import { handlePlayerDisconnectedContext } from '@app/services/game/store/helpers/game-store-disconnection.helper';
 import {
     applyPlayerDeparture,
     assignStartingPointToPlayer,
-    closeGameForLastPlayer,
     createInitialGame,
-    handleHostDisconnected,
+    hasGameAlreadyEnded,
     unregisterPlayerSockets,
     updateTurnOrder,
 } from '@app/services/game/store/helpers/game-store-state.helper';
+import { buildVirtualPlayerInfo } from '@app/services/game/store/helpers/virtual-player.helper';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, toDtos, validateDto } from '@app/utils/dto-utils';
 import { emitAsyncWithErrorHandling } from '@app/utils/event-emitter.utils';
 import { ErrorType } from '@common/enum/error-type.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
-
-interface NonHostDisconnectedContext {
-    socketId: string;
-    gameId: string;
-    playerId: string;
-}
 
 interface GameStateSnapshot {
     isStarted: boolean;
@@ -60,11 +56,13 @@ export class GameStoreService {
     private games: Map<string, FullGame> = new Map();
     private readonly logger = new Logger(GameStoreService.name);
 
+    // eslint-disable-next-line max-params -- The service has many dependencies, and extracting some of them would not be relevant
     constructor(
         private readonly gameMapService: GameMapService,
         private readonly playerService: PlayerService,
         private readonly eventEmitter: EventEmitter2,
         private readonly socketEmitService: SocketEmitService,
+        private readonly gameCtfService: GameCtfService,
     ) {}
 
     private generateGameId(): string {
@@ -156,13 +154,17 @@ export class GameStoreService {
             return;
         }
 
-        unregisterPlayerSockets(gameId, game.players, this.playerService);
-        this.games.delete(gameId);
+        game.isStarted = false;
+
         this.socketEmitService.emitAvailableGamesUpdate();
     }
 
     async addPlayerToGame(playerInfo: NewPlayerInfoDto, gameId: string): Promise<Player> {
         const game = await this.getFullGame(gameId);
+
+        if (hasGameAlreadyEnded(game)) {
+            return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
+        }
 
         if (game.isStarted) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_IS_STARTED_MESSAGE } as ErrorSchema);
@@ -194,6 +196,24 @@ export class GameStoreService {
         return player;
     }
 
+    async addVirtualPlayerToGame(gameId: string, virtualPlayerType: VirtualPlayerType, requesterSocketId: string): Promise<Player> {
+        const game = await this.getFullGame(gameId);
+        const requesterSocketInfo = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
+        const requesterPlayerId = requesterSocketInfo?.gameId === gameId ? requesterSocketInfo.playerId : null;
+        const requesterPlayer = game.players.find((player) => player.id === requesterPlayerId);
+
+        if (!requesterPlayer?.isHost) {
+            return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
+        }
+
+        const virtualPlayerInfo = buildVirtualPlayerInfo(game.players, game.selectedAvatars, virtualPlayerType);
+        if (!virtualPlayerInfo) {
+            return Promise.reject({ type: ErrorType.Conflict, message: VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE } as ErrorSchema);
+        }
+
+        return this.addPlayerToGame(virtualPlayerInfo, gameId);
+    }
+
     async removePlayerFromGame(gameId: string, playerId: string, requesterSocketId: string): Promise<void> {
         const requester = this.playerService.getPlayerAndGameFromSocketId(requesterSocketId);
         if (!requester || requester.gameId !== gameId) {
@@ -208,14 +228,23 @@ export class GameStoreService {
             return Promise.reject({ type: ErrorType.Forbidden, message: UNAUTHORIZED_REQUEST_MESSAGE } as ErrorSchema);
         }
 
+        const removedPlayer = game.players.find((player) => player.id === playerId);
+
         await this.removePlayerFromGameState(gameId, playerId, game);
+
+        if (removedPlayer) {
+            this.emitInternalEvent(DomainEvents.AvatarReleased, {
+                gameId,
+                avatarIndex: removedPlayer.avatarIndex,
+            });
+        }
 
         this.playerService.unregisterPlayerSocket(gameId, playerId);
         this.socketEmitService.emitPlayerDisconnected(gameId);
     }
 
     async getAllGames(): Promise<GameInfoDto[]> {
-        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted);
+        const availableGames = Array.from(this.games.values()).filter((game) => !game.isStarted && !hasGameAlreadyEnded(game));
         return toDtos(GameInfoDto, availableGames);
     }
 
@@ -253,56 +282,19 @@ export class GameStoreService {
             this.playerService.removePlayerSocket(payload.socketId);
             return;
         }
-        const disconnectedPlayer = game.players.find((player) => player.id === playerInfo.playerId);
 
-        if (disconnectedPlayer?.isHost && !game.isStarted) {
-            handleHostDisconnected(playerInfo.gameId, game.players, {
-                games: this.games,
-                playerService: this.playerService,
-                socketEmitService: this.socketEmitService,
-            });
-        } else {
-            await this.handleNonHostDisconnected({
-                socketId: payload.socketId,
-                gameId: playerInfo.gameId,
-                playerId: playerInfo.playerId,
-            });
-        }
-    }
-
-    // AI Declaration: The state bugs related to a player leaving were partially fixed by AI
-    private async handleNonHostDisconnected({ socketId, gameId, playerId }: NonHostDisconnectedContext): Promise<void> {
-        const game = await this.getFullGame(gameId);
-        const leavingPlayer = game.players.find((player) => player.id === playerId);
-        const leavingPlayerTurnIndex = game.turnOrder.indexOf(playerId);
-        const wasCurrentPlayer = leavingPlayerTurnIndex === game.currentPlayerIndex;
-
-        await this.removePlayerFromGameState(gameId, playerId, game);
-
-        if (leavingPlayer) {
-            this.emitInternalEvent(DomainEvents.AvatarReleased, {
-                gameId,
-                avatarIndex: leavingPlayer.avatarIndex,
-            });
-            this.emitInternalEvent(DomainEvents.GiveUp, {
-                gameId,
-                playerId,
-                alreadyRemoved: true,
-                wasCurrentPlayer,
-            } as InternalGiveUpPayload);
-        }
-
-        this.playerService.removePlayerSocket(socketId);
-
-        if (game.isStarted && game.turnOrder.length <= 1) {
-            const activePlayers = game.players.filter((player) => !player.state.hasLeftGame);
-            closeGameForLastPlayer(gameId, activePlayers, {
-                games: this.games,
-                playerService: this.playerService,
-                socketEmitService: this.socketEmitService,
-            });
-            return;
-        }
+        await handlePlayerDisconnectedContext({
+            socketId: payload.socketId,
+            playerInfo,
+            game,
+            games: this.games,
+            playerService: this.playerService,
+            socketEmitService: this.socketEmitService,
+            gameCtfService: this.gameCtfService,
+            emitInternalEvent: (event, eventPayload) => this.emitInternalEvent(event, eventPayload),
+            getFullGame: (gameId) => this.getFullGame(gameId),
+            removePlayerFromGameState: (gameId, playerId, gameToUpdate) => this.removePlayerFromGameState(gameId, playerId, gameToUpdate),
+        });
     }
 
     private async removePlayerFromGameState(gameId: string, playerId: string, game?: FullGame): Promise<FullGame> {
@@ -332,6 +324,10 @@ export class GameStoreService {
 
         if (game.isStarted && existingGame.players.length < 2) {
             return Promise.reject({ type: ErrorType.Conflict, message: GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE } as ErrorSchema);
+        }
+
+        if (game.isStarted && existingGame.gameMap.gameType === GameType.Ctf && existingGame.players.length % 2 !== 0) {
+            return Promise.reject({ type: ErrorType.Conflict, message: CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE } as ErrorSchema);
         }
 
         const updateEntries = Object.entries(game).filter(([, value]) => typeof value !== 'undefined');

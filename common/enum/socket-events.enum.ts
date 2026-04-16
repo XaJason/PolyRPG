@@ -39,6 +39,11 @@ export enum SocketEvents {
     Teleport = 'teleport',
     SetDebugMode = 'setDebugMode',
     StartGame = 'startGame',
+    ChoosePosture = 'choosePosture',
+    DoorToggle = 'doorToggle',
+    SanctuaryInteract = 'sanctuaryInteract',
+    FlagTransferRequest = 'flagTransferRequest',
+    FlagTransferResponse = 'flagTransferResponse',
 
     // Game Server Events
     GameStarting = 'gameStarting',
@@ -55,4 +60,12 @@ export enum SocketEvents {
     GameOver = 'gameOver',
     GameCancelled = 'gameCancelled',
     Moves = 'moves',
+    Log = 'log',
+    CombatInitialized = 'combatInitialized',
+    CombatInfo = 'combatInfo',
+    CombatNextRound = 'combatNextRound',
+    CombatCountdownInfo = 'combatClockInfo',
+    CombatEnded = 'combatEnded',
+    CombatFinalResults = 'combatFinalResults',
+    ActionResultMessage = 'actionResultMessage',
 }

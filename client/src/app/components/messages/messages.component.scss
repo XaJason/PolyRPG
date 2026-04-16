@@ -1,0 +1,59 @@
+@use 'constants';
+@use 'mixins';
+@use 'colors';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.messages {
+    height: 100%;
+}
+
+.tab-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: constants.$space-sm;
+    @include mixins.border(colors.$card-background-color);
+}
+
+.tab-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: constants.$space-xs constants.$space-sm;
+    border-radius: constants.$radius-sm;
+    background-color: rgba(colors.$button-background-color, 0);
+    color: colors.$button-text-color;
+    @include mixins.border(rgba(colors.$button-background-color, 0));
+    @include mixins.button-hover(colors.$button-background-color);
+    font-size: constants.$font-size-md;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+        background-color: colors.$button-selected-background-color;
+        color: colors.$button-selected-text-color;
+        @include mixins.border(colors.$button-selected-background-color);
+        @include mixins.button-hover(colors.$button-selected-background-color);
+    }
+
+    &.left {
+        border-radius: constants.$radius-sm 0 0 constants.$radius-sm;
+    }
+
+    &.right {
+        border-radius: 0 constants.$radius-sm constants.$radius-sm 0;
+    }
+}
+
+.messages {
+    flex: 1 1 auto;
+    min-height: 0;
+}

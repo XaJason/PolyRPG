@@ -1,36 +1,51 @@
-import { GameStyle } from '@common/enum/game-style.enum';
 import { PlayerStats } from '@common/interface/player.interface';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { IsEnum, IsInt, IsPositive } from 'class-validator';
+import { IsInt, IsNumber, Max, Min } from 'class-validator';
+
+const MAX_PERCENTAGE = 100;
 
 export class PlayerStatsDto implements PlayerStats {
     @ApiProperty()
-    @IsInt({ message: 'La vie maximale doit être un entier.' })
-    @IsPositive({ message: 'La vie maximale doit être un entier positif.' })
+    @IsInt({ message: 'Le nombre de tours doit être un entier.' })
+    @Min(0, { message: 'Le nombre de tours doit être supérieur ou égal à 0.' })
     @Expose()
-    health: number;
+    numberOfTurns: number;
 
     @ApiProperty()
-    @IsInt({ message: 'La vitesse doit être un entier.' })
-    @IsPositive({ message: 'La vitesse doit être un entier positif.' })
+    @IsInt({ message: 'Le nombre de combats doit être un entier.' })
+    @Min(0, { message: 'Le nombre de combats doit être supérieur ou égal à 0.' })
     @Expose()
-    speed: number;
+    numberOfBattles: number;
 
     @ApiProperty()
-    @IsInt({ message: "L'attaque doit être un entier." })
-    @IsPositive({ message: "L'attaque doit être un entier positif." })
+    @IsInt({ message: 'Le nombre de combats gagnés doit être un entier.' })
+    @Min(0, { message: 'Le nombre de combats gagnés doit être supérieur ou égal à 0.' })
     @Expose()
-    attack: number;
+    numberOfBattlesWon: number;
 
     @ApiProperty()
-    @IsInt({ message: 'La défense doit être un entier.' })
-    @IsPositive({ message: 'La défense doit être un entier positif.' })
+    @IsInt({ message: 'Le nombre de combats perdus doit être un entier.' })
+    @Min(0, { message: 'Le nombre de combats perdus doit être supérieur ou égal à 0.' })
     @Expose()
-    defense: number;
+    numberOfBattlesLost: number;
 
     @ApiProperty()
-    @IsEnum(GameStyle, { message: "Le style de jeu doit être une valeur valide de l'énumération GameStyle." })
+    @IsInt({ message: 'La vie perdue totale doit être un entier.' })
+    @Min(0, { message: 'La vie perdue totale doit être supérieure ou égale à 0.' })
     @Expose()
-    style: GameStyle;
+    totalHealthLost: number;
+
+    @ApiProperty()
+    @IsInt({ message: 'Les dégâts totaux infligés doivent être un entier.' })
+    @Min(0, { message: 'Les dégâts totaux infligés doivent être supérieurs ou égaux à 0.' })
+    @Expose()
+    totalDamageDealt: number;
+
+    @ApiProperty()
+    @IsNumber({}, { message: 'Le pourcentage de tuiles visitées doit être un nombre.' })
+    @Min(0, { message: 'Le pourcentage de tuiles visitées doit être supérieur ou égal à 0.' })
+    @Max(MAX_PERCENTAGE, { message: `Le pourcentage de tuiles visitées doit être inférieur ou égal à ${MAX_PERCENTAGE}.` })
+    @Expose()
+    visitedTilesPercentage: number;
 }

@@ -13,10 +13,66 @@
     border-radius: constants.$radius-sm;
     @include mixins.border(colors.$tile-background-color);
 
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+        padding: 0;
+        line-height: 0;
+    }
+
     &.current-player {
         background-color: colors.$tile-selected-background-color;
         @include mixins.border(colors.$tile-selected-background-color);
+
+        img {
+            @include mixins.border(colors.$tile-selected-background-color);
+        }
     }
+
+    &.virtual-player-aggressive {
+        @include mixins.dashed-border(colors.$tile-background-color);
+
+        &.current-player {
+            @include mixins.dashed-border(colors.$tile-selected-background-color);
+        }
+    }
+
+    &.virtual-player-defensive {
+        @include mixins.dotted-border(colors.$tile-background-color);
+
+        &.current-player {
+            @include mixins.dotted-border(colors.$tile-selected-background-color);
+        }
+    }
+
+    &.team-0 {
+        img {
+            background-color: colors.$team-blue;
+            @include mixins.border(colors.$team-blue);
+        }
+    }
+
+    &.team-1 {
+        img {
+            background-color: colors.$team-orange;
+            @include mixins.border(colors.$team-orange);
+        }
+    }
+}
+
+.bold {
+    color: colors.$tile-selected-text-color;
+    font-weight: 700;
+}
+
+.virtual-badge {
+    margin-left: constants.$space-xs;
+    padding: 0 constants.$space-xs;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$tile-selected-background-color;
+    color: colors.$tile-selected-text-color;
+    font-size: constants.$font-size-sm;
+    font-weight: 700;
 }
 
 #player-info {
@@ -26,6 +82,11 @@
 
     #player-name {
         font-size: constants.$font-size-md;
+
+        @media (max-width: constants.$breakpoint-md) {
+            font-size: constants.$font-size-sm;
+        }
+
         font-weight: 600;
         word-break: break-word;
 
@@ -39,15 +100,27 @@
         }
     }
 
-    #player-battles-won {
+    .player-stats-row {
         font-size: constants.$font-size-sm;
+
+        @media (max-width: constants.$breakpoint-md) {
+            font-size: constants.$font-size-xs;
+        }
     }
 }
 
 img {
+    display: block;
     min-width: constants.$avatar-md;
     width: constants.$avatar-md;
     height: constants.$avatar-md;
+
+    @media (max-height: constants.$breakpoint-sm) or (max-width: constants.$breakpoint-md) {
+        min-width: constants.$avatar-sm;
+        width: constants.$avatar-sm;
+        height: constants.$avatar-sm;
+    }
+
     object-fit: contain;
     background-color: colors.$tile-background-color;
     border-radius: constants.$radius-sm;

@@ -49,6 +49,17 @@
         "coverage",
         "player-creation-page",
         "home-button",
-        "retry-join-modal"
+        "retry-join-modal",
+        "game",
+        "ctf",
+        "virtual-players",
+        "game-combat",
+        "game-join",
+        "action",
+        "notification",
+        "constants",
+        "ai",
+        "enum",
+        "ui/ux"
     ]
 }

@@ -1,0 +1,112 @@
+@use 'modal';
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+.title {
+    font-size: constants.$font-size-lg;
+    grid-column: 2;
+    justify-self: center;
+    align-self: center;
+    text-align: center;
+}
+
+.player-stats {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-sm;
+    align-items: stretch;
+}
+
+#modal-title-block {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    padding-top: constants.$space-sm;
+    padding-right: constants.$space-sm;
+    gap: constants.$space-sm;
+}
+
+.combat-timer {
+    grid-column: 3;
+    justify-self: end;
+    align-self: start;
+}
+
+#versus {
+    text-align: center;
+    font-weight: 600;
+    font-size: constants.$font-size-md;
+}
+
+.modal-container {
+    display: flex;
+    flex-direction: row;
+    gap: constants.$space-md;
+    align-items: stretch;
+}
+
+.left-container {
+    display: flex;
+    flex-direction: column;
+    gap: constants.$space-md;
+    flex: 2 1 0;
+    min-height: 100%;
+}
+
+.position-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: constants.$space-md;
+    align-items: stretch;
+    margin-top: auto;
+}
+
+.position-button {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    padding: constants.$space-sm constants.$space-sm;
+    transition: constants.$transition-default;
+    text-align: center;
+    border-radius: constants.$radius-sm;
+    background-color: colors.$button-background-color;
+    color: colors.$button-text-color;
+    @include mixins.border(colors.$button-background-color);
+    @include mixins.button-hover(colors.$button-background-color);
+    font-size: constants.$font-size-md;
+    font-weight: 600;
+    align-items: center;
+    gap: constants.$value-xs;
+
+    &.selected {
+        background-color: colors.$button-selected-background-color;
+        color: colors.$button-selected-text-color;
+        @include mixins.border(colors.$button-selected-background-color);
+        @include mixins.button-hover(colors.$button-selected-background-color);
+    }
+
+    &.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.position-button-content {
+    display: flex;
+    text-align: center;
+    align-items: center;
+    gap: constants.$value-xs;
+    font-size: constants.$font-size-sm;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .modal-container {
+        flex-direction: column;
+    }
+}

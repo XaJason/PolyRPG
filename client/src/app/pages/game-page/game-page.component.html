@@ -1,6 +1,14 @@
-<app-game-nav-bar title="JEU"></app-game-nav-bar>
+@if (isSelfInCombat()) {
+<app-game-combat-modal></app-game-combat-modal>
+} @if (showSanctuaryInteractionModal() !== null) {
+<app-sanctuary-interaction-modal
+    (confirm)="confirmSanctuaryInteraction($event)"
+    (cancel)="showSanctuaryInteractionModal.set(null)"
+></app-sanctuary-interaction-modal>
+}
+<app-game-nav-bar navTitle="JEU"></app-game-nav-bar>
 <div class="page-content">
-    <div class="sidebar">
+    <div class="sidebar players-sidebar">
         <div class="sidebar-content">
             <div class="scroll-container">
                 <div class="card column">
@@ -11,7 +19,7 @@
                             <app-info-pill matIcon="person" [text]="`${currentPlayerCount()}/${game()?.maxPlayers}`"></app-info-pill>
                         </span>
                     </span>
-                    <div class="content" id="player-turn">
+                    <div class="content" id="player-turn" [class.is-my-turn]="isCurrentPlayerMe()">
                         {{ playerTurnText() }}
                     </div>
                 </div>
@@ -28,6 +36,14 @@
                     </div>
                 </div>
             </div>
+            @if (pendingFlagTransferRequest()) {
+            <app-flag-transfer-modal
+                [transfer]="pendingFlagTransferRequest()!"
+                [timeRemaining]="turnTimeRemaining()"
+                (accept)="onAcceptFlagTransfer()"
+                (refuse)="onRefuseFlagTransfer()"
+            ></app-flag-transfer-modal>
+            }
         </div>
     </div>
 
@@ -74,7 +90,7 @@
     <div class="sidebar">
         <div class="sidebar-content">
             <app-game-stats></app-game-stats>
-            <app-chat></app-chat>
+            <app-messages></app-messages>
         </div>
     </div>
 </div>
