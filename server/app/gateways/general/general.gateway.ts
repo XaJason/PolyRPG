@@ -62,7 +62,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
         emitAsyncWithErrorHandling(this.eventEmitter, this.logger, event, payload);
     }
 
-    private isGameFinished(gameId: string): boolean {
+    isGameFinished(gameId: string): boolean {
         return this.finishedGames.has(gameId);
     }
 

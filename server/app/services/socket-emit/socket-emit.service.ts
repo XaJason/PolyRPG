@@ -187,6 +187,10 @@ export class SocketEmitService {
     }
 
     emitLog(gameId: string, data: Omit<LogPayload, 'gameId'>, explicitSocketIds?: string[]): void {
+        if (this.generalGateway.isGameFinished(gameId)) {
+            return;
+        }
+
         const server = this.getServer();
         const payload: LogPayload = { gameId, ...data };
         if (explicitSocketIds && explicitSocketIds.length > 0) {
