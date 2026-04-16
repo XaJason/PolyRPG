@@ -40,5 +40,15 @@ pour les critères suivants :
 
 ---
 
+## Tests de combat
+
+Les tests de combat ont été générés avec une assistance SIAG significative pour :
+
+- Génération des cas de test couvrant les différents scénarios de combat
+- Implémentation des assertions et vérifications
+- Structuration et organisation des suites de tests
+
+---
+
 _Conformément à la politique du cours, l'utilisation des SIAG est déclarée et la majorité
 du travail provient des membres de l'équipe._

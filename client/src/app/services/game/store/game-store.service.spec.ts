@@ -143,4 +143,30 @@ describe('GameStoreService', () => {
         expect(playersInCombat?.[0].state.remainingHealth).toBe(FULL_HEALTH);
         expect(playersInCombat?.[1].state.remainingHealth).toBe(FULL_HEALTH);
     });
+
+    it('should compute the current turn player and active player count from the stored game state', () => {
+        const alpha = createPlayer('p1', 'Alpha');
+        const bravo = createPlayer('p2', 'Bravo');
+        bravo.state.hasLeftGame = true;
+
+        service.setGame(createGame([alpha, bravo]));
+        service.setCurrentTurnPlayerId(alpha.id);
+
+        expect(service.getCurrentTurnPlayer()()).toBe(alpha);
+        expect(service.getCurrentPlayerCount()()).toBe(1);
+
+        service.setCurrentTurnPlayerId(null);
+        expect(service.getCurrentTurnPlayer()()).toBeNull();
+    });
+
+    it('should return default values when no game is stored yet', () => {
+        expect(service.getCurrentTurnPlayer()()).toBeNull();
+        expect(service.getCurrentPlayerCount()()).toBe(0);
+
+        expect(() => service.setDebugMode(true)).not.toThrow();
+        expect(() => service.updatePlayers([createPlayer('p1', 'Alpha')])).not.toThrow();
+        expect(() => service.setEndedAtMs(Date.now())).not.toThrow();
+
+        expect(service.getGame()()).toBeNull();
+    });
 });

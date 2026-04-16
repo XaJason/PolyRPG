@@ -255,6 +255,37 @@ describe('getCombatInfo', () => {
         expect(dOn.defenseDieValue).toBe(1);
     });
 
+    it('should force defensive-style attacker dice in debug mode', () => {
+        const game = baseGame();
+        game.debugMode = true;
+        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, {
+            specs: { ...GameTestHelper.mockPlayerSpecs, style: GameStyle.Defensive },
+            state: { position: { x: 0, y: 0 }, remainingHealth: 10 },
+        });
+        const attacked = clonePlayer(GameTestHelper.mockPlayer, {
+            state: { position: { x: 0, y: 1 }, remainingHealth: 10 },
+        });
+        rollDiceSpy.mockReturnValue(DEBUG_STUB_ROLL);
+
+        const [aOn, dOn] = GameCombatInfoUtils.getCombatInfo(
+            attacker,
+            attacked,
+            {
+                playersInCombat: [attacker.id, attacked.id],
+                attackerPosture: CombatPosture.Defensive,
+                attackedPosture: CombatPosture.Offensive,
+                resolve: null,
+                round: 1,
+            } satisfies PostureSelectionContext,
+            game,
+        );
+
+        expect(aOn.attackDieValue).toBe(SMALL_DIE);
+        expect(aOn.defenseDieValue).toBe(BIG_DIE);
+        expect(dOn.attackDieValue).toBe(1);
+        expect(dOn.defenseDieValue).toBe(1);
+    });
+
     it('should use rolled attack dice when debug mode is off instead of forcing BIG_DIE', () => {
         const game = baseGame();
         game.debugMode = false;
