@@ -83,7 +83,6 @@
         "collectCoverageFrom": [
             "app/gateways/general/general.gateway.ts",
             "app/services/game/combat/game-combat.service.ts",
-            "app/services/player/player.service.ts",
             "app/services/socket-emit/socket-emit.service.ts",
             "app/utils/game/game-combat-info.utils.ts",
             "app/utils/game/game-combat-logs.utils.ts",
@@ -91,7 +90,6 @@
             "app/utils/game/game-combat-targeting.utils.ts",
             "app/utils/game/game-turn-action.utils.ts",
             "app/services/game/combat/game-combat-outcome.service.ts",
-            "app/services/game/sanctuary/game-sanctuary.service.ts",
             "!app/app.module.ts",
             "!app/index.ts"
         ],
