@@ -1,5 +1,5 @@
 import { INTERNAL_ERROR_MESSAGE } from '@app/constants/error.constants';
-import { ErrorSchema } from '@app/model/schema/error.interface';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 

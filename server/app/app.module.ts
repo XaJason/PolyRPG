@@ -1,6 +1,7 @@
 import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
 import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
-import { GameMap, gameMapSchema } from '@app/model/database/game-map';
+import { GameMap, gameMapSchema } from '@app/game-map/game-map.schema';
+import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -8,19 +9,28 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
+import { SocketEmitModule } from './modules/socket-emit/socket-emit.module';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
 import { GameMapService } from './services/game-map/game-map.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
+import { GameCombatOutcomeService } from './services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
+import { GameCtfWinService } from './services/game/ctf/game-ctf-win.service';
+import { GameCtfService } from './services/game/ctf/game-ctf.service';
 import { GameLogicService } from './services/game/logic/game-logic.service';
 import { GameMovementService } from './services/game/movement/game-movement.service';
+import { GameSanctuaryService } from './services/game/sanctuary/game-sanctuary.service';
 import { GameStoreCleanerService } from './services/game/store/cleaner/game-store-cleaner.service';
 import { GameStoreService } from './services/game/store/game-store.service';
-import { GameJoinService } from '@app/services/game/join/game-join.service';
+import { VirtualPlayerActionService } from './services/game/virtual-player/virtual-player-action.service';
+import { VirtualPlayerTurnService } from './services/game/virtual-player/virtual-player-turn.service';
+import { WinnerService } from './services/game/winner/winner.service';
 import { PlayerService } from './services/player/player.service';
-import { SocketEmitModule } from './services/socket-emit/socket-emit.module';
 import { SocketEmitService } from './services/socket-emit/socket-emit.service';
+import { TurnLifecycleService } from './services/turn/turn-life-cycle/turn-life-cycle.service';
+import { TurnTimeFactoryService } from './services/turn/turn-time/turn-time.factory.service';
+import { TurnTimeService } from './services/turn/turn-time/turn-time.service';
 import { setupSchemaHooks } from './utils/schema-hooks.utils';
 
 @Module({
@@ -54,13 +64,23 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
         GameMapValidationService,
         GameStoreService,
         GameStoreCleanerService,
+        VirtualPlayerActionService,
+        VirtualPlayerTurnService,
         GameLogicService,
         GameMovementService,
+        GameSanctuaryService,
+        GameCombatOutcomeService,
         GameCombatService,
+        GameCtfWinService,
+        GameCtfService,
         GameJoinService,
         PlayerService,
+        WinnerService,
         AvatarSelectionService,
         ChatMessageService,
+        TurnLifecycleService,
+        TurnTimeFactoryService,
+        TurnTimeService,
         Logger,
     ],
 })

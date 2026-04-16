@@ -1,4 +1,6 @@
+import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
+import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import {
     HOST_CANNOT_KICK_SELF_MESSAGE,
     KICKED_PLAYER_NOT_FOUND_MESSAGE,
@@ -8,19 +10,18 @@ import {
     PLAYER_KICKED_MESSAGE,
     SOCKET_NOT_FOUND_FOR_KICKED_PLAYER_MESSAGE,
 } from '@app/constants/player-errors.constants';
-import { UNAUTHORIZED_REQUEST_MESSAGE } from '@app/constants/error.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
 import { NewPlayerInfoDto } from '@app/model/dto/player/new-player-info.dto';
+import { PlayerSpecsDto } from '@app/model/dto/player/player-specs.dto';
 import { PlayerStateDto } from '@app/model/dto/player/player-state.dto';
 import { PlayerStatsDto } from '@app/model/dto/player/player-stats.dto';
 import { PlayerDto } from '@app/model/dto/player/player.dto';
-import { ErrorSchema } from '@app/model/schema/error.interface';
-import { PlayerJoinedGameRoomPayload } from '@app/model/schema/events/domain-event-payloads.interface';
-import { PlayerSocketInfo } from '@app/model/schema/player/player-socket-info.interface';
-import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/services/player/player-errors.utils';
+import { ErrorSchema } from '@app/common/interfaces/error.interface';
+import { PlayerJoinedGameRoomPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
+import { PlayerSocketInfo } from '@app/common/interfaces/player-socket-info.interface';
+import { createPlayerError, createPlayerValidationError, rejectPlayerError } from '@app/utils/player/player-errors.utils';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { toDto, validateDto } from '@app/utils/dto-utils';
-import { PLAYER_ACTIONS_PER_TURN } from '@app/constants/game-logic.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { Player } from '@common/interface/player.interface';
 import { Injectable, Logger } from '@nestjs/common';
@@ -45,11 +46,23 @@ export class PlayerService {
         await validateDto(newPlayerInfo);
 
         const playerId = this.generatePlayerId();
-        const state = this.getBlankPlayerState(newPlayerInfo.stats);
+        const state = this.getBlankPlayerState(newPlayerInfo.specs);
+        const blankStats: PlayerStatsDto = {
+            numberOfTurns: 0,
+            numberOfBattles: 0,
+            numberOfBattlesWon: 0,
+            numberOfBattlesLost: 0,
+            totalHealthLost: 0,
+            totalDamageDealt: 0,
+            visitedTilesPercentage: 0,
+        };
+
         return {
             ...newPlayerInfo,
             id: playerId,
+            stats: blankStats,
             isHost,
+            isVirtual: newPlayerInfo.isVirtual,
             state,
         } as PlayerDto;
     }
@@ -69,12 +82,13 @@ export class PlayerService {
         return `${desiredName}-${suffix}`;
     }
 
-    getBlankPlayerState(playerStats: PlayerStatsDto): PlayerStateDto {
+    getBlankPlayerState(playerSpecs: PlayerSpecsDto): PlayerStateDto {
         return {
-            remainingHealth: playerStats.health,
-            remainingMoves: playerStats.speed,
+            remainingHealth: playerSpecs.health,
+            remainingMoves: playerSpecs.speed,
             remainingActions: PLAYER_ACTIONS_PER_TURN,
             numberOfBattlesWon: 0,
+            hasFlag: false,
         };
     }
 

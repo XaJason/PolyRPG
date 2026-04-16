@@ -102,6 +102,8 @@ export default (tsParser, tsPlugin) => [
             '@typescript-eslint/no-empty-object-type': 'error',
             '@typescript-eslint/no-unsafe-function-type': 'error',
             '@typescript-eslint/no-wrapper-object-types': 'error',
+            'no-unused-private-class-members': 'off',
+            '@typescript-eslint/no-unused-private-class-members': 'error',
             '@typescript-eslint/naming-convention': [
                 'error',
 

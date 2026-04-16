@@ -1,0 +1,263 @@
+import { VirtualActionType } from '@app/enum/virtual-action-type.enum';
+import { VirtualObjectiveMode } from '@app/enum/virtual-objective-mode.enum';
+import { VirtualAction } from '@app/game/interfaces/virtual-player-action.interface';
+import type { VirtualObjective } from '@app/game/interfaces/virtual-player/virtual-player-objective.interface';
+import { getTargetPosition } from '@app/utils/game/game-movement.utils';
+import { computeWeightedPathCost, findNextDirectionTowards, listMovableDirections } from '@app/utils/game/game-virtual-player-path.utils';
+import {
+    resolveSanctuaryCommand,
+    selectAttackDirection,
+    selectAttackDirectionForTarget,
+} from '@app/utils/game/virtual-player/virtual-player-action-selection.utils';
+import { resolveTraversalAction } from '@app/utils/game/virtual-player/virtual-player-decision-traversal.utils';
+import {
+    findEnemyFlagHolder,
+    findNearestEnemy,
+    isEnemyPlayer,
+    resolveVirtualObjective,
+} from '@app/utils/game/virtual-player/virtual-player-objective.utils';
+import { isAggressiveVirtualPlayer } from '@app/utils/game/virtual-player/virtual-player-type.utils';
+import { Direction } from '@common/enum/direction.enum';
+import { GameType } from '@common/enum/game-type.enum';
+import { Coordinate } from '@common/interface/coordinate.interface';
+import { Game } from '@common/interface/game.interface';
+import { Player } from '@common/interface/player.interface';
+
+export function selectVirtualCommand(game: Game, player: Player): VirtualAction {
+    if (!player.state.position) {
+        return { type: VirtualActionType.EndTurn };
+    }
+
+    if (game.gameMap.gameType !== GameType.Ctf) {
+        return selectNonCtfCommand(game, player);
+    }
+
+    const objective = resolveVirtualObjective(game, player);
+    if (isAggressiveVirtualPlayer(player)) {
+        return selectOffensiveCommand(game, player, objective);
+    }
+
+    return selectDefensiveCommand(game, player, objective);
+}
+
+function selectNonCtfCommand(game: Game, player: Player): VirtualAction {
+    return isAggressiveVirtualPlayer(player) ? selectNonCtfOffensiveCommand(game, player) : selectNonCtfDefensiveCommand();
+}
+
+function selectNonCtfOffensiveCommand(game: Game, player: Player): VirtualAction {
+    const attackDirection = selectAttackDirection(game, player);
+    if (attackDirection !== null) {
+        return { type: VirtualActionType.Attack, direction: attackDirection };
+    }
+
+    const chaseDirection = resolveChaseMoveDirection(game, player);
+    if (chaseDirection !== null) {
+        return { type: VirtualActionType.Move, direction: chaseDirection };
+    }
+
+    return { type: VirtualActionType.EndTurn };
+}
+
+function selectNonCtfDefensiveCommand(): VirtualAction {
+    return { type: VirtualActionType.EndTurn };
+}
+
+function isSameCoordinate(first: Coordinate, second: Coordinate): boolean {
+    return first.x === second.x && first.y === second.y;
+}
+
+function resolveChaseMoveDirection(game: Game, player: Player): Direction | null {
+    const nearestEnemy = findNearestEnemy(game, player);
+    const enemyPosition = nearestEnemy?.state.position;
+    if (!enemyPosition) {
+        return null;
+    }
+
+    const currentPosition = player.state.position;
+    if (!currentPosition) {
+        return null;
+    }
+
+    const currentCost = computeWeightedPathCost(game, currentPosition, { target: enemyPosition });
+    if (currentCost === null) {
+        return null;
+    }
+
+    const chaseDirection = findNextDirectionTowards(game, player, {
+        target: enemyPosition,
+        allowOccupiedTarget: true,
+    });
+    if (chaseDirection === null) {
+        return null;
+    }
+
+    const movableDirections = listMovableDirections(game, player);
+    if (!movableDirections.includes(chaseDirection)) {
+        return null;
+    }
+
+    // Validate move makes progress or reaches enemy
+    const context = { game, player, chaseDirection, currentCost, enemyPosition, movableDirections };
+    return validateChaseMoveProgress(context);
+}
+
+interface ChaseMoveContext {
+    game: Game;
+    player: Player;
+    chaseDirection: Direction;
+    currentCost: number;
+    enemyPosition: Coordinate;
+    movableDirections: Direction[];
+}
+
+function validateChaseMoveProgress(context: ChaseMoveContext): Direction | null {
+    const { game, player, chaseDirection, currentCost, enemyPosition, movableDirections } = context;
+    const nextPosition = getTargetPosition(player, chaseDirection);
+    const nextCost = computeWeightedPathCost(game, nextPosition, { target: enemyPosition });
+
+    // Move is good if it reduces cost or reaches adjacent position
+    if (nextCost !== null && nextCost < currentCost) {
+        return chaseDirection;
+    }
+
+    // Reached adjacent enemy - ready to attack next turn
+    if (nextCost === 0) {
+        return chaseDirection;
+    }
+
+    // Try to avoid pointless reversals; find alternative progress if available
+    if (nextCost !== null && nextCost <= currentCost + 1) {
+        const progressContext = { game, player, currentCost, target: enemyPosition };
+        const progressDirections = findProgressDirections(progressContext, movableDirections);
+        if (progressDirections.length > 0) {
+            return progressDirections[0];
+        }
+        return chaseDirection;
+    }
+
+    // No progress possible; end turn
+    return null;
+}
+
+interface ProgressContext {
+    game: Game;
+    player: Player;
+    currentCost: number;
+    target: Coordinate;
+}
+
+interface AttackFallbackContext {
+    game: Game;
+    player: Player;
+    attackDirection: Direction | null;
+    objective: VirtualObjective;
+}
+
+function findProgressDirections(context: ProgressContext, movableDirections: Direction[]): Direction[] {
+    const { game, player, currentCost, target } = context;
+    const progressDirections: Direction[] = [];
+    for (const dir of movableDirections) {
+        const testPos = getTargetPosition(player, dir);
+        const testCost = computeWeightedPathCost(game, testPos, { target });
+        if (testCost !== null && testCost < currentCost) {
+            progressDirections.push(dir);
+        }
+    }
+    return progressDirections;
+}
+
+function selectOffensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
+    const prioritizedAttack = shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)
+        ? null
+        : resolvePrioritizedOffensiveAttack(game, player, objective);
+
+    const traversalAction = resolveTraversalAction({ game, player, objective, defensiveProfile: false });
+    if (traversalAction) {
+        return traversalAction;
+    }
+
+    if (prioritizedAttack !== null) {
+        return { type: VirtualActionType.Attack, direction: prioritizedAttack };
+    }
+
+    const sanctuaryAction = resolveSanctuaryCommand(game, player);
+    if (sanctuaryAction) {
+        return sanctuaryAction;
+    }
+
+    return { type: VirtualActionType.EndTurn };
+}
+
+function resolvePrioritizedOffensiveAttack(game: Game, player: Player, objective: VirtualObjective): Direction | null {
+    if (player.state.remainingActions <= 0) {
+        return null;
+    }
+
+    if (objective.mode === VirtualObjectiveMode.ChaseFlagHolder) {
+        const enemyFlagHolder = findEnemyFlagHolder(game, player);
+        if (!enemyFlagHolder) {
+            return null;
+        }
+
+        return selectAttackDirectionForTarget(game, player, enemyFlagHolder.id);
+    }
+
+    return selectAttackDirection(game, player);
+}
+
+function selectDefensiveCommand(game: Game, player: Player, objective: VirtualObjective): VirtualAction {
+    const attackDirection = selectAttackDirection(game, player);
+    const holdPositionAction = resolveDefensiveHoldPositionAction(player, objective, attackDirection);
+    if (holdPositionAction) return holdPositionAction;
+
+    const traversalAction = resolveTraversalAction({ game, player, objective, defensiveProfile: true });
+    if (traversalAction) {
+        return traversalAction;
+    }
+
+    const sanctuaryAction = resolveSanctuaryCommand(game, player);
+    if (sanctuaryAction) {
+        return sanctuaryAction;
+    }
+
+    return resolveAttackFallback({ game, player, attackDirection, objective });
+}
+
+function resolveDefensiveHoldPositionAction(player: Player, objective: VirtualObjective, attackDirection: Direction | null): VirtualAction | null {
+    if (objective.mode !== VirtualObjectiveMode.DefensiveIntercept || !objective.shouldHoldPosition) {
+        return null;
+    }
+
+    if (player.state.remainingActions > 0 && attackDirection !== null) {
+        return { type: VirtualActionType.Attack, direction: attackDirection };
+    }
+
+    return { type: VirtualActionType.EndTurn };
+}
+
+function resolveAttackFallback(context: AttackFallbackContext): VirtualAction {
+    const { game, player, attackDirection, objective } = context;
+    if (shouldPrioritizeFlagObjectiveWithoutCombat(game, player, objective)) {
+        return { type: VirtualActionType.EndTurn };
+    }
+
+    if (player.state.remainingActions > 0 && attackDirection !== null) {
+        return { type: VirtualActionType.Attack, direction: attackDirection };
+    }
+    return { type: VirtualActionType.EndTurn };
+}
+
+function shouldPrioritizeFlagObjectiveWithoutCombat(game: Game, player: Player, objective: VirtualObjective): boolean {
+    if (objective.mode === VirtualObjectiveMode.CaptureFlag) return true;
+    if (objective.mode !== VirtualObjectiveMode.ReturnFlag) return false;
+    return !isReturnBlockedByEnemyOnStartingPoint(game, player);
+}
+
+function isReturnBlockedByEnemyOnStartingPoint(game: Game, player: Player): boolean {
+    if (!player.state.hasFlag || !player.state.startingPoint) return false;
+    const startingPoint = player.state.startingPoint;
+    return game.players.some((candidate) => {
+        const candidatePosition = candidate.state.position;
+        return isEnemyPlayer(game, player, candidate) && !!candidatePosition && isSameCoordinate(candidatePosition, startingPoint);
+    });
+}

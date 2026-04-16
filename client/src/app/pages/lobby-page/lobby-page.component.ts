@@ -1,18 +1,32 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ChatComponent } from '@app/components/lobby-page/chat/chat.component';
 import { PlayerAvatarComponent } from '@app/components/lobby-page/player-avatar/player-avatar.component';
+import { StandaloneChatComponent } from '@app/components/lobby-page/standalone-chat/standalone-chat.component';
+import { VirtualPlayerModalComponent } from '@app/components/lobby-page/virtual-player-modal/virtual-player-modal.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
-import { LOBBY_NOT_FOUND_MESSAGE, PLAYER_KICKED_MESSAGE } from '@app/constants/lobby-page.constants';
+import {
+    ADD_VIRTUAL_PLAYER_BUTTON_LABEL,
+    ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE,
+    buildLobbyErrorMessage,
+    buildLobbyMessage,
+    LOBBY_NOT_FOUND_MESSAGE,
+    PLAYER_KICKED_MESSAGE,
+    START_DISABLED_CTF_ODD_PLAYERS_MESSAGE,
+    START_DISABLED_TOO_FEW_PLAYERS_MESSAGE,
+    START_GAME_BUTTON_LABEL,
+} from '@app/constants/lobby-page.constants';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
+import { GameType } from '@common/enum/game-type.enum';
+import { VirtualPlayerType } from '@common/enum/virtual-player-type.enum';
 import { GameInfo } from '@common/interface/game.interface';
 import { Observable } from 'rxjs';
 
@@ -20,7 +34,7 @@ import { Observable } from 'rxjs';
     selector: 'app-lobby-page',
     templateUrl: './lobby-page.component.html',
     styleUrls: ['./lobby-page.component.scss'],
-    imports: [NavBarComponent, PlayerAvatarComponent, ChatComponent, AsyncPipe],
+    imports: [NavBarComponent, PlayerAvatarComponent, StandaloneChatComponent, AsyncPipe, VirtualPlayerModalComponent],
     providers: [SessionLeaveService],
 })
 export class LobbyPageComponent implements OnInit {
@@ -30,10 +44,11 @@ export class LobbyPageComponent implements OnInit {
     private readonly lobbyService = inject(LobbyService);
     private readonly navigationService = inject(NavigationService);
     private readonly playerService = inject(PlayerService);
-    private readonly popupMessageService = inject(PopupMessageService);
+    private readonly notificationService = inject(NotificationService);
     private readonly sessionLeaveService: SessionLeaveService = inject(SessionLeaveService);
 
     protected readonly homeButtonOverride: NavBarButton = {
+        id: 0,
         icon: 'door_open',
         action: () => this.sessionLeaveService.leaveToHome(),
     };
@@ -42,21 +57,56 @@ export class LobbyPageComponent implements OnInit {
 
     private readonly lobby = toSignal(this.lobby$);
 
-    protected readonly navbarButtons = computed(() => {
+    protected readonly navbarButtons = computed<NavBarButton[]>(() => {
         const lobby = this.lobby();
         if (!lobby || !this.playerService.isHost()) {
             return [];
         }
 
+        const shouldDisableVirtualPlayerAdd = lobby.players.length >= lobby.maxPlayers || lobby.isStarted;
+
         return [
             {
+                id: 0,
+                icon: 'robot_2',
+                label: ADD_VIRTUAL_PLAYER_BUTTON_LABEL,
+                disabled: shouldDisableVirtualPlayerAdd,
+                action: () => this.showVirtualPlayerModal.set(true),
+            },
+            {
+                id: 1,
                 icon: 'play_arrow',
-                label: 'Démarrer',
-                disabled: lobby.players.length < 2 || lobby.isStarted,
+                label: START_GAME_BUTTON_LABEL,
+                disabled: this.isStartDisabled(lobby),
+                disabledTooltip: this.getStartDisabledTooltip(lobby),
                 action: () => this.startGame(lobby.id),
             },
         ];
     });
+
+    private isStartDisabled(lobby: GameInfo): boolean {
+        if (lobby.isStarted || lobby.players.length < 2) {
+            return true;
+        }
+
+        const isCtf = lobby.gameMap.gameType === GameType.Ctf;
+        return isCtf && lobby.players.length % 2 !== 0;
+    }
+
+    private getStartDisabledTooltip(lobby: GameInfo): string | undefined {
+        if (lobby.players.length < 2) {
+            return START_DISABLED_TOO_FEW_PLAYERS_MESSAGE;
+        }
+
+        const isCtf = lobby.gameMap.gameType === GameType.Ctf;
+        const hasOddPlayers = lobby.players.length % 2 !== 0;
+        if (isCtf && hasOddPlayers) {
+            return START_DISABLED_CTF_ODD_PLAYERS_MESSAGE;
+        }
+        return undefined;
+    }
+
+    protected readonly showVirtualPlayerModal = signal(false);
 
     ngOnInit(): void {
         const lobbyId = this.lobbyService.getLobbyId();
@@ -75,11 +125,11 @@ export class LobbyPageComponent implements OnInit {
         });
         const onLobbyNotification$ = this.gameService.onLobbyNotification$;
         onLobbyNotification$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ message }) => {
-            this.popupMessageService.showPopup(message);
+            this.notificationService.show(buildLobbyMessage(message));
         });
         const onClosedGame$ = this.gameService.onClosedGame$;
         onClosedGame$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
-            this.sessionLeaveService.leaveToHome(reason);
+            this.sessionLeaveService.leaveToHome(buildLobbyMessage(reason));
         });
         const onGameStarted$ = this.gameService.onGameStarted$;
         onGameStarted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.handleGameStarted(lobbyId));
@@ -87,7 +137,7 @@ export class LobbyPageComponent implements OnInit {
 
     private handleGameStarted(lobbyId: string | null): void {
         if (!lobbyId) {
-            this.popupMessageService.showPopup(LOBBY_NOT_FOUND_MESSAGE);
+            this.notificationService.show(LOBBY_NOT_FOUND_MESSAGE);
             this.sessionLeaveService.leaveToHome();
             return;
         }
@@ -97,5 +147,24 @@ export class LobbyPageComponent implements OnInit {
 
     protected startGame(gameId: string): void {
         this.gameService.startGame({ gameId });
+    }
+
+    protected addVirtualPlayer(virtualPlayerType: VirtualPlayerType): void {
+        this.showVirtualPlayerModal.set(false);
+
+        const lobby = this.lobby();
+        if (!lobby || !this.playerService.isHost()) return;
+
+        this.gameService
+            .addVirtualPlayerToGame(lobby.id, { virtualPlayerType })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                error: (error: HttpErrorResponse) => this.handleAddVirtualPlayerError(error),
+            });
+    }
+
+    private handleAddVirtualPlayerError(error: HttpErrorResponse): void {
+        const backendMessage = typeof error.error?.message === 'string' ? error.error.message : undefined;
+        this.notificationService.show(buildLobbyErrorMessage(backendMessage ?? ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE));
     }
 }

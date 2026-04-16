@@ -11,7 +11,7 @@
  * takeUntilDestroyed subscriptions alive for the duration of each test.
  *
  * EDGE CASES:
- * - Avatar release when none selected (avatarIndex < MIN_AVATAR_ID): must be skipped
+ * - Avatar release when none selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX): must be skipped
  *   to avoid releasing an invalid index on early page exit.
  * - Player absent from game response: the component must show a popup and redirect home
  *   instead of crashing on undefined (race-condition between join and game mutation).
@@ -31,9 +31,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { buildLobbyMessage } from '@app/constants/lobby-page.constants';
 import {
     GAME_STARTED_KICK_MESSAGE,
-    MIN_AVATAR_ID,
     PLAYER_CREATION_ERROR_MESSAGES,
     PLAYER_CREATION_FALLBACK_ERROR_MESSAGE,
     PLAYER_NOT_FOUND_MESSAGE,
@@ -44,11 +44,11 @@ import { AvatarSelectionService } from '@app/services/avatar-selection/avatar-se
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_NAME_LENGTH } from '@common/constants';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYER_STAT_VALUE, MIN_PLAYER_AVATAR_INDEX, MIN_PLAYER_NAME_LENGTH } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameStyle } from '@common/enum/game-style.enum';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -57,7 +57,6 @@ import { Player } from '@common/interface/player.interface';
 import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { PlayerCreationPageComponent } from './player-creation-page.component';
 
-// ── Avatar index constants ────────────────────────────────────────────────
 const VALID_AVATAR_INDEX_1 = 1;
 const VALID_AVATAR_INDEX_2 = 2;
 const VALID_AVATAR_INDEX_3 = 3;
@@ -65,25 +64,20 @@ const VALID_AVATAR_INDEX_4 = 4;
 const VALID_AVATAR_INDEX_5 = 5;
 const OUT_OF_BOUNDS_AVATAR_INDEX = 99;
 
-// ── Game/player shape constants ───────────────────────────────────────────
 const MOCK_GAME_ID = 'game-1';
 const MOCK_PLAYER_ID = 'p1';
 const FULL_GAME_MAX_PLAYERS = 4;
 
-// ── Stat array test constants ─────────────────────────────────────────────
 const MOCK_STAT_VALUE = 4;
 const MOCK_STAT_MAX = 6;
 
-// ── Name validation constants ─────────────────────────────────────────────
 const VALID_USERNAME = 'ValidUser1';
 const INVALID_USERNAME_CHARS = 'user@name!';
 
 const makePlayer = (id: string): Player => ({ id }) as Player;
 const makeGame = (players: Player[] = []): GameInfo => ({ id: MOCK_GAME_ID, players }) as GameInfo;
 
-// ─────────────────────────────────────────────────────────────────────────────
 // JOINER MODE
-// ─────────────────────────────────────────────────────────────────────────────
 describe('PlayerCreationPageComponent', () => {
     let component: PlayerCreationPageComponent;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
@@ -91,7 +85,7 @@ describe('PlayerCreationPageComponent', () => {
     let avatarSelectionServiceSpy: jasmine.SpyObj<AvatarSelectionService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let lobbyServiceSpy: jasmine.SpyObj<LobbyService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let sessionLeaveServiceSpy: jasmine.SpyObj<SessionLeaveService>;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
     let destroyRefSpy: jasmine.SpyObj<DestroyRef>;
@@ -112,7 +106,7 @@ describe('PlayerCreationPageComponent', () => {
         });
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setPlayer']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['setLobby']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
         sessionLeaveServiceSpy = jasmine.createSpyObj('SessionLeaveService', ['leaveToHome']);
         socketServiceSpy = jasmine.createSpyObj('SocketService', ['join', 'bindToSubject'], { isConnected$: EMPTY });
 
@@ -134,7 +128,7 @@ describe('PlayerCreationPageComponent', () => {
                 { provide: AvatarSelectionService, useValue: avatarSelectionServiceSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 { provide: SessionLeaveService, useValue: sessionLeaveServiceSpy },
                 { provide: SocketService, useValue: socketServiceSpy },
                 { provide: DestroyRef, useValue: destroyRefSpy },
@@ -153,7 +147,6 @@ describe('PlayerCreationPageComponent', () => {
         expect(avatarSelectionServiceSpy.connect).toHaveBeenCalledOnceWith(MOCK_GAME_ID);
     });
 
-    // ── Real-time avatar list updates ─────────────────────────────────────
     describe('Real-time avatar list updates', () => {
         it('should populate takenAvatars when the socket emits a new list', () => {
             takenAvatars$.next([VALID_AVATAR_INDEX_1, VALID_AVATAR_INDEX_2, VALID_AVATAR_INDEX_3]);
@@ -186,7 +179,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Avatar selection ──────────────────────────────────────────────────
     describe('Avatar selection', () => {
         it('should call takeAvatar on the service when selecting a new avatar', () => {
             component['selectAvatar'](VALID_AVATAR_INDEX_2);
@@ -194,14 +186,14 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should release the previous avatar before taking the new one', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['selectAvatar'](MIN_AVATAR_ID + 1);
-            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledWith(MIN_AVATAR_ID);
-            expect(avatarSelectionServiceSpy.takeAvatar).toHaveBeenCalledWith(MIN_AVATAR_ID + 1);
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['selectAvatar'](MIN_PLAYER_AVATAR_INDEX + 1);
+            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledWith(MIN_PLAYER_AVATAR_INDEX);
+            expect(avatarSelectionServiceSpy.takeAvatar).toHaveBeenCalledWith(MIN_PLAYER_AVATAR_INDEX + 1);
         });
 
-        it('should not release if no avatar was previously selected (avatarIndex < MIN_AVATAR_ID)', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID - 1;
+        it('should not release if no avatar was previously selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX)', () => {
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX - 1;
             component['selectAvatar'](VALID_AVATAR_INDEX_2);
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
@@ -215,45 +207,42 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should not re-select the currently selected avatar', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['selectAvatar'](MIN_AVATAR_ID);
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['selectAvatar'](MIN_PLAYER_AVATAR_INDEX);
             expect(avatarSelectionServiceSpy.takeAvatar).not.toHaveBeenCalled();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
     });
 
-    // ── selectBonus ───────────────────────────────────────────────────────
     describe('selectBonus', () => {
         it('applies a +2 bonus to the selected attribute', () => {
-            const base = component['baseStats'].health;
+            const base = component['baseSpecs'].health;
             component['selectedBonus'] = null;
             component['selectBonus'](BonusAttribute.Health);
-            expect(component['currentStats'].stats.health).toBe(base + 2);
+            expect(component['currentStats'].specs.health).toBe(base + 2);
         });
 
         it('resets the previously bonused attribute when switching', () => {
             component['selectedBonus'] = null;
             component['selectBonus'](BonusAttribute.Health);
             component['selectBonus'](BonusAttribute.Speed);
-            expect(component['currentStats'].stats.health).toBe(component['baseStats'].health);
-            expect(component['currentStats'].stats.speed).toBe(component['baseStats'].speed + 2);
+            expect(component['currentStats'].specs.health).toBe(component['baseSpecs'].health);
+            expect(component['currentStats'].specs.speed).toBe(component['baseSpecs'].speed + 2);
         });
     });
 
-    // ── selectGameStyle ───────────────────────────────────────────────────
     describe('selectGameStyle', () => {
         it('updates stats.style to Offensive', () => {
             component['selectGameStyle'](GameStyle.Offensive);
-            expect(component['currentStats'].stats.style).toBe(GameStyle.Offensive);
+            expect(component['currentStats'].specs.style).toBe(GameStyle.Offensive);
         });
 
         it('updates stats.style to Defensive', () => {
             component['selectGameStyle'](GameStyle.Defensive);
-            expect(component['currentStats'].stats.style).toBe(GameStyle.Defensive);
+            expect(component['currentStats'].specs.style).toBe(GameStyle.Defensive);
         });
     });
 
-    // ── validateUsername ──────────────────────────────────────────────────
     describe('validateUsername', () => {
         it('sets an error for an empty name', () => {
             component['currentStats'].name = '';
@@ -292,7 +281,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── getStatArray ──────────────────────────────────────────────────────
     describe('getStatArray', () => {
         it('returns an array whose length equals maxValue', () => {
             const result = component['getStatArray'](MOCK_STAT_VALUE, 'health', MOCK_STAT_MAX);
@@ -324,7 +312,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── generateRandomPlayer ──────────────────────────────────────────────
     describe('generateRandomPlayer', () => {
         it('sets a non-empty name', () => {
             component['generateRandomPlayer']();
@@ -355,12 +342,11 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── isCharacterValid ──────────────────────────────────────────────────
     describe('isCharacterValid', () => {
         beforeEach(() => {
             component['currentStats'].name = VALID_USERNAME;
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['currentStats'].stats.style = GameStyle.Offensive;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
 
@@ -384,16 +370,15 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Locked game notification ──────────────────────────────────────────
     describe('Locked game notification', () => {
         it('should leave to home with the lock reason when onClosedGame$ emits', () => {
             onClosedGame$.next({ reason: 'La partie a été verrouillée' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith('La partie a été verrouillée');
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith(buildLobbyMessage('La partie a été verrouillée'));
         });
 
         it('should leave to home for any reason string emitted', () => {
             onClosedGame$.next({ reason: 'Hôte a quitté la partie' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith('Hôte a quitté la partie');
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(buildLobbyMessage('Hôte a quitté la partie'));
         });
 
         it('should leave to home when GameStateChanged emits a started game', () => {
@@ -410,7 +395,7 @@ describe('PlayerCreationPageComponent', () => {
                 },
             });
             expect(component['isLocked']()).toBeTrue();
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
             expect(sessionLeaveServiceSpy.leaveToHome).not.toHaveBeenCalled();
         });
 
@@ -444,7 +429,7 @@ describe('PlayerCreationPageComponent', () => {
                     maxPlayers: FULL_GAME_MAX_PLAYERS,
                 },
             });
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
 
         it('should NOT show a popup if the player has already joined', () => {
@@ -456,7 +441,7 @@ describe('PlayerCreationPageComponent', () => {
                     maxPlayers: FULL_GAME_MAX_PLAYERS,
                 },
             });
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
 
         it('should call leaveToHome for a started game even when hasCreatedOrJoined is true', () => {
@@ -484,16 +469,15 @@ describe('PlayerCreationPageComponent', () => {
 
             onGameStateChanged$.next(lockedState);
             expect(component['isLocked']()).toBeTrue();
-            expect(popupMessageServiceSpy.showPopup).not.toHaveBeenCalled();
+            expect(notificationServiceSpy.show).not.toHaveBeenCalled();
         });
     });
 
-    // ── Join and redirect ─────────────────────────────────────────────────
     describe('Join and redirect', () => {
         beforeEach(() => {
             component['currentStats'].name = 'ValidName';
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
-            component['currentStats'].stats.style = GameStyle.Offensive;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
+            component['currentStats'].specs.style = GameStyle.Offensive;
             component['usernameError'] = '';
         });
 
@@ -530,7 +514,7 @@ describe('PlayerCreationPageComponent', () => {
             gameServiceSpy.addPlayerToGame.and.returnValue(of(makePlayer(MOCK_PLAYER_ID)));
             gameServiceSpy.getGameById.and.returnValue(of(makeGame([])));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_NOT_FOUND_MESSAGE);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_NOT_FOUND_MESSAGE);
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
 
@@ -538,14 +522,14 @@ describe('PlayerCreationPageComponent', () => {
             const err = new HttpErrorResponse({ error: { type: ErrorType.Conflict }, status: HttpStatus.Conflict });
             gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_CREATION_ERROR_MESSAGES[ErrorType.Conflict]);
         });
 
         it('should show the fallback error message for an unknown error type', () => {
             const err = new HttpErrorResponse({ error: { type: 'UNKNOWN' }, status: HttpStatus.InternalServerError });
             gameServiceSpy.addPlayerToGame.and.returnValue(throwError(() => err));
             component['joinGame']();
-            expect(popupMessageServiceSpy.showPopup).toHaveBeenCalledWith(PLAYER_CREATION_FALLBACK_ERROR_MESSAGE);
+            expect(notificationServiceSpy.show).toHaveBeenCalledWith(PLAYER_CREATION_FALLBACK_ERROR_MESSAGE);
         });
 
         it('should not call addPlayerToGame if the character is not valid', () => {
@@ -577,7 +561,6 @@ describe('PlayerCreationPageComponent', () => {
         });
     });
 
-    // ── Exit and avatar release ───────────────────────────────────────────
     describe('Exit and avatar release', () => {
         it('should disconnect from avatar selection on destroy', () => {
             component.ngOnDestroy();
@@ -585,28 +568,27 @@ describe('PlayerCreationPageComponent', () => {
         });
 
         it('should release the selected avatar on destroy when the player has not yet joined', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['hasCreatedOrJoined'] = false;
             component.ngOnDestroy();
-            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledOnceWith(MIN_AVATAR_ID);
+            expect(avatarSelectionServiceSpy.releaseAvatar).toHaveBeenCalledOnceWith(MIN_PLAYER_AVATAR_INDEX);
         });
 
         it('should NOT release the avatar if the player has already successfully joined', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID;
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX;
             component['hasCreatedOrJoined'] = true;
             component.ngOnDestroy();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
 
-        it('should NOT release the avatar if no avatar was selected (avatarIndex < MIN_AVATAR_ID)', () => {
-            component['currentStats'].avatarIndex = MIN_AVATAR_ID - 1;
+        it('should NOT release the avatar if no avatar was selected (avatarIndex < MIN_PLAYER_AVATAR_INDEX)', () => {
+            component['currentStats'].avatarIndex = MIN_PLAYER_AVATAR_INDEX - 1;
             component['hasCreatedOrJoined'] = false;
             component.ngOnDestroy();
             expect(avatarSelectionServiceSpy.releaseAvatar).not.toHaveBeenCalled();
         });
     });
 
-    // ── showRetryJoinModal ────────────────────────────────────────────────
     describe('showRetryJoinModal', () => {
         it('is false by default', () => {
             expect(component['showRetryJoinModal']()).toBeFalse();

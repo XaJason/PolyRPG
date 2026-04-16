@@ -59,6 +59,17 @@ $action-delete-color: palette.$color-600;
 $action-confirm-color: $status-visible-color;
 $action-cancel-color: $status-hidden-color;
 
+$error-notification-background-color: #590f0f;
+
+// Team colors
+$team-orange: #9f430a;
+$team-orange-bright: #e87a3a;
+$team-blue: #154175;
+$team-blue-bright: #2136ed;
+
+// Tile overlay colors
+$tile-possible-action-color: #09ad16;
+
 // Shades of dark
 $shade-dark-80: rgba(0, 0, 0, 0.8);
 $shade-dark-70: rgba(0, 0, 0, 0.7);

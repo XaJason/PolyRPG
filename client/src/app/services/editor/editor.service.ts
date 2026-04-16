@@ -7,8 +7,8 @@ import { ObjectTile, TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.interface';
 import { Message } from '@app/interfaces/message.interface';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { createEditorStartPointTile } from '@app/utils/editor-tile.utils';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { getObjectTilesFromConfig } from '@app/utils/editor-tile.utils';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
@@ -84,9 +84,7 @@ export class EditorService {
     }
 
     private initializeAvailableTiles(): void {
-        this.objectTiles = [];
-
-        this.objectTiles.push(createEditorStartPointTile(this.mapConfig.maxStartPoints));
+        this.objectTiles = getObjectTilesFromConfig(this.gameMap);
     }
 
     handleDrag(point: Coordinate, mouseButtonState: MouseButtonState, isDragging: boolean): ToolResult {

@@ -1,4 +1,4 @@
-<app-nav-bar title="JOINDRE UNE PARTIE" [scrollable]="true" />
+<app-nav-bar navTitle="JOINDRE UNE PARTIE" [scrollable]="true" />
 <div class="games-grid">
     @for (game of games; track game.id) {
     <app-new-game-card
@@ -11,6 +11,6 @@
         [gameInfo]="game"
     />
     } @empty {
-    <app-no-games />
+    <app-no-games message="Aucune partie n'est disponible pour le moment" />
     }
 </div>

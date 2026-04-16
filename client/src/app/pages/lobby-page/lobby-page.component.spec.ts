@@ -16,12 +16,12 @@ import { ChatService } from '@app/services/chat/chat.service';
 import { GameService } from '@app/services/game/game.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
 import { SessionLeaveService } from '@app/services/session-leave/session-leave.service';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { LobbyPageComponent } from './lobby-page.component';
 
 const mockPlayer: Player = { id: 'player-1' } as Player;
@@ -33,19 +33,20 @@ describe('LobbyPageComponent', () => {
     let lobbyServiceSpy: jasmine.SpyObj<LobbyService>;
     let navigationServiceSpy: jasmine.SpyObj<NavigationService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
-    let popupMessageServiceSpy: jasmine.SpyObj<PopupMessageService>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
     let sessionLeaveServiceSpy: jasmine.SpyObj<SessionLeaveService>;
 
     beforeEach(() => {
         chatServiceSpy = jasmine.createSpyObj('ChatService', ['initialize']);
 
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['startGame'], {
+        gameServiceSpy = jasmine.createSpyObj('GameService', ['startGame', 'addVirtualPlayerToGame'], {
             onGameStateChanged$: new Subject(),
             onLobbyNotification$: new Subject(),
             onClosedGame$: new Subject(),
             onGameStarted$: new Subject(),
             onGameReady$: new Subject(),
         });
+        gameServiceSpy.addVirtualPlayerToGame.and.returnValue(of({} as Player));
 
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['getLobbyId', 'updateLobby'], {
             lobby$: new BehaviorSubject<GameInfo | null>(null),
@@ -53,7 +54,7 @@ describe('LobbyPageComponent', () => {
 
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goToJoinGame', 'goToGame']);
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayer', 'isHost']);
-        popupMessageServiceSpy = jasmine.createSpyObj('PopupMessageService', ['showPopup']);
+        notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
         sessionLeaveServiceSpy = jasmine.createSpyObj('SessionLeaveService', ['leaveToHome']);
 
         playerServiceSpy.getPlayer.and.returnValue(mockPlayer);
@@ -68,7 +69,7 @@ describe('LobbyPageComponent', () => {
                 { provide: LobbyService, useValue: lobbyServiceSpy },
                 { provide: NavigationService, useValue: navigationServiceSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
-                { provide: PopupMessageService, useValue: popupMessageServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 { provide: SessionLeaveService, useValue: sessionLeaveServiceSpy },
             ],
         });

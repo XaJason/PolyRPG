@@ -1,7 +1,7 @@
 import { ON_EVENT_OPTIONS } from '@app/constants/event.constants';
 import { GAME_JOIN_TIMEOUT_DELAY_MS } from '@app/constants/game-join.constants';
 import { DomainEvents } from '@app/enum/domain-events.enum';
-import { GameJoinedPayload } from '@app/model/schema/events/domain-event-payloads.interface';
+import { GameJoinedPayload } from '@app/common/interfaces/events/domain-event-payloads.interface';
 import { GameStoreService } from '@app/services/game/store/game-store.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
 import { Game } from '@common/interface/game.interface';
@@ -39,7 +39,7 @@ export class GameJoinService {
 
         const game = await this.gameStoreService.getGame(data.gameId);
 
-        if (joins.size < game.players.length) return;
+        if (!this.hasAllRequiredPlayersJoined(joins, game)) return;
 
         context.resolve?.();
         context.resolve = null;
@@ -56,18 +56,27 @@ export class GameJoinService {
         const joins = this.gameJoinedByGame.get(gameId);
 
         if (!joins) return;
-        if (joins.size === game.players.length) return;
+        if (this.hasAllRequiredPlayersJoined(joins, game)) return;
 
         const allPlayersJoinedPromise = new Promise<void>((resolve) => {
             this.gameJoinContexts.set(gameId, { gameId, resolve });
         });
 
         const timeoutPromise = firstValueFrom(timer(GAME_JOIN_TIMEOUT_DELAY_MS));
-        return Promise.race([allPlayersJoinedPromise, timeoutPromise]) as Promise<void>;
+        await Promise.race([allPlayersJoinedPromise, timeoutPromise]);
     }
 
     cleanupGameJoin(gameId: string): void {
         this.gameJoinedByGame.delete(gameId);
         this.gameJoinContexts.delete(gameId);
+    }
+
+    private hasAllRequiredPlayersJoined(joins: Set<string>, game: Game): boolean {
+        const requiredPlayerIds = game.players.filter((player) => !player.isVirtual).map((player) => player.id);
+        if (requiredPlayerIds.length === 0) {
+            return true;
+        }
+
+        return requiredPlayerIds.every((playerId) => joins.has(playerId));
     }
 }

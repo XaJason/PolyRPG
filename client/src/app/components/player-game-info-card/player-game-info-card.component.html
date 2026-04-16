@@ -1,19 +1,44 @@
-<div id="player-card" [class.current-player]="isCurrentPlayer()">
-    <img
-        [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
-        [width]="avatarIconSize"
-        [height]="avatarIconSize"
-        alt="Avatar du joueur"
-    />
+<div
+    id="player-card"
+    [class.team-0]="player().team === teamEnum.Blue"
+    [class.team-1]="player().team === teamEnum.Orange"
+    [class.current-player]="isCurrentPlayer()"
+    [class.virtual-player]="player().isVirtual"
+    [class.virtual-player-aggressive]="isAggressiveVirtualPlayer()"
+    [class.virtual-player-defensive]="isDefensiveVirtualPlayer()"
+>
+    <div class="avatar-container">
+        <img
+            [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
+            [width]="avatarIconSize"
+            [height]="avatarIconSize"
+            alt="Avatar du joueur"
+        />
+        @if (player().state.hasFlag) {
+        <div class="flag-icon">
+            <mat-icon>flag</mat-icon>
+        </div>
+        }
+    </div>
     <span id="player-info">
         <div id="player-name" [class.left-game]="hasLeftGame()">
             @if (isHost()) {
             <mat-icon inline>crown</mat-icon>
+            } @if (player().isVirtual) {
+            <mat-icon inline>robot_2</mat-icon>
+            <mat-icon inline [attr.aria-label]="virtualPlayerTypeIndicator().ariaLabel">{{ virtualPlayerTypeIndicator().iconName }}</mat-icon>
             }
             {{ player().name }}
+            @if (isMe()) {<span class="bold">(TOI)</span>}
         </div>
-        <div id="player-battles-won">
+        @if (displayPlayerHealth()) {
+        <div class="player-stats-row">
+            {{ player().state.remainingHealth }} {{ player().state.remainingHealth === 1 ? 'point de vie restant' : 'points de vie restants' }}
+        </div>
+        } @else {
+        <div class="player-stats-row">
             {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat gagné' : 'combats gagnés' }}
         </div>
+        }
     </span>
 </div>

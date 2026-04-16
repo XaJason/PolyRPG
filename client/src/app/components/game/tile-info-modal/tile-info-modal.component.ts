@@ -4,7 +4,8 @@ import { OBJECT_TILES_INFO, TERRAIN_TILES_INFO } from '@app/constants/game.const
 import { ObjectTileInfo } from '@app/interfaces/game/object-tile-info.interface';
 import { TerrainTileInfo } from '@app/interfaces/game/terrain-tile-info.interface';
 import { GameService } from '@app/services/game/game.service';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
+import { PlayerService } from '@app/services/player/player.service';
+import { GamePageUtils } from '@app/utils/game-page.utils';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
 
@@ -15,8 +16,9 @@ import { Player } from '@common/interface/player.interface';
     styleUrl: './tile-info-modal.component.scss',
 })
 export class TileInfoModalComponent {
-    protected data = inject(DIALOG_DATA);
+    private readonly data = inject(DIALOG_DATA);
     private readonly gameService = inject(GameService);
+    private readonly playerService = inject(PlayerService);
 
     protected readonly game = this.gameService.getGame();
 
@@ -27,7 +29,9 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
+
         return TERRAIN_TILES_INFO[tile.terrainType];
     });
 
@@ -36,13 +40,56 @@ export class TileInfoModalComponent {
         const position = this.position();
         if (!map) return undefined;
 
-        const tile = map.tiles[position.x][position.y];
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return undefined;
 
-        const objectType = tile.object?.type ?? this.getStartingPointObjectTypeAt(position);
+        const objectType = tile.object?.type;
 
         if (objectType == null) return undefined;
-
         return OBJECT_TILES_INFO[objectType];
+    });
+
+    protected readonly objectExtraInfo: Signal<string> = computed(() => {
+        if (this.startPointOwnerName()) return `de ${this.startPointOwnerName()}`;
+
+        return '';
+    });
+
+    protected readonly selfPlayer: Signal<Player | null> = computed(() => {
+        const selfPlayerId = this.playerService.getPlayer()?.id;
+        if (!selfPlayerId) {
+            return null;
+        }
+
+        return this.game()?.players.find((player) => player.id === selfPlayerId) ?? null;
+    });
+
+    protected readonly isObjectCoolingDown: Signal<boolean> = computed(() => {
+        const game = this.game();
+        const map = game?.gameMap;
+        const position = this.position();
+        if (!map) return false;
+
+        const tile = GamePageUtils.getTileAt(map, position);
+        if (!tile) return false;
+
+        const object = tile.object;
+
+        if (!object) return false;
+
+        if (!GamePageUtils.isSanctuary(object.type)) {
+            return object.cooldown > 0;
+        }
+
+        return GamePageUtils.isSanctuaryCoolingDownForPlayerAt(game, this.selfPlayer(), position);
+    });
+
+    protected readonly startPointOwnerName: Signal<string | undefined> = computed(() => {
+        const key = GamePageUtils.buildCoordinateKey(this.position());
+
+        const playerAtPosition = this.gameService.startPointOwnerByKeyMap()?.get(key);
+
+        return playerAtPosition?.name;
     });
 
     protected readonly player: Signal<Player | undefined> = computed(() => {
@@ -59,13 +106,5 @@ export class TileInfoModalComponent {
             const playerPosition = player.state.position;
             return playerPosition?.x === position.x && playerPosition?.y === position.y;
         });
-    }
-
-    private getStartingPointObjectTypeAt(position: Coordinate): MapObjectType | undefined {
-        const hasStartingPoint = (this.game()?.players ?? []).some((player) => {
-            const startingPoint = player.state.startingPoint;
-            return startingPoint?.x === position.x && startingPoint?.y === position.y;
-        });
-        return hasStartingPoint ? MapObjectType.StartPoint : undefined;
     }
 }

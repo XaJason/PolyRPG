@@ -7,4 +7,5 @@ export enum RoutePath {
     Edit = 'edit',
     Game = 'game',
     JoinGame = 'join-game',
+    FinalStats = 'final-stats',
 }

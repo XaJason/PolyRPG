@@ -19,6 +19,14 @@ Retrieved 2026-02-06.
     border: constants.$border-thickness solid color.scale($base-color, $lightness: 15%);
 }
 
+@mixin dashed-border($base-color) {
+    border: constants.$border-thickness dashed color.scale($base-color, $lightness: 15%);
+}
+
+@mixin dotted-border($base-color) {
+    border: constants.$border-thickness dotted color.scale($base-color, $lightness: 15%);
+}
+
 @mixin button-hover($base-color) {
     &:hover:not(:disabled) {
         background-color: color.scale($base-color, $lightness: 20%);

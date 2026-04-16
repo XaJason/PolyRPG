@@ -1,0 +1,49 @@
+@use 'constants';
+@use 'colors';
+@use 'mixins';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    gap: constants.$space-sm;
+    height: 100%;
+}
+
+.log-message {
+    @include mixins.border(colors.$tile-background-color);
+    border-radius: constants.$radius-sm;
+    padding: constants.$space-sm;
+    background: colors.$tile-background-color;
+    color: colors.$tile-text-color;
+    font-size: constants.$font-size-sm;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    user-select: text;
+
+    .log-header {
+        margin-bottom: constants.$space-sm;
+    }
+
+    .log-players {
+        color: colors.$button-selected-text-color;
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    .log-text {
+        margin-bottom: constants.$space-sm;
+        color: colors.$text-color;
+    }
+
+    .log-time {
+        font-size: constants.$font-size-xs;
+        display: block;
+        text-align: right;
+    }
+}

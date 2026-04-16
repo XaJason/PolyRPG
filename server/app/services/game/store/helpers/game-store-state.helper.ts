@@ -1,14 +1,17 @@
 import { GAME_CLOSED_MESSAGE, LAST_PLAYER_STANDING_MESSAGE } from '@app/constants/game-store.errors.constants';
-import { FullGame } from '@app/model/schema/full-game.interface';
-import { getStartingPositions } from '@app/services/game/shared/game-movement.utils';
+import { FullGame } from '@app/game/interfaces/full-game.interface';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketEmitService } from '@app/services/socket-emit/socket-emit.service';
-import { MAP_SIZES_INFOS, RANDOMIZING_FACTOR } from '@common/constants';
+import { shuffleArray } from '@app/utils/array.utils';
+import { getStartingPositions } from '@app/utils/game/game-movement.utils';
+import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Player } from '@common/interface/player.interface';
 
-export interface InitialGameContext {
+interface InitialGameContext {
     gameId: string;
     gameMap: GameMap;
     previewImage: string;
@@ -21,13 +24,17 @@ interface StoreRuntimeDependencies {
     socketEmitService: SocketEmitService;
 }
 
-export interface PlayerDepartureResult {
+interface PlayerDepartureResult {
     shouldDisableDebugMode: boolean;
+}
+
+export function hasGameAlreadyEnded(game: FullGame): boolean {
+    return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
 }
 
 export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
     const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
-    return {
+    const game: FullGame = {
         id: gameId,
         isStarted: false,
         players: [player],
@@ -37,9 +44,20 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
         debugMode: false,
         currentPlayerIndex: 0,
         turnOrder: [],
+        pendingFlagTransfer: null,
+        stats: {
+            durationInSeconds: 0,
+            usedSanctuariesPercentage: 0,
+            usedDoorsPercentage: 0,
+            flagHoldersCount: 0,
+            globalVisitedTilesPercentage: 0,
+        },
         previewImage,
         selectedAvatars: new Set([player.avatarIndex]),
     };
+
+    ensureRuntimeStatsInitialized(game);
+    return game;
 }
 
 export function unregisterPlayerSockets(gameId: string, players: Player[], playerService: PlayerService): void {
@@ -56,8 +74,8 @@ export function updateTurnOrder(game: FullGame): void {
 
     const sortedPlayers = [...game.players].sort((left: Player, right: Player) => {
         const randomOrder = Math.random() < 1 / 2 ? -1 : 1;
-        const hasSameSpeed = left.stats.speed === right.stats.speed;
-        return hasSameSpeed ? randomOrder : right.stats.speed - left.stats.speed;
+        const hasSameSpeed = left.specs.speed === right.specs.speed;
+        return hasSameSpeed ? randomOrder : right.specs.speed - left.specs.speed;
     });
 
     game.turnOrder = sortedPlayers.map((player) => player.id);
@@ -66,6 +84,7 @@ export function updateTurnOrder(game: FullGame): void {
 export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer: Player): void {
     const leavingPlayerTurnIndex = gameToUpdate.turnOrder.indexOf(leavingPlayer.id);
     gameToUpdate.turnOrder = gameToUpdate.turnOrder.filter((id) => id !== leavingPlayer.id);
+    const startingPoint = leavingPlayer.state.startingPoint;
     leavingPlayer.state.hasLeftGame = true;
     leavingPlayer.state.position = undefined;
     leavingPlayer.state.startingPoint = undefined;
@@ -77,28 +96,36 @@ export function handleInGamePlayerLeaving(gameToUpdate: FullGame, leavingPlayer:
 
     if (leavingPlayerTurnIndex === gameToUpdate.currentPlayerIndex) {
         gameToUpdate.currentPlayerIndex = (leavingPlayerTurnIndex - 1 + gameToUpdate.turnOrder.length) % gameToUpdate.turnOrder.length;
-        return;
+    } else if (leavingPlayerTurnIndex !== -1 && leavingPlayerTurnIndex < gameToUpdate.currentPlayerIndex) {
+        gameToUpdate.currentPlayerIndex--;
     }
 
-    if (leavingPlayerTurnIndex === -1) return;
-    if (leavingPlayerTurnIndex >= gameToUpdate.currentPlayerIndex) return;
+    if (!startingPoint) return;
 
-    gameToUpdate.currentPlayerIndex--;
+    const tiles = gameToUpdate.gameMap.tiles;
+    const tile = tiles[startingPoint.x]?.[startingPoint.y];
+
+    if (!tile?.object || tile.object.type !== MapObjectType.StartPoint) return;
+
+    tile.object = undefined;
 }
 
 export function applyPlayerDeparture(game: FullGame, leavingPlayer: Player): PlayerDepartureResult {
+    const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
+    if (shouldDisableDebugMode) {
+        game.debugMode = false;
+    }
+
+    if (hasGameAlreadyEnded(game)) {
+        // Keep final-stats roster untouched for post-game disconnects.
+        return { shouldDisableDebugMode };
+    }
+
     if (game.isStarted) {
         handleInGamePlayerLeaving(game, leavingPlayer);
     } else {
         game.players = game.players.filter((player) => player.id !== leavingPlayer.id);
         updateTurnOrder(game);
-    }
-
-    game.selectedAvatars.delete(leavingPlayer.avatarIndex);
-
-    const shouldDisableDebugMode = leavingPlayer.isHost && game.debugMode;
-    if (shouldDisableDebugMode) {
-        game.debugMode = false;
     }
 
     return { shouldDisableDebugMode };
@@ -118,7 +145,7 @@ export function assignStartingPointToPlayer(game: FullGame, player: Player): voi
     const availablePositions = startingPositions.filter((point: Coordinate) => !takenKeys.has(`${point.x},${point.y}`));
     if (availablePositions.length === 0) return;
 
-    const shuffledPositions = [...availablePositions].sort(() => Math.random() - RANDOMIZING_FACTOR);
+    const shuffledPositions = shuffleArray(availablePositions);
     player.state.startingPoint = shuffledPositions[0];
 }
 

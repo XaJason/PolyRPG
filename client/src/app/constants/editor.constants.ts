@@ -1,4 +1,5 @@
 import { TerrainTile } from '@app/interfaces/core/tiles.interface';
+import { NotificationData } from '@app/interfaces/notification.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 
@@ -9,11 +10,30 @@ export const EDITOR_ID_QUERY_PARAM = 'id';
 export const EDITOR_GAME_TYPE_QUERY_PARAM = 'gameType';
 export const EDITOR_MAP_SIZE_QUERY_PARAM = 'mapSize';
 
-export const SAVED_SUCCESSFULLY_MESSAGE = 'Le niveau a été enregistré.';
-export const INVALID_NAME_DESCRIPTION_MESSAGE = "N'oubliez pas de donner un nom et une description à votre jeu!";
-export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = 'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.';
-export const IMPOSSIBLE_PLACEMENT_MESSAGE = 'Placement impossible à cet endroit.';
-export const TEXTURE_LOAD_ERROR_MESSAGE = "Impossible de charger les textures de l'éditeur.";
+export const buildEditorNotification = (message: string): NotificationData => {
+    return {
+        title: 'ÉDITEUR',
+        description: message,
+    };
+};
+
+export const buildValidationErrorNotification = (message: string, multipleErrors: boolean = false): NotificationData => {
+    return {
+        title: `ERREUR${multipleErrors ? 'S' : ''} DE VALIDATION`,
+        description: message,
+        level: 'error',
+        durationMs: 10000,
+        dismissable: true,
+    };
+};
+
+export const SAVED_SUCCESSFULLY_MESSAGE = buildEditorNotification('Le niveau a été enregistré.');
+export const INVALID_NAME_DESCRIPTION_MESSAGE = buildValidationErrorNotification("N'oubliez pas de donner un nom et une description à votre jeu!");
+export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = buildValidationErrorNotification(
+    'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.',
+);
+export const IMPOSSIBLE_PLACEMENT_MESSAGE = buildValidationErrorNotification('Placement impossible à cet endroit.');
+export const TEXTURE_LOAD_ERROR_MESSAGE = buildValidationErrorNotification("Impossible de charger les textures de l'éditeur.");
 
 export const EDITOR_ERROR_TYPE_MESSAGES: Record<ErrorType, string> = {
     [ErrorType.NotFound]: 'Le niveau est introuvable.',
@@ -47,5 +67,13 @@ export const EDITOR_TERRAIN_TILES: TerrainTile[] = [
         name: 'Eau',
         description: 'Coute 2 pts de mouvement.',
         type: MapTerrainType.Water,
+    },
+    {
+        textureUrl: 'assets/tiles/closed_door.png',
+        name: 'Porte',
+        description: 'Peut être ouverte et fermée. Nécessite des murs de chaque côté.',
+        type: MapTerrainType.ClosedDoor,
+        alternateType: MapTerrainType.OpenDoor,
+        alternateTextureUrl: 'assets/tiles/open_door.png',
     },
 ];

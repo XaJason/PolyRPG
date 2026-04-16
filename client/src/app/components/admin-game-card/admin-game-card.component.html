@@ -31,7 +31,9 @@
                 }
                 <button class="action-button edit-btn" (click)="onEdit()">
                     <mat-icon>edit</mat-icon>
+                    @if (!isPendingDelete()) {
                     <span>Modifier</span>
+                    }
                 </button>
             </div>
         </div>

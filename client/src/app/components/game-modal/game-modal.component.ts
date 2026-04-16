@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { MAP_SIZES_INFOS } from '@common/constants';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 
 @Component({
     selector: 'app-game-modal',
@@ -23,7 +23,6 @@ export class GameModalComponent {
     protected selectedMapSize: MapSize = MapSize.Size10X10;
 
     protected selectType(type: GameType): void {
-        if (type === GameType.Ctf) return;
         this.selectedType = type;
     }
 

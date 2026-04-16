@@ -4,6 +4,8 @@ export const GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE = "La carte de jeu n'a pas d'ima
 export const GAME_IS_FULL_MESSAGE = 'Le jeu est complet et ne peut plus accueillir de nouveaux joueurs.';
 export const GAME_IS_STARTED_MESSAGE = 'Le jeu a déjà commencé et ne peut plus accueillir de nouveaux joueurs.';
 export const GAME_REQUIRES_MINIMUM_PLAYERS_MESSAGE = 'La partie doit contenir au moins deux joueurs pour commencer.';
+export const CTF_GAME_REQUIRES_EVEN_PLAYERS_MESSAGE = 'Une partie CTF doit contenir un nombre pair de joueurs pour commencer.';
+export const CTF_TEAM_ELIMINATED_CANCELLED_MESSAGE = "La partie est annulée car une équipe n'a plus de joueurs actifs à la suite d'abandons.";
 export const GAME_CLOSED_MESSAGE = "La partie a été supprimée, car l'hôte a quitté.";
 export const LAST_PLAYER_STANDING_MESSAGE = 'La partie est terminée sans gagnant, car tous les autres joueurs ont quitté.';
 export const buildPlayerKickedLobbyMessage = (playerName: string): string => `${playerName} a été expulsé du salon par l'hôte.`;

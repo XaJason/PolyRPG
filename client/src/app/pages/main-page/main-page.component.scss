@@ -21,6 +21,21 @@
     align-content: space-between;
 }
 
+.progressive-image {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    img {
+        opacity: 0;
+        transition: opacity 220ms ease;
+
+        &.image-loaded {
+            opacity: 1;
+        }
+    }
+}
+
 header {
     display: flex;
     min-height: 0;

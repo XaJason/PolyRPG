@@ -5,7 +5,7 @@
  * GameMapService is fully stubbed via Sinon to isolate the controller layer.
  * Each test asserts both the return value and the exact arguments passed to the stub.
  *
- * EDGE CASES:
+ * CONTROLLER-SPECIFIC SCENARIOS:
  * - getGameMap: service returns null — the controller is the one that throws a
  *   NotFound error here, making this the only endpoint with controller-owned logic.
  * - getAllGameMaps: routes to a different service method (getGameMapsByFilter vs

@@ -1,0 +1,23 @@
+<div class="card column messages">
+    <div class="tab-buttons">
+        @for (tab of tabs; track tab.value; let id = $index) {
+        <button
+            class="tab-button"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === tab.value"
+            [class.active]="activeTab() === tab.value"
+            [class.left]="id === 0"
+            [class.right]="id === tabs.length - 1"
+            (click)="setActiveTab(tab.value)"
+        >
+            {{ tab.label }}
+        </button>
+        }
+    </div>
+    @if (activeTab() === tabValues.Chat) {
+    <app-chat class="messages"></app-chat>
+    } @else {
+    <app-game-logs class="messages"></app-game-logs>
+    }
+</div>

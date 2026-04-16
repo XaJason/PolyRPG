@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
 
@@ -7,10 +8,10 @@ import { NavBarButton } from '@app/interfaces/nav-bar-button.interface';
     selector: 'app-nav-bar',
     templateUrl: './nav-bar.component.html',
     styleUrl: './nav-bar.component.scss',
-    imports: [HomeButtonComponent, MatIconModule],
+    imports: [HomeButtonComponent, MatIconModule, MatTooltipModule],
 })
 export class NavBarComponent {
-    readonly title = input<string>('');
+    readonly navTitle = input<string>('');
     readonly buttons = input<NavBarButton[]>([]);
     readonly homeButtonOverride = input<NavBarButton>();
     readonly scrollable = input<boolean>(false);

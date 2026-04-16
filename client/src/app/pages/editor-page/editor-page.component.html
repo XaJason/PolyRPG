@@ -1,4 +1,12 @@
-<app-nav-bar title="ÉDITEUR" [homeButtonOverride]="navbarHomeOverride" [buttons]="navbarButtons"></app-nav-bar>
+@if (displayQuitModal()) {
+<app-confirmation-modal
+    modalTitle="Retourner vers la page d'administration?"
+    [description]="exitModalDescription"
+    (cancel)="displayQuitModal.set(false)"
+    (confirm)="goToAdmin()"
+></app-confirmation-modal>
+}
+<app-nav-bar navTitle="ÉDITEUR" [homeButtonOverride]="navbarHomeOverride" [buttons]="navbarButtons"></app-nav-bar>
 <div class="page-content">
     <app-editor-level-info-sidebar
         [mapNameInput]="mapNameInput"

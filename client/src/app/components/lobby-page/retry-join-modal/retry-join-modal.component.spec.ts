@@ -37,7 +37,6 @@ describe('RetryJoinModalComponent', () => {
         expect(component).toBeDefined();
     });
 
-    // ── isVisible input ───────────────────────────────────────────────────
     describe('isVisible', () => {
         it('defaults to false', () => {
             expect(component.isVisible()).toBeFalse();
@@ -55,7 +54,6 @@ describe('RetryJoinModalComponent', () => {
         });
     });
 
-    // ── onRetryClicked ────────────────────────────────────────────────────
     describe('onRetryClicked', () => {
         it('emits the retryJoin output exactly once', () => {
             spyOn(component.retryJoin, 'emit');
@@ -70,7 +68,6 @@ describe('RetryJoinModalComponent', () => {
         });
     });
 
-    // ── onGiveUpClicked ───────────────────────────────────────────────────
     describe('onGiveUpClicked', () => {
         it('calls leaveToHome exactly once', () => {
             component['onGiveUpClicked']();

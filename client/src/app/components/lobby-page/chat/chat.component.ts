@@ -1,9 +1,21 @@
-import { afterNextRender, Component, effect, ElementRef, inject, Injector, model, runInInjectionContext, signal, viewChild } from '@angular/core';
+import {
+    afterNextRender,
+    Component,
+    effect,
+    ElementRef,
+    inject,
+    Injector,
+    input,
+    model,
+    runInInjectionContext,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ChatService } from '@app/services/chat/chat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { CHAT_MESSAGE_MAX_LENGTH } from '@common/constants';
+import { CHAT_MESSAGE_MAX_LENGTH } from '@common/common.constants';
 
 @Component({
     selector: 'app-chat',
@@ -14,8 +26,11 @@ import { CHAT_MESSAGE_MAX_LENGTH } from '@common/constants';
 export class ChatComponent {
     private chatService = inject(ChatService);
     private playerService = inject(PlayerService);
+
+    readonly showTitle = input(false);
+
     protected newMessage = model('');
-    protected readonly messages = this.chatService.messages;
+    protected readonly messages = this.chatService.getMessages();
 
     protected inputFocused = signal(false);
     private messagesContainer = viewChild.required<ElementRef<HTMLDivElement>>('messagesContainer');

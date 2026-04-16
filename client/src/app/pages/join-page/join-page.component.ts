@@ -4,11 +4,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import { NewGameCardComponent } from '@app/components/new-game-card/new-game-card.component';
 import { NoGamesComponent } from '@app/components/no-games/no-games.component';
-import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages';
+import { MAP_LOADING_ERROR_MESSAGE } from '@app/constants/messages.constants';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GamesService } from '@app/services/games/games.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PopupMessageService } from '@app/services/popup-message/popup-message.service';
+import { NotificationService } from '@app/services/notification/notification.service';
 import { GameInfo } from '@common/interface/game.interface';
 
 @Component({
@@ -22,11 +22,11 @@ export class JoinPageComponent implements OnInit {
     private gameMapService = inject(GameMapService);
     private navigationService = inject(NavigationService);
     private destroyRef = inject(DestroyRef);
-    private popupMessageService = inject(PopupMessageService);
+    private notificationService = inject(NotificationService);
 
     protected hoveredGame: string | null = null;
     protected games: GameInfo[] = [];
-    protected availableGames: Map<string, string> = new Map();
+    private readonly availableGames: Map<string, string> = new Map();
 
     ngOnInit(): void {
         this.loadGames();
@@ -50,7 +50,7 @@ export class JoinPageComponent implements OnInit {
             },
             error: () => {
                 this.games = [];
-                this.popupMessageService.showPopup(MAP_LOADING_ERROR_MESSAGE);
+                this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
                 this.navigationService.goHome();
             },
         });
