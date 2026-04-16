@@ -347,13 +347,14 @@ export class GameLogicService {
 
         await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
 
-        const initiator = game.players.find((p) => p.name === pendingTransfer.initiatorName);
+        const initiator = game.players.find((player) => player.name === pendingTransfer.initiatorName);
         if (this.shouldEndTurnAfterFlagTransfer(game, initiator)) {
             this.turnLifecycleService.endTurn(game, initiator.id);
         }
     }
 
     private shouldEndTurnAfterFlagTransfer(game: Game, initiator: Player): boolean {
+        if (!initiator) return false;
         if (initiator.state.remainingMoves > 0) return false;
         if (hasUsableAction(game, initiator)) return false;
         return true;
