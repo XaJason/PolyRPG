@@ -28,7 +28,6 @@ export class WinnerService {
             stats.durationInSeconds = Math.max(0, Math.floor((fullGame.endedAtMs - fullGame.startedAtMs) / MILLISECONDS_PER_SECOND));
         }
 
-        // Keep the canonical in-memory game aligned with the final emitted snapshot.
         this.gameStoreService.updateGameState(fullGame.id, fullGame);
 
         try {
