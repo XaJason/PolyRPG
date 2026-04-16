@@ -5,7 +5,10 @@
 
 .title {
     font-size: constants.$font-size-lg;
+    grid-column: 2;
+    justify-self: center;
     align-self: center;
+    text-align: center;
 }
 
 .player-stats {
@@ -18,10 +21,18 @@
 
 #modal-title-block {
     min-width: 0;
-    display: flex;
-    flex-direction: row;
-    gap: constants.$space-md;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    padding-top: constants.$space-sm;
+    padding-right: constants.$space-sm;
+    gap: constants.$space-sm;
+}
+
+.combat-timer {
+    grid-column: 3;
+    justify-self: end;
+    align-self: start;
 }
 
 #versus {

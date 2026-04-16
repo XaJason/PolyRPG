@@ -18,3 +18,5 @@ export const START_GAME_BUTTON_LABEL = 'Démarrer';
 export const ADD_VIRTUAL_PLAYER_BUTTON_LABEL = 'Ajouter JV';
 export const ADD_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE = "Impossible d'ajouter un joueur virtuel.";
 export const REMOVE_VIRTUAL_PLAYER_FALLBACK_ERROR_MESSAGE = 'Impossible de retirer ce joueur virtuel.';
+export const START_DISABLED_TOO_FEW_PLAYERS_MESSAGE = 'Il faut au moins 2 joueurs pour démarrer le jeu.';
+export const START_DISABLED_CTF_ODD_PLAYERS_MESSAGE = 'Pour le mode CTF, le nombre de joueurs doit être pair.';

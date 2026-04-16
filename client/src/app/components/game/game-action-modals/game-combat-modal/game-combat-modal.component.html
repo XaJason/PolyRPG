@@ -2,7 +2,7 @@
     <div class="modal-content card" [class.wide-modal]="!!combatInfo()">
         <span id="modal-title-block">
             <span class="title">{{ initiatorPlayer()?.name }} vs {{ attackedPlayer()?.name }}</span>
-            <app-game-timer [count]="combatCountdown()"></app-game-timer>
+            <app-game-timer class="combat-timer" [count]="combatCountdown()"></app-game-timer>
         </span>
         <div class="modal-container">
             <div class="left-container">
