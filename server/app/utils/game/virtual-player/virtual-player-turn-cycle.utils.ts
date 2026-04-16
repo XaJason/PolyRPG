@@ -1,6 +1,6 @@
+import type { ReverseMoveProgressContext } from '@app/game/interfaces/virtual-player/virtual-player-turn-cycle.interface';
 import { resolveProjectedObjectiveCostThroughDoor } from '@app/utils/game/virtual-player/virtual-player-decision-projection.utils';
 import { allowsOccupiedObjectiveTarget, resolveObjectiveCostAtPosition } from '@app/utils/game/virtual-player/virtual-player-decision-scoring.utils';
-import type { ReverseMoveProgressContext } from '@app/game/interfaces/virtual-player/virtual-player-turn-cycle.interface';
 import { MOVEMENTS } from '@common/common.constants';
 import { Direction } from '@common/enum/direction.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -56,8 +56,18 @@ export function isReverseMoveProgressive(context: ReverseMoveProgressContext): b
 
 function resolveReverseMoveTraversalCosts(context: ReverseMoveProgressContext): TraversalCostPair {
     return {
-        currentCost: resolveObjectiveCostAtPosition(context.game, context.player, context.objective, context.currentPosition),
-        nextCost: resolveObjectiveCostAtPosition(context.game, context.player, context.objective, context.nextPosition),
+        currentCost: resolveObjectiveCostAtPosition({
+            game: context.game,
+            player: context.player,
+            objective: context.objective,
+            position: context.currentPosition,
+        }),
+        nextCost: resolveObjectiveCostAtPosition({
+            game: context.game,
+            player: context.player,
+            objective: context.objective,
+            position: context.nextPosition,
+        }),
     };
 }
 

@@ -1,7 +1,7 @@
-import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
-import { findNearestTile } from '@app/utils/game/game-nearest-tile.utils';
 import type { WeightedPathCostOptions } from '@app/game/interfaces/game-virtual-player-path.interface';
 import type { WeightedPathOptions } from '@app/game/interfaces/game-weighted-pathfinding.interface';
+import { computeReachableTiles } from '@app/utils/game/game-movement-reachability.utils';
+import { findNearestTile } from '@app/utils/game/game-nearest-tile.utils';
 import { findWeightedPath } from '@app/utils/game/game-weighted-pathfinding.utils';
 import { isTerrainTileFree } from '@app/utils/game/game.utils';
 import { MOVEMENTS } from '@common/common.constants';
@@ -15,6 +15,16 @@ interface PlayerPathCostContext {
     player: Player;
     target: Coordinate;
     options: WeightedPathCostOptions;
+}
+
+interface DirectionPathContext {
+    target: Coordinate;
+    allowOccupiedTarget?: boolean;
+}
+
+interface WeightedPathCostContext {
+    target: Coordinate;
+    options?: WeightedPathOptions;
 }
 
 export function listMovableDirections(game: Game, player: Player): Direction[] {
@@ -40,36 +50,38 @@ export function listMovableDirections(game: Game, player: Player): Direction[] {
     return directions;
 }
 
-export function findNextDirectionTowards(game: Game, player: Player, target: Coordinate, allowOccupiedTarget: boolean = false): Direction | null {
+export function findNextDirectionTowards(game: Game, player: Player, pathContext: DirectionPathContext): Direction | null {
     const start = player.state.position;
     if (!start) {
         return null;
     }
 
+    const allowOccupiedTarget = pathContext.allowOccupiedTarget ?? false;
     const weightedPathOptions: WeightedPathOptions = {
         excludePlayerId: player.id,
         allowOccupiedTarget,
     };
-    const weightedPath = findWeightedPath(game, start, target, weightedPathOptions);
+    const weightedPath = findWeightedPath(game, start, pathContext.target, weightedPathOptions);
     return weightedPath?.firstDirection ?? null;
 }
 
-export function findDirectionsTowards(game: Game, player: Player, target: Coordinate, allowOccupiedTarget: boolean = false): Direction[] | null {
+export function findDirectionsTowards(game: Game, player: Player, pathContext: DirectionPathContext): Direction[] | null {
     const start = player.state.position;
     if (!start) {
         return null;
     }
 
+    const allowOccupiedTarget = pathContext.allowOccupiedTarget ?? false;
     const weightedPathOptions: WeightedPathOptions = {
         excludePlayerId: player.id,
         allowOccupiedTarget,
     };
-    const weightedPath = findWeightedPath(game, start, target, weightedPathOptions);
+    const weightedPath = findWeightedPath(game, start, pathContext.target, weightedPathOptions);
     return weightedPath?.directions ?? null;
 }
 
-export function computeWeightedPathCost(game: Game, start: Coordinate, target: Coordinate, options: WeightedPathOptions = {}): number | null {
-    const weightedPath = findWeightedPath(game, start, target, options);
+export function computeWeightedPathCost(game: Game, start: Coordinate, pathContext: WeightedPathCostContext): number | null {
+    const weightedPath = findWeightedPath(game, start, pathContext.target, pathContext.options ?? {});
     return weightedPath?.totalCost ?? null;
 }
 
@@ -121,8 +133,13 @@ function resolveWeightedPathCostFromPlayer(pathCostContext: PlayerPathCostContex
         allowOccupiedTarget: pathCostContext.options.allowOccupiedTarget,
         openedDoorCoordinate: pathCostContext.options.openedDoorCoordinate,
     };
+    const playerState = pathCostContext.player.state;
+    const playerPosition = playerState.position;
 
-    return computeWeightedPathCost(pathCostContext.game, pathCostContext.player.state.position, pathCostContext.target, weightedPathOptions);
+    return computeWeightedPathCost(pathCostContext.game, playerPosition, {
+        target: pathCostContext.target,
+        options: weightedPathOptions,
+    });
 }
 
 function toCoordinateKey(coordinate: Coordinate): string {
