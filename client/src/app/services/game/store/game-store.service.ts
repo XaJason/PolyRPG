@@ -187,8 +187,14 @@ export class GameStoreService {
     }
 
     preserveTurnOrderAndSetGame(game: Game): void {
-        const currentTurnOrder = this.game()?.turnOrder;
-        game.turnOrder = currentTurnOrder ?? game.turnOrder;
-        this.game.set(game);
+        const currentGame = this.game();
+        const currentTurnOrder = currentGame?.turnOrder;
+
+        this.game.set({
+            ...game,
+            turnOrder: currentTurnOrder ?? game.turnOrder,
+            startedAtMs: game.startedAtMs ?? currentGame?.startedAtMs,
+            endedAtMs: game.endedAtMs ?? currentGame?.endedAtMs,
+        });
     }
 }
