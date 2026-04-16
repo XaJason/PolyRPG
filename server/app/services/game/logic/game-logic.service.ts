@@ -27,6 +27,7 @@ import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-li
 import { assignStartingPositionsForGame, assignTeamsForGameMode } from '@app/utils/game/game-logic-startup.utils';
 import { findPlayerById, isPlayerInTurn } from '@app/utils/game/game-player-query.utils';
 import { ensurePlayerTrackedStatsInitialized, ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
+import { hasUsableAction } from '@app/utils/game/game-turn-action.utils';
 import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Injectable } from '@nestjs/common';
@@ -345,6 +346,17 @@ export class GameLogicService {
         if (!transferWinnerCandidate) return;
 
         await this.gameCtfWinService.resolveFlagReturnWin(game, transferWinnerCandidate.id);
+
+        const initiator = game.players.find((p) => p.name === pendingTransfer.initiatorName);
+        if (this.shouldEndTurnAfterFlagTransfer(game, initiator)) {
+            this.turnLifecycleService.endTurn(game, initiator.id);
+        }
+    }
+
+    private shouldEndTurnAfterFlagTransfer(game: Game, initiator: Player): boolean {
+        if (initiator.state.remainingMoves > 0) return false;
+        if (hasUsableAction(game, initiator)) return false;
+        return true;
     }
 
     @OnEvent(DomainEvents.PauseTurn, ON_EVENT_OPTIONS)
