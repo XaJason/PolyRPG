@@ -122,8 +122,8 @@ export class GameMovementService {
             },
         });
 
-        this.emitNewMoves(player, game);
-        const shouldEndTurn = player.state.remainingActions === 0 && !hasUsableAction(game, player);
+        const newMovesCount = this.emitNewMoves(player, game);
+        const shouldEndTurn = newMovesCount === 0 && !hasUsableAction(game, player);
 
         return {
             game,
