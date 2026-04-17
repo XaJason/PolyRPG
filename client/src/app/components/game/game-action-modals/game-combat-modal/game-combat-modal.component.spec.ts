@@ -16,6 +16,8 @@
 
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 import { GameService } from '@app/services/game/game.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { POSTURE_SELECTION_TIMEOUT_DELAY } from '@common/common.constants';
@@ -25,13 +27,15 @@ import { Game } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
-import { EMPTY } from 'rxjs';
+import { Subject } from 'rxjs';
 import { GameCombatModalComponent } from './game-combat-modal.component';
 
 describe('GameCombatModalComponent', () => {
     let fixture: ComponentFixture<GameCombatModalComponent>;
     let choosePostureSpy: jasmine.Spy;
     let combatInfoSig: ReturnType<typeof signal<CombatInfoPayload | null>>;
+    let nextRoundSubject: Subject<void>;
+    let combatEndedSubject: Subject<void>;
 
     const buildPlayer = (id: string, name: string): Player =>
         ({
@@ -91,6 +95,8 @@ describe('GameCombatModalComponent', () => {
         const attacked = buildPlayer('def-id', 'Def');
         const gameSig = signal<Game | null>({ id: 'game-spec', debugMode: false } as Game);
         combatInfoSig = signal<CombatInfoPayload | null>(null);
+        nextRoundSubject = new Subject<void>();
+        combatEndedSubject = new Subject<void>();
 
         await TestBed.configureTestingModule({
             imports: [GameCombatModalComponent],
@@ -103,8 +109,8 @@ describe('GameCombatModalComponent', () => {
                         getGame: () => gameSig,
                         getCombatCountdown: () => signal(POSTURE_SELECTION_TIMEOUT_DELAY),
                         choosePosture: choosePostureSpy,
-                        onCombatNextRound$: EMPTY,
-                        onCombatEnded$: EMPTY,
+                        onCombatNextRound$: nextRoundSubject.asObservable(),
+                        onCombatEnded$: combatEndedSubject.asObservable(),
                     },
                 },
                 {
@@ -116,6 +122,13 @@ describe('GameCombatModalComponent', () => {
             ],
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
+
+        const iconRegistry = TestBed.inject(MatIconRegistry);
+        const sanitizer = TestBed.inject(DomSanitizer);
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const svgLiteral = sanitizer.bypassSecurityTrustHtml(svg.outerHTML);
+        iconRegistry.addSvgIconLiteral('d4', svgLiteral);
+        iconRegistry.addSvgIconLiteral('d6', svgLiteral);
 
         fixture = TestBed.createComponent(GameCombatModalComponent);
         fixture.detectChanges();
@@ -145,5 +158,26 @@ describe('GameCombatModalComponent', () => {
         const text = fixture.nativeElement.textContent as string;
         expect(text).toContain('Résultats de la ronde 1');
         expect(text).toContain('Init attaque Def');
+    });
+
+    it('should clear the selected posture when the combat round advances or ends', () => {
+        const component = fixture.componentInstance as unknown as { selectedPosture: () => CombatPosture | null };
+        const buttons = fixture.nativeElement.querySelectorAll('.position-button') as NodeListOf<HTMLButtonElement>;
+
+        buttons[0].click();
+        fixture.detectChanges();
+        expect(component.selectedPosture()).toBe(CombatPosture.Offensive);
+
+        nextRoundSubject.next();
+        fixture.detectChanges();
+        expect(component.selectedPosture()).toBeNull();
+
+        buttons[1].click();
+        fixture.detectChanges();
+        expect(component.selectedPosture()).toBe(CombatPosture.Defensive);
+
+        combatEndedSubject.next();
+        fixture.detectChanges();
+        expect(component.selectedPosture()).toBeNull();
     });
 });

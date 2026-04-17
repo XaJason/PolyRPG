@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Exhaustive class unit testing */
 /**
  * TESTING STRATEGY (SPRINT 3 - classic game mode, combat outcomes)
  * Target: `GameCombatOutcomeService` public methods `resolveForfeitOutcome` and `resolveCombatOutcome`.
@@ -172,6 +173,40 @@ describe('GameCombatOutcomeService', () => {
             expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.anything());
         });
 
+        it('should still resolve forfeit stats when no opposing player remains in the fight', async () => {
+            const game = createGame();
+            const hooks = createVictoryHook();
+
+            await service.resolveForfeitOutcome({
+                gameId: GAME_ID,
+                game,
+                forfeitWinnerId: HOST_ID,
+                playersInCombat: [HOST_ID],
+                hooks,
+            });
+
+            expect(hooks.checkAndHandleVictory).toHaveBeenCalledWith(expect.objectContaining({ id: HOST_ID }), game);
+            expect(socketEmitService.emitCombatFinalResults).toHaveBeenCalledWith(HOST_SOCKET, { message: COMBAT_ADVERSARY_LEFT_MESSAGE });
+            expect(eventEmitter.emitAsync).toHaveBeenCalled();
+        });
+
+        it('should keep loser stats unchanged when forfeit loser id is missing from game players', async () => {
+            const game = createGame();
+            const hooks = createVictoryHook();
+            const knownLoser = game.players.find((player) => player.id === GUEST_ID);
+
+            await service.resolveForfeitOutcome({
+                gameId: GAME_ID,
+                game,
+                forfeitWinnerId: HOST_ID,
+                playersInCombat: [HOST_ID, 'ghost-player-id'],
+                hooks,
+            });
+
+            expect(knownLoser?.stats.numberOfBattlesLost).toBe(0);
+            expect(hooks.checkAndHandleVictory).toHaveBeenCalledWith(expect.objectContaining({ id: HOST_ID }), game);
+        });
+
         it('should return after combat-ended emission when the forfeit winner does not exist in players', async () => {
             const game = createGame();
             const hooks = createVictoryHook();
@@ -283,6 +318,25 @@ describe('GameCombatOutcomeService', () => {
             expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.objectContaining({ gameId: GAME_ID }));
         });
 
+        it('should emit game-over logs when attacker victory reaches the classic threshold', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 3;
+            targetPlayer.state.remainingHealth = 0;
+            attacker.state.numberOfBattlesWon = BATTLES_WON_VICTORY_THRESHOLD - 1;
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(socketEmitService.emitLog).toHaveBeenCalledWith(
+                GAME_ID,
+                expect.objectContaining({
+                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                }),
+            );
+        });
+
         it('should emit EndTurn instead of ResumeTurn on attacker victory when no movement or action is available', async () => {
             const game = createGame();
             const attacker = game.players[0];
@@ -326,6 +380,113 @@ describe('GameCombatOutcomeService', () => {
                 expect.objectContaining({ gameId: GAME_ID, playerId: attacker.id, socketId: HOST_SOCKET }),
             );
             expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.anything());
+        });
+
+        it('should skip EndTurn when defender victory already triggers the victory hook', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 0;
+            targetPlayer.state.remainingHealth = 4;
+            const hooks = createOutcomeHooks(true);
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(hooks.checkAndHandleVictory).toHaveBeenCalledWith(targetPlayer, game);
+            expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(DomainEvents.EndTurn, expect.anything());
+        });
+
+        it('should emit game-over logs when defender victory reaches the classic threshold', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 0;
+            targetPlayer.state.remainingHealth = 4;
+            targetPlayer.state.numberOfBattlesWon = BATTLES_WON_VICTORY_THRESHOLD - 1;
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(socketEmitService.emitLog).toHaveBeenCalledWith(
+                GAME_ID,
+                expect.objectContaining({
+                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                }),
+            );
+        });
+
+        it('should emit combat results only once when the losing player has no socket id', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 3;
+            targetPlayer.state.remainingHealth = 0;
+            playerService.getSocketIdFromPlayerId.mockImplementation((gameId: string, playerId: string) => {
+                if (gameId !== GAME_ID) return undefined;
+                if (playerId === HOST_ID) return HOST_SOCKET;
+                return undefined;
+            });
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(socketEmitService.emitCombatFinalResults).toHaveBeenCalledTimes(1);
+            expect(socketEmitService.emitCombatFinalResults).toHaveBeenCalledWith(HOST_SOCKET, { message: COMBAT_WIN_MESSAGE });
+        });
+
+        it('should not emit moves when attacker socket is unavailable after victory', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 3;
+            targetPlayer.state.remainingHealth = 0;
+            playerService.getSocketIdFromPlayerId.mockImplementation((gameId: string, playerId: string) => {
+                if (gameId !== GAME_ID) return undefined;
+                if (playerId === attacker.id) return undefined;
+                if (playerId === targetPlayer.id) return GUEST_SOCKET;
+                return undefined;
+            });
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(socketEmitService.emitMoves).not.toHaveBeenCalled();
+            expect(eventEmitter.emitAsync).toHaveBeenCalledWith(DomainEvents.ResumeTurn, expect.objectContaining({ gameId: GAME_ID }));
+        });
+
+        it('should emit EndTurn with an empty socket id when attacker socket lookup fails', async () => {
+            const game = createGame();
+            const attacker = game.players[0];
+            const targetPlayer = game.players[1];
+            attacker.state.remainingHealth = 0;
+            targetPlayer.state.remainingHealth = 4;
+            playerService.getSocketIdFromPlayerId.mockImplementation((gameId: string, playerId: string) => {
+                if (gameId !== GAME_ID) return undefined;
+                if (playerId === attacker.id) return undefined;
+                if (playerId === targetPlayer.id) return GUEST_SOCKET;
+                return undefined;
+            });
+            const hooks = createOutcomeHooks();
+
+            await service.resolveCombatOutcome({ attacker, targetPlayer, game, hooks });
+
+            expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+                DomainEvents.EndTurn,
+                expect.objectContaining({ gameId: GAME_ID, playerId: attacker.id, socketId: '' }),
+            );
+        });
+
+        it('should skip winner-loser notifications when notification context is incomplete', async () => {
+            const game = createGame();
+            const winner = game.players[0];
+
+            await (
+                service as unknown as {
+                    sendCombatResultNotification: (context: { game: Game; winner: Player }) => Promise<void>;
+                }
+            ).sendCombatResultNotification({ game, winner });
+
+            expect(socketEmitService.emitCombatFinalResults).not.toHaveBeenCalled();
         });
 
         it('should skip move emission and turn resume when attacker victory already triggers game-over hook', async () => {
