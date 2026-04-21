@@ -106,16 +106,16 @@ export class GameStoreService {
 
     async createGame(host: NewPlayerInfoDto, gameMapId: string): Promise<CreateGameResponse> {
         const gameId = this.generateGameId();
-        const [gameMap, previewImage] = await Promise.all([
+        const [gameMap, hasPreview] = await Promise.all([
             this.gameMapService.getGameMap(gameMapId),
-            this.gameMapService.getGameMapPreviewImage(gameMapId),
+            this.gameMapService.hasGameMapPreview(gameMapId),
         ]);
 
         if (!gameMap) {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
-        if (!previewImage) {
+        if (!hasPreview) {
             return Promise.reject({ type: ErrorType.NotFound, message: GAME_MAP_PREVIEW_NOT_FOUND_MESSAGE } as ErrorSchema);
         }
 
@@ -123,7 +123,6 @@ export class GameStoreService {
         const game = createInitialGame({
             gameId,
             gameMap,
-            previewImage: previewImage.previewImage,
             player,
         });
 
@@ -260,11 +259,6 @@ export class GameStoreService {
     async getGameInfo(gameId: string): Promise<GameInfoDto> {
         const game = await this.getGame(gameId);
         return toDto(GameInfoDto, game);
-    }
-
-    async getGamePreviewImage(gameId: string): Promise<string> {
-        const game = await this.getFullGame(gameId);
-        return game.previewImage;
     }
 
     @OnEvent(DomainEvents.PlayerSocketDisconnected, ON_EVENT_OPTIONS)

@@ -12,7 +12,6 @@ export interface RuntimeGameState {
 }
 
 export interface FullGame extends Game {
-    previewImage: string;
     selectedAvatars: Set<number>;
 
     // Server-only runtime stats (not exposed in GameDto)

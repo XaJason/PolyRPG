@@ -1,18 +1,19 @@
 import { APP_CACHE_TTL_SECONDS } from '@app/constants/app.constants';
-import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
+import { GameMapController } from '@app/controllers/game-map/game-map.controller';
 import { GameMap, gameMapSchema } from '@app/game-map/game-map.schema';
+import { GeneralGatewayModule } from '@app/gateways/general/general-gateway.module';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameJoinService } from '@app/services/game/join/game-join.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
-import { GameMapController } from './controllers/game-map/game-map.controller';
 import { GameController } from './controllers/game/game.controller';
 import { SocketEmitModule } from './modules/socket-emit/socket-emit.module';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
-import { GameMapService } from './services/game-map/game-map.service';
+import { GameMapPreviewStorageService } from './services/game-map/game-map-preview-storage.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
 import { GameCombatOutcomeService } from './services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
@@ -61,6 +62,7 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
     controllers: [GameMapController, GameController],
     providers: [
         GameMapService,
+        GameMapPreviewStorageService,
         GameMapValidationService,
         GameStoreService,
         GameStoreCleanerService,

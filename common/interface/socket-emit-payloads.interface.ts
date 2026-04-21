@@ -1,5 +1,6 @@
 import { CombatPosture } from '@common/enum/combat-posture.enum';
 import { Direction } from '@common/enum/direction.enum';
+import { PreviewFormat } from '@common/enum/preview-format.enum';
 import { SanctuaryInteractionMode } from '@common/enum/sanctuary-interaction-mode.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { Player } from '@common/interface/player.interface';
@@ -175,6 +176,12 @@ export interface CountdownInfoPayload {
 
 export interface DebugInfoPayload {
     isDebugActive: boolean;
+}
+
+export interface GameMapUpdatedPayload {
+    mapId?: string;
+    previewVersion?: string;
+    previewFormat?: PreviewFormat;
 }
 
 export interface GameOverPayload {

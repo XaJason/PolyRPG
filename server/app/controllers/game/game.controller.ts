@@ -9,7 +9,6 @@ import { TurnLifecycleService } from '@app/services/turn/turn-life-cycle/turn-li
 import { SOCKET_ID_HEADER } from '@common/common.constants';
 import { CreateGameResponse } from '@common/interface/create-game-response.interface';
 import { Player } from '@common/interface/player.interface';
-import { CacheInterceptor } from '@nestjs/cache-manager';
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Post, Put, UseInterceptors } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
@@ -79,23 +78,6 @@ export class GameController {
     @Get('/:id')
     async getGameById(@Param('id') id: string): Promise<GameInfoDto> {
         return this.gameStore.getGameInfo(id);
-    }
-
-    @ApiOkResponse({
-        description: 'Get the preview image of a game by its ID',
-        type: String,
-    })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status if the specified game does not exist or does not have a preview image',
-    })
-    @ApiInternalServerErrorResponse({
-        description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred',
-    })
-    @HttpCode(HttpStatus.OK)
-    @UseInterceptors(CacheInterceptor)
-    @Get('/:id/preview-image')
-    async getGamePreviewImage(@Param('id') id: string): Promise<string> {
-        return this.gameStore.getGamePreviewImage(id);
     }
 
     @ApiOkResponse({

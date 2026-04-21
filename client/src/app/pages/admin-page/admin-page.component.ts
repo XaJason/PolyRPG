@@ -1,5 +1,5 @@
 import { HttpStatusCode } from '@angular/common/http';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { AdminGameCardComponent } from '@app/components/admin-game-card/admin-game-card.component';
@@ -23,6 +23,7 @@ import { switchMap } from 'rxjs';
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
     imports: [AdminGameCardComponent, GameModalComponent, NoGamesComponent, MatIconModule, NavBarComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminPageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
@@ -30,9 +31,9 @@ export class AdminPageComponent implements OnInit {
     private navigationService = inject(NavigationService);
     private notificationService = inject(NotificationService);
 
-    protected games: GameMapInfo[] = [];
-    protected gameImages: Map<string, string> = new Map();
-    protected pendingDeleteId: string = '';
+    protected readonly games = signal<GameMapInfo[]>([]);
+    protected readonly pendingDeleteId = signal('');
+    protected readonly showCreateModal = signal(false);
 
     protected navbarButtons: NavBarButton[] = [
         {
@@ -42,8 +43,6 @@ export class AdminPageComponent implements OnInit {
             action: () => this.openCreateModal(),
         },
     ];
-
-    protected showCreateModal = false;
 
     ngOnInit(): void {
         this.loadGames();
@@ -56,8 +55,7 @@ export class AdminPageComponent implements OnInit {
             .subscribe({
                 next: (newData: GameMapInfo[]) => {
                     this.handleAlreadyDeletedMap(newData || []);
-                    this.games = newData || [];
-                    this.fetchImages();
+                    this.games.set(newData || []);
                 },
                 error: () => {
                     this.notificationService.show(WEB_SOCKET_ERROR_MESSAGE);
@@ -67,20 +65,20 @@ export class AdminPageComponent implements OnInit {
     }
 
     private handleAlreadyDeletedMap(newData: GameMapInfo[]): void {
-        if (!this.pendingDeleteId) return;
+        const currentPendingId = this.pendingDeleteId();
+        if (!currentPendingId) return;
 
-        const exists = newData.some((game) => game.id === this.pendingDeleteId);
+        const exists = newData.some((game) => game.id === currentPendingId);
         if (exists) return;
 
         this.notificationService.show(GAME_ALREADY_DELETED_MESSAGE);
-        this.pendingDeleteId = '';
+        this.pendingDeleteId.set('');
     }
 
     private loadGames(): void {
         this.gameMapService.getAllGameMaps().subscribe({
             next: (data: GameMapInfo[]) => {
-                this.games = data || [];
-                this.fetchImages();
+                this.games.set(data || []);
             },
             error: () => {
                 this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
@@ -89,18 +87,14 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
-    private fetchImages(): void {
-        this.gameMapService.fetchImages(this.games, this.gameImages);
-    }
-
     // AI use declaration. This management was suggested by claude
     protected handleDeleteAction(event: DeleteActionData): void {
         switch (event.selectedAction) {
             case DeleteAction.Request:
-                this.pendingDeleteId = event.id;
+                this.pendingDeleteId.set(event.id);
                 break;
             case DeleteAction.Cancel:
-                this.pendingDeleteId = '';
+                this.pendingDeleteId.set('');
                 break;
             case DeleteAction.Confirm:
                 this.confirmDelete(event.id);
@@ -109,7 +103,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     private confirmDelete(id: string): void {
-        this.pendingDeleteId = '';
+        this.pendingDeleteId.set('');
 
         this.gameMapService.deleteGameMap(id).subscribe({
             error: (err) => {
@@ -135,10 +129,10 @@ export class AdminPageComponent implements OnInit {
     }
 
     private openCreateModal(): void {
-        this.showCreateModal = true;
+        this.showCreateModal.set(true);
     }
     protected closeCreateModal(): void {
-        this.showCreateModal = false;
+        this.showCreateModal.set(false);
     }
 
     protected confirmCreate(selection: GameSelection): void {

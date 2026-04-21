@@ -1,4 +1,12 @@
+import { PreviewFormat } from '../enum/preview-format.enum';
 import { Tile } from './tile.interface';
+
+export interface GameMapPreviewMetadata {
+    previewUrl: string;
+    previewVersion: string;
+    previewFormat: PreviewFormat;
+    previewUpdatedAt?: Date;
+}
 
 export interface GameMapCreationCall {
     name: string;
@@ -14,7 +22,7 @@ export interface GameMapTemplate {
     readonly tiles: Tile[][];
 }
 
-export interface GameMapInfo {
+export interface GameMapInfo extends GameMapPreviewMetadata {
     readonly id: string;
     name: string;
     description: string;
@@ -33,6 +41,10 @@ export interface GameMap {
     readonly isVisible: boolean;
     tiles: Tile[][];
     lastModified?: Date;
+    previewUrl?: string;
+    previewVersion?: string;
+    previewFormat?: PreviewFormat;
+    previewUpdatedAt?: Date;
 }
 
 export interface GameMapUpdateCall {
@@ -40,14 +52,6 @@ export interface GameMapUpdateCall {
     name: string;
     description: string;
     tiles?: Tile[][];
-}
-
-export interface GameMapPreviewCall {
-    previewImage: string;
-}
-
-export interface GameMapPreviewResponse extends GameMapPreviewCall {
-    readonly id: string;
 }
 
 export interface GameMapCreationResponse {

@@ -3,7 +3,7 @@ import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { InfoPillComponent } from '@app/components/info-pill/info-pill.component';
 import { GameType } from '@common/enum/game-type.enum';
-import { GameMapInfo } from '@common/interface/game-map.interface';
+import { GameMap, GameMapInfo } from '@common/interface/game-map.interface';
 import { GameInfo } from '@common/interface/game.interface';
 
 @Component({
@@ -13,7 +13,7 @@ import { GameInfo } from '@common/interface/game.interface';
     styleUrl: './game-info-pills.component.scss',
 })
 export class GameInfoPillsComponent {
-    readonly game = input.required<GameMapInfo>();
+    readonly game = input.required<GameMapInfo | GameMap>();
     readonly gameInfo = input<GameInfo | null>(null);
 
     protected get gameTypeDisplay(): string {

@@ -1,11 +1,11 @@
 <app-nav-bar navTitle="ADMINISTRATION DES JEUX" [buttons]="navbarButtons" [scrollable]="true" />
-<app-game-modal [isVisible]="showCreateModal" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
+<app-game-modal [isVisible]="showCreateModal()" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
-    @for (game of games; track game.id) {
+    @for (game of games(); track game.id) {
     <app-admin-game-card
         [game]="game"
-        [imageUrl]="gameImages.get(game.id) || ''"
-        [isPendingDelete]="pendingDeleteId === game.id"
+        [imageUrl]="game.previewUrl"
+        [isPendingDelete]="pendingDeleteId() === game.id"
         (edit)="editGame(game.id)"
         (toggleVisibility)="toggleVisibility(game)"
         (deleteAction)="handleDeleteAction($event)"

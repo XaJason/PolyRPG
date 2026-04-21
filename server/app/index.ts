@@ -3,11 +3,14 @@ import { ErrorInterceptor } from '@app/interceptors/error.interceptor';
 import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as express from 'express';
+import { join } from 'path';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule, {
         logger: splitEnvArray(process.env.LOG_LEVEL, ['error']) as LogLevel[],
     });
+    app.use('/map-previews', express.static(join(process.cwd(), 'static', 'map-previews')));
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
     app.useGlobalInterceptors(new ErrorInterceptor());

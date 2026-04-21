@@ -1,10 +1,10 @@
 <app-nav-bar navTitle="JOINDRE UNE PARTIE" [scrollable]="true" />
 <div class="games-grid">
-    @for (game of games; track game.id) {
+    @for (game of games(); track game.id) {
     <app-new-game-card
         [game]="game.gameMap"
         [imageUrl]="getImageUrl(game)"
-        [isHovered]="hoveredGame === game.id"
+        [isHovered]="hoveredGame() === game.id"
         (hover)="onGameHover($event)"
         (leave)="onGameLeave()"
         (select)="joinGame(game.id)"

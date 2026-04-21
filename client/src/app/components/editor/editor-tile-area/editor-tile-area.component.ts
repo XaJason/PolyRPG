@@ -364,7 +364,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
         return this.editorService.isAnyToolActive();
     }
 
-    createMapPreviewImage(): string {
+    async createMapPreviewFile(): Promise<File> {
         const scaledCanvas = this.document.createElement('canvas');
         scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
         scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
@@ -376,9 +376,22 @@ export class EditorTileAreaComponent implements AfterViewInit {
             scaledContext.drawImage(this.canvas().nativeElement, 0, 0, scaledCanvas.width, scaledCanvas.height);
         }
 
-        const base64Image = scaledCanvas.toDataURL(PREVIEW_IMAGE_CONFIG.type, PREVIEW_IMAGE_CONFIG.quality);
+        const previewBlob = await this.createPreviewBlob(scaledCanvas);
         scaledCanvas.remove();
 
-        return base64Image;
+        return new File([previewBlob], 'map-preview.webp', { type: PREVIEW_IMAGE_CONFIG.type });
+    }
+
+    private createPreviewBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+        return new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((blob) => {
+                if (blob) {
+                    resolve(blob);
+                    return;
+                }
+
+                reject(new Error("Impossible de générer l'image de prévisualisation."));
+            }, PREVIEW_IMAGE_CONFIG.type, PREVIEW_IMAGE_CONFIG.quality);
+        });
     }
 }

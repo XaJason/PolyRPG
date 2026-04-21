@@ -1,7 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameInfoPillsComponent } from '@app/components/game-info-pills/game-info-pills.component';
+import { FALLBACK_PREVIEW_IMAGE } from '@app/constants/app.constants';
 import { DeleteAction } from '@app/enums/delete-action.enum';
 import { DeleteActionData } from '@app/interfaces/delete-action-data.interface';
 import { GameMapInfo } from '@common/interface/game-map.interface';
@@ -10,7 +12,8 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     selector: 'app-admin-game-card',
     templateUrl: './admin-game-card.component.html',
     styleUrl: './admin-game-card.component.scss',
-    imports: [MatIconModule, MatTooltipModule, GameInfoPillsComponent],
+    imports: [NgOptimizedImage, MatIconModule, MatTooltipModule, GameInfoPillsComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminGameCardComponent {
     readonly game = input.required<GameMapInfo>();
@@ -25,6 +28,7 @@ export class AdminGameCardComponent {
 
     protected isHovered = false;
     protected readonly action = DeleteAction;
+    protected readonly previewUrl = computed(() => this.imageUrl() || this.game().previewUrl || FALLBACK_PREVIEW_IMAGE);
 
     protected onEdit(): void {
         this.edit.emit(this.game().id);

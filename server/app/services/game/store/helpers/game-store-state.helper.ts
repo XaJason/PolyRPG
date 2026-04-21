@@ -6,15 +6,14 @@ import { shuffleArray } from '@app/utils/array.utils';
 import { getStartingPositions } from '@app/utils/game/game-movement.utils';
 import { ensureRuntimeStatsInitialized } from '@app/utils/game/game-stats-tracker.utils';
 import { MAP_SIZES_INFOS } from '@common/common.constants';
+import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
 import { GameMap } from '@common/interface/game-map.interface';
-import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { Player } from '@common/interface/player.interface';
 
 interface InitialGameContext {
     gameId: string;
     gameMap: GameMap;
-    previewImage: string;
     player: Player;
 }
 
@@ -32,7 +31,7 @@ export function hasGameAlreadyEnded(game: FullGame): boolean {
     return !!game.endedAtMs || game.stats.durationInSeconds > 0 || (!!game.startedAtMs && !game.isStarted);
 }
 
-export function createInitialGame({ gameId, gameMap, previewImage, player }: InitialGameContext): FullGame {
+export function createInitialGame({ gameId, gameMap, player }: InitialGameContext): FullGame {
     const gameSizeInfo = MAP_SIZES_INFOS[gameMap.mapSize as keyof typeof MAP_SIZES_INFOS];
     const game: FullGame = {
         id: gameId,
@@ -52,7 +51,6 @@ export function createInitialGame({ gameId, gameMap, previewImage, player }: Ini
             flagHoldersCount: 0,
             globalVisitedTilesPercentage: 0,
         },
-        previewImage,
         selectedAvatars: new Set([player.avatarIndex]),
     };
 

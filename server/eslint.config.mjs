@@ -30,10 +30,4 @@ export default [
             'no-restricted-syntax': 'off',
         },
     },
-    {
-        files: ['**/*.integration.spec.ts'],
-        rules: {
-            'max-lines': 'off', // Integration tests can be longer since they aren't evaluated as part of the project
-        },
-    },
 ];

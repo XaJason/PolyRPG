@@ -1,25 +1,56 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model } from 'mongoose';
-
 import { DUPLICATE_GAME_MAP_NAME_MESSAGE, GAME_MAP_NOT_FOUND_MESSAGE } from '@app/constants/game-map-errors.constants';
+import { MAP_PREVIEW_INITIAL_VERSION } from '@app/constants/map-preview.constants';
 import { GameMap, GameMapDocument } from '@app/game-map/game-map.schema';
-import { FullGameMap } from '@app/game-map/interfaces/full-game-map.interface';
 import { CreateGameMapDto } from '@app/model/dto/game-map/create-game-map.dto';
 import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
-import { GameMapPreviewResponseDto } from '@app/model/dto/game-map/preview-game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
+import { GameMapPreviewStorageService } from '@app/services/game-map/game-map-preview-storage.service';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
-import { escapeRegExp, toDto, toDtos, validateDto } from '@app/utils/dto-utils';
+import { escapeRegExp, toDto, validateDto } from '@app/utils/dto-utils';
 import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/utils/game-map/game-map-errors.utils';
 import { DEFAULT_TILE_TYPE, MAP_SIZES_INFOS } from '@common/common.constants';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { GameMapFilters } from '@common/interface/game-map.interface';
+import { PreviewFormat } from '@common/enum/preview-format.enum';
+import { GameMapFilters, GameMapPreviewMetadata } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { FilterQuery, Model, Types } from 'mongoose';
+
+interface GameMapListProjection {
+    _id: Types.ObjectId | string;
+    name: string;
+    description: string;
+    mapSize: MapSize;
+    gameType: GameType;
+    isVisible: boolean;
+    lastModified?: Date;
+    previewVersion?: string;
+    previewFormat?: PreviewFormat;
+    previewUpdatedAt?: Date;
+}
+
+interface GameMapDetailProjection extends GameMapListProjection {
+    tiles: GameMapDto['tiles'];
+}
+
+interface BuildPreviewUrlParams {
+    mapId: string;
+    previewVersion: string;
+    previewFormat: PreviewFormat;
+    origin?: string;
+}
+
+interface SetGameMapPreviewFileParams {
+    id: string;
+    fileBuffer: Buffer;
+    mimeType: string;
+    origin?: string;
+}
 
 @Injectable()
 export class GameMapService {
@@ -28,33 +59,42 @@ export class GameMapService {
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
+        private readonly previewStorageService: GameMapPreviewStorageService,
     ) {}
 
-    async getAllGameMaps(): Promise<GameMapInfoDto[]> {
+    async getAllGameMaps(origin?: string): Promise<GameMapInfoDto[]> {
         try {
-            const gameMaps = await this.gameMapModel.find({}).lean({ virtuals: ['id'] });
-            return toDtos(GameMapInfoDto, gameMaps);
+            const gameMaps = await this.gameMapModel.find({}, this.buildGameMapListProjection()).lean();
+            return gameMaps.map((gameMap) => this.toGameMapInfoDto(gameMap as GameMapListProjection, origin));
         } catch (error) {
             return this.rejectUserFacingError('Échec de la récupération des cartes de jeu.', error);
         }
     }
 
-    async getGameMap(id: string): Promise<GameMapDto | null> {
+    async getGameMap(id: string, origin?: string): Promise<GameMapDto | null> {
         await validateMongoIdOrReject(id);
 
         try {
-            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
-            return toDto(GameMapDto, gameMap);
+            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean();
+            if (!gameMap) {
+                return null;
+            }
+
+            return this.toGameMapDto(gameMap as GameMapDetailProjection, origin);
         } catch (error) {
             return this.rejectUserFacingError('Échec de la récupération de la carte de jeu.', error);
         }
     }
 
-    async getGameMapByName(name: string): Promise<GameMapDto | null> {
+    async getGameMapByName(name: string, origin?: string): Promise<GameMapDto | null> {
         try {
             const escapedName = escapeRegExp(name.trim());
-            const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean({ virtuals: ['id'] });
-            return toDto(GameMapDto, gameMap);
+            const gameMap = await this.gameMapModel.findOne({ name: { $regex: `^${escapedName}$`, $options: 'i' } }).lean();
+            if (!gameMap) {
+                return null;
+            }
+
+            return this.toGameMapDto(gameMap as GameMapDetailProjection, origin);
         } catch (error) {
             return this.rejectUserFacingError('Échec de la récupération de la carte de jeu par nom.', error);
         }
@@ -63,22 +103,21 @@ export class GameMapService {
     async getTemplateGameMap(mapSize: MapSize, gameType: GameType): Promise<GameMapTemplateDto> {
         const mapSizeConstant: MapSizeSetting = MAP_SIZES_INFOS[mapSize];
 
-        if (!mapSizeConstant) return rejectGameMapError(ErrorType.Validation, getInvalidMapSizeMessage(mapSize));
+        if (!mapSizeConstant) {
+            return rejectGameMapError(ErrorType.Validation, getInvalidMapSizeMessage(mapSize));
+        }
 
-        const template: GameMapTemplateDto = {
+        return {
             mapSize,
             gameType,
             tiles: Array.from({ length: mapSizeConstant.size }, () =>
                 Array.from({ length: mapSizeConstant.size }, () => ({ terrainType: DEFAULT_TILE_TYPE })),
             ),
         };
-
-        return template;
     }
 
     async addGameMap(createGameMap: CreateGameMapDto): Promise<string> {
         createGameMap = toDto(CreateGameMapDto, createGameMap);
-
         await validateDto(createGameMap);
 
         const validationErrors = this.gameMapValidationService.validateGameMap(createGameMap);
@@ -92,13 +131,15 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.Conflict, DUPLICATE_GAME_MAP_NAME_MESSAGE);
             }
 
-            const gameMap: Omit<FullGameMap, 'id' | 'previewImage'> = {
+            const gameMapToPersist = {
                 ...createGameMap,
                 isVisible: false,
                 lastModified: new Date(),
+                previewVersion: MAP_PREVIEW_INITIAL_VERSION,
+                previewFormat: PreviewFormat.Webp,
             };
 
-            const created = await this.gameMapModel.create(gameMap);
+            const created = await this.gameMapModel.create(gameMapToPersist);
             return created._id.toString();
         } catch (error) {
             return this.rejectUserFacingError("Échec de l'insertion de la carte de jeu.", error);
@@ -109,12 +150,12 @@ export class GameMapService {
         await validateMongoIdOrReject(id);
 
         try {
-            const res = await this.gameMapModel.deleteOne({
-                _id: id,
-            });
-            if (res.deletedCount === 0) {
+            const result = await this.gameMapModel.deleteOne({ _id: id });
+            if (result.deletedCount === 0) {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
+
+            await this.previewStorageService.removeMapPreviewDirectory(id);
         } catch (error) {
             return this.rejectUserFacingError('Échec de la suppression de la carte de jeu.', error);
         }
@@ -124,8 +165,8 @@ export class GameMapService {
         await validateMongoIdOrReject(id);
 
         try {
-            const res = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
-            if (res.matchedCount === 0) {
+            const result = await this.gameMapModel.updateOne({ _id: id }, { isVisible });
+            if (result.matchedCount === 0) {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
@@ -146,8 +187,93 @@ export class GameMapService {
         await this.persistModifiedGameMap(gameMap);
     }
 
+    async setGameMapPreviewFile(params: SetGameMapPreviewFileParams): Promise<GameMapPreviewMetadata> {
+        await validateMongoIdOrReject(params.id);
+
+        try {
+            const existingMap = await this.gameMapModel.findById(params.id).lean();
+            if (!existingMap) {
+                return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
+            }
+
+            const storedPreviewMetadata = await this.previewStorageService.saveMapPreviewFile({
+                mapId: params.id,
+                fileBuffer: params.fileBuffer,
+                mimeType: params.mimeType,
+            });
+
+            const previewUpdatedAt = new Date();
+            const updateResult = await this.gameMapModel.updateOne(
+                { _id: params.id },
+                {
+                    previewVersion: storedPreviewMetadata.previewVersion,
+                    previewFormat: storedPreviewMetadata.previewFormat,
+                    previewUpdatedAt,
+                    lastModified: previewUpdatedAt,
+                },
+            );
+            if (updateResult.matchedCount === 0) {
+                return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
+            }
+
+            return {
+                previewVersion: storedPreviewMetadata.previewVersion,
+                previewFormat: storedPreviewMetadata.previewFormat,
+                previewUpdatedAt,
+                previewUrl: this.buildPreviewUrl({
+                    mapId: params.id,
+                    previewVersion: storedPreviewMetadata.previewVersion,
+                    previewFormat: storedPreviewMetadata.previewFormat,
+                    origin: params.origin,
+                }),
+            };
+        } catch (error) {
+            return this.rejectUserFacingError("Échec de l'enregistrement de l'image de prévisualisation.", error);
+        }
+    }
+
+    async hasGameMapPreview(id: string): Promise<boolean> {
+        await validateMongoIdOrReject(id);
+
+        try {
+            const gameMap = await this.gameMapModel.findOne({ _id: id }, { previewVersion: 1, previewFormat: 1 }).lean();
+            if (!gameMap) {
+                return false;
+            }
+
+            const previewVersion = this.normalizePreviewVersion(gameMap.previewVersion);
+            const previewFormat = this.normalizePreviewFormat(gameMap.previewFormat);
+            return this.previewStorageService.hasMapPreviewFile({
+                mapId: id,
+                previewVersion,
+                previewFormat,
+            });
+        } catch (error) {
+            return this.rejectUserFacingError("Échec de la vérification de l'image de prévisualisation.", error);
+        }
+    }
+
+    async getGameMapsByFilter(filters: GameMapFilters, origin?: string): Promise<GameMapInfoDto[]> {
+        const filterQuery: FilterQuery<GameMapDocument> = {};
+        if (filters.mapSize) {
+            filterQuery.mapSize = filters.mapSize;
+        }
+        if (filters.gameType) {
+            filterQuery.gameType = filters.gameType;
+        }
+        if (typeof filters.isVisible === 'boolean') {
+            filterQuery.isVisible = filters.isVisible;
+        }
+
+        try {
+            const gameMaps = await this.gameMapModel.find(filterQuery, this.buildGameMapListProjection()).lean();
+            return gameMaps.map((gameMap) => this.toGameMapInfoDto(gameMap as GameMapListProjection, origin));
+        } catch (error) {
+            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu par filtre.', error);
+        }
+    }
+
     private async validateModifiedGameMap(gameMap: UpdateGameMapDto, existingGameMap: GameMapDto): Promise<void> {
-        // AI Usage Declaration : Used to create the fullGameMap object with the updated fields.
         const updateEntries = Object.entries(gameMap).filter(([, value]) => typeof value !== 'undefined');
         const fullGameMap = Object.assign({}, existingGameMap, Object.fromEntries(updateEntries));
 
@@ -171,8 +297,8 @@ export class GameMapService {
         };
 
         try {
-            const res = await this.gameMapModel.updateOne(filterQuery, updateData);
-            if (res.matchedCount === 0) {
+            const result = await this.gameMapModel.updateOne(filterQuery, updateData);
+            if (result.matchedCount === 0) {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
@@ -180,57 +306,86 @@ export class GameMapService {
         }
     }
 
-    async setGameMapPreviewImage(gameMapPreview: GameMapPreviewResponseDto): Promise<void> {
-        gameMapPreview = toDto(GameMapPreviewResponseDto, gameMapPreview);
-        await validateDto(gameMapPreview);
+    private buildPreviewUrl(params: BuildPreviewUrlParams): string {
+        const relativeUrl = this.previewStorageService.buildPreviewRelativeUrl({
+            mapId: params.mapId,
+            previewVersion: params.previewVersion,
+            previewFormat: params.previewFormat,
+        });
 
-        try {
-            const res = await this.gameMapModel.updateOne({ _id: gameMapPreview.id }, { previewImage: gameMapPreview.previewImage });
-            if (res.matchedCount === 0) {
-                return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
-            }
-        } catch (error) {
-            return this.rejectUserFacingError("Échec de la définition de l'image de prévisualisation.", error);
-        }
+        return params.origin ? `${params.origin}${relativeUrl}` : relativeUrl;
     }
 
-    async getGameMapPreviewImage(id: string): Promise<GameMapPreviewResponseDto | null> {
-        await validateMongoIdOrReject(id);
-
-        try {
-            const gameMap = await this.gameMapModel.findOne({ _id: id }).lean({ virtuals: ['id'] });
-            if (!gameMap) {
-                return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
-            }
-
-            if (!gameMap.previewImage) {
-                return null;
-            }
-
-            return toDto(GameMapPreviewResponseDto, gameMap);
-        } catch (error) {
-            return this.rejectUserFacingError("Échec de la récupération de l'image de prévisualisation.", error);
-        }
+    private buildGameMapListProjection(): Record<string, 1> {
+        return {
+            _id: 1,
+            name: 1,
+            description: 1,
+            mapSize: 1,
+            gameType: 1,
+            isVisible: 1,
+            lastModified: 1,
+            previewVersion: 1,
+            previewFormat: 1,
+            previewUpdatedAt: 1,
+        };
     }
 
-    async getGameMapsByFilter(filters: GameMapFilters): Promise<GameMapInfoDto[]> {
-        const filterQuery: FilterQuery<GameMapDocument> = {};
-        if (filters.mapSize) {
-            filterQuery.mapSize = filters.mapSize;
-        }
-        if (filters.gameType) {
-            filterQuery.gameType = filters.gameType;
-        }
-        if (typeof filters.isVisible === 'boolean') {
-            filterQuery.isVisible = filters.isVisible;
-        }
+    private getMapId(id: Types.ObjectId | string): string {
+        return typeof id === 'string' ? id : id.toString();
+    }
 
-        try {
-            const gameMaps = await this.gameMapModel.find(filterQuery).lean({ virtuals: ['id'] });
-            return toDtos(GameMapInfoDto, gameMaps);
-        } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu par filtre.', error);
-        }
+    private normalizePreviewVersion(previewVersion: string | undefined): string {
+        return previewVersion && previewVersion.length > 0 ? previewVersion : MAP_PREVIEW_INITIAL_VERSION;
+    }
+
+    private normalizePreviewFormat(previewFormat: PreviewFormat | undefined): PreviewFormat {
+        return previewFormat ?? PreviewFormat.Webp;
+    }
+
+    private hasUploadedPreview(previewVersion: string): boolean {
+        return previewVersion !== MAP_PREVIEW_INITIAL_VERSION;
+    }
+
+    private toGameMapInfoDto(gameMap: GameMapListProjection, origin?: string): GameMapInfoDto {
+        const mapId = this.getMapId(gameMap._id);
+        const previewVersion = this.normalizePreviewVersion(gameMap.previewVersion);
+        const previewFormat = this.normalizePreviewFormat(gameMap.previewFormat);
+
+        return {
+            id: mapId,
+            name: gameMap.name,
+            description: gameMap.description,
+            mapSize: gameMap.mapSize,
+            gameType: gameMap.gameType,
+            isVisible: gameMap.isVisible,
+            lastModified: gameMap.lastModified,
+            previewVersion,
+            previewFormat,
+            previewUpdatedAt: gameMap.previewUpdatedAt,
+            previewUrl: this.hasUploadedPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
+        };
+    }
+
+    private toGameMapDto(gameMap: GameMapDetailProjection, origin?: string): GameMapDto {
+        const mapId = this.getMapId(gameMap._id);
+        const previewVersion = this.normalizePreviewVersion(gameMap.previewVersion);
+        const previewFormat = this.normalizePreviewFormat(gameMap.previewFormat);
+
+        return {
+            id: mapId,
+            name: gameMap.name,
+            description: gameMap.description,
+            mapSize: gameMap.mapSize,
+            gameType: gameMap.gameType,
+            isVisible: gameMap.isVisible,
+            lastModified: gameMap.lastModified,
+            tiles: gameMap.tiles,
+            previewVersion,
+            previewFormat,
+            previewUpdatedAt: gameMap.previewUpdatedAt,
+            previewUrl: this.hasUploadedPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
+        };
     }
 
     private rejectUserFacingError(userMessageFr: string, error: unknown): Promise<never> {

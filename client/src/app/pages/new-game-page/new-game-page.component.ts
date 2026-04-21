@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
@@ -15,6 +15,7 @@ import { GameMapInfo } from '@common/interface/game-map.interface';
     imports: [MatIconModule, NewGameCardComponent, NoGamesComponent, NavBarComponent],
     templateUrl: './new-game-page.component.html',
     styleUrl: './new-game-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewGamePageComponent implements OnInit {
     private gameMapService = inject(GameMapService);
@@ -22,9 +23,8 @@ export class NewGamePageComponent implements OnInit {
     private destroyRef = inject(DestroyRef);
     private notificationService = inject(NotificationService);
 
-    protected hoveredGame: string | null = null;
-    protected games: GameMapInfo[] = [];
-    protected availableGames: Map<string, string> = new Map();
+    protected readonly hoveredGame = signal<string | null>(null);
+    protected readonly games = signal<GameMapInfo[]>([]);
 
     ngOnInit(): void {
         this.loadGames();
@@ -38,14 +38,13 @@ export class NewGamePageComponent implements OnInit {
         this.gameMapService.getAllGameMaps().subscribe({
             next: (data) => {
                 if (!data) {
-                    this.games = [];
-                    return;
+                    this.games.set([]);
+                } else {
+                    this.games.set(data.filter((game) => game.isVisible));
                 }
-                this.games = data.filter((game) => game.isVisible);
-                this.gameMapService.fetchImages(this.games, this.availableGames);
             },
             error: () => {
-                this.games = [];
+                this.games.set([]);
                 this.notificationService.show(MAP_LOADING_ERROR_MESSAGE);
                 this.navigationService.goHome();
             },
@@ -53,16 +52,17 @@ export class NewGamePageComponent implements OnInit {
     }
 
     protected createGame(): void {
-        if (this.hoveredGame) {
-            this.navigationService.goToPlayerPage({ mapId: this.hoveredGame });
+        const mapId = this.hoveredGame();
+        if (mapId) {
+            this.navigationService.goToPlayerPage({ mapId });
         }
     }
 
     protected onGameHover(gameId: string): void {
-        this.hoveredGame = gameId;
+        this.hoveredGame.set(gameId);
     }
 
     protected onGameLeave(): void {
-        this.hoveredGame = null;
+        this.hoveredGame.set(null);
     }
 }

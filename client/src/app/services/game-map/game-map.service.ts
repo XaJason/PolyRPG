@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import { FALLBACK_PREVIEW_IMAGE } from '@app/constants/app.constants';
 import { Message } from '@app/interfaces/message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
@@ -9,7 +8,7 @@ import {
     GameMapCreationCall,
     GameMapCreationResponse,
     GameMapInfo,
-    GameMapPreviewResponse,
+    GameMapPreviewMetadata,
     GameMapUpdateCall,
 } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
@@ -39,12 +38,11 @@ export class GameMapService {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
     }
 
-    getGameMapPreview(id: string): Observable<GameMapPreviewResponse> {
-        return this.http.get<GameMapPreviewResponse>(`${this.apiUrl}/${id}/preview`);
-    }
+    updateGameMapPreview(id: string, previewFile: Blob): Observable<GameMapPreviewMetadata> {
+        const formData = new FormData();
+        formData.append('previewImage', previewFile);
 
-    updateGameMapPreview(id: string, previewImage: string): Observable<Message> {
-        return this.http.put<Message>(`${this.apiUrl}/${id}/preview`, { previewImage });
+        return this.http.put<GameMapPreviewMetadata>(`${this.apiUrl}/${id}/preview`, formData);
     }
 
     getTemplateGameMap(gameType: string, mapSize: string): Observable<GameMap> {
@@ -72,25 +70,6 @@ export class GameMapService {
     updateVisibility(id: string, isVisible: boolean): Observable<void> {
         return this.http.patch<void>(`${this.apiUrl}/${id}/visibility`, {
             isVisible,
-        });
-    }
-
-    fetchImages(selectedGames: GameMapInfo[], gamePreviews: Map<string, string>): void {
-        const selectedIds = new Set(selectedGames.map((game) => game.id));
-
-        Array.from(gamePreviews.keys())
-            .filter((gameId) => !selectedIds.has(gameId))
-            .forEach((gameId) => gamePreviews.delete(gameId));
-
-        selectedGames.forEach((game) => {
-            this.getGameMapPreview(game.id).subscribe({
-                next: (imageData) => {
-                    gamePreviews.set(game.id, imageData.previewImage || FALLBACK_PREVIEW_IMAGE);
-                },
-                error: () => {
-                    gamePreviews.set(game.id, FALLBACK_PREVIEW_IMAGE);
-                },
-            });
         });
     }
 }

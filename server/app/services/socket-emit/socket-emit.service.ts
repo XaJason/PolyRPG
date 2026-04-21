@@ -12,6 +12,7 @@ import {
     CombatInitializedPayload,
     CountdownInfoPayload,
     DebugInfoPayload,
+    GameMapUpdatedPayload,
     GameOverPayload,
     GameStartedPayload,
     GameStateChangedPayload,
@@ -45,8 +46,14 @@ export class SocketEmitService {
         server.in(socketId).socketsLeave(buildRoomName(SocketRooms.ChatRoom, gameId));
     }
 
-    emitGameMapUpdate(): void {
-        this.getServer().to(SocketRooms.GameMapRoom).emit(SocketEvents.GameMapUpdated);
+    emitGameMapUpdate(data?: GameMapUpdatedPayload): void {
+        const room = this.getServer().to(SocketRooms.GameMapRoom);
+        if (!data) {
+            room.emit(SocketEvents.GameMapUpdated);
+            return;
+        }
+
+        room.emit(SocketEvents.GameMapUpdated, data);
     }
 
     emitAvailableGamesUpdate(): void {

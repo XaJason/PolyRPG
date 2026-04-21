@@ -1,5 +1,5 @@
 <div class="game-card" [class.hovered]="isHovered()" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (click)="onClick()">
-    <div class="game-background" [style.background-image]="'url(' + imageUrl() + ')'"></div>
+    <img class="game-background" [ngSrc]="previewUrl()" fill [alt]="game().name" />
     <div class="game-overlay">
         @if (!isHovered()) {
         <div class="game-info">

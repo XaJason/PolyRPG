@@ -72,8 +72,8 @@ export const MAP_SIZES_INFOS: MapSizesInfos = {
 
 export const PREVIEW_IMAGE_CONFIG: PreviewImageConfig = {
     resolution: 512,
-    type: 'image/jpeg',
-    quality: 0.67,
+    type: 'image/webp',
+    quality: 0.72,
 };
 
 export const ACTIONABLE_DIRECTIONS: readonly Direction[] = [Direction.Up, Direction.Right, Direction.Down, Direction.Left];
