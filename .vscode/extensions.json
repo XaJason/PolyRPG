@@ -1,16 +1,4 @@
 {
-  "recommendations": [
-    "esbenp.prettier-vscode",
-    "dbaeumer.vscode-eslint",
-    "Angular.ng-template",
-    "vivaxy.vscode-conventional-commits",
-    "gitLab.gitlab-workflow",
-    "streetsidesoftware.code-spell-checker",
-    "streetsidesoftware.code-spell-checker-french"
-  ],
-  "unwantedRecommendations": [
-    "ms-vscode.vscode-typescript-next",
-    "msjsdiag.debugger-for-chrome",
-    "johnpapa.Angular2"
-  ]
+    "recommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint", "Angular.ng-template", "vivaxy.vscode-conventional-commits"],
+    "unwantedRecommendations": ["ms-vscode.vscode-typescript-next", "msjsdiag.debugger-for-chrome", "johnpapa.Angular2"]
 }
