@@ -43,6 +43,11 @@ import { GameStateChangedPayload } from '@common/interface/socket-emit-payloads.
 export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     private readonly gameStyleOptions: GameStyle[] = [GameStyle.Offensive, GameStyle.Defensive];
     private readonly bonusAttributeOptions: BonusAttribute[] = [BonusAttribute.Health, BonusAttribute.Speed];
+    private readonly missingAvatarAndNameTooltip = 'Select an avatar and enter a valid player name to continue.';
+    private readonly missingAvatarTooltip = 'Select an avatar to continue.';
+    private readonly missingNameTooltip = 'Enter a player name to continue.';
+    private readonly invalidNameTooltip = 'Enter a valid player name to continue.';
+    private readonly genericDisabledTooltip = 'Complete character setup to continue.';
 
     private readonly route = inject(ActivatedRoute);
     private readonly playerCreationFlowService = inject(PlayerCreationFlowService);
@@ -227,6 +232,30 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
         const isNameValid = this.usernameError === '' && trimmedName.length > 0;
 
         return hasSelections && isNameValid;
+    }
+
+    protected getJoinActionDisabledTooltip(): string {
+        if (this.isCharacterValid()) {
+            return '';
+        }
+
+        const hasAvatarSelected = this.currentStats.avatarIndex > 0;
+        const trimmedName = this.currentStats.name.trim();
+        const hasName = trimmedName.length > 0;
+
+        if (!hasAvatarSelected && !hasName) {
+            return this.missingAvatarAndNameTooltip;
+        }
+
+        if (!hasAvatarSelected) {
+            return this.missingAvatarTooltip;
+        }
+
+        if (!hasName) {
+            return this.missingNameTooltip;
+        }
+
+        return this.usernameError ? this.invalidNameTooltip : this.genericDisabledTooltip;
     }
 
     protected joinGame(): void {

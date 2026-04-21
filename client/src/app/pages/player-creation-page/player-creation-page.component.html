@@ -108,10 +108,17 @@
                 <mat-icon>shuffle</mat-icon>
                 <span>Aléatoire</span>
             </button>
-            <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
-                <mat-icon>play_arrow</mat-icon>
-                <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
-            </button>
+            <div
+                class="disabled-join-action-tooltip"
+                [matTooltip]="getJoinActionDisabledTooltip()"
+                [matTooltipDisabled]="isCharacterValid()"
+                matTooltipPosition="above"
+            >
+                <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
+                    <mat-icon>play_arrow</mat-icon>
+                    <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
+                </button>
+            </div>
         </div>
     </div>
 </div>
