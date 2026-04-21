@@ -156,8 +156,8 @@ describe('GameCombatModalComponent', () => {
         fixture.detectChanges();
 
         const text = fixture.nativeElement.textContent as string;
-        expect(text).toContain('Résultats de la ronde 1');
-        expect(text).toContain('Init attaque Def');
+        expect(text).toContain('Round 1 results');
+        expect(text).toContain('Init attacks Def');
     });
 
     it('should clear the selected posture when the combat round advances or ends', () => {

@@ -244,7 +244,7 @@ describe('GameCombatOutcomeService', () => {
             expect(socketEmitService.emitLog).toHaveBeenCalledWith(
                 GAME_ID,
                 expect.objectContaining({
-                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                    log: expect.objectContaining({ text: expect.stringContaining('Game over! Winner:') }),
                 }),
             );
         });
@@ -267,7 +267,7 @@ describe('GameCombatOutcomeService', () => {
             expect(socketEmitService.emitLog).not.toHaveBeenCalledWith(
                 GAME_ID,
                 expect.objectContaining({
-                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                    log: expect.objectContaining({ text: expect.stringContaining('Game over! Winner:') }),
                 }),
             );
         });
@@ -332,7 +332,7 @@ describe('GameCombatOutcomeService', () => {
             expect(socketEmitService.emitLog).toHaveBeenCalledWith(
                 GAME_ID,
                 expect.objectContaining({
-                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                    log: expect.objectContaining({ text: expect.stringContaining('Game over! Winner:') }),
                 }),
             );
         });
@@ -410,7 +410,7 @@ describe('GameCombatOutcomeService', () => {
             expect(socketEmitService.emitLog).toHaveBeenCalledWith(
                 GAME_ID,
                 expect.objectContaining({
-                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                    log: expect.objectContaining({ text: expect.stringContaining('Game over! Winner:') }),
                 }),
             );
         });
@@ -554,7 +554,7 @@ describe('GameCombatOutcomeService', () => {
             expect(socketEmitService.emitLog).not.toHaveBeenCalledWith(
                 GAME_ID,
                 expect.objectContaining({
-                    log: expect.objectContaining({ text: expect.stringContaining('Fin de partie! Vainqueur:') }),
+                    log: expect.objectContaining({ text: expect.stringContaining('Game over! Winner:') }),
                 }),
             );
         });

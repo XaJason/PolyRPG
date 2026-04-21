@@ -92,15 +92,7 @@ describe('GameController', () => {
         });
     });
 
-    describe('getGamePreviewImage', () => {
-        it('should return game preview image by id', async () => {
-            const previewImage = 'preview-image';
-            gameStoreService.getGamePreviewImage.resolves(previewImage);
-            const result = await controller.getGamePreviewImage('game-id');
-            expect(result).toBe(previewImage);
-            expect(gameStoreService.getGamePreviewImage.calledOnceWithExactly('game-id')).toBe(true);
-        });
-    });
+
 
     describe('deleteGame', () => {
         it('should delete game by id', async () => {

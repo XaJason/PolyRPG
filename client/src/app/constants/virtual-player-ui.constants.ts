@@ -13,12 +13,12 @@ interface VirtualPlayerUiState {
 
 const AGGRESSIVE_VIRTUAL_PLAYER_INDICATOR: VirtualPlayerTypeIndicator = {
     iconName: 'swords',
-    ariaLabel: 'JV agressif',
+    ariaLabel: 'Aggressive VP',
 };
 
 const DEFENSIVE_VIRTUAL_PLAYER_INDICATOR: VirtualPlayerTypeIndicator = {
     iconName: 'shield',
-    ariaLabel: 'JV défensif',
+    ariaLabel: 'Defensive VP',
 };
 
 export function isDefensiveVirtualPlayerType(virtualPlayerType?: VirtualPlayerType): boolean {

@@ -1,7 +1,7 @@
 @if (displayGiveUpModal()) {
 <app-confirmation-modal
     modalTitle="Abandonner?"
-    description="Souhaitez-vous vraiment abandonner la partie?"
+    description="Do you really want to leave the game?"
     (cancel)="displayGiveUpModal.set(false)"
     (confirm)="leaveToHome()"
 ></app-confirmation-modal>
@@ -21,7 +21,7 @@
             </span>
             } @if (isCombatInProgress()) {
             <span id="combat-in-progress">
-                <span>COMBAT EN COURS</span>
+                <span>COMBAT IN PROGRESS</span>
             </span>
             }
             <app-game-timer [count]="countdown()"></app-game-timer>

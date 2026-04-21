@@ -34,7 +34,7 @@ interface PrivateLogContext {
 export function emitCombatStartLog(socketEmitService: SocketEmitService, gameId: string, attacker: Player, targetPlayer: Player): void {
     socketEmitService.emitLog(gameId, {
         log: {
-            text: `Début du combat entre ${attacker.name} et ${targetPlayer.name}.`,
+            text: `Combat started between ${attacker.name} and ${targetPlayer.name}.`,
             playersInvolved: [attacker.name, targetPlayer.name],
             time: new Date().toISOString(),
         },
@@ -46,14 +46,14 @@ export function emitCombatResultLogs(context: CombatResultLogContext): void {
     const time = new Date().toISOString();
     context.socketEmitService.emitLog(context.gameId, {
         log: {
-            text: 'Fin du combat.',
+            text: 'Combat ended.',
             playersInvolved,
             time,
         },
     });
     context.socketEmitService.emitLog(context.gameId, {
         log: {
-            text: `Résultat du combat: ${context.resultText}`,
+            text: `Combat result: ${context.resultText}`,
             playersInvolved,
             time,
         },
@@ -62,7 +62,7 @@ export function emitCombatResultLogs(context: CombatResultLogContext): void {
 
 export function emitGameOverLog(socketEmitService: SocketEmitService, game: Game, winner: Player): void {
     const activePlayerNames = game.players.filter((currentPlayer) => !currentPlayer.state.hasLeftGame).map((currentPlayer) => currentPlayer.name);
-    const text = `Fin de partie! Vainqueur: ${winner.name}. Joueurs actifs: ${activePlayerNames.join(', ')}`;
+    const text = `Game over! Winner: ${winner.name}. Active players: ${activePlayerNames.join(', ')}`;
     socketEmitService.emitLog(game.id, {
         log: {
             text,

@@ -1,4 +1,4 @@
-<app-nav-bar navTitle="ADMINISTRATION DES JEUX" [buttons]="navbarButtons" [scrollable]="true" />
+<app-nav-bar navTitle="GAME ADMINISTRATION" [buttons]="navbarButtons" [scrollable]="true" />
 <app-game-modal [isVisible]="showCreateModal()" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
     @for (game of games(); track game.id) {
@@ -11,6 +11,6 @@
         (deleteAction)="handleDeleteAction($event)"
     />
     } @empty {
-    <app-no-games message="Aucun niveau n'existe pour le moment." />
+    <app-no-games message="No levels exist yet." />
     }
 </div>

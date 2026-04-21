@@ -11,7 +11,7 @@
                     [ngSrc]="`assets/avatars/cropped/avatar${selfPlayer()?.avatarIndex ?? 0 + 1}.png`"
                     [width]="avatarIconSize"
                     [height]="avatarIconSize"
-                    alt="Avatar du joueur"
+                    alt="Player avatar"
                 />
                 @if (selfPlayer()?.state?.hasFlag) {
                 <div class="flag-icon">
@@ -29,8 +29,8 @@
             <app-player-stat-entry matIcon="speed" [text]="selfPlayer()?.specs?.speed + ' pts.'"></app-player-stat-entry>
             <app-player-stat-entry matIcon="swords" [text]="selfPlayer()?.specs?.attack + ' pts.'"></app-player-stat-entry>
             <app-player-stat-entry matIcon="security" [text]="selfPlayer()?.specs?.defense + ' pts.'"></app-player-stat-entry>
-            <app-player-stat-entry svgIcon="d4" text="Attaque"></app-player-stat-entry>
-            <app-player-stat-entry svgIcon="d6" text="Défense"></app-player-stat-entry>
+            <app-player-stat-entry svgIcon="d4" text="Attack"></app-player-stat-entry>
+            <app-player-stat-entry svgIcon="d6" text="Defense"></app-player-stat-entry>
         </div>
         <app-player-stat-entry
             matIcon="sprint"

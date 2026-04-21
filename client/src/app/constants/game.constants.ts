@@ -11,9 +11,9 @@ export const GAME_OVER_REDIRECT_DELAY_MS = 5000;
 export const PRE_TURN_DELAY_SECONDS = 3;
 export const PRE_TURN_NOTIFICATION_DURATION_MS = 3000;
 
-export const PLAYER_TURN_WAITING_TEXT = 'En attente de joueurs...';
+export const PLAYER_TURN_WAITING_TEXT = 'Waiting for players...';
 export const PLAYER_TURN_PRE_TURN_NOTIFICATION = (playerName: string, countdown: number): NotificationData => ({
-    title: 'PROCHAIN TOUR',
+    title: 'NEXT TURN',
     description: PLAYER_TURN_PRE_TURN_TEXT(playerName, countdown),
     level: 'info',
     dismissable: true,
@@ -21,67 +21,67 @@ export const PLAYER_TURN_PRE_TURN_NOTIFICATION = (playerName: string, countdown:
 });
 
 export const buildActionResultMessage = (message: string): NotificationData => ({
-    title: "RÉSULTAT D'ACTION",
+    title: 'ACTION RESULT',
     description: message,
     level: 'info',
     dismissable: true,
 });
 
 export const PLAYER_TURN_PRE_TURN_TEXT = (playerName: string, countdown: number) =>
-    `Le tour de ${playerName} commence dans ${countdown} seconde${countdown === 1 ? '' : 's'}.`;
-export const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `C'est au tour de ${playerName}!`;
-export const PLAYER_TURN_SELF_TEXT = "C'est à ton tour!";
+    `${playerName}'s turn starts in ${countdown} second${countdown === 1 ? '' : 's'}.`;
+export const PLAYER_TURN_ACTIVE_TEXT = (playerName: string) => `It's ${playerName}'s turn!`;
+export const PLAYER_TURN_SELF_TEXT = "It's your turn!";
 
 export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
     [MapTerrainType.Ground]: {
         textureUrl: 'assets/tiles/grass.png',
-        name: 'Gazon',
+        name: 'Grass',
         cost: TILE_MOVEMENT_COST[MapTerrainType.Ground],
-        effect: 'Aucun effet.',
+        effect: 'No effect.',
     },
     [MapTerrainType.Ice]: {
         textureUrl: 'assets/tiles/ice.png',
-        name: 'Glace',
+        name: 'Ice',
         cost: TILE_MOVEMENT_COST[MapTerrainType.Ice],
-        effect: 'Mouvement facile.',
+        effect: 'Easy movement.',
     },
     [MapTerrainType.Water]: {
         textureUrl: 'assets/tiles/water.png',
-        name: 'Eau',
+        name: 'Water',
         cost: TILE_MOVEMENT_COST[MapTerrainType.Water],
-        effect: 'Mouvement difficile.',
+        effect: 'Difficult movement.',
     },
     [MapTerrainType.Wall]: {
         textureUrl: 'assets/tiles/brick.png',
-        name: 'Mur',
+        name: 'Wall',
         cost: TILE_MOVEMENT_COST[MapTerrainType.Wall],
-        effect: 'Infranchissable.',
+        effect: 'Impassable.',
     },
     [MapTerrainType.ClosedDoor]: {
         textureUrl: 'assets/tiles/closed_door.png',
-        name: 'Porte fermée',
+        name: 'Closed door',
         cost: TILE_MOVEMENT_COST[MapTerrainType.ClosedDoor],
-        effect: 'Peut être ouverte.',
+        effect: 'Can be opened.',
     },
     [MapTerrainType.OpenDoor]: {
         textureUrl: 'assets/tiles/open_door.png',
-        name: 'Porte ouverte',
+        name: 'Open door',
         cost: TILE_MOVEMENT_COST[MapTerrainType.OpenDoor],
-        effect: 'Peut être fermée.',
+        effect: 'Can be closed.',
     },
 };
 
 export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
     [MapObjectType.StartPoint]: {
         textureUrl: 'assets/tiles/start.png',
-        name: 'Point de départ',
-        effect: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
+        name: 'Start point',
+        effect: 'Player start point. Respawn point. CTF objective.',
         tileSize: 1,
     },
     [MapObjectType.HealthSanctuary]: {
         textureUrl: 'assets/tiles/health_sanctuary.png',
-        name: 'Sanctuaire de soin',
-        effect: 'Sanctuaire permettant de régénérer la vie du joueur.',
+        name: 'Health sanctuary',
+        effect: "Sanctuary that regenerates the player's health.",
         tileSize: 2,
         tiledTextureUrls: [
             ['assets/tiles/health_sanctuary_tl.png', 'assets/tiles/health_sanctuary_tr.png'],
@@ -90,8 +90,8 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
     },
     [MapObjectType.CombatSanctuary]: {
         textureUrl: 'assets/tiles/combat_sanctuary.png',
-        name: 'Sanctuaire de combat',
-        effect: "Sanctuaire donnant un bonus de +1 d'attaque et +1 de défense jusqu'à la fin du prochain tour du joueur.",
+        name: 'Combat sanctuary',
+        effect: "Sanctuary granting +1 attack and +1 defense bonus until the end of the player's next turn.",
         tileSize: 2,
         tiledTextureUrls: [
             ['assets/tiles/combat_sanctuary_tl.png', 'assets/tiles/combat_sanctuary_tr.png'],
@@ -100,8 +100,8 @@ export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
     },
     [MapObjectType.Flag]: {
         textureUrl: 'assets/tiles/flag.png',
-        name: 'Drapeau',
-        effect: 'Drapeau à capturer. Objectif CTF.',
+        name: 'Flag',
+        effect: 'Flag to capture. CTF objective.',
         tileSize: 1,
     },
 };

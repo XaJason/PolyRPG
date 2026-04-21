@@ -37,7 +37,7 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { GameMapTestHelper } from '@common/game-map.test-helper';
-import { GameMapCreationResponse } from '@common/interface/game-map.interface';
+import { GameMapCreationResponse, GameMapPreviewMetadata } from '@common/interface/game-map.interface';
 import { of, throwError } from 'rxjs';
 import { EditorService } from './editor.service';
 
@@ -188,8 +188,9 @@ describe('EditorService', () => {
     });
 
     describe('saveMap()', () => {
-        const mockPreviewImage = 'data:image/png;base64,test';
+        const mockPreviewImage = new File(['test'], 'test.png', { type: 'image/png' });
         const mockMessage: Message = { title: 'Success', body: 'Map saved' };
+        const mockPreviewMetadata: GameMapPreviewMetadata = { previewUrl: 'url', previewVersion: '1', previewFormat: 'image/png' as any };
         const mockCreationResponse: GameMapCreationResponse = { id: 'new-id-456' };
 
         /**
@@ -199,7 +200,7 @@ describe('EditorService', () => {
          */
         it('should create new map when creatingNewMap is true', (done) => {
             gameMapServiceSpy.createGameMap.and.returnValue(of(mockCreationResponse));
-            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
+            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockPreviewMetadata));
 
             service.setCreatingNewMap(true);
             service.initialize(GameMapTestHelper.mockEmptyGameMap);
@@ -208,7 +209,7 @@ describe('EditorService', () => {
                 next: (result) => {
                     expect(gameMapServiceSpy.createGameMap).toHaveBeenCalled();
                     expect(gameMapServiceSpy.updateGameMapPreview).toHaveBeenCalledWith('new-id-456', mockPreviewImage);
-                    expect(result).toEqual(mockMessage);
+                    expect(result).toEqual(mockPreviewMetadata);
                     done();
                 },
                 error: done.fail,
@@ -222,7 +223,7 @@ describe('EditorService', () => {
          */
         it('should update existing map when creatingNewMap is false', (done) => {
             gameMapServiceSpy.updateGameMap.and.returnValue(of(mockMessage));
-            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
+            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockPreviewMetadata));
 
             service.setCreatingNewMap(false);
             service.initialize(GameMapTestHelper.mockGameMap);
@@ -231,7 +232,7 @@ describe('EditorService', () => {
                 next: (result) => {
                     expect(gameMapServiceSpy.updateGameMap).toHaveBeenCalled();
                     expect(gameMapServiceSpy.updateGameMapPreview).toHaveBeenCalledWith(GameMapTestHelper.mockGameMap.id, mockPreviewImage);
-                    expect(result).toEqual(mockMessage);
+                    expect(result).toEqual(mockPreviewMetadata);
                     done();
                 },
                 error: done.fail,
@@ -296,7 +297,7 @@ describe('EditorService', () => {
 
             gameMapServiceSpy.updateGameMap.and.returnValue(throwError(() => notFoundError));
             gameMapServiceSpy.createGameMap.and.returnValue(of(mockCreationResponse));
-            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
+            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockPreviewMetadata));
 
             service.setCreatingNewMap(false);
             service.initialize(GameMapTestHelper.mockGameMap);
@@ -307,7 +308,7 @@ describe('EditorService', () => {
                     expect(gameMapServiceSpy.updateGameMap).toHaveBeenCalled();
                     expect(gameMapServiceSpy.createGameMap).toHaveBeenCalled();
                     expect(service.isCreatingNewMap()).toBeFalse();
-                    expect(result).toEqual(mockMessage);
+                    expect(result).toEqual(mockPreviewMetadata);
                     done();
                 },
                 error: (err) => done.fail('Should have recovered but failed with: ' + JSON.stringify(err)),
@@ -321,7 +322,7 @@ describe('EditorService', () => {
          */
         it('should set creatingNewMap to false after successful creation', (done) => {
             gameMapServiceSpy.createGameMap.and.returnValue(of(mockCreationResponse));
-            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockMessage));
+            gameMapServiceSpy.updateGameMapPreview.and.returnValue(of(mockPreviewMetadata));
 
             service.setCreatingNewMap(true);
             service.initialize(GameMapTestHelper.mockEmptyGameMap);

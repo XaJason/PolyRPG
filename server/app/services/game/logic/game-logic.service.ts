@@ -179,7 +179,7 @@ export class GameLogicService {
 
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `Fin de partie. Joueurs actifs: ${activePlayerNames.join(', ')}`,
+                text: `Game over. Active players: ${activePlayerNames.join(', ')}`,
                 playersInvolved: activePlayerNames,
                 time: new Date().toISOString(),
             },

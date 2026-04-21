@@ -60,29 +60,44 @@ describe('GameMapController', () => {
     });
 
     it('getAllGameMaps() should return all game maps', async () => {
-        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap, { ...fakeGameMap, id: '2', name: 'map2' }];
+        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap as GameMapInfoDto, { ...fakeGameMap, id: '2', name: 'map2' } as GameMapInfoDto];
         gameMapService.getAllGameMaps.resolves(fakeGameMaps);
 
-        expect(await controller.getAllGameMaps(undefined, undefined, undefined)).toEqual(fakeGameMaps);
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        const mockResponse = { setHeader: jest.fn() } as any;
+        expect(await controller.getAllGameMaps({}, undefined, mockRequest, mockResponse)).toEqual(fakeGameMaps);
     });
 
     it('getAllGameMaps() should return NO_CONTENT when no game maps found', async () => {
         gameMapService.getAllGameMaps.resolves([]);
 
-        expect(await controller.getAllGameMaps(undefined, undefined, undefined)).toEqual([]);
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        const mockResponse = { setHeader: jest.fn() } as any;
+        expect(await controller.getAllGameMaps({}, undefined, mockRequest, mockResponse)).toEqual([]);
     });
 
     it('getAllGameMaps() should throw when service throws', async () => {
         gameMapService.getAllGameMaps.rejects(new Error('db error'));
 
-        await expect(controller.getAllGameMaps(undefined, undefined, undefined)).rejects.toThrow('db error');
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        const mockResponse = { setHeader: jest.fn() } as any;
+        await expect(controller.getAllGameMaps({}, undefined, mockRequest, mockResponse)).rejects.toThrow('db error');
     });
 
     it('getAllGameMaps() should apply filters when provided', async () => {
-        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap];
-        gameMapService.getGameMapsByFilter.resolves([fakeGameMap]);
+        const fakeGameMaps: GameMapInfoDto[] = [fakeGameMap as GameMapInfoDto];
+        gameMapService.getGameMapsByFilter.resolves([fakeGameMap as GameMapInfoDto]);
 
-        expect(await controller.getAllGameMaps(GameType.Classic, MapSize.Size15X15, true)).toEqual(fakeGameMaps);
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        const mockResponse = { setHeader: jest.fn() } as any;
+        expect(
+            await controller.getAllGameMaps(
+                { gameType: GameType.Classic, mapSize: MapSize.Size15X15, isVisible: 'true' },
+                undefined,
+                mockRequest,
+                mockResponse,
+            ),
+        ).toEqual(fakeGameMaps);
         expect(gameMapService.getGameMapsByFilter.calledOnce).toBe(true);
         expect(gameMapService.getGameMapsByFilter.firstCall.args[0]).toEqual({
             gameType: GameType.Classic,
@@ -94,13 +109,15 @@ describe('GameMapController', () => {
     it('getGameMap() should return the game map when found', async () => {
         gameMapService.getGameMap.resolves(fakeGameMap);
 
-        expect(await controller.getGameMap('id1')).toEqual(fakeGameMap);
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        expect(await controller.getGameMap('id1', mockRequest)).toEqual(fakeGameMap);
     });
 
     it('getGameMap() should reject with NotFound error when game map not found', async () => {
         gameMapService.getGameMap.resolves(null);
 
-        await expect(controller.getGameMap('non-existent-id')).rejects.toEqual({
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        await expect(controller.getGameMap('non-existent-id', mockRequest)).rejects.toEqual({
             type: ErrorType.NotFound,
             message: GAME_MAP_NOT_FOUND_MESSAGE,
         });
@@ -109,7 +126,8 @@ describe('GameMapController', () => {
     it('getGameMap() should throw when service throws', async () => {
         gameMapService.getGameMap.rejects(new Error('db error'));
 
-        await expect(controller.getGameMap('some-id')).rejects.toThrow('db error');
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+        await expect(controller.getGameMap('some-id', mockRequest)).rejects.toThrow('db error');
     });
 
     it('getTemplateGameMap() should return template map on success', async () => {
@@ -218,46 +236,35 @@ describe('GameMapController', () => {
         await expect(controller.modifyGameMap('id', { id: 'id' } as UpdateGameMapDto)).rejects.toThrow('some error');
     });
 
-    it('setGameMapPreviewImage() should return CREATED on success', async () => {
-        gameMapService.setGameMapPreviewImage.resolves();
+    it('setGameMapPreviewImage() should return preview metadata on success', async () => {
+        const previewMetadata = { previewUrl: 'url', previewVersion: '1', previewFormat: 'webp' } as any;
+        gameMapService.setGameMapPreviewFile.resolves(previewMetadata);
 
-        expect(await controller.setGameMapPreviewImage('id', { previewImage: 'img' })).toBeUndefined();
+        const mockFile = { buffer: Buffer.from('img'), mimetype: 'image/png', size: 3 } as any;
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
+
+        expect(await controller.setGameMapPreviewImage('id', mockFile, mockRequest)).toEqual({ previewUrl: 'url', previewVersion: '1' });
     });
 
     it('setGameMapPreviewImage() should throw when game map not found', async () => {
-        gameMapService.setGameMapPreviewImage.rejects(new Error('could not find'));
+        gameMapService.setGameMapPreviewFile.rejects(new Error('could not find'));
+        const mockFile = { buffer: Buffer.from('img'), mimetype: 'image/png', size: 3 } as any;
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
 
-        await expect(controller.setGameMapPreviewImage('id', { previewImage: 'img' })).rejects.toThrow('could not find');
+        await expect(controller.setGameMapPreviewImage('id', mockFile, mockRequest)).rejects.toThrow('could not find');
     });
 
-    it('setGameMapPreviewImage() should throw when data invalid', async () => {
-        gameMapService.setGameMapPreviewImage.rejects(new Error('invalid'));
+    it('setGameMapPreviewImage() should throw when preview file is missing', async () => {
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
 
-        await expect(controller.setGameMapPreviewImage('id', { previewImage: 'img' })).rejects.toThrow('invalid');
+        await expect(controller.setGameMapPreviewImage('id', undefined, mockRequest)).rejects.toThrow('The preview file is missing.');
     });
 
     it('setGameMapPreviewImage() should throw on unexpected error', async () => {
-        gameMapService.setGameMapPreviewImage.rejects(new Error('some error'));
+        gameMapService.setGameMapPreviewFile.rejects(new Error('some error'));
+        const mockFile = { buffer: Buffer.from('img'), mimetype: 'image/png', size: 3 } as any;
+        const mockRequest = { get: jest.fn().mockReturnValue('localhost') } as any;
 
-        await expect(controller.setGameMapPreviewImage('id', { previewImage: 'img' })).rejects.toThrow('some error');
-    });
-
-    it('getGameMapPreviewImage() should return OK with preview when found', async () => {
-        const preview: GameMapPreviewResponseDto = { id: 'id', previewImage: 'img' };
-        gameMapService.getGameMapPreviewImage.resolves(preview);
-
-        expect(await controller.getGameMapPreviewImage('id')).toEqual(preview);
-    });
-
-    it('getGameMapPreviewImage() should return NO_CONTENT when preview missing', async () => {
-        gameMapService.getGameMapPreviewImage.resolves(null);
-
-        expect(await controller.getGameMapPreviewImage('id')).toBeNull();
-    });
-
-    it('getGameMapPreviewImage() should throw on error', async () => {
-        gameMapService.getGameMapPreviewImage.rejects(new Error('not find'));
-
-        await expect(controller.getGameMapPreviewImage('id')).rejects.toThrow('not find');
+        await expect(controller.setGameMapPreviewImage('id', mockFile, mockRequest)).rejects.toThrow('some error');
     });
 });

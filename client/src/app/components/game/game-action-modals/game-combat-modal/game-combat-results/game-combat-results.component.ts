@@ -56,7 +56,7 @@ export class GameCombatResultsComponent {
         const defender = this.buildDefenderDisplay(defenderInfo);
 
         return {
-            title: `${attackerInfo.player.name} attaque ${defenderInfo.player.name}`,
+            title: `${attackerInfo.player.name} attacks ${defenderInfo.player.name}`,
             actors: [attacker, defender],
             totalsDifference: Math.max(0, attacker.total - defender.total),
         };
@@ -66,7 +66,7 @@ export class GameCombatResultsComponent {
         const penalty = attackerInfo.iceMalus;
         return {
             playerName: attackerInfo.player.name,
-            actionLabel: 'attaque',
+            actionLabel: 'attacks',
             baseValue: attackerInfo.player.specs.attack,
             postureBonus: attackerInfo.attackPostureBonus,
             dieFaces: this.getAttackDieFaces(attackerInfo),

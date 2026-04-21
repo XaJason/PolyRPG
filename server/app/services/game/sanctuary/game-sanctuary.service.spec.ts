@@ -255,13 +255,13 @@ describe('handleSanctuaryInteraction', () => {
             GAME_ID,
             expect.objectContaining({
                 log: expect.objectContaining({
-                    text: expect.stringContaining('sanctuaire de santé'),
+                    text: expect.stringContaining('health'),
                 }),
             }),
         );
         expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
             SOCKET_ID,
-            expect.objectContaining({ message: expect.stringContaining('vie') }),
+            expect.objectContaining({ message: expect.stringContaining('health') }),
         );
     });
 
@@ -289,7 +289,7 @@ describe('handleSanctuaryInteraction', () => {
         });
         expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
             SOCKET_ID,
-            expect.objectContaining({ message: expect.stringContaining('Vous avez gagné un bonus') }),
+            expect.objectContaining({ message: expect.stringContaining('gained an attack and defense bonus') }),
         );
     });
 
@@ -354,13 +354,13 @@ describe('handleSanctuaryInteraction', () => {
             GAME_ID,
             expect.objectContaining({
                 log: expect.objectContaining({
-                    text: expect.stringContaining('sans effet'),
+                    text: expect.stringContaining('effect'),
                 }),
             }),
         );
         expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
             SOCKET_ID,
-            expect.objectContaining({ message: expect.stringContaining("n'avez pas gagné de points de vie") }),
+            expect.objectContaining({ message: expect.stringContaining("gain any health points") }),
         );
 
         jest.restoreAllMocks();
@@ -384,7 +384,7 @@ describe('handleSanctuaryInteraction', () => {
 
         expect(socketEmitService.emitActionResultMessage).toHaveBeenCalledWith(
             SOCKET_ID,
-            expect.objectContaining({ message: expect.stringContaining("n'avez pas gagné de bonus") }),
+            expect.objectContaining({ message: expect.stringContaining("gain any attack or defense bonus") }),
         );
 
         jest.restoreAllMocks();

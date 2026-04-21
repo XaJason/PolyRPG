@@ -26,7 +26,7 @@ export class NewGameCardComponent {
 
     private readonly isJoinGame = computed(() => this.gameInfo() !== null);
     protected readonly overlayIcon = computed(() => (this.isJoinGame() ? 'play_arrow' : 'add_circle'));
-    protected readonly overlayText = computed(() => (this.isJoinGame() ? 'Rejoindre la partie' : 'Créer une partie'));
+    protected readonly overlayText = computed(() => (this.isJoinGame() ? 'Join game' : 'Create game'));
     protected readonly previewUrl = computed(() => this.imageUrl() || this.game().previewUrl || FALLBACK_PREVIEW_IMAGE);
 
     protected onMouseEnter(): void {

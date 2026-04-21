@@ -14,7 +14,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     objects.push({
         textureUrl: 'assets/tiles/start.png',
         name: 'Point de départ',
-        description: 'Point de départ du joueur. Point de réapparition. Objectif CTF.',
+        description: 'Player starting point. Respawn point. CTF objective.',
         maxInstances: mapConfig.maxStartPoints,
         tileSize: OBJECT_TILES_INFO[MapObjectType.StartPoint].tileSize,
         type: MapObjectType.StartPoint,
@@ -22,7 +22,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     objects.push({
         textureUrl: 'assets/tiles/health_sanctuary.png',
         name: 'Sanctuaire de soin',
-        description: 'Sanctuaire permettant de régénérer la vie du joueur. Occupe 2x2 tuiles.',
+        description: "Sanctuary that regenerates the player's health. Takes 2x2 tiles.",
         maxInstances: mapConfig.maxSanctuaries,
         tileSize: OBJECT_TILES_INFO[MapObjectType.HealthSanctuary].tileSize,
         type: MapObjectType.HealthSanctuary,
@@ -30,7 +30,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     objects.push({
         textureUrl: 'assets/tiles/combat_sanctuary.png',
         name: 'Sanctuaire de combat',
-        description: "Sanctuaire donnant un bonus de +1 d'attaque et +1 de défense jusqu'à la fin du prochain tour du joueur. Occupe 2x2 tuiles.",
+        description: "Sanctuary granting a +1 attack and +1 defense bonus until the end of the player's next turn. Takes 2x2 tiles.",
         maxInstances: mapConfig.maxSanctuaries,
         tileSize: OBJECT_TILES_INFO[MapObjectType.CombatSanctuary].tileSize,
         type: MapObjectType.CombatSanctuary,

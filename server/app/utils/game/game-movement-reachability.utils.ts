@@ -119,7 +119,7 @@ function toCoordinateKey(coordinate: Coordinate): string {
 }
 
 function initializeCostMap(rows: number, cols: number, start: Coordinate): number[][] {
-    if (start.x === undefined || start.y === undefined) throw new Error('Coordonnées de départ invalides');
+    if (start.x === undefined || start.y === undefined) throw new Error('Invalid start coordinates');
     const costMap: number[][] = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
     costMap[start.x][start.y] = 0;
     return costMap;

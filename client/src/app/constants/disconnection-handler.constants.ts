@@ -1,5 +1,5 @@
 export const DISCONNECTION_HANDLER_CONFIG = {
     cleanupDelayMs: 200,
     refreshGiveUpReasonStorageKey: 'refreshGiveUpReason.',
-    refreshGiveUpMessage: 'Vous avez abandonné la partie.',
+    refreshGiveUpMessage: 'You left the game.',
 } as const;

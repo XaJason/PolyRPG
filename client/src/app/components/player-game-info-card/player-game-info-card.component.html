@@ -12,7 +12,7 @@
             [ngSrc]="`assets/avatars/cropped/avatar${player().avatarIndex}.png`"
             [width]="avatarIconSize"
             [height]="avatarIconSize"
-            alt="Avatar du joueur"
+            alt="Player avatar"
         />
         @if (player().state.hasFlag) {
         <div class="flag-icon">
@@ -37,7 +37,7 @@
         </div>
         } @else {
         <div class="player-stats-row">
-            {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat gagné' : 'combats gagnés' }}
+            {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat won' : 'combats won' }}
         </div>
         }
     </span>

@@ -4,7 +4,7 @@ import { ErrorType } from '@common/enum/error-type.enum';
 import { isMongoId } from 'class-validator';
 
 export function getInvalidMapSizeMessage(mapSize: string): string {
-    return `La taille de la carte de jeu "${mapSize}" est invalide.`;
+    return `The game map size "${mapSize}" is invalid.`;
 }
 
 export function createGameMapError(type: ErrorType, message: string): ErrorSchema {

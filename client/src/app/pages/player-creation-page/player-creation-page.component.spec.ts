@@ -372,13 +372,13 @@ describe('PlayerCreationPageComponent', () => {
 
     describe('Locked game notification', () => {
         it('should leave to home with the lock reason when onClosedGame$ emits', () => {
-            onClosedGame$.next({ reason: 'La partie a été verrouillée' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith(buildLobbyMessage('La partie a été verrouillée'));
+            onClosedGame$.next({ reason: 'The game has been locked' });
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledOnceWith(buildLobbyMessage('The game has been locked'));
         });
 
         it('should leave to home for any reason string emitted', () => {
-            onClosedGame$.next({ reason: 'Hôte a quitté la partie' });
-            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(buildLobbyMessage('Hôte a quitté la partie'));
+            onClosedGame$.next({ reason: 'Host left the game' });
+            expect(sessionLeaveServiceSpy.leaveToHome).toHaveBeenCalledWith(buildLobbyMessage('Host left the game'));
         });
 
         it('should leave to home when GameStateChanged emits a started game', () => {

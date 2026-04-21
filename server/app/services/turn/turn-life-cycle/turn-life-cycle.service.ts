@@ -133,7 +133,7 @@ export class TurnLifecycleService {
         this.socketEmitService.emitTurnStarting(game.id, { playerInTurnId: playerId });
         this.socketEmitService.emitLog(game.id, {
             log: {
-                text: `Début du tour de ${player.name}.`,
+                text: `${player.name}'s turn started.`,
                 playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },
@@ -190,7 +190,7 @@ export class TurnLifecycleService {
 
         await this.gameStoreService.updateGame(game).catch((error: ErrorSchema) => {
             if (error.type !== ErrorType.NotFound) {
-                this.logger.error(`Échec de la mise à jour de la partie ${game.id}: ${error.message}`);
+                this.logger.error(`Failed to update game ${game.id}: ${error.message}`);
                 this.cleanup(game.id);
             }
         });

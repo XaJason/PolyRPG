@@ -9,14 +9,8 @@
  *
  * EDGE CASES:
  * - loadGames — null response: the API may return null instead of an empty array;
- *   the component must clear both `games` and `availableGames` rather than
+ *   the component must clear `games` rather than
  *   crashing on a downstream `.filter()` call.
- * - fetchGameImages — falsy previewImage: a successful response with an empty
- *   previewImage must not populate availableGames, ensuring getImageUrl falls
- *   back to '' rather than caching an unusable entry.
- * - fetchGameImages — per-game error: an image fetch failure for one game must
- *   store '' for that entry without preventing the remaining games from being
- *   fetched independently.
  * - isJoinableGame — capacity boundary: a game with exactly one slot remaining
  *   must be included, while a game at max capacity must be excluded, verifying
  *   the filter uses strict inequality.
@@ -33,10 +27,11 @@ import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GamesService } from '@app/services/games/games.service';
 import { NavigationService } from '@app/services/navigation/navigation.service';
 import { NotificationService } from '@app/services/notification/notification.service';
-import { GameMap, GameMapPreviewResponse } from '@common/interface/game-map.interface';
+import { GameMap } from '@common/interface/game-map.interface';
 import { GameInfo } from '@common/interface/game.interface';
 import { Player } from '@common/interface/player.interface';
 import { Subject, of, throwError } from 'rxjs';
+import { environment } from '@env/environment';
 
 const makeGame = (overrides: Partial<GameInfo> = {}): GameInfo =>
     ({
@@ -44,7 +39,7 @@ const makeGame = (overrides: Partial<GameInfo> = {}): GameInfo =>
         isStarted: false,
         players: [],
         maxPlayers: 4,
-        gameMap: { id: 'map-1', isVisible: true } as GameMap,
+        gameMap: { id: 'map-1', isVisible: true, previewUrl: '' } as GameMap,
         ...overrides,
     }) as GameInfo;
 
@@ -70,7 +65,6 @@ describe('JoinPageComponent', () => {
         notificationServiceSpy = jasmine.createSpyObj('NotificationService', ['show']);
 
         gamesServiceSpy.getAllGames.and.returnValue(of([]));
-        gameMapServiceSpy.getGameMapPreview.and.returnValue(of({ id: 'map-1', previewImage: '' } as GameMapPreviewResponse));
 
         await TestBed.configureTestingModule({
             imports: [JoinPageComponent],
@@ -113,28 +107,19 @@ describe('JoinPageComponent', () => {
         it('should set games to empty array when response is an empty list', () => {
             gamesServiceSpy.getAllGames.and.returnValue(of([]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([]);
+            expect(component['games']()).toEqual([]);
         });
 
-        it('should set games to empty array and clear availableGames when data is null', () => {
-            component['availableGames'].set('stale', 'url');
+        it('should set games to empty array when data is null', () => {
             gamesServiceSpy.getAllGames.and.returnValue(of(null as unknown as GameInfo[]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([]);
-            expect(component['availableGames'].size).toBe(0);
-        });
-
-        it('should clear stale availableGames entries before fetching new images', () => {
-            component['availableGames'].set('old-game', 'old-url');
-            gamesServiceSpy.getAllGames.and.returnValue(of([]));
-            fixture.detectChanges();
-            expect(component['availableGames'].has('old-game')).toBeFalse();
+            expect(component['games']()).toEqual([]);
         });
 
         it('should set games to empty array, show popup, and go home on error', () => {
             gamesServiceSpy.getAllGames.and.returnValue(throwError(() => new Error('network error')));
             fixture.detectChanges();
-            expect(component['games']).toEqual([]);
+            expect(component['games']()).toEqual([]);
             expect(notificationServiceSpy.show).toHaveBeenCalledWith(MAP_LOADING_ERROR_MESSAGE);
             expect(navigationServiceSpy.goHome).toHaveBeenCalled();
         });
@@ -151,26 +136,26 @@ describe('JoinPageComponent', () => {
             const game = makeGame();
             gamesServiceSpy.getAllGames.and.returnValue(of([game]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([game]);
+            expect(component['games']()).toEqual([game]);
         });
 
         it('should exclude a started game', () => {
             gamesServiceSpy.getAllGames.and.returnValue(of([makeGame({ isStarted: true })]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([]);
+            expect(component['games']()).toEqual([]);
         });
 
         it('should exclude a game at max capacity', () => {
             gamesServiceSpy.getAllGames.and.returnValue(of([makeGame({ players: [{}, {}, {}, {}] as Player[], maxPlayers: 4 })]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([]);
+            expect(component['games']()).toEqual([]);
         });
 
         it('should include a game with one slot remaining', () => {
             const game = makeGame({ players: [{}, {}, {}] as Player[], maxPlayers: 4 });
             gamesServiceSpy.getAllGames.and.returnValue(of([game]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([game]);
+            expect(component['games']()).toEqual([game]);
         });
 
         it('should filter multiple games correctly', () => {
@@ -179,51 +164,7 @@ describe('JoinPageComponent', () => {
             const full = makeGame({ id: 'g3', players: [{}, {}, {}, {}] as Player[], maxPlayers: 4 });
             gamesServiceSpy.getAllGames.and.returnValue(of([joinable, started, full]));
             fixture.detectChanges();
-            expect(component['games']).toEqual([joinable]);
-        });
-    });
-
-    describe('fetchGameImages', () => {
-        it('should populate availableGames with previewImage on success', () => {
-            const game = makeGame();
-            gamesServiceSpy.getAllGames.and.returnValue(of([game]));
-            gameMapServiceSpy.getGameMapPreview.and.returnValue(
-                of({ id: 'map-1', previewImage: 'data:image/png;base64,abc' } as GameMapPreviewResponse),
-            );
-            fixture.detectChanges();
-            expect(component['availableGames'].get(game.id)).toBe('data:image/png;base64,abc');
-        });
-
-        it('should not set an entry when previewImage is falsy', () => {
-            const game = makeGame();
-            gamesServiceSpy.getAllGames.and.returnValue(of([game]));
-            gameMapServiceSpy.getGameMapPreview.and.returnValue(of({ id: 'map-1', previewImage: '' } as GameMapPreviewResponse));
-            fixture.detectChanges();
-            expect(component['availableGames'].has(game.id)).toBeFalse();
-        });
-
-        it('should set empty string on image fetch error', () => {
-            const game = makeGame();
-            gamesServiceSpy.getAllGames.and.returnValue(of([game]));
-            gameMapServiceSpy.getGameMapPreview.and.returnValue(throwError(() => new Error('img error')));
-            fixture.detectChanges();
-            expect(component['availableGames'].get(game.id)).toBe('');
-        });
-
-        it('should fetch images for each joinable game independently', () => {
-            const g1 = makeGame({ id: 'g1', gameMap: { id: 'm1', isVisible: true } as GameMap });
-            const g2 = makeGame({ id: 'g2', gameMap: { id: 'm2', isVisible: true } as GameMap });
-            gamesServiceSpy.getAllGames.and.returnValue(of([g1, g2]));
-            gameMapServiceSpy.getGameMapPreview.and.returnValue(of({ id: 'm1', previewImage: 'img' } as GameMapPreviewResponse));
-            fixture.detectChanges();
-            expect(gameMapServiceSpy.getGameMapPreview).toHaveBeenCalledWith('m1');
-            expect(gameMapServiceSpy.getGameMapPreview).toHaveBeenCalledWith('m2');
-        });
-
-        it('should not call getGameMapPreview when there are no joinable games', () => {
-            gamesServiceSpy.getAllGames.and.returnValue(of([]));
-            fixture.detectChanges();
-            expect(gameMapServiceSpy.getGameMapPreview).not.toHaveBeenCalled();
+            expect(component['games']()).toEqual([joinable]);
         });
     });
 
@@ -236,15 +177,19 @@ describe('JoinPageComponent', () => {
     });
 
     describe('getImageUrl', () => {
-        it('should return the stored url for a known game', () => {
+        it('should return the url as is if it starts with http', () => {
             fixture.detectChanges();
-            component['availableGames'].set('game-1', 'https://cdn/img.png');
-            expect(component['getImageUrl'](makeGame({ id: 'game-1' }))).toBe('https://cdn/img.png');
+            expect(component['getImageUrl'](makeGame({ gameMap: { previewUrl: 'http://cdn/img.png' } as GameMap }))).toBe('http://cdn/img.png');
         });
 
-        it('should return empty string for an unknown game', () => {
+        it('should prepend socketUrl if the url does not start with http', () => {
             fixture.detectChanges();
-            expect(component['getImageUrl'](makeGame({ id: 'unknown' }))).toBe('');
+            expect(component['getImageUrl'](makeGame({ gameMap: { previewUrl: '/preview.png' } as GameMap }))).toBe(`${environment.socketUrl}/preview.png`);
+        });
+
+        it('should return empty string if no previewUrl is available', () => {
+            fixture.detectChanges();
+            expect(component['getImageUrl'](makeGame({ gameMap: { previewUrl: '' } as GameMap }))).toBe('');
         });
     });
 
@@ -252,23 +197,24 @@ describe('JoinPageComponent', () => {
         it('should set hoveredGame to the provided gameId', () => {
             fixture.detectChanges();
             component['onGameHover']('game-7');
-            expect(component['hoveredGame']).toBe('game-7');
+            expect(component['hoveredGame']()).toBe('game-7');
         });
 
         it('should overwrite the previously hovered game', () => {
             fixture.detectChanges();
             component['onGameHover']('game-1');
             component['onGameHover']('game-2');
-            expect(component['hoveredGame']).toBe('game-2');
+            expect(component['hoveredGame']()).toBe('game-2');
         });
     });
 
     describe('onGameLeave', () => {
         it('should reset hoveredGame to null', () => {
             fixture.detectChanges();
-            component['hoveredGame'] = 'game-1';
+            component['hoveredGame'].set('game-1');
             component['onGameLeave']();
-            expect(component['hoveredGame']).toBeNull();
+            expect(component['hoveredGame']()).toBeNull();
         });
     });
 });
+

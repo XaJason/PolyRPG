@@ -2,9 +2,9 @@
     <div class="sidebar-content">
         <div class="scroll-container">
             <div class="card column">
-                <div class="title">NIVEAU</div>
+                <div class="title">LEVEL</div>
                 <div class="content">
-                    <div>Nom</div>
+                    <div>Name</div>
                     <input
                         type="text"
                         class="outline"
@@ -22,34 +22,34 @@
                 </div>
             </div>
             <div class="card column" id="info-container">
-                <div class="title">INFOS</div>
+                <div class="title">INFO</div>
                 <div class="content">
                     <span id="info-content">
                         @if (hoveredTileInfo()() !== '') {
                         {{ hoveredTileInfo()() }}
-                        } @else { Veuillez survoler une tuile ou un outil pour obtenir sa description. }
+                        } @else { Please hover over a tile or tool to see its description. }
                     </span>
                 </div>
             </div>
         </div>
         <div class="card column">
-            <div class="title">CONTRÔLES</div>
+            <div class="title">CONTROLS</div>
             <div class="content">
                 <div class="control-group">
-                    <div class="keybind">Clic gauche</div>
-                    <div>Placer une tuile avec l'outil sélectionné</div>
+                    <div class="keybind">Left click</div>
+                    <div>Place a tile with the selected tool</div>
                 </div>
                 <div class="control-group">
-                    <div class="keybind">Clic droit</div>
-                    <div>Effacer une tuile de terrain</div>
+                    <div class="keybind">Right click</div>
+                    <div>Erase a terrain tile</div>
                 </div>
                 <div class="control-group">
                     <div class="keybind-group">
                         <span class="keybind">Shift</span>
                         <span>+</span>
-                        <span class="keybind">Clic droit</span>
+                        <span class="keybind">Right click</span>
                     </div>
-                    <div>Effacer une tuile d'objet</div>
+                    <div>Erase an object tile</div>
                 </div>
             </div>
         </div>

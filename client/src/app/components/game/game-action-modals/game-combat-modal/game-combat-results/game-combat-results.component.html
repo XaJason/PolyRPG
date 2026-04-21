@@ -1,6 +1,6 @@
 <!-- AI Declaration: The statistics section template was created with the help of AI -->
 <div class="right-container">
-    <div class="section-title">Résultats de la ronde {{ currentRound() }}</div>
+    <div class="section-title">Round {{ currentRound() }} results</div>
     @for (round of combatRounds(); track round.title) {
     <section class="combat-round">
         <div class="combat-round-title">{{ round.title }}</div>
@@ -9,21 +9,21 @@
             <section class="combat-actor-card">
                 <div class="combat-actor-title">{{ actor.playerName }} {{ actor.actionLabel }}</div>
                 <div class="combat-stat-row">
-                    <span>Valeur de base:</span><strong>{{ actor.baseValue }}</strong>
+                    <span>Base value:</span><strong>{{ actor.baseValue }}</strong>
                 </div>
                 <div class="combat-stat-row">
-                    <span>Bonus de posture:</span><strong>{{ formatSignedValue(actor.postureBonus) }}</strong>
+                    <span>Posture bonus:</span><strong>{{ formatSignedValue(actor.postureBonus) }}</strong>
                 </div>
                 <div class="combat-stat-row">
                     <span>
-                        Résultat du dé
+                        Dice result
                         <mat-icon class="die-icon" [svgIcon]="getDieIcon(actor.dieFaces)"></mat-icon>
                         :
                     </span>
                     <strong>{{ actor.dieResult }}</strong>
                 </div>
                 <div class="combat-stat-row">
-                    <span>Pénalité:</span><strong>{{ formatSignedValue(-actor.penalty) }}</strong>
+                    <span>Penalty:</span><strong>{{ formatSignedValue(-actor.penalty) }}</strong>
                 </div>
                 <div class="combat-stat-row highlight">
                     <span>Total:</span><strong>{{ actor.total }}</strong>
@@ -32,7 +32,7 @@
             }
         </div>
         <div class="combat-round-difference combat-stat-row highlight">
-            <span>Différence des totaux:</span>
+            <span>Total difference:</span>
             <strong>{{ round.totalsDifference }}</strong>
         </div>
     </section>

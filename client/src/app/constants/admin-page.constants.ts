@@ -1,11 +1,11 @@
 import { NotificationData } from '@app/interfaces/notification.interface';
 
 export const buildAdminErrorNotification = (message: string): NotificationData => ({
-    title: "ERREUR D'ADMINISTRATION",
+    title: 'ADMINISTRATION ERROR',
     description: message,
     level: 'error',
 });
 
-export const GAME_ALREADY_DELETED_MESSAGE = buildAdminErrorNotification('Ce jeu a déjà été supprimé par un autre utilisateur.');
-export const WEB_SOCKET_ERROR_MESSAGE = buildAdminErrorNotification('Impossible de charger la liste des parties en temps réel. Veuillez réessayer.');
-export const VISIBILITY_CHANGE_ERROR_MESSAGE = buildAdminErrorNotification('Impossible de modifier la visibilité du niveau. Veuillez réessayer.');
+export const GAME_ALREADY_DELETED_MESSAGE = buildAdminErrorNotification('This game has already been deleted by another user.');
+export const WEB_SOCKET_ERROR_MESSAGE = buildAdminErrorNotification('Unable to load the game list in real time. Please try again.');
+export const VISIBILITY_CHANGE_ERROR_MESSAGE = buildAdminErrorNotification('Unable to change the level visibility. Please try again.');

@@ -43,6 +43,9 @@ describe('AdminPageComponent', () => {
             gameType: GameType.Classic,
             isVisible: true,
             lastModified: new Date(),
+            previewUrl: 'url',
+            previewVersion: '1',
+            previewFormat: 'image/png' as any,
         },
         {
             id: '2',
@@ -52,6 +55,9 @@ describe('AdminPageComponent', () => {
             gameType: GameType.Classic,
             isVisible: false,
             lastModified: new Date(),
+            previewUrl: 'url',
+            previewVersion: '1',
+            previewFormat: 'image/png' as any,
         },
     ];
 
@@ -59,7 +65,7 @@ describe('AdminPageComponent', () => {
         reloadSubject = new Subject<void>();
         gameMapUpdatedSubject = new Subject<void>();
 
-        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'fetchImages', 'deleteGameMap', 'updateVisibility'], {
+        gameMapServiceSpy = jasmine.createSpyObj('GameMapService', ['getAllGameMaps', 'deleteGameMap', 'updateVisibility'], {
             gameMapUpdated$: gameMapUpdatedSubject,
         });
         navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['goHome', 'goToEdit', 'goToCreate']);
@@ -93,8 +99,7 @@ describe('AdminPageComponent', () => {
             component.ngOnInit();
 
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalled();
-            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalled();
-            expect(component['games']).toEqual(mockGames);
+            expect(component['games']()).toEqual(mockGames);
         });
 
         it('should set games to empty array when service returns empty list', () => {
@@ -102,7 +107,7 @@ describe('AdminPageComponent', () => {
 
             component.ngOnInit();
 
-            expect(component['games']).toEqual([]);
+            expect(component['games']()).toEqual([]);
         });
 
         it('should subscribe to socket reload requests and refresh games', () => {
@@ -112,7 +117,6 @@ describe('AdminPageComponent', () => {
             gameMapUpdatedSubject.next();
 
             expect(gameMapServiceSpy.getAllGameMaps).toHaveBeenCalledTimes(2);
-            expect(gameMapServiceSpy.fetchImages).toHaveBeenCalledTimes(2);
         });
 
         it('should show popup and redirect home on socket reload error', () => {
@@ -147,14 +151,14 @@ describe('AdminPageComponent', () => {
         it('should set pendingDeleteId when delete is requested', () => {
             component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
 
-            expect(component['pendingDeleteId']).toBe('1');
+            expect(component['pendingDeleteId']()).toBe('1');
         });
 
         it('should clear pendingDeleteId when cancel is requested', () => {
             component['handleDeleteAction']({ selectedAction: DeleteAction.Request, id: '1' });
             component['handleDeleteAction']({ selectedAction: DeleteAction.Cancel, id: '1' });
 
-            expect(component['pendingDeleteId']).toBe('');
+            expect(component['pendingDeleteId']()).toBe('');
         });
 
         it('should call deleteGameMap and clear pendingDeleteId when confirm is requested', () => {
@@ -164,7 +168,7 @@ describe('AdminPageComponent', () => {
             component['handleDeleteAction']({ selectedAction: DeleteAction.Confirm, id: '1' });
 
             expect(gameMapServiceSpy.deleteGameMap).toHaveBeenCalledWith('1');
-            expect(component['pendingDeleteId']).toBe('');
+            expect(component['pendingDeleteId']()).toBe('');
         });
 
         it('should show popup on 404 error when confirming delete of already-deleted game', () => {
@@ -212,7 +216,7 @@ describe('AdminPageComponent', () => {
             gameMapUpdatedSubject.next();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
-            expect(component['pendingDeleteId']).toBe('');
+            expect(component['pendingDeleteId']()).toBe('');
         });
 
         it('should not alert if pending delete game still exists on reload', () => {
@@ -226,19 +230,19 @@ describe('AdminPageComponent', () => {
             gameMapUpdatedSubject.next();
 
             expect(notificationServiceSpy.show).not.toHaveBeenCalled();
-            expect(component['pendingDeleteId']).toBe('1');
+            expect(component['pendingDeleteId']()).toBe('1');
         });
     });
 
     describe('modal', () => {
         it('should open and close the create modal', () => {
-            expect(component['showCreateModal']).toBeFalse();
+            expect(component['showCreateModal']()).toBeFalse();
 
             component['navbarButtons'][0].action();
-            expect(component['showCreateModal']).toBeTrue();
+            expect(component['showCreateModal']()).toBeTrue();
 
             component['closeCreateModal']();
-            expect(component['showCreateModal']).toBeFalse();
+            expect(component['showCreateModal']()).toBeFalse();
         });
     });
 
@@ -252,7 +256,7 @@ describe('AdminPageComponent', () => {
             component['confirmCreate'](mockSelection);
 
             expect(navigationServiceSpy.goToCreate).toHaveBeenCalledWith(mockSelection.type, mockSelection.size);
-            expect(component['showCreateModal']).toBeFalse();
+            expect(component['showCreateModal']()).toBeFalse();
         });
 
         it('should navigate to edit game', () => {

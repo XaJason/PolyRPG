@@ -41,29 +41,29 @@ function buildCombatTotals(attackerInfo: PlayerCombatInfo, defenderInfo: PlayerC
 
 function formatAttackLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul détaillé pour attaque (${playerName}) :`,
-        `valeur de base ${info.player.specs.attack},`,
-        `bonus de posture ${info.attackPostureBonus},`,
-        `résultat de dé ${info.attackDieValue},`,
-        `malus ${info.iceMalus}, total ${total}.`,
+        `Detailed attack calculation (${playerName}):`,
+        `base value ${info.player.specs.attack},`,
+        `posture bonus ${info.attackPostureBonus},`,
+        `die roll ${info.attackDieValue},`,
+        `penalty ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }
 
 function formatDefenseLog(playerName: string, info: PlayerCombatInfo, total: number): string {
     return [
-        `Calcul détaillé pour défense (${playerName}) :`,
-        `valeur de base ${info.player.specs.defense},`,
-        `bonus de posture ${info.defensePostureBonus},`,
-        `résultat de dé ${info.defenseDieValue},`,
-        `malus ${info.iceMalus}, total ${total}.`,
+        `Detailed defense calculation (${playerName}):`,
+        `base value ${info.player.specs.defense},`,
+        `posture bonus ${info.defensePostureBonus},`,
+        `die roll ${info.defenseDieValue},`,
+        `penalty ${info.iceMalus}, total ${total}.`,
     ].join(' ');
 }
 
 function formatDifferenceLog(attackerName: string, attackTotal: number, defenderName: string, defenseTotal: number): string {
-    return `Différence ${attackerName} attaque (${attackTotal}) - ${defenderName} défense (${defenseTotal}) = ${attackTotal - defenseTotal}.`;
+    return `Difference ${attackerName} attack (${attackTotal}) - ${defenderName} defense (${defenseTotal}) = ${attackTotal - defenseTotal}.`;
 }
 
 function formatResultLog(attackerName: string, defenderName: string, damage: number): string {
-    const resultText = damage > 0 ? `${damage} dégât(s)` : 'aucun dégât';
-    return `Résultat de l'attaque de ${attackerName} sur ${defenderName} : ${resultText}.`;
+    const resultText = damage > 0 ? `${damage} damage` : 'no damage';
+    return `Attack result from ${attackerName} on ${defenderName}: ${resultText}.`;
 }

@@ -1,7 +1,7 @@
 @if (showVirtualPlayerModal()) {
 <app-virtual-player-modal (cancel)="showVirtualPlayerModal.set(false)" (confirm)="addVirtualPlayer($event)"></app-virtual-player-modal>
 }
-<app-nav-bar navTitle="SALON D'ATTENTE" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
+<app-nav-bar navTitle="LOBBY" [buttons]="navbarButtons()" [homeButtonOverride]="homeButtonOverride" />
 <div class="content">
     @if (lobby$ | async; as lobby) {
     <div class="lobby-avatars-list">

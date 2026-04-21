@@ -12,14 +12,14 @@ export const EDITOR_MAP_SIZE_QUERY_PARAM = 'mapSize';
 
 export const buildEditorNotification = (message: string): NotificationData => {
     return {
-        title: 'ÉDITEUR',
+        title: 'EDITOR',
         description: message,
     };
 };
 
 export const buildValidationErrorNotification = (message: string, multipleErrors: boolean = false): NotificationData => {
     return {
-        title: `ERREUR${multipleErrors ? 'S' : ''} DE VALIDATION`,
+        title: `VALIDATION ERROR${multipleErrors ? 'S' : ''}`,
         description: message,
         level: 'error',
         durationMs: 10000,
@@ -27,51 +27,51 @@ export const buildValidationErrorNotification = (message: string, multipleErrors
     };
 };
 
-export const SAVED_SUCCESSFULLY_MESSAGE = buildEditorNotification('Le niveau a été enregistré.');
-export const INVALID_NAME_DESCRIPTION_MESSAGE = buildValidationErrorNotification("N'oubliez pas de donner un nom et une description à votre jeu!");
+export const SAVED_SUCCESSFULLY_MESSAGE = buildEditorNotification('The level has been saved.');
+export const INVALID_NAME_DESCRIPTION_MESSAGE = buildValidationErrorNotification("Don't forget to give your game a name and description!");
 export const EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE = buildValidationErrorNotification(
-    'Une erreur inconnue est survenue lors de la sauvegarde du niveau. Veuillez réessayer.',
+    'An unknown error occurred while saving the level. Please try again.',
 );
-export const IMPOSSIBLE_PLACEMENT_MESSAGE = buildValidationErrorNotification('Placement impossible à cet endroit.');
-export const TEXTURE_LOAD_ERROR_MESSAGE = buildValidationErrorNotification("Impossible de charger les textures de l'éditeur.");
+export const IMPOSSIBLE_PLACEMENT_MESSAGE = buildValidationErrorNotification('Placement not possible at this location.');
+export const TEXTURE_LOAD_ERROR_MESSAGE = buildValidationErrorNotification('Unable to load editor textures.');
 
 export const EDITOR_ERROR_TYPE_MESSAGES: Record<ErrorType, string> = {
-    [ErrorType.NotFound]: 'Le niveau est introuvable.',
-    [ErrorType.Conflict]: 'Ce niveau ne peut pas être enregistré pour le moment, car il est en conflit avec une autre version.',
-    [ErrorType.Internal]: 'Le serveur a rencontré un problème. Veuillez réessayer plus tard.',
-    [ErrorType.Validation]: 'Certaines informations du niveau sont invalides. Vérifiez les champs indiqués.',
-    [ErrorType.Forbidden]: "Vous n'avez pas la permission d'effectuer cette action.",
+    [ErrorType.NotFound]: 'The level was not found.',
+    [ErrorType.Conflict]: 'This level cannot be saved right now because it conflicts with another version.',
+    [ErrorType.Internal]: 'The server encountered a problem. Please try again later.',
+    [ErrorType.Validation]: 'Some level information is invalid. Check the indicated fields.',
+    [ErrorType.Forbidden]: 'You do not have permission to perform this action.',
 };
 
 export const EDITOR_TERRAIN_TILES: TerrainTile[] = [
     {
         textureUrl: 'assets/tiles/grass.png',
-        name: 'Gazon',
-        description: "Outil Gazon: Placer une tuile gazon à l'endroit spécifié.",
+        name: 'Grass',
+        description: 'Grass tool: Place a grass tile at the specified location.',
         type: MapTerrainType.Ground,
     },
     {
         textureUrl: 'assets/tiles/brick.png',
-        name: 'Mur',
-        description: 'Bloque les déplacements. Requis pour placer des portes.',
+        name: 'Wall',
+        description: 'Blocks movement. Required for placing doors.',
         type: MapTerrainType.Wall,
     },
     {
         textureUrl: 'assets/tiles/ice.png',
-        name: 'Glace',
-        description: 'Gratuit (0 pt), mais -2 pts attaque/défense en combat.',
+        name: 'Ice',
+        description: 'Free (0 pts), but -2 attack/defense in combat.',
         type: MapTerrainType.Ice,
     },
     {
         textureUrl: 'assets/tiles/water.png',
-        name: 'Eau',
-        description: 'Coute 2 pts de mouvement.',
+        name: 'Water',
+        description: 'Costs 2 movement points.',
         type: MapTerrainType.Water,
     },
     {
         textureUrl: 'assets/tiles/closed_door.png',
-        name: 'Porte',
-        description: 'Peut être ouverte et fermée. Nécessite des murs de chaque côté.',
+        name: 'Door',
+        description: 'Can be opened and closed. Requires walls on each side.',
         type: MapTerrainType.ClosedDoor,
         alternateType: MapTerrainType.OpenDoor,
         alternateTextureUrl: 'assets/tiles/open_door.png',

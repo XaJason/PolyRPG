@@ -1,9 +1,9 @@
-<app-nav-bar navTitle="CRÉATION DE PERSONNAGE" />
+<app-nav-bar navTitle="CHARACTER CREATION" />
 <app-retry-join-modal [isVisible]="showRetryJoinModal()" (retryJoin)="joinGame()" />
 <div class="top-content">
     <div class="column">
         <div class="card column player-config">
-            <div class="title" id="stats-title">CARACTÉRISTIQUES</div>
+            <div class="title" id="stats-title">STATS</div>
             <div class="player-name-section">
                 <input
                     id="player-name"
@@ -12,7 +12,7 @@
                     class="outline"
                     [(ngModel)]="currentStats.name"
                     (input)="validateUsername()"
-                    placeholder="Nom du joueur"
+                    placeholder="Player name"
                     [maxlength]="maxUserNameLength"
                     [class.invalid]="usernameError"
                 />
@@ -27,7 +27,7 @@
                     [cubes]="getStatArray(currentStats.specs.health, bonusAttribute.Health)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Health"
-                    bonusTooltip="+2 points de vie"
+                    bonusTooltip="+2 health points"
                     bonusIcon="favorite"
                     (bonusClick)="selectBonus(bonusAttribute.Health)"
                 />
@@ -37,7 +37,7 @@
                     [cubes]="getStatArray(currentStats.specs.speed, bonusAttribute.Speed)"
                     [hasBonus]="true"
                     [bonusSelected]="selectedBonus === bonusAttribute.Speed"
-                    bonusTooltip="+2 points de rapidité"
+                    bonusTooltip="+2 speed points"
                     bonusIcon="bolt"
                     (bonusClick)="selectBonus(bonusAttribute.Speed)"
                 />
@@ -54,16 +54,16 @@
                     [class.selected]="currentStats.specs.style === gameStyle.Offensive"
                     (click)="selectGameStyle(gameStyle.Offensive)"
                 >
-                    <div>Combattant</div>
-                    <div class="mode-description">Dégâts privilégiés</div>
+                    <div>Fighter</div>
+                    <div class="mode-description">Damage focused</div>
                     <div class="mode-dice">
                         <span class="mode-dice-entry">
                             <mat-icon svgIcon="d6"></mat-icon>
-                            Attaque
+                            Attack
                         </span>
                         <span class="mode-dice-entry">
                             <mat-icon svgIcon="d4"></mat-icon>
-                            Défense
+                            Defense
                         </span>
                     </div>
                 </div>
@@ -73,15 +73,15 @@
                     (click)="selectGameStyle(gameStyle.Defensive)"
                 >
                     <div>Tank</div>
-                    <div class="mode-description">Survie privilégiée</div>
+                    <div class="mode-description">Survival focused</div>
                     <div class="mode-dice">
                         <span class="mode-dice-entry">
                             <mat-icon svgIcon="d4"></mat-icon>
-                            Attaque
+                            Attack
                         </span>
                         <span class="mode-dice-entry">
                             <mat-icon svgIcon="d6"></mat-icon>
-                            Défense
+                            Defense
                         </span>
                     </div>
                 </div>
@@ -96,11 +96,11 @@
                 width="256"
                 height="256"
                 priority
-                alt="Avatar sélectionné"
+                alt="Selected avatar"
                 class="selected-avatar-image"
             />
             } @else {
-            <div class="no-avatar-selected">Sélectionner un avatar</div>
+            <div class="no-avatar-selected">Select an avatar</div>
             }
             <img ngSrc="assets/podium.svg" width="407" height="126" alt="Podium" priority class="podium-image" />
         </div>
@@ -108,7 +108,7 @@
         <div class="button-container">
             <button class="large-icon-button" (click)="generateRandomPlayer()" aria-label="Randomize stats">
                 <mat-icon>shuffle</mat-icon>
-                <span>Aléatoire</span>
+                <span>Random</span>
             </button>
             <div
                 class="disabled-join-action-tooltip"
@@ -118,7 +118,7 @@
             >
                 <button class="large-icon-button" (click)="joinGame()" [disabled]="!isCharacterValid()">
                     <mat-icon>play_arrow</mat-icon>
-                    <span>{{ isJoiner ? 'Rejoindre' : 'Créer partie' }}</span>
+                    <span>{{ isJoiner ? 'Join' : 'Create game' }}</span>
                 </button>
             </div>
         </div>

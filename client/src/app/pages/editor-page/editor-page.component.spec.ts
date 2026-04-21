@@ -80,7 +80,7 @@ describe('EditorPageComponent', () => {
         component = TestBed.inject(EditorPageComponent);
 
         // Override the viewChild.required signal with a mock since there is no template
-        const mockTileArea = { createMapPreviewImage: jasmine.createSpy('createMapPreviewImage').and.returnValue('mock-image-data') };
+        const mockTileArea = { createMapPreviewFile: jasmine.createSpy('createMapPreviewFile').and.returnValue(Promise.resolve(new File(['abc'], 'preview.png'))) };
         Object.defineProperty(component, 'tileArea', { value: signal(mockTileArea) });
     });
 
@@ -118,28 +118,28 @@ describe('EditorPageComponent', () => {
     });
 
     describe('Redirect After Successful Save', () => {
-        it('should redirect to admin after successful save', () => {
+        it('should redirect to admin after successful save', async () => {
             editorServiceSpy.isInputValid.and.returnValue(true);
-            editorServiceSpy.saveMap.and.returnValue(of({ title: 'Success', body: 'Map saved' }));
+            editorServiceSpy.saveMap.and.returnValue(of({ previewUrl: 'url', previewVersion: '1', previewFormat: 'image/png' as any }));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(navigationServiceSpy.goToAdmin).toHaveBeenCalled();
         });
 
-        it('should show success popup before redirecting', () => {
+        it('should show success popup before redirecting', async () => {
             editorServiceSpy.isInputValid.and.returnValue(true);
-            editorServiceSpy.saveMap.and.returnValue(of({ title: 'Success', body: 'Map saved' }));
+            editorServiceSpy.saveMap.and.returnValue(of({ previewUrl: 'url', previewVersion: '1', previewFormat: 'image/png' as any }));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(navigationServiceSpy.goToAdmin).toHaveBeenCalled();
         });
 
-        it('should NOT redirect when save fails', () => {
+        it('should NOT redirect when save fails', async () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Internal, message: 'Server error' },
                 status: 500,
@@ -149,15 +149,15 @@ describe('EditorPageComponent', () => {
             editorServiceSpy.saveMap.and.returnValue(throwError(() => errorResponse));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(navigationServiceSpy.goToAdmin).not.toHaveBeenCalled();
         });
     });
 
     describe('Error Message Display', () => {
-        it('should display multiple validation error messages from server', () => {
-            const errorMessages = ['Le nom doit être unique', 'La description est requise', 'Pas assez de terrain'];
+        it('should display multiple validation error messages from server', async () => {
+            const errorMessages = ['Name must be unique', 'Description is required', 'Not enough terrain'];
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Validation, messages: errorMessages },
                 status: 400,
@@ -167,18 +167,18 @@ describe('EditorPageComponent', () => {
             editorServiceSpy.saveMap.and.returnValue(throwError(() => errorResponse));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
-            expect(notification.description).toContain('Le nom doit être unique');
-            expect(notification.description).toContain('La description est requise');
-            expect(notification.description).toContain('Pas assez de terrain');
+            expect(notification.description).toContain('Name must be unique');
+            expect(notification.description).toContain('Description is required');
+            expect(notification.description).toContain('Not enough terrain');
         });
 
-        it('should display single error message from server', () => {
+        it('should display single error message from server', async () => {
             const errorResponse = new HttpErrorResponse({
-                error: { type: ErrorType.Conflict, message: 'Le nom existe déjà' },
+                error: { type: ErrorType.Conflict, message: 'Name already exists' },
                 status: 409,
             });
 
@@ -186,14 +186,14 @@ describe('EditorPageComponent', () => {
             editorServiceSpy.saveMap.and.returnValue(throwError(() => errorResponse));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
-            expect(notification.description).toContain('Le nom existe déjà');
+            expect(notification.description).toContain('Name already exists');
         });
 
-        it('should display unknown error for empty error response', () => {
+        it('should display unknown error for empty error response', async () => {
             const errorResponse = new HttpErrorResponse({
                 error: { type: ErrorType.Internal },
                 status: 500,
@@ -203,16 +203,16 @@ describe('EditorPageComponent', () => {
             editorServiceSpy.saveMap.and.returnValue(throwError(() => errorResponse));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
-            expect(notification.description).toContain('inconnue');
+            expect(notification.description).toContain('unknown error');
         });
 
-        it('should display error for NotFound response', () => {
+        it('should display error for NotFound response', async () => {
             const errorResponse = new HttpErrorResponse({
-                error: { type: ErrorType.NotFound, message: 'Niveau non trouvé' },
+                error: { type: ErrorType.NotFound, message: 'Level not found' },
                 status: 404,
             });
 
@@ -220,41 +220,41 @@ describe('EditorPageComponent', () => {
             editorServiceSpy.saveMap.and.returnValue(throwError(() => errorResponse));
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             const notification = notificationServiceSpy.show.calls.mostRecent().args[0];
-            expect(notification.description).toContain('Niveau non trouvé');
+            expect(notification.description).toContain('Level not found');
         });
     });
 
     describe('Save Validation Flow', () => {
-        it('should show invalid input message when name/description empty', () => {
+        it('should show invalid input message when name/description empty', async () => {
             editorServiceSpy.isInputValid.and.returnValue(false);
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.show).toHaveBeenCalled();
             expect(editorServiceSpy.saveMap).not.toHaveBeenCalled();
         });
 
-        it('should dismiss previous popup before save attempt', () => {
+        it('should dismiss previous popup before save attempt', async () => {
             editorServiceSpy.isInputValid.and.returnValue(false);
 
             component.ngOnInit();
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(notificationServiceSpy.dismissAll).toHaveBeenCalled();
         });
 
-        it('should trim inputs before validation', () => {
+        it('should trim inputs before validation', async () => {
             editorServiceSpy.isInputValid.and.returnValue(false);
 
             component.ngOnInit();
             component['mapNameInput'].set('  test  ');
             component['mapDescriptionInput'].set('  desc  ');
-            component['onSaveClicked']();
+            await component['onSaveClicked']();
 
             expect(component['mapNameInput']()).toBe('test');
             expect(component['mapDescriptionInput']()).toBe('desc');

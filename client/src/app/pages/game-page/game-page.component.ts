@@ -273,7 +273,7 @@ export class GamePageComponent implements OnInit {
     }
 
     private displayGameOverNotification(game: Game, winnerPlayerId?: string) {
-        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'Un joueur';
+        const winnerName = game.players.find((player) => player.id === winnerPlayerId)?.name ?? 'A player';
         const gameOverNotification =
             game.gameMap.gameType === GameType.Classic
                 ? Messages.buildGameOverClassicMessage(winnerName)

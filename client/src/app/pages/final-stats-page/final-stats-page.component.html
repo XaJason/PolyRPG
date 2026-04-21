@@ -1,22 +1,22 @@
-<app-nav-bar navTitle="FIN DE PARTIE" [homeButtonOverride]="homeButtonOverride" />
+<app-nav-bar navTitle="GAME OVER" [homeButtonOverride]="homeButtonOverride" />
 
 <div class="page-content">
     <div class="main-column">
         <section class="card column players-card">
-            <header class="title">JOUEURS</header>
+            <header class="title">PLAYERS</header>
             <div class="players-table-wrapper">
                 <table class="players-table">
                     <thead>
                         <tr>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.name)">
-                                    <span>Nom</span>
+                                    <span>Name</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.name) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.hasLeftGame)">
-                                    <span>Abandon</span>
+                                    <span>Left game</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.hasLeftGame) }}</mat-icon>
                                 </button>
                             </th>
@@ -28,31 +28,31 @@
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.wins)">
-                                    <span>Victoires</span>
+                                    <span>Wins</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.wins) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.defeats)">
-                                    <span>Défaites</span>
+                                    <span>Losses</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.defeats) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.healthLost)">
-                                    <span>PV perdus</span>
+                                    <span>HP lost</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.healthLost) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.damageDealt)">
-                                    <span>PV infligés</span>
+                                    <span>HP dealt</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{ getSortIndicator(playerStatsColumn.damageDealt) }}</mat-icon>
                                 </button>
                             </th>
                             <th>
                                 <button class="table-sort-button" type="button" (click)="sortBy(playerStatsColumn.visitedTerrainPercentage)">
-                                    <span>Tuiles visitées</span>
+                                    <span>Tiles visited</span>
                                     <mat-icon class="sort-icon" aria-hidden="true">{{
                                         getSortIndicator(playerStatsColumn.visitedTerrainPercentage)
                                     }}</mat-icon>
@@ -64,7 +64,7 @@
                         @for (row of sortedPlayerRows(); track row.id) {
                         <tr>
                             <td>{{ row.name }}</td>
-                            <td>{{ row.hasLeftGame ? 'Oui' : 'Non' }}</td>
+                            <td>{{ row.hasLeftGame ? 'Yes' : 'No' }}</td>
                             <td>{{ row.combats }}</td>
                             <td>{{ row.wins }}</td>
                             <td>{{ row.defeats }}</td>
@@ -74,7 +74,7 @@
                         </tr>
                         } @empty {
                         <tr>
-                            <td colspan="8" class="empty-state">Aucune statistique de joueur disponible.</td>
+                            <td colspan="8" class="empty-state">No player statistics available.</td>
                         </tr>
                         }
                     </tbody>
@@ -83,18 +83,18 @@
         </section>
 
         <section class="card column global-stats-card">
-            <header class="title">STATISTIQUES GLOBALES</header>
+            <header class="title">GLOBAL STATISTICS</header>
             <div class="content global-stats-content">
                 <div class="global-stat-row">
-                    <span>Durée de la partie</span>
+                    <span>Game duration</span>
                     <strong>{{ gameDurationDisplay() }}</strong>
                 </div>
                 <div class="global-stat-row">
-                    <span>Total des tours joués</span>
+                    <span>Total turns played</span>
                     <strong>{{ totalTurns() }}</strong>
                 </div>
                 <div class="global-stat-row">
-                    <span>Sanctuaires utilisés au moins une fois</span>
+                    <span>Sanctuaries used at least once</span>
                     @if (usedSanctuariesPercentage() !== undefined) {
                     <strong>{{ usedSanctuariesPercentage() | number: '1.0-2' }}%</strong>
                     } @else {
@@ -102,11 +102,11 @@
                     }
                 </div>
                 <div class="global-stat-row">
-                    <span>Tuiles visitées par au moins un joueur</span>
+                    <span>Tiles visited by at least one player</span>
                     <strong>{{ globalVisitedTerrainPercentage() | number: '1.0-2' }}%</strong>
                 </div>
                 <div class="global-stat-row">
-                    <span>Portes manipulées au moins une fois</span>
+                    <span>Doors toggled at least once</span>
                     @if (manipulatedDoorsPercentage() !== undefined) {
                     <strong>{{ manipulatedDoorsPercentage() | number: '1.0-2' }}%</strong>
                     } @else {
@@ -115,7 +115,7 @@
                 </div>
                 @if (hasCtfGlobalStat()) {
                 <div class="global-stat-row">
-                    <span>Joueurs différents ayant détenu le drapeau</span>
+                    <span>Distinct players who held the flag</span>
                     <strong>{{ flagHoldersCount() }}</strong>
                 </div>
                 }

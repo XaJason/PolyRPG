@@ -2,21 +2,21 @@ import { FlagDropCause } from '@common/interface/socket-emit-payloads.interface'
 
 export const buildFlagDroppedLogMessage = (droppedByPlayerName: string, cause: FlagDropCause): string => {
     return cause === 'combat'
-        ? `${droppedByPlayerName} a perdu le drapeau après une défaite en combat.`
-        : `${droppedByPlayerName} a abandonné et a laissé tomber le drapeau.`;
+        ? `${droppedByPlayerName} lost the flag after a combat defeat.`
+        : `${droppedByPlayerName} disconnected and dropped the flag.`;
 };
 
 export const buildFlagPickedUpLogMessage = (playerName: string): string => {
-    return `${playerName} a ramassé le drapeau.`;
+    return `${playerName} picked up the flag.`;
 };
 
 export const buildFlagTransferredLogMessage = (previousHolderName: string, newHolderName: string): string => {
-    return `Transfert de drapeau: ${previousHolderName} -> ${newHolderName}.`;
+    return `Flag transfer: ${previousHolderName} -> ${newHolderName}.`;
 };
 
 export const buildCtfFlagReturnWinLogMessage = (winnerNames: string[], activePlayerNames: string[]): string => {
     return (
-        `Fin de partie CTF: le drapeau a été rapporté au point de départ. ` +
-        `Vainqueur(s): ${winnerNames.join(', ')}. Joueurs actifs: ${activePlayerNames.join(', ')}`
+        `CTF game over: the flag was returned to the start point. ` +
+        `Winner(s): ${winnerNames.join(', ')}. Active players: ${activePlayerNames.join(', ')}`
     );
 };

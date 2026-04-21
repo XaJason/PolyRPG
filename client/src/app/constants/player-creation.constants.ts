@@ -87,19 +87,19 @@ export const RANDOM_NAME_SUFFIXES: string[] = [
 ];
 
 export const buildPlayerCreationErrorMessage = (message: string): NotificationData => ({
-    title: 'ERREUR DE CRÉATION DE JOUEUR',
+    title: 'PLAYER CREATION ERROR',
     description: message,
     level: 'error',
 });
 
 export const PLAYER_CREATION_ERROR_MESSAGES: Record<ErrorType, NotificationData> = {
-    [ErrorType.NotFound]: buildPlayerCreationErrorMessage("La partie spécifiée n'existe pas ou a été supprimée."),
-    [ErrorType.Conflict]: buildPlayerCreationErrorMessage('Impossible de rejoindre : partie verouillée. Réessayer ou revenir à la vue initiale.'),
-    [ErrorType.Validation]: buildPlayerCreationErrorMessage('Les informations fournies sont invalides (nom, avatar ou statistiques).'),
-    [ErrorType.Internal]: buildPlayerCreationErrorMessage('Une erreur interne du serveur est survenue. Veuillez réessayer plus tard.'),
-    [ErrorType.Forbidden]: buildPlayerCreationErrorMessage("L'accès à cette partie est interdit."),
+    [ErrorType.NotFound]: buildPlayerCreationErrorMessage('The specified game does not exist or has been deleted.'),
+    [ErrorType.Conflict]: buildPlayerCreationErrorMessage('Unable to join: game is locked. Retry or return to the home page.'),
+    [ErrorType.Validation]: buildPlayerCreationErrorMessage('The provided information is invalid (name, avatar, or stats).'),
+    [ErrorType.Internal]: buildPlayerCreationErrorMessage('An internal server error occurred. Please try again later.'),
+    [ErrorType.Forbidden]: buildPlayerCreationErrorMessage('Access to this game is forbidden.'),
 };
 
-export const PLAYER_CREATION_FALLBACK_ERROR_MESSAGE = buildPlayerCreationErrorMessage('Une erreur inattendue est survenue.');
-export const PLAYER_NOT_FOUND_MESSAGE = buildPlayerCreationErrorMessage('Impossible de retrouver le joueur.');
-export const GAME_STARTED_KICK_MESSAGE = buildPlayerCreationErrorMessage('La partie que vous tentez de rejoindre a été démarrée.');
+export const PLAYER_CREATION_FALLBACK_ERROR_MESSAGE = buildPlayerCreationErrorMessage('An unexpected error occurred.');
+export const PLAYER_NOT_FOUND_MESSAGE = buildPlayerCreationErrorMessage('Unable to find the player.');
+export const GAME_STARTED_KICK_MESSAGE = buildPlayerCreationErrorMessage('The game you are trying to join has already started.');

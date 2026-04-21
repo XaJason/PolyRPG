@@ -186,14 +186,14 @@ export class GameSanctuaryService {
     }
 
     private getSanctuaryLabel(objectType: MapObjectType): string {
-        if (objectType === MapObjectType.HealthSanctuary) return 'sanctuaire de santé';
-        return 'sanctuaire de combat';
+        if (objectType === MapObjectType.HealthSanctuary) return 'health sanctuary';
+        return 'combat sanctuary';
     }
 
     private getSanctuaryEffectLabel(mode: SanctuaryInteractionMode, effectMultiplier: number): string {
-        if (effectMultiplier <= 0) return 'sans effet';
-        if (mode === SanctuaryInteractionMode.DoubleOrNothing) return `effet x${effectMultiplier}`;
-        return 'effet normal';
+        if (effectMultiplier <= 0) return 'no effect';
+        if (mode === SanctuaryInteractionMode.DoubleOrNothing) return `x${effectMultiplier} effect`;
+        return 'normal effect';
     }
 
     private emitSanctuaryUsageLog(params: {
@@ -208,7 +208,7 @@ export class GameSanctuaryService {
 
         this.socketEmitService.emitLog(params.gameId, {
             log: {
-                text: `${params.playerName} a utilisé un ${sanctuaryLabel} (${effectLabel}).`,
+                text: `${params.playerName} used a ${sanctuaryLabel} (${effectLabel}).`,
                 playersInvolved: [params.playerName],
                 time: new Date().toISOString(),
             },

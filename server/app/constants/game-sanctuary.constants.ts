@@ -9,12 +9,12 @@ export const DOUBLE_OR_NOTHING_SUCCESS_RATE = 0.5;
 export const buildHealthSanctuaryInteractionMessage = (hasWon: boolean, addedHealth: number): string => {
     if (hasWon) {
         return addedHealth > 0
-            ? `Vous avez gagné ${addedHealth} point${addedHealth > 1 ? `s` : ''} de vie!`
-            : `Vous avez gagné des points de vie, mais vous avez déjà toutes vos vies.`;
+            ? `You gained ${addedHealth} health point${addedHealth > 1 ? `s` : ''}!`
+            : `You gained health points, but you are already at full health.`;
     } else {
-        return `Vous n'avez pas gagné de points de vie.`;
+        return `You did not gain any health points.`;
     }
 };
 
 export const buildCombatSanctuaryInteractionMessage = (hasWon: boolean): string =>
-    hasWon ? `Vous avez gagné un bonus d'attaque et de défense!` : `Vous n'avez pas gagné de bonus d'attaque ou de défense.`;
+    hasWon ? `You gained an attack and defense bonus!` : `You did not gain any attack or defense bonus.`;

@@ -181,7 +181,7 @@ export class GameMapController {
         request: Request,
     ): Promise<{ previewUrl: string; previewVersion: string }> {
         if (!file) {
-            throw new BadRequestException('Le fichier de prévisualisation est manquant.');
+            throw new BadRequestException('The preview file is missing.');
         }
 
         this.validatePreviewFileSize(file.size);
@@ -201,7 +201,7 @@ export class GameMapController {
 
     private validatePreviewFileSize(fileSize: number): void {
         if (fileSize > MAX_PREVIEW_IMAGE_SIZE_BYTES) {
-            throw new BadRequestException(`L'image de prévisualisation ne doit pas dépasser ${MAX_PREVIEW_IMAGE_SIZE_BYTES} octets.`);
+            throw new BadRequestException(`The preview image must not exceed ${MAX_PREVIEW_IMAGE_SIZE_BYTES} bytes.`);
         }
     }
 

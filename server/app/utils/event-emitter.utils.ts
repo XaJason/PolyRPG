@@ -10,7 +10,7 @@ function stringifyPayload(payload: unknown): string {
     try {
         return JSON.stringify(payload);
     } catch {
-        return '[incapable de sérialiser le payload]';
+        return '[unable to serialize the payload]';
     }
 }
 
@@ -24,7 +24,7 @@ function getErrorMessage(error: ErrorSchema): string {
 
 function buildEventErrorMessage(prefix: string, eventName: string | symbol, errorObject: ErrorSchema, payload: unknown): string {
     const eventNameForLogs = formatEventName(eventName);
-    return `${prefix} pour "${eventNameForLogs}" (type=${errorObject.type}): ${getErrorMessage(errorObject)} | payload=${stringifyPayload(payload)}`;
+    return `${prefix} for "${eventNameForLogs}" (type=${errorObject.type}): ${getErrorMessage(errorObject)} | payload=${stringifyPayload(payload)}`;
 }
 
 function logEventRejection(
@@ -36,7 +36,7 @@ function logEventRejection(
 ): void {
     try {
         const errorObject = error.type ? (error as ErrorSchema) : getErrorObject(error);
-        const message = buildEventErrorMessage("Rejection d'événement interne", eventName, errorObject, payload);
+        const message = buildEventErrorMessage('Internal event rejection', eventName, errorObject, payload);
         const shouldWarn = errorObject.type !== ErrorType.Internal;
 
         if (shouldWarn) {
@@ -49,7 +49,7 @@ function logEventRejection(
         const eventNameForLogs = formatEventName(eventName);
         const payloadString = stringifyPayload(payload);
         const loggingFailureMessage =
-            `Erreur lors du logging d'une rejection pour l'événement "${eventNameForLogs}" ` + `avec le payload ${payloadString}.`;
+            `Error while logging a rejection for event "${eventNameForLogs}" ` + `with payload ${payloadString}.`;
         logger.error(loggingFailureMessage, error?.stack);
     }
 }

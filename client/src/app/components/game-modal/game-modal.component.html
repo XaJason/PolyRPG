@@ -1,10 +1,10 @@
 @if (isVisible()) {
 <div class="modal-overlay">
     <div class="modal-content card">
-        <h2 class="modal-title">Créer un nouveau jeu</h2>
+        <h2 class="modal-title">Create a new game</h2>
 
         <div class="selection-section">
-            <h3 class="section-title">Sélectionner le mode de jeu</h3>
+            <h3 class="section-title">Select game mode</h3>
             <div class="options-grid">
                 <div class="option-box" [class.selected]="selectedType === gameType.Classic" (click)="selectType(gameType.Classic)">
                     <mat-icon>sports_esports</mat-icon>

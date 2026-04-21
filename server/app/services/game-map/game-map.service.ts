@@ -67,7 +67,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find({}, this.buildGameMapListProjection()).lean();
             return gameMaps.map((gameMap) => this.toGameMapInfoDto(gameMap as GameMapListProjection, origin));
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu.', error);
+            return this.rejectUserFacingError('Failed to retrieve game maps.', error);
         }
     }
 
@@ -82,7 +82,7 @@ export class GameMapService {
 
             return this.toGameMapDto(gameMap as GameMapDetailProjection, origin);
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu.', error);
+            return this.rejectUserFacingError('Failed to retrieve the game map.', error);
         }
     }
 
@@ -96,7 +96,7 @@ export class GameMapService {
 
             return this.toGameMapDto(gameMap as GameMapDetailProjection, origin);
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération de la carte de jeu par nom.', error);
+            return this.rejectUserFacingError('Failed to retrieve the game map by name.', error);
         }
     }
 
@@ -142,7 +142,7 @@ export class GameMapService {
             const created = await this.gameMapModel.create(gameMapToPersist);
             return created._id.toString();
         } catch (error) {
-            return this.rejectUserFacingError("Échec de l'insertion de la carte de jeu.", error);
+            return this.rejectUserFacingError('Failed to insert the game map.', error);
         }
     }
 
@@ -157,7 +157,7 @@ export class GameMapService {
 
             await this.previewStorageService.removeMapPreviewDirectory(id);
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la suppression de la carte de jeu.', error);
+            return this.rejectUserFacingError('Failed to delete the game map.', error);
         }
     }
 
@@ -170,7 +170,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la modification de la visibilité de la carte de jeu.', error);
+            return this.rejectUserFacingError('Failed to update the game map visibility.', error);
         }
     }
 
@@ -228,7 +228,7 @@ export class GameMapService {
                 }),
             };
         } catch (error) {
-            return this.rejectUserFacingError("Échec de l'enregistrement de l'image de prévisualisation.", error);
+            return this.rejectUserFacingError('Failed to save the preview image.', error);
         }
     }
 
@@ -249,7 +249,7 @@ export class GameMapService {
                 previewFormat,
             });
         } catch (error) {
-            return this.rejectUserFacingError("Échec de la vérification de l'image de prévisualisation.", error);
+            return this.rejectUserFacingError('Failed to verify the preview image.', error);
         }
     }
 
@@ -269,7 +269,7 @@ export class GameMapService {
             const gameMaps = await this.gameMapModel.find(filterQuery, this.buildGameMapListProjection()).lean();
             return gameMaps.map((gameMap) => this.toGameMapInfoDto(gameMap as GameMapListProjection, origin));
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la récupération des cartes de jeu par filtre.', error);
+            return this.rejectUserFacingError('Failed to retrieve game maps by filter.', error);
         }
     }
 
@@ -302,7 +302,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
         } catch (error) {
-            return this.rejectUserFacingError('Échec de la modification de la carte de jeu.', error);
+            return this.rejectUserFacingError('Failed to update the game map.', error);
         }
     }
 
@@ -388,9 +388,9 @@ export class GameMapService {
         };
     }
 
-    private rejectUserFacingError(userMessageFr: string, error: unknown): Promise<never> {
+    private rejectUserFacingError(userMessage: string, error: unknown): Promise<never> {
         const details = error instanceof Error ? error.message : String(error);
-        this.logger.error(`${userMessageFr} Détails: ${details}`);
-        return Promise.reject(userMessageFr);
+        this.logger.error(`${userMessage} Details: ${details}`);
+        return Promise.reject(userMessage);
     }
 }

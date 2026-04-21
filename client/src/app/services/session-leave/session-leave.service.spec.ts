@@ -36,7 +36,7 @@ describe('SessionLeaveService', () => {
     let isConnected$: Subject<boolean>;
     const lockedGameReason: NotificationData = {
         title: 'SALON',
-        description: 'La partie a été verrouillée',
+        description: 'The game has been locked',
     };
     const hostLeftReason: NotificationData = {
         title: 'SALON',

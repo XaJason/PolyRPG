@@ -4,7 +4,7 @@
     [class.virtual-player-aggressive]="isAggressiveVirtualPlayer()"
     [class.virtual-player-defensive]="isDefensiveVirtualPlayer()"
 >
-    <img id="avatar-image" [src]="avatarUrl()" alt="Avatar du joueur" />
+    <img id="avatar-image" [src]="avatarUrl()" alt="Player avatar" />
     @if (player().isHost) {
     <mat-icon aria-label="Hôte">crown</mat-icon>
     } @if (player().isVirtual) {

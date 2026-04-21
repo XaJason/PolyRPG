@@ -148,7 +148,7 @@ export const VIRTUAL_PLAYER_NAMES: string[] = [
     'ShaquilleOatmeal',
 ];
 
-export const VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE = "Impossible d'ajouter un joueur virtuel : aucun avatar n'est disponible.";
+export const VIRTUAL_PLAYER_NO_AVAILABLE_AVATAR_MESSAGE = 'Unable to add a virtual player: no avatar is available.';
 
 export const VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MIN_MS = 800;
 export const VIRTUAL_PLAYER_PRE_TURN_THINK_DELAY_MAX_MS = 2000;

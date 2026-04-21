@@ -87,10 +87,10 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
 
     protected currentStats: PlayerInfo = { ...this.baseInfo };
     protected readonly statDescriptions: StatDescriptions = {
-        health: 'Vie: Points de vie. À 0 = défaite.',
-        speed: 'Rapidité: Ordre de jeu + points de mouvement/tour.',
-        attack: "Attaque: Force d'attaque en combat.",
-        defense: 'Défense: Résistance aux attaques.',
+        health: 'Health: Health points. At 0 = defeat.',
+        speed: 'Speed: Turn order + movement points/turn.',
+        attack: 'Attack: Attack power in combat.',
+        defense: 'Defense: Resistance to attacks.',
     };
     private hasCreatedOrJoined = false;
     private isLocked = signal(false);
@@ -169,20 +169,20 @@ export class PlayerCreationPageComponent implements OnInit, OnDestroy {
     protected validateUsername(): void {
         const username = this.currentStats.name;
         if (!username || username.trim().length === 0) {
-            this.usernameError = "Le nom d'utilisateur ne peut pas être vide.";
+            this.usernameError = 'Player name cannot be empty.';
             return;
         }
         if (username.length < MIN_PLAYER_NAME_LENGTH) {
-            this.usernameError = `Le nom d'utilisateur doit contenir au moins ${MIN_PLAYER_NAME_LENGTH} caractères.`;
+            this.usernameError = `Player name must contain at least ${MIN_PLAYER_NAME_LENGTH} characters.`;
             return;
         }
         if (username.length > this.maxUserNameLength) {
-            this.usernameError = `Le nom d'utilisateur ne peut pas dépasser ${this.maxUserNameLength} caractères.`;
+            this.usernameError = `Player name cannot exceed ${this.maxUserNameLength} characters.`;
             return;
         }
         this.usernameError = PLAYER_NAME_VALID_PATTERN.test(username)
             ? ''
-            : "Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscores.";
+            : 'Player name can only contain letters, numbers, and underscores.';
     }
 
     protected getStatArray(value: number, attribute: keyof PlayerSpecs, maxValue: number = MAX_PLAYER_STAT_VALUE): StatSegment[] {

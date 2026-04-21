@@ -65,8 +65,8 @@ export class EditorPageComponent implements OnInit {
 
     protected readonly displayQuitModal = signal(false);
     protected readonly exitModalDescription = this.editorService.isCreatingNewMap()
-        ? `Votre jeu ne sera pas créé.`
-        : 'Vos modifications ne seront pas enregistrées.';
+        ? `Your game will not be created.`
+        : 'Your changes will not be saved.';
 
     protected hoveredTileInfo: WritableSignal<string> = signal('');
 

@@ -4,7 +4,7 @@
  * malus, totals, pairwise differences, and per-attack outcomes. Pure strings — no I/O.
  *
  * EDGE CASE:
- * - Zero damage: result lines must say « aucun dégât » (French UI copy) so players see a clear no-hit outcome.
+ * - Zero damage: result lines must say « no damage » so players see a clear no-hit outcome.
  *
  * Test descriptions were drafted with AI assistance.
  */
@@ -22,8 +22,8 @@ describe('buildDetailedCombatLogs', () => {
     it('should include attack and defense breakdowns and difference lines for both fighters', () => {
         const attacker = clone(GameTestHelper.mockHostPlayer);
         const defender = clone(GameTestHelper.mockPlayer);
-        attacker.name = 'Attaquant';
-        defender.name = 'Défenseur';
+        attacker.name = 'Attacker';
+        defender.name = 'Defender';
 
         const attackerInfo: PlayerCombatInfo = {
             player: attacker,
@@ -49,14 +49,14 @@ describe('buildDetailedCombatLogs', () => {
         const logs = buildDetailedCombatLogs(attacker, defender, attackerInfo, defenderInfo);
 
         expect(logs.length).toBe(DETAILED_COMBAT_LOG_LINE_COUNT);
-        expect(logs[0]).toContain('Calcul détaillé pour attaque (Attaquant)');
-        expect(logs[0]).toContain('bonus de posture 2');
-        expect(logs[1]).toContain('Calcul détaillé pour défense (Défenseur)');
-        expect(logs[4]).toContain('Différence');
-        expect(logs[6]).toContain("Résultat de l'attaque");
+        expect(logs[0]).toContain('Detailed attack calculation (Attacker)');
+        expect(logs[0]).toContain('posture bonus 2');
+        expect(logs[1]).toContain('Detailed defense calculation (Defender)');
+        expect(logs[4]).toContain('Difference');
+        expect(logs[6]).toContain('Attack result from');
     });
 
-    it('should use the « aucun dégât » wording in result lines when damage is zero', () => {
+    it('should use the "no damage" wording in result lines when damage is zero', () => {
         const attacker = clone(GameTestHelper.mockHostPlayer);
         const defender = clone(GameTestHelper.mockPlayer);
 
@@ -82,8 +82,8 @@ describe('buildDetailedCombatLogs', () => {
         };
 
         const logs = buildDetailedCombatLogs(attacker, defender, z, w);
-        const resultLines = logs.filter((line) => line.startsWith("Résultat de l'attaque"));
+        const resultLines = logs.filter((line) => line.startsWith('Attack result from'));
 
-        expect(resultLines.every((line) => line.includes('aucun dégât'))).toBe(true);
+        expect(resultLines.every((line) => line.includes('no damage'))).toBe(true);
     });
 });

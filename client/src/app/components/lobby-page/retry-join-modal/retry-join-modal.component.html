@@ -1,14 +1,14 @@
 @if (isVisible()) {
 <div class="modal-overlay">
     <div class="modal-content card">
-        <h2 class="modal-title">Partie verrouillée</h2>
+        <h2 class="modal-title">Game locked</h2>
         <h3 class="section-title">
-            Vous pouvez tenter de rejoindre la partie jusqu'à ce qu'elle soit déverrouillée, ou abandonner et retourner à l'accueil.
+            You can retry joining until the game is unlocked, or give up and return to home.
         </h3>
 
         <div class="modal-actions">
-            <button class="btn-confirm no" (click)="onGiveUpClicked()">Abandonner</button>
-            <button class="btn-confirm yes" (click)="onRetryClicked()">Réessayer</button>
+            <button class="btn-confirm no" (click)="onGiveUpClicked()">Give up</button>
+            <button class="btn-confirm yes" (click)="onRetryClicked()">Retry</button>
         </div>
     </div>
 </div>

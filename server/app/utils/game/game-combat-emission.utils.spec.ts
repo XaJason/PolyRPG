@@ -43,8 +43,8 @@ describe('combat emission helpers', () => {
 
     it('should emit a combat start log with both players involved', () => {
         const socketEmitService = { emitLog: jest.fn() } as unknown as Pick<SocketEmitService, 'emitLog'>;
-        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attaquant', 'attacker');
-        const defender = clonePlayer(GameTestHelper.mockPlayer, 'Défenseur', 'defender');
+        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attacker', 'attacker');
+        const defender = clonePlayer(GameTestHelper.mockPlayer, 'Defender', 'defender');
 
         emitCombatStartLog(socketEmitService as SocketEmitService, 'game-1', attacker, defender);
 
@@ -52,8 +52,8 @@ describe('combat emission helpers', () => {
             'game-1',
             expect.objectContaining({
                 log: expect.objectContaining({
-                    text: 'Début du combat entre Attaquant et Défenseur.',
-                    playersInvolved: ['Attaquant', 'Défenseur'],
+                    text: 'Combat started between Attacker and Defender.',
+                    playersInvolved: ['Attacker', 'Defender'],
                 }),
             }),
         );
@@ -65,37 +65,37 @@ describe('combat emission helpers', () => {
         emitCombatResultLogs({
             socketEmitService: socketEmitService as SocketEmitService,
             gameId: 'game-1',
-            attackerName: 'Attaquant',
-            defenderName: 'Défenseur',
-            resultText: 'Attaquant gagne le combat contre Défenseur.',
+            attackerName: 'Attacker',
+            defenderName: 'Defender',
+            resultText: 'Attacker won the combat against Defender.',
         });
 
         emitCombatResultLogs({
             socketEmitService: socketEmitService as SocketEmitService,
             gameId: 'game-2',
-            attackerName: 'Attaquant',
+            attackerName: 'Attacker',
             defenderName: '',
-            resultText: 'Attaquant gagne le combat par abandon.',
+            resultText: 'Attacker won the combat by forfeit.',
         });
 
         expect(socketEmitService.emitLog).toHaveBeenCalledWith(
             'game-1',
             expect.objectContaining({
-                log: expect.objectContaining({ text: 'Fin du combat.', playersInvolved: ['Attaquant', 'Défenseur'] }),
+                log: expect.objectContaining({ text: 'Combat ended.', playersInvolved: ['Attacker', 'Defender'] }),
             }),
         );
         expect(socketEmitService.emitLog).toHaveBeenCalledWith(
             'game-2',
             expect.objectContaining({
-                log: expect.objectContaining({ text: 'Fin du combat.', playersInvolved: ['Attaquant'] }),
+                log: expect.objectContaining({ text: 'Combat ended.', playersInvolved: ['Attacker'] }),
             }),
         );
     });
 
     it('should emit a game over log with the active players list', () => {
         const socketEmitService = { emitLog: jest.fn() } as unknown as Pick<SocketEmitService, 'emitLog'>;
-        const winner = clonePlayer(GameTestHelper.mockHostPlayer, 'Gagnant', 'winner');
-        const inactivePlayer = clonePlayer(GameTestHelper.mockPlayer, 'Absent', 'inactive');
+        const winner = clonePlayer(GameTestHelper.mockHostPlayer, 'Winner', 'winner');
+        const inactivePlayer = clonePlayer(GameTestHelper.mockPlayer, 'Inactive', 'inactive');
         inactivePlayer.state.hasLeftGame = true;
         const game = {
             ...GameTestHelper.mockGame,
@@ -110,8 +110,8 @@ describe('combat emission helpers', () => {
             'game-1',
             expect.objectContaining({
                 log: expect.objectContaining({
-                    text: expect.stringContaining('Fin de partie! Vainqueur: Gagnant.'),
-                    playersInvolved: ['Gagnant'],
+                    text: expect.stringContaining('Game over! Winner: Winner.'),
+                    playersInvolved: ['Winner'],
                 }),
             }),
         );
@@ -122,8 +122,8 @@ describe('combat emission helpers', () => {
         const playerService = {
             getSocketIdFromPlayerId: jest.fn().mockImplementation((gameId: string, playerId: string) => `${gameId}-${playerId}-socket`),
         } as unknown as Pick<PlayerService, 'getSocketIdFromPlayerId'>;
-        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attaquant', 'attacker');
-        const targetPlayer = clonePlayer(GameTestHelper.mockPlayer, 'Défenseur', 'defender');
+        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attacker', 'attacker');
+        const targetPlayer = clonePlayer(GameTestHelper.mockPlayer, 'Defender', 'defender');
 
         emitPrivateCombatRoundLogs({
             socketEmitService: socketEmitService as SocketEmitService,
@@ -141,7 +141,7 @@ describe('combat emission helpers', () => {
         expect(socketEmitService.emitLog).toHaveBeenCalledWith(
             'game-1',
             expect.objectContaining({
-                log: expect.objectContaining({ playersInvolved: ['Attaquant', 'Défenseur'] }),
+                log: expect.objectContaining({ playersInvolved: ['Attacker', 'Defender'] }),
             }),
             ['game-1-attacker-socket', 'game-1-defender-socket'],
         );
@@ -152,8 +152,8 @@ describe('combat emission helpers', () => {
         const playerService = {
             getSocketIdFromPlayerId: jest.fn().mockReturnValue(undefined),
         } as unknown as Pick<PlayerService, 'getSocketIdFromPlayerId'>;
-        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attaquant', 'attacker');
-        const targetPlayer = clonePlayer(GameTestHelper.mockPlayer, 'Défenseur', 'defender');
+        const attacker = clonePlayer(GameTestHelper.mockHostPlayer, 'Attacker', 'attacker');
+        const targetPlayer = clonePlayer(GameTestHelper.mockPlayer, 'Defender', 'defender');
 
         emitPrivateCombatRoundLogs({
             socketEmitService: socketEmitService as SocketEmitService,

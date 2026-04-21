@@ -94,8 +94,8 @@ describe('GameCombatResultsComponent', () => {
         const combatRounds = component.combatRounds();
 
         expect(component.currentRound()).toBe(2);
-        expect(combatRounds[0].title).toBe('Alpha attaque Bravo');
-        expect(combatRounds[1].title).toBe('Bravo attaque Alpha');
+        expect(combatRounds[0].title).toBe('Alpha attacks Bravo');
+        expect(combatRounds[1].title).toBe('Bravo attacks Alpha');
         expect(combatRounds[0].totalsDifference).toBeGreaterThanOrEqual(0);
     });
 
