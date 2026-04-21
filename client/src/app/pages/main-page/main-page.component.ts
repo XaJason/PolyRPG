@@ -2,7 +2,6 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { DEFAULT_TEAM_NUMBER } from '@app/constants/app.constants';
 
 @Component({
     selector: 'app-main-page',
@@ -11,20 +10,10 @@ import { DEFAULT_TEAM_NUMBER } from '@app/constants/app.constants';
     imports: [MatIconModule, RouterLink, NgOptimizedImage],
 })
 export class MainPageComponent {
-    readonly teamNumber = DEFAULT_TEAM_NUMBER;
     readonly logoSrc = 'assets/misc/logo-new.svg';
     readonly logoLqSrc = 'assets/misc/logo-new.png';
 
     protected readonly logoLoaded = signal(false);
-
-    readonly teamMembers: string[] = [
-        'Jean Gabriel Bergeron',
-        'Nils Lahaye',
-        'Adrien Lesage',
-        'Stefanie Lee Milczarek',
-        'Christophe Salamé',
-        'Jason Xa',
-    ];
 
     protected markLogoLoaded(): void {
         this.logoLoaded.set(true);
