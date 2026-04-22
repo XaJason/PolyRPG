@@ -149,10 +149,10 @@ jobs:
                     cd $DEPLOY_DIR
 
                     # Production deps only — faster, smaller footprint
-                    npm ci --omit=dev --prefer-offline
+                    npm ci --prefer-offline --omit=dev
 
                     # Idempotent: restart if already running, cold-start otherwise
-                    if pm2 describe app > /dev/null 2>&1; then
+                    if pm2 describe polyrpg-api > /dev/null 2>&1; then
                       pm2 restart ecosystem.config.js --update-env
                     else
                       pm2 start ecosystem.config.js
