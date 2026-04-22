@@ -6,8 +6,9 @@ export class Base64ImageValidator implements ValidatorConstraintInterface {
         const regex = /^data:image\/(png|jpeg|jpg);base64,[A-Za-z0-9+/=]+$/;
         return regex.test(text);
     }
-
-        return "The value is not a valid base64 encoded image string.";
+    defaultMessage() {
+        return 'The value is not a valid base64 encoded image string.';
+    }
 }
 
 // eslint-disable-next-line @typescript-eslint/naming-convention -- Decorator will follow class-validator naming convention (PascalCase, ex: IsEmail)
