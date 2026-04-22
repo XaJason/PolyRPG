@@ -7,6 +7,7 @@ module.exports = {
         {
             name: 'polyrpg-api',
             script: './out/server/app/index.js',
+            interpreter: '/usr/bin/node',
 
             // Fork mode (single process). Switch instances to 'max' and
             // exec_mode to 'cluster' if you need horizontal scaling later.
