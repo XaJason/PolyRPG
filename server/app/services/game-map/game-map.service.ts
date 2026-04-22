@@ -308,7 +308,7 @@ export class GameMapService {
         return previewFormat ?? PreviewFormat.Webp;
     }
 
-    private hasUploadedPreview(previewVersion: string): boolean {
+    private hasValidPreview(previewVersion: string): boolean {
         return previewVersion !== MAP_PREVIEW_INITIAL_VERSION;
     }
 
@@ -337,7 +337,7 @@ export class GameMapService {
             previewVersion,
             previewFormat,
             previewUpdatedAt: gameMap.previewUpdatedAt,
-            previewUrl: this.hasUploadedPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
+            previewUrl: this.hasValidPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
         };
     }
 
@@ -358,7 +358,7 @@ export class GameMapService {
             previewVersion,
             previewFormat,
             previewUpdatedAt: gameMap.previewUpdatedAt,
-            previewUrl: this.hasUploadedPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
+            previewUrl: this.hasValidPreview(previewVersion) ? this.buildPreviewUrl({ mapId, previewVersion, previewFormat, origin }) : '',
         };
     }
 
