@@ -6,31 +6,31 @@ import { IsEnum, IsInt, IsPositive } from 'class-validator';
 
 export class PlayerSpecsDto implements PlayerSpecs {
     @ApiProperty()
-    @IsInt({ message: 'La vie maximale doit être un entier.' })
-    @IsPositive({ message: 'La vie maximale doit être un entier positif.' })
+    @IsInt({ message: 'The max health must be an integer.' })
+    @IsPositive({ message: 'The max health must be a positive integer.' })
     @Expose()
     health: number;
 
     @ApiProperty()
-    @IsInt({ message: 'La vitesse doit être un entier.' })
-    @IsPositive({ message: 'La vitesse doit être un entier positif.' })
+    @IsInt({ message: 'The speed must be an integer.' })
+    @IsPositive({ message: 'The speed must be a positive integer.' })
     @Expose()
     speed: number;
 
     @ApiProperty()
-    @IsInt({ message: "L'attaque doit être un entier." })
-    @IsPositive({ message: "L'attaque doit être un entier positif." })
+    @IsInt({ message: "The attack must be an integer." })
+    @IsPositive({ message: "The attack must be a positive integer." })
     @Expose()
     attack: number;
 
     @ApiProperty()
-    @IsInt({ message: 'La défense doit être un entier.' })
-    @IsPositive({ message: 'La défense doit être un entier positif.' })
+    @IsInt({ message: 'The defense must be an integer.' })
+    @IsPositive({ message: 'The defense must be a positive integer.' })
     @Expose()
     defense: number;
 
     @ApiProperty()
-    @IsEnum(GameStyle, { message: "Le style de jeu doit être une valeur valide de l'énumération GameStyle." })
+    @IsEnum(GameStyle, { message: "The game style must be a valid value of the GameStyle enumeration." })
     @Expose()
     style: GameStyle;
 }

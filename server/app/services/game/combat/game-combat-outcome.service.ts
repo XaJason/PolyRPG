@@ -119,7 +119,7 @@ export class GameCombatOutcomeService {
             gameId,
             attackerName: winner.name,
             defenderName: loserName,
-            resultText: `${winner.name} gagne le combat (abandon de l'adversaire).`,
+            resultText: `${winner.name} wins the combat (opponent forfeited).`,
         });
 
         if (this.shouldEmitClassicGameOverLog(game, winner)) {
@@ -149,7 +149,7 @@ export class GameCombatOutcomeService {
             gameId: context.game.id,
             attackerName: context.attacker.name,
             defenderName: context.targetPlayer.name,
-            resultText: `${context.attacker.name} gagne le combat contre ${context.targetPlayer.name}.`,
+            resultText: `${context.attacker.name} wins the combat against ${context.targetPlayer.name}.`,
         });
 
         if (this.shouldEmitClassicGameOverLog(context.game, context.attacker)) {
@@ -170,7 +170,7 @@ export class GameCombatOutcomeService {
             gameId: context.game.id,
             attackerName: context.targetPlayer.name,
             defenderName: context.attacker.name,
-            resultText: `${context.targetPlayer.name} gagne le combat contre ${context.attacker.name}.`,
+            resultText: `${context.targetPlayer.name} wins the combat against ${context.attacker.name}.`,
         });
 
         if (this.shouldEmitClassicGameOverLog(context.game, context.targetPlayer)) {
@@ -190,7 +190,7 @@ export class GameCombatOutcomeService {
             gameId: context.game.id,
             attackerName: context.attacker.name,
             defenderName: context.targetPlayer.name,
-            resultText: 'Le combat se termine en égalité.',
+            resultText: 'The combat ends in a tie.',
         });
     }
 

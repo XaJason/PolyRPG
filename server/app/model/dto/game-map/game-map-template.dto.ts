@@ -10,17 +10,17 @@ import { TileRowDto } from '@app/model/dto/tile/tile.dto';
 export class GameMapTemplateDto implements GameMapTemplate {
     @ApiProperty()
     @Expose()
-    @IsEnum(MapSize, { message: `La taille de la carte doit être une valeur de ${Object.values(MapSize).join(', ')}.` })
+    @IsEnum(MapSize, { message: `The map size must be a value of ${Object.values(MapSize).join(', ')}.` })
     mapSize: MapSize;
 
     @ApiProperty()
     @Expose()
-    @IsEnum(GameType, { message: `Le type de jeu doit être une valeur de ${Object.values(GameType).join(', ')}.` })
+    @IsEnum(GameType, { message: `The game type must be a value of ${Object.values(GameType).join(', ')}.` })
     gameType: GameType;
 
     @ApiProperty()
     @Expose()
-    @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
+    @IsArray({ message: 'The tiles must be an array of arrays of tile types.' })
     @ValidateNested({ each: true })
     @Type(() => TileRowDto)
     tiles: Tile[][];

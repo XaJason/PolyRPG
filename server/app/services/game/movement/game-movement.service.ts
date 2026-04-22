@@ -116,7 +116,7 @@ export class GameMovementService {
 
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `${player.name} a ${wasOpen ? 'fermé' : 'ouvert'} une porte.`,
+                text: `${player.name} ${wasOpen ? 'closed' : 'opened'} a door.`,
                 playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },

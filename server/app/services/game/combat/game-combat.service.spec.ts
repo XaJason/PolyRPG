@@ -370,7 +370,7 @@ describe('choosePosture', () => {
         ).scheduleVirtualPostureResolution(GAME_ID, context);
         await new Promise((resolve) => setImmediate(resolve));
 
-        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Impossible de préparer le tour de combat'));
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to prepare combat round'));
         warnSpy.mockRestore();
     });
 

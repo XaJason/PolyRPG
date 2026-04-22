@@ -7,45 +7,45 @@ const MAX_PERCENTAGE = 100;
 
 export class PlayerStatsDto implements PlayerStats {
     @ApiProperty()
-    @IsInt({ message: 'Le nombre de tours doit être un entier.' })
-    @Min(0, { message: 'Le nombre de tours doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'The number of turns must be an integer.' })
+    @Min(0, { message: 'The number of turns must be greater than or equal to 0.' })
     @Expose()
     numberOfTurns: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Le nombre de combats doit être un entier.' })
-    @Min(0, { message: 'Le nombre de combats doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'The number of combats must be an integer.' })
+    @Min(0, { message: 'The number of combats must be greater than or equal to 0.' })
     @Expose()
     numberOfBattles: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Le nombre de combats gagnés doit être un entier.' })
-    @Min(0, { message: 'Le nombre de combats gagnés doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'The number of combats won must be an integer.' })
+    @Min(0, { message: 'The number of combats won must be greater than or equal to 0.' })
     @Expose()
     numberOfBattlesWon: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Le nombre de combats perdus doit être un entier.' })
-    @Min(0, { message: 'Le nombre de combats perdus doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'The number of combats lost must be an integer.' })
+    @Min(0, { message: 'The number of combats lost must be greater than or equal to 0.' })
     @Expose()
     numberOfBattlesLost: number;
 
     @ApiProperty()
-    @IsInt({ message: 'La vie perdue totale doit être un entier.' })
-    @Min(0, { message: 'La vie perdue totale doit être supérieure ou égale à 0.' })
+    @IsInt({ message: 'The total lost health must be an integer.' })
+    @Min(0, { message: 'The total lost health must be greater than or equal to 0.' })
     @Expose()
     totalHealthLost: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Les dégâts totaux infligés doivent être un entier.' })
-    @Min(0, { message: 'Les dégâts totaux infligés doivent être supérieurs ou égaux à 0.' })
+    @IsInt({ message: 'The total damage dealt must be an integer.' })
+    @Min(0, { message: 'The total damage dealt must be greater than or equal to 0.' })
     @Expose()
     totalDamageDealt: number;
 
     @ApiProperty()
-    @IsNumber({}, { message: 'Le pourcentage de tuiles visitées doit être un nombre.' })
-    @Min(0, { message: 'Le pourcentage de tuiles visitées doit être supérieur ou égal à 0.' })
-    @Max(MAX_PERCENTAGE, { message: `Le pourcentage de tuiles visitées doit être inférieur ou égal à ${MAX_PERCENTAGE}.` })
+    @IsNumber({}, { message: 'The percentage of visited tiles must be a number.' })
+    @Min(0, { message: 'The percentage of visited tiles must be greater than or equal to 0.' })
+    @Max(MAX_PERCENTAGE, { message: `The percentage of visited tiles must be less than or equal to ${MAX_PERCENTAGE}.` })
     @Expose()
     visitedTilesPercentage: number;
 }

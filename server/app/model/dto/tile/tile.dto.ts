@@ -8,8 +8,8 @@ import { IsEnum, IsNotEmpty, IsNumber, IsOptional, Min, ValidateNested } from 'c
 
 export class MapTileObjectDto implements MapObject {
     @ApiProperty()
-    @IsNotEmpty({ message: "Le type d'objet de carte ne doit pas être vide." })
-    @IsEnum(MapObjectType, { message: `Le type d'objet de carte doit être une valeur valide de ${Object.values(MapObjectType).join(', ')}.` })
+    @IsNotEmpty({ message: "The map object type must not be empty." })
+    @IsEnum(MapObjectType, { message: `The map object type must be a valid value of ${Object.values(MapObjectType).join(', ')}.` })
     @Expose()
     type: MapObjectType;
 
@@ -21,9 +21,9 @@ export class MapTileObjectDto implements MapObject {
     origin?: CoordinateDto;
 
     @ApiProperty()
-    @IsNotEmpty({ message: "La valeur de cooldown de l'objet ne doit pas être vide." })
-    @IsNumber({}, { message: "La valeur de cooldown de l'objet doit être un nombre." })
-    @Min(0, { message: "La valeur de cooldown de l'objet doit être supérieure ou égale à 0." })
+    @IsNotEmpty({ message: "The object cooldown value must not be empty." })
+    @IsNumber({}, { message: "The object cooldown value must be a number." })
+    @Min(0, { message: "The object cooldown value must be greater than or equal to 0." })
     @IsOptional()
     @Expose()
     cooldown: number = 0;
@@ -31,8 +31,8 @@ export class MapTileObjectDto implements MapObject {
 
 export class TileDto implements Tile {
     @ApiProperty()
-    @IsNotEmpty({ message: 'Le type de terrain ne doit pas être vide.' })
-    @IsEnum(MapTerrainType, { message: `Le type de terrain doit être une valeur valide de ${Object.values(MapTerrainType).join(', ')}.` })
+    @IsNotEmpty({ message: 'The terrain type must not be empty.' })
+    @IsEnum(MapTerrainType, { message: `The terrain type must be a valid value of ${Object.values(MapTerrainType).join(', ')}.` })
     @Expose()
     terrainType: MapTerrainType;
 
@@ -46,7 +46,7 @@ export class TileDto implements Tile {
 
 export class TileRowDto {
     @ApiProperty()
-    @ValidateNested({ each: true, message: 'Chaque tuile doit être un objet de type TileDto.' })
+    @ValidateNested({ each: true, message: 'Each tile must be a TileDto object.' })
     @Type(() => TileDto)
     @Expose()
     tiles: TileDto[];

@@ -13,13 +13,13 @@ export class PlayerDto extends PlayerInfoDto implements Player {
     state: PlayerStateDto;
 
     @ApiProperty()
-    @IsBoolean({ message: 'Le champ isHost doit être un booléen.' })
+    @IsBoolean({ message: 'The isHost field must be a boolean.' })
     @Expose()
     isHost: boolean;
 
     @ApiPropertyOptional({ enum: TEAM_VALUES })
     @IsOptional()
-    @IsIn(TEAM_VALUES, { message: "L'équipe doit être 0 ou 1." })
+    @IsIn(TEAM_VALUES, { message: "The team must be 0 or 1." })
     @Expose()
     team?: TeamNumber;
 }

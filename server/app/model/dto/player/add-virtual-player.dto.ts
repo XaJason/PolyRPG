@@ -7,7 +7,7 @@ import { IsEnum } from 'class-validator';
 export class AddVirtualPlayerDto implements AddVirtualPlayerRequest {
     @ApiProperty({ enum: VirtualPlayerType })
     @IsEnum(VirtualPlayerType, {
-        message: "Le type du joueur virtuel doit être une valeur valide de l'énumération VirtualPlayerType.",
+        message: "The virtual player type must be a valid value of the VirtualPlayerType enumeration.",
     })
     @Expose()
     virtualPlayerType: VirtualPlayerType;

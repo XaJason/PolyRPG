@@ -5,7 +5,7 @@ export function pickRandomValue<T>(values: readonly T[]): T {
 
 export function getRandomIntegerInclusive(minInclusive: number, maxInclusive: number): number {
     if (maxInclusive < minInclusive) {
-        throw new Error('La borne maximale doit etre superieure ou egale a la borne minimale.');
+        throw new Error('The maximum bound must be greater than or equal to the minimum bound.');
     }
 
     const rangeSize = maxInclusive - minInclusive + 1;

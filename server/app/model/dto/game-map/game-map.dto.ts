@@ -7,38 +7,38 @@ import { IsBoolean, IsEmpty, IsEnum, IsMongoId, IsNotEmpty, IsOptional, IsString
 
 export class GameMapDto extends CreateGameMapDto implements GameMap {
     @ApiProperty()
-    @IsNotEmpty({ message: "L'identifiant de la carte de jeu ne doit pas être vide." })
-    @IsMongoId({ message: "L'identifiant de la carte de jeu doit être un identifiant valide." })
+    @IsNotEmpty({ message: "The game map ID must not be empty." })
+    @IsMongoId({ message: "The game map ID must be a valid ID." })
     @Expose()
     id: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'La visibilité de la carte de jeu ne doit pas être vide.' })
-    @IsBoolean({ message: 'La visibilité de la carte de jeu doit être un booléen.' })
+    @IsNotEmpty({ message: 'The game map visibility must not be empty.' })
+    @IsBoolean({ message: 'The game map visibility must be a boolean.' })
     @Expose()
     isVisible: boolean;
 
     /* Backend managed field */
     @IsOptional()
-    @IsEmpty({ message: 'Le champ lastModified ne doit pas être fourni.' })
+    @IsEmpty({ message: 'The lastModified field must not be provided.' })
     @Expose()
     lastModified?: Date;
 
     @ApiProperty({ required: false })
     @IsOptional()
-    @IsString({ message: "L'URL de prévisualisation doit être une chaîne de caractères." })
+    @IsString({ message: "The preview URL must be a string." })
     @Expose()
     previewUrl?: string;
 
     @ApiProperty({ required: false })
     @IsOptional()
-    @IsString({ message: 'La version de prévisualisation doit être une chaîne de caractères.' })
+    @IsString({ message: 'The preview version must be a string.' })
     @Expose()
     previewVersion?: string;
 
     @ApiProperty({ required: false, enum: PreviewFormat })
     @IsOptional()
-    @IsEnum(PreviewFormat, { message: `Le format de prévisualisation doit être une valeur de ${Object.values(PreviewFormat).join(', ')}.` })
+    @IsEnum(PreviewFormat, { message: `The preview format must be a value of ${Object.values(PreviewFormat).join(', ')}.` })
     @Expose()
     previewFormat?: PreviewFormat;
 

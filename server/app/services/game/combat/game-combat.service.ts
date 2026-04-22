@@ -218,7 +218,7 @@ export class GameCombatService {
     }
 
     private logCombatRoundPreparationWarning(gameId: string, error: unknown): void {
-        this.logger.warn(`Impossible de préparer le tour de combat pour ${gameId}: ${error instanceof Error ? error.message : String(error)}`);
+        this.logger.warn(`Failed to prepare combat round for ${gameId}: ${error instanceof Error ? error.message : String(error)}`);
     }
 
     private isFullyVirtualCombat(context: PostureSelectionContext, game: Game): boolean {

@@ -9,40 +9,40 @@ import { IsArray, IsEnum, IsNotEmpty, IsString, Length, ValidateNested } from 'c
 
 export class CreateGameMapDto implements GameMapCreationCall {
     @ApiProperty()
-    @IsNotEmpty({ message: 'Le nom de la carte de jeu ne doit pas être vide.' })
-    @IsString({ message: 'Le nom de la carte de jeu doit être une chaîne de caractères.' })
+    @IsNotEmpty({ message: 'The game map name must not be empty.' })
+    @IsString({ message: 'The game map name must be a string.' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @Length(1, MAX_GAME_MAP_NAME_LENGTH, {
-        message: `Le nom de la carte de jeu doit contenir entre 1 et ${MAX_GAME_MAP_NAME_LENGTH} caractères.`,
+        message: `The game map name must contain between 1 and ${MAX_GAME_MAP_NAME_LENGTH} characters.`,
     })
     @Expose()
     name: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'La description de la carte de jeu ne doit pas être vide.' })
-    @IsString({ message: 'La description de la carte de jeu doit être une chaîne de caractères.' })
+    @IsNotEmpty({ message: 'The game map description must not be empty.' })
+    @IsString({ message: 'The game map description must be a string.' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @Length(1, MAX_GAME_MAP_DESCRIPTION_LENGTH, {
-        message: `La description de la carte de jeu doit contenir entre 1 et ${MAX_GAME_MAP_DESCRIPTION_LENGTH} caractères.`,
+        message: `The game map description must contain between 1 and ${MAX_GAME_MAP_DESCRIPTION_LENGTH} characters.`,
     })
     @Expose()
     description: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'La taille de la carte ne doit pas être vide.' })
-    @IsEnum(MapSize, { message: `La taille de la carte doit être une valeur de ${Object.values(MapSize).join(', ')}.` })
+    @IsNotEmpty({ message: 'The map size must not be empty.' })
+    @IsEnum(MapSize, { message: `The map size must be a value of ${Object.values(MapSize).join(', ')}.` })
     @Expose()
     mapSize: MapSize;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Le type de jeu ne doit pas être vide.' })
-    @IsEnum(GameType, { message: `Le type de jeu doit être une valeur de ${Object.values(GameType).join(', ')}.` })
+    @IsNotEmpty({ message: 'The game type must not be empty.' })
+    @IsEnum(GameType, { message: `The game type must be a value of ${Object.values(GameType).join(', ')}.` })
     @Expose()
     gameType: GameType;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Les tuiles ne doivent pas être vides.' })
-    @IsArray({ message: 'Les tuiles doivent être un tableau de tableaux de types de tuiles.' })
+    @IsNotEmpty({ message: 'The tiles must not be empty.' })
+    @IsArray({ message: 'The tiles must be an array of arrays of tile types.' })
     @ValidateNested({ each: true })
     @Type(() => TileDto)
     @Expose()

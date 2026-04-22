@@ -7,12 +7,12 @@ import { GameStatsDto } from './game-stats.dto';
 
 export class GameDto extends GameInfoDto implements Game {
     @ApiProperty()
-    @IsBoolean({ message: 'Le mode de débogage doit être un booléen.' })
+    @IsBoolean({ message: 'The debug mode must be a boolean.' })
     @Expose()
     debugMode: boolean;
 
     @ApiProperty()
-    @IsInt({ message: "L'index du joueur actif doit être un entier." })
+    @IsInt({ message: "The active player index must be an integer." })
     @ValidateBy({
         name: 'activePlayerIndexValid',
         validator: {
@@ -24,14 +24,14 @@ export class GameDto extends GameInfoDto implements Game {
 
                 return isNumber && isIndexInBounds;
             },
-            defaultMessage: () => `L'index du joueur actif doit être un entier positif inférieur au nombre de joueurs dans la partie.`,
+            defaultMessage: () => `The active player index must be a positive integer less than the number of players in the game.`,
         },
     })
     @Expose()
     currentPlayerIndex: number;
 
     @ApiProperty()
-    @IsArray({ message: "L'ordre des joueurs doit être un tableau." })
+    @IsArray({ message: "The player order must be an array." })
     @ValidateBy({
         name: 'playerOrderLengthMatchesPlayers',
         validator: {
@@ -39,10 +39,10 @@ export class GameDto extends GameInfoDto implements Game {
                 const object = args.object as GameDto;
                 return Array.isArray(value) && Array.isArray(object.players) && value.every((id) => object.players.some((p) => p.id === id));
             },
-            defaultMessage: () => `L'ordre des joueurs doit être un tableau de la même longueur que le nombre de joueurs dans la partie.`,
+            defaultMessage: () => `The player order must be an array of the same length as the number of players in the game.`,
         },
     })
-    @IsUUID(undefined, { each: true, message: "Chaque identifiant de joueur dans l'ordre des joueurs doit être un UUID valide." })
+    @IsUUID(undefined, { each: true, message: "Each player ID in the player order must be a valid UUID." })
     @Expose()
     turnOrder: string[];
 

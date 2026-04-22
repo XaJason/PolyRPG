@@ -15,25 +15,25 @@ export class GameInfoDto implements GameInfo {
     endedAtMs?: number;
 
     @ApiProperty()
-    @IsUUID(undefined, { message: "L'identifiant de jeu doit être un UUID valide." })
+    @IsUUID(undefined, { message: "The game ID must be a valid UUID." })
     @Expose()
     id: string;
 
     @ApiProperty()
-    @IsBoolean({ message: 'Le statut de démarrage du jeu doit être un booléen.' })
+    @IsBoolean({ message: 'The game start status must be a boolean.' })
     @Expose()
     isStarted: boolean;
 
     @ApiProperty()
-    @IsArray({ message: 'Les joueurs doivent être un tableau.' })
+    @IsArray({ message: 'The players must be an array.' })
     @ValidateNested({ each: true })
     @Type(() => PlayerDto)
     @Expose()
     players: PlayerDto[];
 
     @ApiProperty()
-    @IsInt({ message: 'Le nombre maximum de joueurs doit être un entier.' })
-    @Min(1, { message: 'Le nombre maximum de joueurs doit être au moins 1.' })
+    @IsInt({ message: 'The maximum number of players must be an integer.' })
+    @Min(1, { message: 'The maximum number of players must be at least 1.' })
     @ValidateBy({
         name: 'maxPlayersGreaterThanMinPlayers',
         validator: {
@@ -41,15 +41,15 @@ export class GameInfoDto implements GameInfo {
                 const object = args.object as GameInfo;
                 return typeof value === 'number' && typeof object.minPlayers === 'number' && value >= object.minPlayers;
             },
-            defaultMessage: () => `Le nombre maximum de joueurs doit être supérieur ou égal au nombre minimum de joueurs.`,
+            defaultMessage: () => `The maximum number of players must be greater than or equal to the minimum number of players.`,
         },
     })
     @Expose()
     maxPlayers: number;
 
     @ApiProperty()
-    @IsInt({ message: 'Le nombre minimum de joueurs doit être un entier.' })
-    @Min(1, { message: 'Le nombre minimum de joueurs doit être au moins 1.' })
+    @IsInt({ message: 'The minimum number of players must be an integer.' })
+    @Min(1, { message: 'The minimum number of players must be at least 1.' })
     @Expose()
     minPlayers: number;
 

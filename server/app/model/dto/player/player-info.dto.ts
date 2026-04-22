@@ -9,21 +9,21 @@ import { PlayerStatsDto } from './player-stats.dto';
 
 export class PlayerInfoDto implements PlayerInfo {
     @ApiProperty()
-    @IsUUID(undefined, { message: "L'ID du joueur doit être un UUID valide." })
+    @IsUUID(undefined, { message: "The player ID must be a valid UUID." })
     @Expose()
     id: string;
 
     @ApiProperty()
-    @IsInt({ message: "L'index de l'avatar doit être un entier." })
-    @Min(0, { message: "L'index de l'avatar doit être supérieur ou égal à 0." })
+    @IsInt({ message: "The avatar index must be an integer." })
+    @Min(0, { message: "The avatar index must be greater than or equal to 0." })
     @Expose()
     avatarIndex: number;
 
     @ApiProperty()
-    @IsString({ message: 'Le nom du joueur doit être une chaîne de caractères.' })
+    @IsString({ message: 'The player name must be a string.' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @Length(MIN_PLAYER_NAME_LENGTH, MAX_PLAYER_NAME_LENGTH, {
-        message: `Le nom du joueur doit comporter entre ${MIN_PLAYER_NAME_LENGTH} et ${MAX_PLAYER_NAME_LENGTH} caractères.`,
+        message: `The player name must be between ${MIN_PLAYER_NAME_LENGTH} and ${MAX_PLAYER_NAME_LENGTH} characters.`,
     })
     @Expose()
     name: string;
@@ -39,13 +39,13 @@ export class PlayerInfoDto implements PlayerInfo {
     stats: PlayerStatsDto;
 
     @ApiProperty()
-    @IsBoolean({ message: 'isVirtual doit être un booléen.' })
+    @IsBoolean({ message: 'isVirtual must be a boolean.' })
     @Expose()
     isVirtual: boolean;
 
     @ApiPropertyOptional({ enum: VirtualPlayerType })
     @IsOptional()
-    @IsEnum(VirtualPlayerType, { message: "Le type du joueur virtuel doit être une valeur valide de l'énumération VirtualPlayerType." })
+    @IsEnum(VirtualPlayerType, { message: "The virtual player type must be a valid value of the VirtualPlayerType enumeration." })
     @Expose()
     virtualPlayerType?: VirtualPlayerType;
 }

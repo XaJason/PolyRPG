@@ -36,19 +36,19 @@ export class GameMapInfoDto implements GameMapInfo {
     lastModified?: Date;
 
     @ApiProperty()
-    @IsNotEmpty({ message: "L'URL de prévisualisation ne doit pas être vide." })
-    @IsString({ message: "L'URL de prévisualisation doit être une chaîne de caractères." })
+    @IsNotEmpty({ message: "The preview URL must not be empty." })
+    @IsString({ message: "The preview URL must be a string." })
     @Expose()
     previewUrl: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'La version de prévisualisation ne doit pas être vide.' })
-    @IsString({ message: 'La version de prévisualisation doit être une chaîne de caractères.' })
+    @IsNotEmpty({ message: 'The preview version must not be empty.' })
+    @IsString({ message: 'The preview version must be a string.' })
     @Expose()
     previewVersion: string;
 
     @ApiProperty({ enum: PreviewFormat })
-    @IsEnum(PreviewFormat, { message: `Le format de prévisualisation doit être une valeur de ${Object.values(PreviewFormat).join(', ')}.` })
+    @IsEnum(PreviewFormat, { message: `The preview format must be a value of ${Object.values(PreviewFormat).join(', ')}.` })
     @Expose()
     previewFormat: PreviewFormat;
 

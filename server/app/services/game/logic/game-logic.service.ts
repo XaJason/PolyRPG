@@ -243,7 +243,7 @@ export class GameLogicService {
     private emitGiveUpLog(gameId: string, playerName: string): void {
         this.socketEmitService.emitLog(gameId, {
             log: {
-                text: `${playerName} a abandonné la partie.`,
+                text: `${playerName} abandoned the game.`,
                 playersInvolved: [playerName],
                 time: new Date().toISOString(),
             },
@@ -287,7 +287,7 @@ export class GameLogicService {
         this.socketEmitService.emitDebugInfo(data.gameId, { isDebugActive: game.debugMode });
         this.socketEmitService.emitLog(data.gameId, {
             log: {
-                text: `${player.name} a ${game.debugMode ? 'activé' : 'désactivé'} le mode de débogage.`,
+                text: `${player.name} ${game.debugMode ? 'enabled' : 'disabled'} debug mode.`,
                 playersInvolved: [player.name],
                 time: new Date().toISOString(),
             },

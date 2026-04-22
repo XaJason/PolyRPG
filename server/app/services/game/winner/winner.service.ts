@@ -37,7 +37,7 @@ export class WinnerService {
                 endedAtMs: fullGame.endedAtMs,
             });
         } catch (err) {
-            this.logger.error("Échec de l'émission de fin de partie", err as Error);
+            this.logger.error('Failed to emit game over', err as Error);
         }
 
         try {
@@ -46,7 +46,7 @@ export class WinnerService {
                 gameId: fullGame.id,
             } satisfies InternalGameOverPayload);
         } catch (err) {
-            this.logger.error('Échec du nettoyage de la partie terminée', err as Error);
+            this.logger.error('Failed to clean up finished game', err as Error);
         }
     }
 

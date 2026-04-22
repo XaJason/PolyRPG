@@ -23,7 +23,7 @@ export class LobbyService {
      */
     updateLobby(lobby: GameInfo): void {
         if (!this.hasActiveLobby()) {
-            throw new Error('Impossible de mettre a jour le lobby : aucun lobby actif.');
+            throw new Error('Unable to update lobby: no active lobby.');
         }
         this.setLobbyState(lobby);
     }

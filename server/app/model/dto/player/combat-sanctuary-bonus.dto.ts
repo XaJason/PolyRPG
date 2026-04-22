@@ -5,19 +5,19 @@ import { IsBoolean, IsInt, Min } from 'class-validator';
 
 export class CombatSanctuaryBonusDto implements CombatSanctuaryBonus {
     @ApiProperty()
-    @IsBoolean({ message: 'isActive doit être un booléen.' })
+    @IsBoolean({ message: 'isActive must be a boolean.' })
     @Expose()
     isActive: boolean;
 
     @ApiProperty()
-    @IsInt({ message: 'value doit être un entier.' })
-    @Min(0, { message: 'value doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'value must be an integer.' })
+    @Min(0, { message: 'value must be greater than or equal to 0.' })
     @Expose()
     value: number;
 
     @ApiProperty()
-    @IsInt({ message: 'turnsRemaining doit être un entier.' })
-    @Min(0, { message: 'turnsRemaining doit être supérieur ou égal à 0.' })
+    @IsInt({ message: 'turnsRemaining must be an integer.' })
+    @Min(0, { message: 'turnsRemaining must be greater than or equal to 0.' })
     @Expose()
     turnsRemaining: number;
 }

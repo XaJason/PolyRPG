@@ -133,7 +133,7 @@ export class GeneralGateway implements OnModuleDestroy, OnGatewayDisconnect {
             await socket.join(targetRoom);
         } catch (error) {
             this.logger.error(
-                `Erreur lors de la tentative de rejoindre la salle de chat: ${error instanceof Error ? error.stack : JSON.stringify(error)}`,
+                `Error while trying to join the chat room: ${error instanceof Error ? error.stack : JSON.stringify(error)}`,
             );
         }
     }

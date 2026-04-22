@@ -117,7 +117,7 @@ export class VirtualPlayerTurnService {
             }
 
             this.logger.warn(
-                `Interruption du tour virtuel pour ${playerId} dans ${gameId}: ${error instanceof Error ? error.message : String(error)}`,
+                `Virtual turn interrupted for ${playerId} in ${gameId}: ${error instanceof Error ? error.message : String(error)}`,
             );
         } finally {
             if (this.isExecutionCurrent(gameId, executionToken)) {
@@ -235,7 +235,7 @@ export class VirtualPlayerTurnService {
             return false;
         }
 
-        this.logger.warn(`Boucle de déplacement virtuel détectée dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.logger.warn(`Virtual movement loop detected in ${gameId} for ${playerId}. Ending turn.`);
         this.emitVirtualEndTurn(gameId, playerId);
         return true;
     }
@@ -268,7 +268,7 @@ export class VirtualPlayerTurnService {
             return false;
         }
 
-        this.logger.warn(`Mouvement inverse non pertinent détecté dans ${gameId} pour ${playerId}. Fin du tour.`);
+        this.logger.warn(`Irrelevant reverse movement detected in ${gameId} for ${playerId}. Ending turn.`);
         this.emitVirtualEndTurn(gameId, playerId);
         return true;
     }

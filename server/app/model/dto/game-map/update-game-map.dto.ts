@@ -6,24 +6,24 @@ import { IsEmpty, IsMongoId, IsNotEmpty } from 'class-validator';
 
 export class UpdateGameMapDto extends PartialType(OmitType(GameMapDto, ['mapSize', 'gameType', 'lastModified', 'isVisible'] as const)) {
     @ApiProperty()
-    @IsNotEmpty({ message: "L'identifiant de la carte de jeu ne doit pas être vide." })
-    @IsMongoId({ message: "L'identifiant de la carte de jeu doit être un identifiant valide." })
+    @IsNotEmpty({ message: "The game map ID must not be empty." })
+    @IsMongoId({ message: "The game map ID must be a valid ID." })
     @Expose()
     id: string;
 
-    @IsEmpty({ message: 'mapSize ne peut pas être modifié' })
+    @IsEmpty({ message: 'mapSize cannot be modified' })
     @Exclude()
     mapSize?: unknown;
 
-    @IsEmpty({ message: 'gameType ne peut pas être modifié' })
+    @IsEmpty({ message: 'gameType cannot be modified' })
     @Exclude()
     gameType?: unknown;
 
-    @IsEmpty({ message: 'isVisible ne peut pas être modifié' })
+    @IsEmpty({ message: 'isVisible cannot be modified' })
     @Exclude()
     isVisible?: unknown;
 
-    @IsEmpty({ message: 'lastModified ne peut pas être modifié' })
+    @IsEmpty({ message: 'lastModified cannot be modified' })
     @Exclude()
     lastModified?: unknown;
 }
