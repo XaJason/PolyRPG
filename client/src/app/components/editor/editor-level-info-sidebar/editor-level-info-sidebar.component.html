@@ -6,6 +6,8 @@
                 <div class="content">
                     <div>Name</div>
                     <input
+                        id="map-name"
+                        name="map-name"
                         type="text"
                         class="outline"
                         [ngModel]="mapNameInput()()"
@@ -14,6 +16,8 @@
                     />
                     <div>Description</div>
                     <textarea
+                        id="map-description"
+                        name="map-description"
                         class="outline text-grow"
                         [ngModel]="mapDescriptionInput()()"
                         (ngModelChange)="mapDescriptionInput().set($event)"

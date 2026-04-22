@@ -21,6 +21,7 @@
 </div>
 <form class="input-container" [class.focused]="inputFocused()" (ngSubmit)="sendMessage()" autocomplete="off">
     <textarea
+        id="chat-message"
         class="text-grow"
         name="message"
         [(ngModel)]="newMessage"

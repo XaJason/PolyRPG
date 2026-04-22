@@ -3,14 +3,18 @@ import { MAP_PREVIEW_DIRECTORY_NAME, MAP_PREVIEW_STATIC_ROOT_DIR } from '@app/co
 import { ErrorInterceptor } from '@app/interceptors/error.interceptor';
 import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
 import { join } from 'path';
 
 const bootstrap = async () => {
-    const app = await NestFactory.create(AppModule, {
+    const app = await NestFactory.create<NestExpressApplication>(AppModule, {
         logger: splitEnvArray(process.env.LOG_LEVEL, ['error']) as LogLevel[],
     });
+
+    app.set('trust proxy', 1);
+
     app.use(`/${MAP_PREVIEW_DIRECTORY_NAME}`, express.static(join(process.cwd(), MAP_PREVIEW_STATIC_ROOT_DIR)));
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
