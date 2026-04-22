@@ -1,0 +1,149 @@
+name: CI/CD
+
+on:
+    push:
+        branches: [master]
+
+# Cancel any in-flight deploy if a newer push arrives on master
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    # ── Detect which parts of the repo changed ─────────────────────────────────
+    changes:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            client: ${{ steps.filter.outputs.client }}
+            server: ${{ steps.filter.outputs.server }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: dorny/paths-filter@v3
+              id: filter
+              with:
+                  filters: |
+                      client:
+                        - 'client/**'
+                        - 'common/**'
+                      server:
+                        - 'server/**'
+                        - 'common/**'
+
+    # ── Client: install → build ────────────────────────────────────────────────
+    client:
+        needs: changes
+        if: needs.changes.outputs.client == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+                  cache: npm
+                  cache-dependency-path: client/package-lock.json
+
+            - name: Install
+              working-directory: client
+              run: npm ci --prefer-offline
+
+            - name: Build
+              working-directory: client
+              run: npm run build
+
+    # ── Server: install → build ────────────────────────────────────────────────
+    server-build:
+        needs: changes
+        if: needs.changes.outputs.server == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+                  cache: npm
+                  cache-dependency-path: server/package-lock.json
+
+            - name: Install
+              working-directory: server
+              run: npm ci --prefer-offline
+
+            - name: Build
+              working-directory: server
+              run: npm run build
+
+            # Package only what the EC2 needs: compiled output + dep manifests + pm2 config
+            - name: Stage artifact
+              run: |
+                  mkdir -p staging
+                  cp -r server/out             staging/
+                  cp server/package.json       staging/
+                  cp server/package-lock.json  staging/
+                  cp server/ecosystem.config.js staging/
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: server-dist-${{ github.sha }}
+                  path: staging/
+                  retention-days: 1
+
+    # ── Server: deploy to EC2 ──────────────────────────────────────────────────
+    server-deploy:
+        needs: server-build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        environment: production # Enables branch protection + optional manual approval
+        env:
+            EC2_USER: ec2-user
+            DEPLOY_DIR: /home/ec2-user/app
+
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: server-dist-${{ github.sha }}
+                  path: staging/
+
+            # Write the .env file locally so it gets rsynced — never echoed in SSH
+            - name: Write .env
+              run: printf '%s' "$EC2_ENV" > staging/.env
+              env:
+                  EC2_ENV: ${{ secrets.EC2_ENV }}
+
+            # webfactory/ssh-agent sets SSH_AUTH_SOCK so it persists across all subsequent steps
+            - uses: webfactory/ssh-agent@v0.9.0
+              with:
+                  ssh-private-key: ${{ secrets.EC2_PEM_FILE_CONTENT }}
+
+            - name: Trust EC2 host
+              run: ssh-keyscan -H ${{ vars.EC2_HOST }} >> ~/.ssh/known_hosts
+
+            # Push only the compiled artifact — no git clone, no build on EC2
+            - name: Sync to EC2
+              run: |
+                  rsync -az --delete \
+                    staging/ \
+                    $EC2_USER@${{ vars.EC2_HOST }}:$DEPLOY_DIR/
+
+            # Install prod-only deps, then do a zero-interruption pm2 restart
+            - name: Reload server
+              run: |
+                  ssh $EC2_USER@${{ vars.EC2_HOST }} << EOF
+                    set -e
+                    cd $DEPLOY_DIR
+
+                    # Production deps only — faster, smaller footprint
+                    npm ci --omit=dev --prefer-offline
+
+                    # Idempotent: restart if already running, cold-start otherwise
+                    if pm2 describe app > /dev/null 2>&1; then
+                      pm2 restart ecosystem.config.js --update-env
+                    else
+                      pm2 start ecosystem.config.js
+                      pm2 save    # persist process list across EC2 reboots
+                    fi
+                  EOF
