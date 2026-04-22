@@ -100,7 +100,7 @@ jobs:
         environment: production # Enables branch protection + optional manual approval
         env:
             EC2_USER: ec2-user
-            DEPLOY_DIR: /home/ec2-user/app
+            DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
 
         steps:
             - uses: actions/download-artifact@v4
