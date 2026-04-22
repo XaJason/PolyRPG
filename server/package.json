@@ -70,6 +70,7 @@
     "_moduleAliases": {
         "@app": "out/server/app",
         "@common": "out/common",
+        "@game-assets": "out/packages/game-assets/src",
         "@assets": "out/server/assets"
     },
     "jest": {
@@ -104,6 +105,7 @@
         "moduleNameMapper": {
             "^@app(.*)$": "<rootDir>/app/$1",
             "^@common(.*)$": "<rootDir>/../common/$1",
+            "^@game-assets(.*)$": "<rootDir>/../packages/game-assets/src/$1",
             "^@assets(.*)$": "<rootDir>/assets/$1"
         }
     }
