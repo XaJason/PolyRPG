@@ -48,8 +48,7 @@ function logEventRejection(
     } catch {
         const eventNameForLogs = formatEventName(eventName);
         const payloadString = stringifyPayload(payload);
-        const loggingFailureMessage =
-            `Error while logging a rejection for event "${eventNameForLogs}" ` + `with payload ${payloadString}.`;
+        const loggingFailureMessage = `Error while logging a rejection for event "${eventNameForLogs}" ` + `with payload ${payloadString}.`;
         logger.error(loggingFailureMessage, error?.stack);
     }
 }
