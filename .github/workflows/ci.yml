@@ -3,6 +3,7 @@ name: CI/CD
 on:
     push:
         branches: [master]
+    workflow_dispatch: # enables the "Run workflow" button on GitHub
 
 # Cancel any in-flight deploy if a newer push arrives on master
 concurrency:
@@ -34,7 +35,7 @@ jobs:
     # ── Client: install → build ────────────────────────────────────────────────
     client:
         needs: changes
-        if: needs.changes.outputs.client == 'true'
+        if: needs.changes.outputs.client == 'true' || github.event_name == 'workflow_dispatch'
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -57,7 +58,7 @@ jobs:
     # ── Server: install → build ────────────────────────────────────────────────
     server-build:
         needs: changes
-        if: needs.changes.outputs.server == 'true'
+        if: needs.changes.outputs.server == 'true' || github.event_name == 'workflow_dispatch' # Manual runs should always build the server
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
