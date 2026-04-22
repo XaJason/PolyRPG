@@ -1,4 +1,4 @@
-<app-nav-bar navTitle="MAP MANAGEMENT" [buttons]="navbarButtons" [scrollable]="true" />
+<app-nav-bar navTitle="MANAGE MAPS" [buttons]="navbarButtons" [scrollable]="true" />
 <app-game-modal [isVisible]="showCreateModal()" (confirm)="confirmCreate($event)" (cancel)="closeCreateModal()" />
 <div class="games-grid">
     @for (game of games(); track game.id) {

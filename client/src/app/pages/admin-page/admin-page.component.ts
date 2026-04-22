@@ -39,7 +39,7 @@ export class AdminPageComponent implements OnInit {
         {
             id: 0,
             icon: 'add',
-            label: 'Create a new game',
+            label: 'Create a new map',
             action: () => this.openCreateModal(),
         },
     ];
