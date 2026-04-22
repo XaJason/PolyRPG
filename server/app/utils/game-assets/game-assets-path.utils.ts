@@ -7,9 +7,10 @@ const CWD_CANDIDATES = ['packages/game-assets/assets', '../packages/game-assets/
 
 // Candidates relative to __dirname (this file's compiled location).
 // In ts-node (dev):      server/app/utils/game-assets/  → 4 levels up
-// In compiled JS (prod):  server/out/server/app/utils/game-assets/ → 6 levels up
+// In compiled JS (prod):  out/server/app/utils/game-assets/ → 5 levels up
 const DIRNAME_CANDIDATES = [
     join(__dirname, '..', '..', '..', '..', 'packages', 'game-assets', 'assets'),
+    join(__dirname, '..', '..', '..', '..', '..', 'packages', 'game-assets', 'assets'),
     join(__dirname, '..', '..', '..', '..', '..', '..', 'packages', 'game-assets', 'assets'),
 ];
 

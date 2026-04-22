@@ -97,6 +97,8 @@ jobs:
                   cp server/package.json       staging/
                   cp server/package-lock.json  staging/
                   cp server/ecosystem.config.js staging/
+                  mkdir -p staging/packages/game-assets
+                  cp -r packages/game-assets/assets staging/packages/game-assets/assets
 
             - uses: actions/upload-artifact@v4
               with:
