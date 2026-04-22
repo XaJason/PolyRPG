@@ -147,7 +147,7 @@ jobs:
                   ssh $EC2_USER@${{ vars.EC2_HOST }} << EOF
                     set -e
                     cd $DEPLOY_DIR
-
+                    mkdir -p logs
                     # Production deps only — faster, smaller footprint
                     npm ci --prefer-offline --omit=dev
                     pm2 startOrRestart ecosystem.config.js --update-env
