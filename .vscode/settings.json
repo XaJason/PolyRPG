@@ -60,6 +60,7 @@
         "constants",
         "ai",
         "enum",
-        "ui/ux"
+        "ui/ux",
+        "assets"
     ]
 }
