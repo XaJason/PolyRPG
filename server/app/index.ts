@@ -26,7 +26,6 @@ const bootstrap = async () => {
         .build();
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document);
-    SwaggerModule.setup('', app, document);
 
     await app.listen(process.env.PORT);
     Logger.log(`Server has started on port ${process.env.PORT}`);
@@ -45,9 +44,9 @@ const bootstrap = async () => {
 const splitEnvArray = (envVar: string | undefined, defaultValue: string[]): string[] => {
     return envVar
         ? envVar
-              .toLowerCase()
               .split(',')
               .map((item) => item.trim())
+              .filter(Boolean)
         : defaultValue;
 };
 
