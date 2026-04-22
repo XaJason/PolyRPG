@@ -30,15 +30,29 @@ export class AdminGameCardComponent {
     protected readonly action = DeleteAction;
     protected readonly previewUrl = computed(() => this.imageUrl() || this.game().previewUrl || FALLBACK_PREVIEW_IMAGE);
 
-    protected onEdit(): void {
+    protected onCardClick(): void {
+        if (!this.isPendingDelete()) {
+            this.edit.emit(this.game().id);
+        }
+    }
+
+    protected onCardKeydown(event: Event): void {
+        event.preventDefault();
+        this.onCardClick();
+    }
+
+    protected onEdit(event: MouseEvent): void {
+        event.stopPropagation();
         this.edit.emit(this.game().id);
     }
 
-    protected onToggleVisibility(): void {
+    protected onToggleVisibility(event: MouseEvent): void {
+        event.stopPropagation();
         this.toggleVisibility.emit(this.game());
     }
 
-    protected onDeleteAction(selectedAction: DeleteAction): void {
+    protected onDeleteAction(selectedAction: DeleteAction, event: MouseEvent): void {
+        event.stopPropagation();
         this.deleteAction.emit({ selectedAction, id: this.game().id });
     }
 }

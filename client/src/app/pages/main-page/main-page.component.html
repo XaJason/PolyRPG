@@ -1,15 +1,7 @@
 <div class="content">
     <header class="logo-header">
         <div class="logo-container progressive-image" [style.background-image]="'url(' + logoLqSrc + ')'">
-            <img
-                [ngSrc]="logoSrc"
-                width="600"
-                height="600"
-                priority
-                alt="Game logo"
-                [class.image-loaded]="logoLoaded()"
-                (load)="markLogoLoaded()"
-            />
+            <img [ngSrc]="logoSrc" width="600" height="600" priority alt="Game logo" [class.image-loaded]="logoLoaded()" (load)="markLogoLoaded()" />
         </div>
     </header>
     <div class="menu-container">
@@ -17,15 +9,15 @@
             <nav>
                 <button class="menu-button" routerLink="/join-game">
                     <mat-icon>group_add</mat-icon>
-                    <span class="button-title">Join a game</span>
+                    <span class="button-title">Join Game</span>
                 </button>
                 <button class="menu-button" routerLink="/new-game">
                     <mat-icon>add_circle</mat-icon>
-                    <span class="button-title">Create a game</span>
+                    <span class="button-title">Create Game</span>
                 </button>
                 <button class="menu-button" routerLink="/admin">
                     <mat-icon>settings</mat-icon>
-                    <span class="button-title">Manage games</span>
+                    <span class="button-title">Map Management</span>
                 </button>
             </nav>
         </div>

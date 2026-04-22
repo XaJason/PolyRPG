@@ -1,5 +1,5 @@
 <div class="card" id="info-modal">
-    <div class="title">INSPECTEUR</div>
+    <div class="title">INSPECTOR</div>
     <div class="content">
         @if (terrainTileInfo(); as terrain) {
         <section class="info-section">
@@ -9,7 +9,7 @@
                 <div class="section-title">{{ terrain.name }}</div>
                 <div class="section-description">{{ terrain.effect }}</div>
                 @if (terrain.cost != -1) {
-                <div class="section-description">Coûte {{ terrain.cost }} point@if (terrain.cost > 1 || terrain.cost === 0) {s} de déplacement.</div>
+                <div class="section-description">Costs {{ terrain.cost }} movement point@if (terrain.cost > 1 || terrain.cost === 0) {s}.</div>
                 }
             </div>
         </section>
@@ -17,7 +17,7 @@
         <section class="info-section" [class.disabled]="isObjectCoolingDown()">
             <img class="info-thumbnail" [src]="objectInfo.textureUrl" alt="Object tile texture" />
             <div class="info-content">
-                <div class="section-label">Objet{{ isObjectCoolingDown() ? ' (en repos)' : '' }}</div>
+                <div class="section-label">Object{{ isObjectCoolingDown() ? ' (cooling down)' : '' }}</div>
                 <div class="section-title">{{ objectInfo.name }} {{ objectExtraInfo() }}</div>
                 <div class="section-description">{{ objectInfo.effect }}</div>
             </div>

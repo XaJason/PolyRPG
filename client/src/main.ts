@@ -1,6 +1,6 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
-import localeFr from '@angular/common/locales/fr';
+import localeEn from '@angular/common/locales/en';
 import { APP_INITIALIZER, LOCALE_ID, enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -24,54 +24,53 @@ const routes: Routes = [
     {
         path: RoutePath.Home,
         loadComponent: () => import('@app/pages/main-page/main-page.component').then((m) => m.MainPageComponent),
-        title: buildPageTitle('Accueil'),
+        title: buildPageTitle('Home'),
     },
     {
         path: RoutePath.Edit,
         loadComponent: () => import('@app/pages/editor-page/editor-page.component').then((m) => m.EditorPageComponent),
         resolve: { editorData: editorPageResolver },
-        title: buildPageTitle('Éditeur'),
+        title: buildPageTitle('Editor'),
     },
     {
         path: RoutePath.Admin,
         loadComponent: () => import('@app/pages/admin-page/admin-page.component').then((m) => m.AdminPageComponent),
-        title: buildPageTitle('Admin'),
+        title: buildPageTitle('Map Management'),
     },
     {
         path: RoutePath.Player,
         loadComponent: () => import('@app/pages/player-creation-page/player-creation-page.component').then((m) => m.PlayerCreationPageComponent),
-        title: buildPageTitle('Création de joueur'),
+        title: buildPageTitle('Create Player'),
     },
     {
         path: RoutePath.NewGame,
         loadComponent: () => import('@app/pages/new-game-page/new-game-page.component').then((m) => m.NewGamePageComponent),
-        title: buildPageTitle('Nouvelle partie'),
+        title: buildPageTitle('Create Game'),
     },
     {
         path: RoutePath.Lobby,
         loadComponent: () => import('@app/pages/lobby-page/lobby-page.component').then((m) => m.LobbyPageComponent),
-        title: buildPageTitle('Salle d’attente'),
+        title: buildPageTitle('Lobby'),
     },
     {
         path: RoutePath.Game,
         loadComponent: () => import('@app/pages/game-page/game-page.component').then((m) => m.GamePageComponent),
-        title: buildPageTitle('Jeu'),
+        title: buildPageTitle('Game'),
     },
     {
         path: RoutePath.FinalStats,
         loadComponent: () => import('@app/pages/final-stats-page/final-stats-page.component').then((m) => m.FinalStatsPageComponent),
-        title: buildPageTitle('Statistiques finales'),
+        title: buildPageTitle('Final Statistics'),
     },
     {
         path: RoutePath.JoinGame,
         loadComponent: () => import('@app/pages/join-page/join-page.component').then((m) => m.JoinPageComponent),
-        title: buildPageTitle('Rejoindre une partie'),
+        title: buildPageTitle('Join Game'),
     },
     { path: '**', redirectTo: `/${RoutePath.Home}` },
 ];
 
-// AI Declaration: Local setting was recommended by AI as a measure to enforce date formatting in french
-registerLocaleData(localeFr);
+registerLocaleData(localeEn);
 
 enableProfiling();
 bootstrapApplication(AppComponent, {
@@ -86,6 +85,6 @@ bootstrapApplication(AppComponent, {
             deps: [DisconnectionHandlerService],
         },
         { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-rounded' } },
-        { provide: LOCALE_ID, useValue: 'fr' },
+        { provide: LOCALE_ID, useValue: 'en-US' },
     ],
 });

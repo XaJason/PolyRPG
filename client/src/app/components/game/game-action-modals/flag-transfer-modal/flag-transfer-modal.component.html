@@ -1,12 +1,12 @@
 <div class="modal-overlay">
     <div class="modal-content card">
-        <h2 class="modal-title">Transfert de drapeau</h2>
+        <h2 class="modal-title">Flag transfer</h2>
         <app-game-timer [count]="timeRemaining()" class="timer"></app-game-timer>
 
         @if (transfer().direction === 'offer') {
-        <h3 class="section-title">{{ transfer().initiatorName }} souhaite vous donner le drapeau.</h3>
+        <h3 class="section-title">{{ transfer().initiatorName }} wants to give you the flag.</h3>
         } @else {
-        <h3 class="section-title">{{ transfer().initiatorName }} vous demande de lui donner le drapeau.</h3>
+        <h3 class="section-title">{{ transfer().initiatorName }} asks you to give them the flag.</h3>
         }
 
         <div class="countdown-track">
@@ -16,11 +16,11 @@
         <div class="modal-actions">
             <button class="btn-confirm no" (click)="onRefuse()">
                 <mat-icon>cancel</mat-icon>
-                Refuser
+                Decline
             </button>
             <button class="btn-confirm yes" (click)="onAccept()">
                 <mat-icon>check_circle</mat-icon>
-                Accepter
+                Accept
             </button>
         </div>
     </div>

@@ -2,11 +2,11 @@ import { Injectable, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SELF_MESSAGE_LABEL } from '@app/constants/socket.constants';
 import { ChatMessage } from '@app/interfaces/chat-message.interface';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
 import { ReceiveMessagePayload } from '@common/interface/socket-emit-payloads.interface';
 import { Subject } from 'rxjs';
-import { PlayerService } from '@app/services/player/player.service';
 
 @Injectable({
     providedIn: 'root',
@@ -73,7 +73,11 @@ export class ChatService {
 
     private formatTimestamp(isoString: string): string {
         const date = new Date(isoString);
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return new Intl.DateTimeFormat(navigator.language, {
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit',
+        }).format(date);
     }
 
     private joinCurrentRooms(): void {

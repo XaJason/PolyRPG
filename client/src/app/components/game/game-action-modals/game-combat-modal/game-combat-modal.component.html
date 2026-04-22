@@ -6,7 +6,7 @@
         </span>
         <div class="modal-container">
             <div class="left-container">
-                <div class="section-title">Choisis ta posture</div>
+                <div class="section-title">Choose Your Stance</div>
                 <div class="player-stats">
                     @if (initiatorPlayer(); as initPlayer;) {
                     <app-player-game-info-card [player]="initPlayer" [displayPlayerHealth]="true"></app-player-game-info-card>
@@ -23,7 +23,7 @@
                         [disabled]="hasChosenPosture()"
                         (click)="chooseCombatPosture(combatPosture.Offensive)"
                     >
-                        <div>Posture offensive</div>
+                        <div>Offensive Stance</div>
                         <div class="position-button-content">
                             <mat-icon>swords</mat-icon>
                             +2
@@ -36,7 +36,7 @@
                         [disabled]="hasChosenPosture()"
                         (click)="chooseCombatPosture(combatPosture.Defensive)"
                     >
-                        <div>Posture défensive</div>
+                        <div>Defensive Stance</div>
                         <div class="position-button-content">
                             <mat-icon>health_cross</mat-icon>
                             +2

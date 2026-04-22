@@ -4,9 +4,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MessagesComponent } from '@app/components/messages/messages.component';
 import { NavBarComponent } from '@app/components/nav-bar/nav-bar.component';
 import {
+    DEFAULT_LOCALE,
     END_STATS_TAB,
     EndStatsTab,
-    FRENCH_LOCALE,
     HOME_BUTTON_ICON,
     PLAYER_STATS_COLUMN,
     PlayerStatsColumn,
@@ -86,7 +86,7 @@ export class FinalStatsPageComponent implements OnInit {
 
         rows.sort((a, b) => {
             if (column === PLAYER_STATS_COLUMN.name) {
-                return a.name.localeCompare(b.name, FRENCH_LOCALE) * factor;
+                return a.name.localeCompare(b.name, DEFAULT_LOCALE) * factor;
             }
 
             if (column === PLAYER_STATS_COLUMN.hasLeftGame) {

@@ -15,7 +15,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
 
     objects.push({
         textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.StartPoint].assetRelativePath),
-        name: 'Point de départ',
+        name: 'Start Point',
         description: 'Player starting point. Respawn point. CTF objective.',
         maxInstances: mapConfig.maxStartPoints,
         tileSize: OBJECT_TILES_INFO[MapObjectType.StartPoint].tileSize,
@@ -23,7 +23,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     });
     objects.push({
         textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].assetRelativePath),
-        name: 'Sanctuaire de soin',
+        name: 'Healing Shrine',
         description: "Sanctuary that regenerates the player's health. Takes 2x2 tiles.",
         maxInstances: mapConfig.maxSanctuaries,
         tileSize: OBJECT_TILES_INFO[MapObjectType.HealthSanctuary].tileSize,
@@ -31,7 +31,7 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     });
     objects.push({
         textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].assetRelativePath),
-        name: 'Sanctuaire de combat',
+        name: 'Combat Shrine',
         description: "Sanctuary granting a +1 attack and +1 defense bonus until the end of the player's next turn. Takes 2x2 tiles.",
         maxInstances: mapConfig.maxSanctuaries,
         tileSize: OBJECT_TILES_INFO[MapObjectType.CombatSanctuary].tileSize,
@@ -41,8 +41,8 @@ export function getObjectTilesFromConfig(map: GameMap): ObjectTile[] {
     if (map.gameType === GameType.Ctf) {
         objects.push({
             textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.Flag].assetRelativePath),
-            name: 'Drapeau',
-            description: 'Drapeau à capturer. Objectif CTF.',
+            name: 'Flag',
+            description: 'Capture this flag to complete the CTF objective.',
             maxInstances: 1,
             tileSize: OBJECT_TILES_INFO[MapObjectType.Flag].tileSize,
             type: MapObjectType.Flag,

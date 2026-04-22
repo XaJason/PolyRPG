@@ -1,12 +1,22 @@
-<div class="game-card" [class.confirm-mode]="isPendingDelete()" (mouseenter)="isHovered = true" (mouseleave)="isHovered = false">
+<div
+    class="game-card"
+    [class.confirm-mode]="isPendingDelete()"
+    (mouseenter)="isHovered = true"
+    (mouseleave)="isHovered = false"
+    (click)="onCardClick()"
+    (keydown.enter)="onCardKeydown($event)"
+    (keydown.space)="onCardKeydown($event)"
+    role="button"
+    tabindex="0"
+>
     <img class="game-background" [ngSrc]="previewUrl()" fill [alt]="game().name" />
     <div class="game-overlay">
         <div class="game-info">
             <div class="card-header">
                 <h2 class="game-name">{{ game().name }}</h2>
-                <button class="status-badge" [class.visible]="game().isVisible" (click)="onToggleVisibility()">
+                <button class="status-badge" [class.visible]="game().isVisible" (click)="onToggleVisibility($event)">
                     <mat-icon>{{ game().isVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
-                    <span>{{ game().isVisible ? 'Visible' : 'Caché' }}</span>
+                    <span>{{ game().isVisible ? 'Public' : 'Hidden' }}</span>
                 </button>
             </div>
             <div class="content-body">
@@ -18,21 +28,25 @@
             </div>
             <app-game-info-pills [game]="game()" />
             <div class="action-bar">
-                <button class="action-button delete-btn icon-only" [class.active]="isPendingDelete()" (click)="onDeleteAction(action.Request)">
+                <button
+                    class="action-button delete-btn icon-only"
+                    [class.active]="isPendingDelete()"
+                    (click)="onDeleteAction(action.Request, $event)"
+                >
                     <mat-icon>delete</mat-icon>
                 </button>
                 @if (isPendingDelete()) {
-                <button class="action-button cancel-btn icon-only" matTooltip="Annuler" (click)="onDeleteAction(action.Cancel)">
+                <button class="action-button cancel-btn icon-only" matTooltip="Cancel" (click)="onDeleteAction(action.Cancel, $event)">
                     <mat-icon>close</mat-icon>
                 </button>
-                <button class="action-button confirm-btn icon-only" matTooltip="Confirmer la suppression" (click)="onDeleteAction(action.Confirm)">
+                <button class="action-button confirm-btn icon-only" matTooltip="Confirm deletion" (click)="onDeleteAction(action.Confirm, $event)">
                     <mat-icon>check</mat-icon>
                 </button>
                 }
-                <button class="action-button edit-btn" (click)="onEdit()">
+                <button class="action-button edit-btn" (click)="onEdit($event)">
                     <mat-icon>edit</mat-icon>
                     @if (!isPendingDelete()) {
-                    <span>Modifier</span>
+                    <span>Edit</span>
                     }
                 </button>
             </div>

@@ -29,12 +29,10 @@
             <mat-icon inline [attr.aria-label]="virtualPlayerTypeIndicator().ariaLabel">{{ virtualPlayerTypeIndicator().iconName }}</mat-icon>
             }
             {{ player().name }}
-            @if (isMe()) {<span class="bold">(TOI)</span>}
+            @if (isMe()) {<span class="bold">(YOU)</span>}
         </div>
         @if (displayPlayerHealth()) {
-        <div class="player-stats-row">
-            {{ player().state.remainingHealth }} {{ player().state.remainingHealth === 1 ? 'point de vie restant' : 'points de vie restants' }}
-        </div>
+        <div class="player-stats-row">{{ player().state.remainingHealth }} HP Remaining</div>
         } @else {
         <div class="player-stats-row">
             {{ player().state.numberOfBattlesWon }} {{ player().state.numberOfBattlesWon === 1 ? 'combat won' : 'combats won' }}

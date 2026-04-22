@@ -35,12 +35,12 @@
         <app-player-stat-entry
             matIcon="sprint"
             [textIcon]="`${selfPlayer()?.state?.remainingMoves}`"
-            [text]="`${selfPlayer()?.state?.remainingMoves === 1 ? 'point de mouvement restant' : 'points de mouvement restants'}`"
+            [text]="'Movement Points Left'"
         ></app-player-stat-entry>
         <app-player-stat-entry
             matIcon="left_click"
             [textIcon]="`${selfPlayer()?.state?.remainingActions}`"
-            [text]="`${selfPlayer()?.state?.remainingActions === 1 ? 'action restante' : 'actions restantes'}`"
+            [text]="`${selfPlayer()?.state?.remainingActions === 1 ? 'Action Remaining' : 'Actions Remaining'}`"
         ></app-player-stat-entry>
     </div>
 </div>

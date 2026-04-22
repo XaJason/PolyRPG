@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { GameSelection } from '@app/interfaces/admin/game-selection.interface';
+import { MAP_SIZES_INFOS } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { MAP_SIZES_INFOS } from '@common/common.constants';
 
 @Component({
     selector: 'app-game-modal',
@@ -34,10 +34,10 @@ export class GameModalComponent {
         const { minPlayers, maxPlayers } = MAP_SIZES_INFOS[size];
 
         if (minPlayers === maxPlayers) {
-            return `${minPlayers} joueurs`;
+            return `${minPlayers} players`;
         }
 
-        return `${minPlayers} - ${maxPlayers} joueurs`;
+        return `${minPlayers} - ${maxPlayers} players`;
     }
 
     protected onConfirm(): void {

@@ -11,8 +11,8 @@ export class ConfirmationModalComponent {
     readonly modalTitle = input.required<string>();
     readonly description = input<string>('');
 
-    readonly cancelText = input<string>('Annuler');
-    readonly confirmText = input<string>('Confirmer');
+    readonly cancelText = input<string>('Cancel');
+    readonly confirmText = input<string>('Confirm');
 
     readonly confirm = output<void>();
     readonly cancel = output<void>();

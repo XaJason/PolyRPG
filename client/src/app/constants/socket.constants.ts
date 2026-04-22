@@ -1,1 +1,1 @@
-export const SELF_MESSAGE_LABEL = 'TOI';
+export const SELF_MESSAGE_LABEL = 'YOU';

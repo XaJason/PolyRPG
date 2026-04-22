@@ -19,11 +19,11 @@ export class GameInfoPillsComponent {
     protected get gameTypeDisplay(): string {
         switch (this.game().gameType) {
             case GameType.Classic:
-                return 'Classique';
+                return 'Classic';
             case GameType.Ctf:
                 return 'CTF';
             default:
-                return 'Inconnu';
+                return 'Unknown';
         }
     }
 }

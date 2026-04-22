@@ -6,15 +6,15 @@
 >
     <img id="avatar-image" [src]="avatarUrl()" alt="Player avatar" />
     @if (player().isHost) {
-    <mat-icon aria-label="Hôte">crown</mat-icon>
+    <mat-icon aria-label="Host">crown</mat-icon>
     } @if (player().isVirtual) {
-    <mat-icon aria-label="JV">robot_2</mat-icon>
+    <mat-icon aria-label="AI">robot_2</mat-icon>
     <mat-icon [attr.aria-label]="virtualPlayerTypeIndicator().ariaLabel">{{ virtualPlayerTypeIndicator().iconName }}</mat-icon>
     }
     <span id="name">
         {{ player().name }}
         @if (isMe()) {
-        <span class="bold">(TOI)</span>
+        <span class="bold">(YOU)</span>
         }
     </span>
     @if (canRemoveVirtual()) {

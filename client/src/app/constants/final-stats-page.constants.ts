@@ -32,4 +32,4 @@ export const SORT_ICON = {
 } as const;
 
 export const HOME_BUTTON_ICON = 'door_open';
-export const FRENCH_LOCALE = 'fr';
+export const DEFAULT_LOCALE = 'en-US';

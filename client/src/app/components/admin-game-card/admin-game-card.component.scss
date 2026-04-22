@@ -21,6 +21,11 @@
     cursor: pointer;
     @include mixins.border(colors.$card-background-color);
 
+    &:focus-visible {
+        outline: 2px solid colors.$status-visible-color;
+        outline-offset: 2px;
+    }
+
     &:hover:not(.confirm-mode) {
         box-shadow: 0 constants.$space-sm constants.$space-md color.scale(colors.$card-background-color, $lightness: 30%, $alpha: -30%);
         transform: translateY(-#{constants.$space-sm});

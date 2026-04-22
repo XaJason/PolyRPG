@@ -2,8 +2,8 @@ import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { BIG_DIE, SMALL_DIE } from '@common/common.constants';
 import { GameStyle } from '@common/enum/game-style.enum';
-import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 import { PlayerCombatInfo } from '@common/interface/player-combat-stats.interface';
+import { CombatInfoPayload } from '@common/interface/socket-emit-payloads.interface';
 
 // AI Declaration: AI was used to extract and interpret the statistics
 
@@ -80,7 +80,7 @@ export class GameCombatResultsComponent {
         const penalty = defenderInfo.iceMalus;
         return {
             playerName: defenderInfo.player.name,
-            actionLabel: 'se défend',
+            actionLabel: 'defending',
             baseValue: defenderInfo.player.specs.defense,
             postureBonus: defenderInfo.defensePostureBonus,
             dieFaces: this.getDefenseDieFaces(defenderInfo),
