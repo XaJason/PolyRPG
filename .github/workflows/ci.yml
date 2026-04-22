@@ -150,12 +150,6 @@ jobs:
 
                     # Production deps only — faster, smaller footprint
                     npm ci --prefer-offline --omit=dev
-
-                    # Idempotent: restart if already running, cold-start otherwise
-                    if pm2 describe polyrpg-api > /dev/null 2>&1; then
-                      pm2 restart ecosystem.config.js --update-env
-                    else
-                      pm2 start ecosystem.config.js
-                      pm2 save    # persist process list across EC2 reboots
-                    fi
+                    pm2 startOrRestart ecosystem.config.js --update-env
+                    pm2 save
                   EOF
