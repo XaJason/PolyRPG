@@ -4,6 +4,9 @@ import { NotificationData } from '@app/interfaces/notification.interface';
 import { TILE_MOVEMENT_COST } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { OBJECT_ASSETS_MANIFEST } from '@game-assets/manifest/object-assets.manifest';
+import { TERRAIN_ASSETS_MANIFEST } from '@game-assets/manifest/terrain-assets.manifest';
+import { toClientAssetUrl } from '@game-assets/paths/asset-paths';
 
 export const AVATAR_ICON_SIZE = 96;
 export const DEBUG_MODE_TOGGLE_KEY = 'm';
@@ -34,74 +37,72 @@ export const PLAYER_TURN_SELF_TEXT = "It's your turn!";
 
 export const TERRAIN_TILES_INFO: Record<MapTerrainType, TerrainTileInfo> = {
     [MapTerrainType.Ground]: {
-        textureUrl: 'assets/tiles/grass.png',
-        name: 'Grass',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.Ground],
-        effect: 'No effect.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].effect,
     },
     [MapTerrainType.Ice]: {
-        textureUrl: 'assets/tiles/ice.png',
-        name: 'Ice',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.Ice],
-        effect: 'Easy movement.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].effect,
     },
     [MapTerrainType.Water]: {
-        textureUrl: 'assets/tiles/water.png',
-        name: 'Water',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.Water],
-        effect: 'Difficult movement.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].effect,
     },
     [MapTerrainType.Wall]: {
-        textureUrl: 'assets/tiles/brick.png',
-        name: 'Wall',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.Wall],
-        effect: 'Impassable.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].effect,
     },
     [MapTerrainType.ClosedDoor]: {
-        textureUrl: 'assets/tiles/closed_door.png',
-        name: 'Closed door',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.ClosedDoor],
-        effect: 'Can be opened.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].effect,
     },
     [MapTerrainType.OpenDoor]: {
-        textureUrl: 'assets/tiles/open_door.png',
-        name: 'Open door',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.OpenDoor].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.OpenDoor].name,
         cost: TILE_MOVEMENT_COST[MapTerrainType.OpenDoor],
-        effect: 'Can be closed.',
+        effect: TERRAIN_ASSETS_MANIFEST[MapTerrainType.OpenDoor].effect,
     },
 };
 
 export const OBJECT_TILES_INFO: Record<MapObjectType, ObjectTileInfo> = {
     [MapObjectType.StartPoint]: {
-        textureUrl: 'assets/tiles/start.png',
-        name: 'Start point',
-        effect: 'Player start point. Respawn point. CTF objective.',
-        tileSize: 1,
+        textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.StartPoint].assetRelativePath),
+        name: OBJECT_ASSETS_MANIFEST[MapObjectType.StartPoint].name,
+        effect: OBJECT_ASSETS_MANIFEST[MapObjectType.StartPoint].effect,
+        tileSize: OBJECT_ASSETS_MANIFEST[MapObjectType.StartPoint].tileSize,
     },
     [MapObjectType.HealthSanctuary]: {
-        textureUrl: 'assets/tiles/health_sanctuary.png',
-        name: 'Health sanctuary',
-        effect: "Sanctuary that regenerates the player's health.",
-        tileSize: 2,
-        tiledTextureUrls: [
-            ['assets/tiles/health_sanctuary_tl.png', 'assets/tiles/health_sanctuary_tr.png'],
-            ['assets/tiles/health_sanctuary_bl.png', 'assets/tiles/health_sanctuary_br.png'],
-        ],
+        textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].assetRelativePath),
+        name: OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].name,
+        effect: OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].effect,
+        tileSize: OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].tileSize,
+        tiledTextureUrls: OBJECT_ASSETS_MANIFEST[MapObjectType.HealthSanctuary].tiledAssetRelativePaths?.map((row) =>
+            row.map((assetRelativePath) => toClientAssetUrl(assetRelativePath)),
+        ),
     },
     [MapObjectType.CombatSanctuary]: {
-        textureUrl: 'assets/tiles/combat_sanctuary.png',
-        name: 'Combat sanctuary',
-        effect: "Sanctuary granting +1 attack and +1 defense bonus until the end of the player's next turn.",
-        tileSize: 2,
-        tiledTextureUrls: [
-            ['assets/tiles/combat_sanctuary_tl.png', 'assets/tiles/combat_sanctuary_tr.png'],
-            ['assets/tiles/combat_sanctuary_bl.png', 'assets/tiles/combat_sanctuary_br.png'],
-        ],
+        textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].assetRelativePath),
+        name: OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].name,
+        effect: OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].effect,
+        tileSize: OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].tileSize,
+        tiledTextureUrls: OBJECT_ASSETS_MANIFEST[MapObjectType.CombatSanctuary].tiledAssetRelativePaths?.map((row) =>
+            row.map((assetRelativePath) => toClientAssetUrl(assetRelativePath)),
+        ),
     },
     [MapObjectType.Flag]: {
-        textureUrl: 'assets/tiles/flag.png',
-        name: 'Flag',
-        effect: 'Flag to capture. CTF objective.',
-        tileSize: 1,
+        textureUrl: toClientAssetUrl(OBJECT_ASSETS_MANIFEST[MapObjectType.Flag].assetRelativePath),
+        name: OBJECT_ASSETS_MANIFEST[MapObjectType.Flag].name,
+        effect: OBJECT_ASSETS_MANIFEST[MapObjectType.Flag].effect,
+        tileSize: OBJECT_ASSETS_MANIFEST[MapObjectType.Flag].tileSize,
     },
 };

@@ -1,15 +1,15 @@
-import { MAP_PREVIEW_MIME_TYPE_TO_FORMAT, MAP_PREVIEW_STATIC_ROOT_DIR } from '@app/constants/map-preview.constants';
+import { MAP_PREVIEW_STATIC_ROOT_DIR } from '@app/constants/map-preview.constants';
 import { PreviewFormat } from '@common/enum/preview-format.enum';
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { constants as fsConstants } from 'fs';
 import { access, mkdir, rm, writeFile } from 'fs/promises';
 import { join, resolve } from 'path';
 
-interface SaveMapPreviewFileParams {
+interface SaveGeneratedMapPreviewParams {
     mapId: string;
     fileBuffer: Buffer;
-    mimeType: string;
+    previewFormat: PreviewFormat;
 }
 
 export interface StoredMapPreviewMetadata {
@@ -36,9 +36,8 @@ export class GameMapPreviewStorageService {
         return `/map-previews/${params.mapId}/${previewPath}`;
     }
 
-    async saveMapPreviewFile(params: SaveMapPreviewFileParams): Promise<StoredMapPreviewMetadata> {
-        const previewFormat = this.resolvePreviewFormat(params.mimeType);
-        const previewVersion = this.generatePreviewVersion();
+    async saveGeneratedMapPreview(params: SaveGeneratedMapPreviewParams): Promise<StoredMapPreviewMetadata> {
+        const previewVersion = this.generatePreviewVersion(params.fileBuffer);
         const mapPreviewDirectory = this.getMapPreviewDirectory(params.mapId);
 
         await rm(mapPreviewDirectory, { recursive: true, force: true });
@@ -46,14 +45,14 @@ export class GameMapPreviewStorageService {
 
         const previewFilePath = this.getPreviewFilePath({
             mapId: params.mapId,
-            previewFormat,
+            previewFormat: params.previewFormat,
             previewVersion,
         });
         await writeFile(previewFilePath, params.fileBuffer);
 
         return {
             previewVersion,
-            previewFormat,
+            previewFormat: params.previewFormat,
         };
     }
 
@@ -75,19 +74,8 @@ export class GameMapPreviewStorageService {
         await rm(this.getMapPreviewDirectory(mapId), { recursive: true, force: true });
     }
 
-    private resolvePreviewFormat(mimeType: string): PreviewFormat {
-        const normalizedMimeType = mimeType.toLowerCase();
-        const previewFormat = MAP_PREVIEW_MIME_TYPE_TO_FORMAT[normalizedMimeType];
-
-        if (!previewFormat) {
-            throw new BadRequestException("Le format de l'image de prévisualisation n'est pas supporté.");
-        }
-
-        return previewFormat;
-    }
-
-    private generatePreviewVersion(): string {
-        return randomUUID().replace(/-/g, '');
+    private generatePreviewVersion(fileBuffer: Buffer): string {
+        return createHash('sha256').update(fileBuffer).digest('hex').slice(0, 16);
     }
 
     private getPreviewFilePath(params: MapPreviewPathParams): string {

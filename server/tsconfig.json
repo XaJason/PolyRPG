@@ -1,31 +1,32 @@
 {
-  "compilerOptions": {
-    "module": "commonjs",
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "es2022",
-    "sourceMap": true,
-    "outDir": "out",
-    "rootDir": "..",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": false,
-    "noImplicitAny": true,
-    "strictBindCallApply": false,
-    "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": false,
-    "paths": {
-      "@common/*": ["../common/*"],
-      "@app/*": ["./app/*"],
-      "@assets/*": ["./assets/*"],
+    "compilerOptions": {
+        "module": "commonjs",
+        "declaration": true,
+        "removeComments": true,
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "allowSyntheticDefaultImports": true,
+        "target": "es2022",
+        "sourceMap": true,
+        "outDir": "out",
+        "rootDir": "..",
+        "incremental": true,
+        "skipLibCheck": true,
+        "strictNullChecks": false,
+        "noImplicitAny": true,
+        "strictBindCallApply": false,
+        "forceConsistentCasingInFileNames": true,
+        "noFallthroughCasesInSwitch": false,
+        "paths": {
+            "@common/*": ["../common/*"],
+            "@app/*": ["./app/*"],
+            "@game-assets/*": ["../packages/game-assets/src/*"],
+            "@assets/*": ["./assets/*"]
+        },
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "types": ["jest"]
     },
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "types": ["jest"]
-  },
-  "include": ["app/**/*", "../common/**/*"],
-  "exclude": ["node_modules", "out"]
+    "include": ["app/**/*", "../common/**/*", "../packages/game-assets/src/**/*"],
+    "exclude": ["node_modules", "out"]
 }

@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, input, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IMPOSSIBLE_PLACEMENT_MESSAGE, TEXTURE_LOAD_ERROR_MESSAGE } from '@app/constants/editor.constants';
@@ -9,7 +9,6 @@ import { MouseButtonState } from '@app/interfaces/editor/mouse-button-state.inte
 import { EditorService } from '@app/services/editor/editor.service';
 import { NotificationService } from '@app/services/notification/notification.service';
 import { loadImage } from '@app/utils/image.utils';
-import { PREVIEW_IMAGE_CONFIG } from '@common/common.constants';
 import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
@@ -27,7 +26,7 @@ export class EditorTileAreaComponent implements AfterViewInit {
 
     // Required to do takeUntilDestroyed in ngAfterViewInit
     private destroyRef = inject(DestroyRef);
-    private document = inject(DOCUMENT);
+
     private editorService = inject(EditorService);
     private notificationService = inject(NotificationService);
 
@@ -364,34 +363,5 @@ export class EditorTileAreaComponent implements AfterViewInit {
         return this.editorService.isAnyToolActive();
     }
 
-    async createMapPreviewFile(): Promise<File> {
-        const scaledCanvas = this.document.createElement('canvas');
-        scaledCanvas.width = PREVIEW_IMAGE_CONFIG.resolution;
-        scaledCanvas.height = PREVIEW_IMAGE_CONFIG.resolution;
 
-        const scaledContext = scaledCanvas.getContext('2d');
-
-        if (scaledContext) {
-            scaledContext.imageSmoothingEnabled = true;
-            scaledContext.drawImage(this.canvas().nativeElement, 0, 0, scaledCanvas.width, scaledCanvas.height);
-        }
-
-        const previewBlob = await this.createPreviewBlob(scaledCanvas);
-        scaledCanvas.remove();
-
-        return new File([previewBlob], 'map-preview.webp', { type: PREVIEW_IMAGE_CONFIG.type });
-    }
-
-    private createPreviewBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-        return new Promise<Blob>((resolve, reject) => {
-            canvas.toBlob((blob) => {
-                if (blob) {
-                    resolve(blob);
-                    return;
-                }
-
-                reject(new Error("Impossible de générer l'image de prévisualisation."));
-            }, PREVIEW_IMAGE_CONFIG.type, PREVIEW_IMAGE_CONFIG.quality);
-        });
-    }
 }

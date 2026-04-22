@@ -1,4 +1,5 @@
 import { AppModule } from '@app/app.module';
+import { MAP_PREVIEW_DIRECTORY_NAME, MAP_PREVIEW_STATIC_ROOT_DIR } from '@app/constants/map-preview.constants';
 import { ErrorInterceptor } from '@app/interceptors/error.interceptor';
 import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -10,7 +11,7 @@ const bootstrap = async () => {
     const app = await NestFactory.create(AppModule, {
         logger: splitEnvArray(process.env.LOG_LEVEL, ['error']) as LogLevel[],
     });
-    app.use('/map-previews', express.static(join(process.cwd(), 'static', 'map-previews')));
+    app.use(`/${MAP_PREVIEW_DIRECTORY_NAME}`, express.static(join(process.cwd(), MAP_PREVIEW_STATIC_ROOT_DIR)));
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
     app.useGlobalInterceptors(new ErrorInterceptor());

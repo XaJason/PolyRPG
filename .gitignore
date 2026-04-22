@@ -109,3 +109,4 @@ $RECYCLE.BIN/
 .eslintcache
 nest-debug.log
 .pre-commit-cache/
+server/static/map-previews/

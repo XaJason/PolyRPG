@@ -6,7 +6,7 @@ import { GameMapInfoDto } from '@app/model/dto/game-map/game-map-info.dto';
 import { GameMapTemplateDto } from '@app/model/dto/game-map/game-map-template.dto';
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
-import { GameMapPreviewStorageService } from '@app/services/game-map/game-map-preview-storage.service';
+import { GameMapPreviewService } from '@app/services/game-map/game-map-preview.service';
 import { GameMapValidationService } from '@app/services/game-map/validation/game-map-validation.service';
 import { escapeRegExp, toDto, validateDto } from '@app/utils/dto-utils';
 import { getInvalidMapSizeMessage, rejectGameMapError, validateMongoIdOrReject } from '@app/utils/game-map/game-map-errors.utils';
@@ -45,13 +45,6 @@ interface BuildPreviewUrlParams {
     origin?: string;
 }
 
-interface SetGameMapPreviewFileParams {
-    id: string;
-    fileBuffer: Buffer;
-    mimeType: string;
-    origin?: string;
-}
-
 @Injectable()
 export class GameMapService {
     private readonly logger = new Logger(GameMapService.name);
@@ -59,7 +52,7 @@ export class GameMapService {
     constructor(
         @InjectModel(GameMap.name) private readonly gameMapModel: Model<GameMapDocument>,
         private readonly gameMapValidationService: GameMapValidationService,
-        private readonly previewStorageService: GameMapPreviewStorageService,
+        private readonly gameMapPreviewService: GameMapPreviewService,
     ) {}
 
     async getAllGameMaps(origin?: string): Promise<GameMapInfoDto[]> {
@@ -140,6 +133,7 @@ export class GameMapService {
             };
 
             const created = await this.gameMapModel.create(gameMapToPersist);
+            await this.regeneratePreviewWithoutFailing(created._id.toString());
             return created._id.toString();
         } catch (error) {
             return this.rejectUserFacingError('Failed to insert the game map.', error);
@@ -155,7 +149,7 @@ export class GameMapService {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
 
-            await this.previewStorageService.removeMapPreviewDirectory(id);
+            await this.gameMapPreviewService.removePreviewDirectory(id);
         } catch (error) {
             return this.rejectUserFacingError('Failed to delete the game map.', error);
         }
@@ -185,50 +179,21 @@ export class GameMapService {
 
         await this.validateModifiedGameMap(gameMap, existingGameMap);
         await this.persistModifiedGameMap(gameMap);
+        await this.regeneratePreviewWithoutFailing(gameMap.id);
     }
 
-    async setGameMapPreviewFile(params: SetGameMapPreviewFileParams): Promise<GameMapPreviewMetadata> {
-        await validateMongoIdOrReject(params.id);
+    async regenerateGameMapPreview(id: string, origin?: string): Promise<GameMapPreviewMetadata> {
+        await validateMongoIdOrReject(id);
 
         try {
-            const existingMap = await this.gameMapModel.findById(params.id).lean();
-            if (!existingMap) {
+            const previewMetadata = await this.gameMapPreviewService.regeneratePreviewForMap(id, origin);
+            if (!previewMetadata) {
                 return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
             }
 
-            const storedPreviewMetadata = await this.previewStorageService.saveMapPreviewFile({
-                mapId: params.id,
-                fileBuffer: params.fileBuffer,
-                mimeType: params.mimeType,
-            });
-
-            const previewUpdatedAt = new Date();
-            const updateResult = await this.gameMapModel.updateOne(
-                { _id: params.id },
-                {
-                    previewVersion: storedPreviewMetadata.previewVersion,
-                    previewFormat: storedPreviewMetadata.previewFormat,
-                    previewUpdatedAt,
-                    lastModified: previewUpdatedAt,
-                },
-            );
-            if (updateResult.matchedCount === 0) {
-                return rejectGameMapError(ErrorType.NotFound, GAME_MAP_NOT_FOUND_MESSAGE);
-            }
-
-            return {
-                previewVersion: storedPreviewMetadata.previewVersion,
-                previewFormat: storedPreviewMetadata.previewFormat,
-                previewUpdatedAt,
-                previewUrl: this.buildPreviewUrl({
-                    mapId: params.id,
-                    previewVersion: storedPreviewMetadata.previewVersion,
-                    previewFormat: storedPreviewMetadata.previewFormat,
-                    origin: params.origin,
-                }),
-            };
+            return previewMetadata;
         } catch (error) {
-            return this.rejectUserFacingError('Failed to save the preview image.', error);
+            return this.rejectUserFacingError('Failed to regenerate the preview image.', error);
         }
     }
 
@@ -243,7 +208,7 @@ export class GameMapService {
 
             const previewVersion = this.normalizePreviewVersion(gameMap.previewVersion);
             const previewFormat = this.normalizePreviewFormat(gameMap.previewFormat);
-            return this.previewStorageService.hasMapPreviewFile({
+            return this.gameMapPreviewService.hasPreviewForMap({
                 mapId: id,
                 previewVersion,
                 previewFormat,
@@ -307,7 +272,7 @@ export class GameMapService {
     }
 
     private buildPreviewUrl(params: BuildPreviewUrlParams): string {
-        const relativeUrl = this.previewStorageService.buildPreviewRelativeUrl({
+        const relativeUrl = this.gameMapPreviewService.buildPreviewRelativeUrl({
             mapId: params.mapId,
             previewVersion: params.previewVersion,
             previewFormat: params.previewFormat,
@@ -345,6 +310,15 @@ export class GameMapService {
 
     private hasUploadedPreview(previewVersion: string): boolean {
         return previewVersion !== MAP_PREVIEW_INITIAL_VERSION;
+    }
+
+    private async regeneratePreviewWithoutFailing(mapId: string): Promise<void> {
+        try {
+            await this.gameMapPreviewService.regeneratePreviewForMap(mapId);
+        } catch (error) {
+            const details = error instanceof Error ? error.message : String(error);
+            this.logger.error(`Failed to regenerate preview for map ${mapId}. Details: ${details}`);
+        }
     }
 
     private toGameMapInfoDto(gameMap: GameMapListProjection, origin?: string): GameMapInfoDto {

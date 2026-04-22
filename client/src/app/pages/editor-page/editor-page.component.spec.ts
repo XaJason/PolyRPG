@@ -80,7 +80,7 @@ describe('EditorPageComponent', () => {
         component = TestBed.inject(EditorPageComponent);
 
         // Override the viewChild.required signal with a mock since there is no template
-        const mockTileArea = { createMapPreviewFile: jasmine.createSpy('createMapPreviewFile').and.returnValue(Promise.resolve(new File(['abc'], 'preview.png'))) };
+        const mockTileArea = {};
         Object.defineProperty(component, 'tileArea', { value: signal(mockTileArea) });
     });
 

@@ -2,6 +2,8 @@ import { TerrainTile } from '@app/interfaces/core/tiles.interface';
 import { NotificationData } from '@app/interfaces/notification.interface';
 import { ErrorType } from '@common/enum/error-type.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
+import { TERRAIN_ASSETS_MANIFEST } from '@game-assets/manifest/terrain-assets.manifest';
+import { toClientAssetUrl } from '@game-assets/paths/asset-paths';
 
 export const EDITOR_TOOL_BUTTON_ICON_SIZE = 48;
 export const EDITOR_STORED_MAP_KEY = 'initialMap';
@@ -45,35 +47,35 @@ export const EDITOR_ERROR_TYPE_MESSAGES: Record<ErrorType, string> = {
 
 export const EDITOR_TERRAIN_TILES: TerrainTile[] = [
     {
-        textureUrl: 'assets/tiles/grass.png',
-        name: 'Grass',
-        description: 'Grass tool: Place a grass tile at the specified location.',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].name,
+        description: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ground].editorDescription,
         type: MapTerrainType.Ground,
     },
     {
-        textureUrl: 'assets/tiles/brick.png',
-        name: 'Wall',
-        description: 'Blocks movement. Required for placing doors.',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].name,
+        description: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Wall].editorDescription,
         type: MapTerrainType.Wall,
     },
     {
-        textureUrl: 'assets/tiles/ice.png',
-        name: 'Ice',
-        description: 'Free (0 pts), but -2 attack/defense in combat.',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].name,
+        description: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Ice].editorDescription,
         type: MapTerrainType.Ice,
     },
     {
-        textureUrl: 'assets/tiles/water.png',
-        name: 'Water',
-        description: 'Costs 2 movement points.',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].assetRelativePath),
+        name: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].name,
+        description: TERRAIN_ASSETS_MANIFEST[MapTerrainType.Water].editorDescription,
         type: MapTerrainType.Water,
     },
     {
-        textureUrl: 'assets/tiles/closed_door.png',
+        textureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].assetRelativePath),
         name: 'Door',
-        description: 'Can be opened and closed. Requires walls on each side.',
+        description: TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].editorDescription,
         type: MapTerrainType.ClosedDoor,
         alternateType: MapTerrainType.OpenDoor,
-        alternateTextureUrl: 'assets/tiles/open_door.png',
+        alternateTextureUrl: toClientAssetUrl(TERRAIN_ASSETS_MANIFEST[MapTerrainType.ClosedDoor].alternateAssetRelativePath as string),
     },
 ];

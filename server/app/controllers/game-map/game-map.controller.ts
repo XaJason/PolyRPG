@@ -7,12 +7,10 @@ import { GameMapVisibilityDto } from '@app/model/dto/game-map/game-map-visibilit
 import { GameMapDto } from '@app/model/dto/game-map/game-map.dto';
 import { UpdateGameMapDto } from '@app/model/dto/game-map/update-game-map.dto';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { MAX_PREVIEW_IMAGE_SIZE_BYTES } from '@common/common.constants';
 import { GameType } from '@common/enum/game-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
-import { GameMapFilters } from '@common/interface/game-map.interface';
+import { GameMapFilters, GameMapPreviewMetadata } from '@common/interface/game-map.interface';
 import {
-    BadRequestException,
     Body,
     Controller,
     Delete,
@@ -28,14 +26,10 @@ import {
     Query,
     Req,
     Res,
-    UploadedFile,
-    UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import {
     ApiBadRequestResponse,
     ApiConflictResponse,
-    ApiConsumes,
     ApiCreatedResponse,
     ApiInternalServerErrorResponse,
     ApiNoContentResponse,
@@ -47,12 +41,6 @@ import {
 } from '@nestjs/swagger';
 import { createHash } from 'crypto';
 import { Request, Response } from 'express';
-
-interface UploadedPreviewFile {
-    buffer: Buffer;
-    mimetype: string;
-    size: number;
-}
 
 @ApiTags('Game Map')
 @Controller('game-map')
@@ -159,50 +147,14 @@ export class GameMapController {
         await this.gameMapService.modifyGameMap(updateGameMapDto);
     }
 
-    @ApiConsumes('multipart/form-data')
-    @ApiCreatedResponse({ description: 'Upload a preview image file for a game map' })
+    @ApiOperation({ summary: 'Regenerate a preview image from map data' })
+    @ApiOkResponse({ description: 'Regenerate preview image and return metadata' })
     @ApiNotFoundResponse({ description: 'Return NotFound http status if game map with given id does not exist' })
-    @ApiBadRequestResponse({ description: 'Return BAD_REQUEST http status if preview file data is invalid' })
     @ApiInternalServerErrorResponse({ description: 'Return INTERNAL_SERVER_ERROR http status if an unexpected error occurred' })
-    @HttpCode(HttpStatus.CREATED)
-    @UseInterceptors(FileInterceptor('previewImage'))
-    @Put('/:id/preview')
-    async setGameMapPreviewImage(
-        @Param('id') id: string,
-        @UploadedFile() file: UploadedPreviewFile | undefined,
-        @Req() request: Request,
-    ): Promise<{ previewUrl: string; previewVersion: string }> {
-        return this.uploadPreviewFile(id, file, request);
-    }
-
-    private async uploadPreviewFile(
-        id: string,
-        file: UploadedPreviewFile | undefined,
-        request: Request,
-    ): Promise<{ previewUrl: string; previewVersion: string }> {
-        if (!file) {
-            throw new BadRequestException('The preview file is missing.');
-        }
-
-        this.validatePreviewFileSize(file.size);
-
-        const previewMetadata = await this.gameMapService.setGameMapPreviewFile({
-            id,
-            fileBuffer: file.buffer,
-            mimeType: file.mimetype,
-            origin: this.resolveRequestOrigin(request),
-        });
-
-        return {
-            previewUrl: previewMetadata.previewUrl,
-            previewVersion: previewMetadata.previewVersion,
-        };
-    }
-
-    private validatePreviewFileSize(fileSize: number): void {
-        if (fileSize > MAX_PREVIEW_IMAGE_SIZE_BYTES) {
-            throw new BadRequestException(`The preview image must not exceed ${MAX_PREVIEW_IMAGE_SIZE_BYTES} bytes.`);
-        }
+    @HttpCode(HttpStatus.OK)
+    @Post('/:id/preview/regenerate')
+    async regenerateGameMapPreview(@Param('id') id: string, @Req() request: Request): Promise<GameMapPreviewMetadata> {
+        return this.gameMapService.regenerateGameMapPreview(id, this.resolveRequestOrigin(request));
     }
 
     private computeWeakEtag(gameMaps: GameMapInfoDto[]): string {

@@ -102,18 +102,13 @@ export class EditorPageComponent implements OnInit {
         this.notificationService.dismissAll();
 
         if (this.editorService.isInputValid()) {
-            try {
-                const previewFile = await this.tileArea().createMapPreviewFile();
-                this.editorService.saveMap(previewFile).subscribe({
-                    next: () => {
-                        this.notificationService.show(SAVED_SUCCESSFULLY_MESSAGE);
-                        this.goToAdmin();
-                    },
-                    error: (error: HttpErrorResponse) => this.handleSaveError(error),
-                });
-            } catch {
-                this.notificationService.show(EDITOR_UNKNOWN_SERVER_ERROR_MESSAGE);
-            }
+            this.editorService.saveMap().subscribe({
+                next: () => {
+                    this.notificationService.show(SAVED_SUCCESSFULLY_MESSAGE);
+                    this.goToAdmin();
+                },
+                error: (error: HttpErrorResponse) => this.handleSaveError(error),
+            });
         } else {
             this.notificationService.show(INVALID_NAME_DESCRIPTION_MESSAGE);
         }

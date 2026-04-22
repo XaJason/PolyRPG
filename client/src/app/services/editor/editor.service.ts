@@ -14,9 +14,9 @@ import { MapObjectType } from '@common/enum/map-object-type.enum';
 import { MapSize } from '@common/enum/map-size.enum';
 import { MapTerrainType } from '@common/enum/map-terrain-type.enum';
 import { Coordinate } from '@common/interface/coordinate.interface';
-import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapPreviewMetadata, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
+import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapTemplate, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { MapSizeSetting } from '@common/interface/map-sizes-infos.interface';
-import { BehaviorSubject, catchError, Observable, switchMap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, map, Observable, switchMap, throwError } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -119,27 +119,25 @@ export class EditorService {
         this.updateGameMap(this.gameMap);
     }
 
-    saveMap(mapPreviewFile: File): Observable<GameMapPreviewMetadata> {
+    saveMap(): Observable<void> {
         if (this.creatingNewMap) {
             return this.requestNewMap().pipe(
                 switchMap((response: GameMapCreationResponse) => {
                     this.onNewMapCreated(response.id);
-
-                    return this.gameMapService.updateGameMapPreview(this.gameMap.id, mapPreviewFile);
+                    return this.gameMapService.getGameMap(this.gameMap.id);
                 }),
+                map(() => undefined),
                 catchError((err) => {
                     return throwError(() => err);
                 }),
             );
         } else {
             return this.sendMapUpdate().pipe(
-                switchMap(() => {
-                    return this.gameMapService.updateGameMapPreview(this.gameMap.id, mapPreviewFile);
-                }),
+                map(() => undefined),
                 catchError((error: HttpErrorResponse) => {
                     if (error.error.type === ErrorType.NotFound) {
                         this.setCreatingNewMap(true);
-                        return this.saveMap(mapPreviewFile);
+                        return this.saveMap();
                     }
 
                     return throwError(() => error);

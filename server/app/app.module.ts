@@ -13,7 +13,9 @@ import { GameController } from './controllers/game/game.controller';
 import { SocketEmitModule } from './modules/socket-emit/socket-emit.module';
 import { AvatarSelectionService } from './services/avatar-selection/avatar-selection.service';
 import { ChatMessageService } from './services/chat-message/chat-message.service';
+import { GameMapPreviewStartupService } from './services/game-map/game-map-preview-startup.service';
 import { GameMapPreviewStorageService } from './services/game-map/game-map-preview-storage.service';
+import { GameMapPreviewService } from './services/game-map/game-map-preview.service';
 import { GameMapValidationService } from './services/game-map/validation/game-map-validation.service';
 import { GameCombatOutcomeService } from './services/game/combat/game-combat-outcome.service';
 import { GameCombatService } from './services/game/combat/game-combat.service';
@@ -62,6 +64,8 @@ import { setupSchemaHooks } from './utils/schema-hooks.utils';
     controllers: [GameMapController, GameController],
     providers: [
         GameMapService,
+        GameMapPreviewService,
+        GameMapPreviewStartupService,
         GameMapPreviewStorageService,
         GameMapValidationService,
         GameStoreService,

@@ -3,14 +3,7 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { Message } from '@app/interfaces/message.interface';
 import { SocketService } from '@app/services/socket/socket.service';
 import { SocketEvents } from '@common/enum/socket-events.enum';
-import {
-    GameMap,
-    GameMapCreationCall,
-    GameMapCreationResponse,
-    GameMapInfo,
-    GameMapPreviewMetadata,
-    GameMapUpdateCall,
-} from '@common/interface/game-map.interface';
+import { GameMap, GameMapCreationCall, GameMapCreationResponse, GameMapInfo, GameMapUpdateCall } from '@common/interface/game-map.interface';
 import { environment } from '@env/environment';
 import { Observable, Subject } from 'rxjs';
 
@@ -36,13 +29,6 @@ export class GameMapService {
 
     getAllGameMaps(): Observable<GameMapInfo[]> {
         return this.http.get<GameMapInfo[]>(this.apiUrl);
-    }
-
-    updateGameMapPreview(id: string, previewFile: Blob): Observable<GameMapPreviewMetadata> {
-        const formData = new FormData();
-        formData.append('previewImage', previewFile);
-
-        return this.http.put<GameMapPreviewMetadata>(`${this.apiUrl}/${id}/preview`, formData);
     }
 
     getTemplateGameMap(gameType: string, mapSize: string): Observable<GameMap> {
