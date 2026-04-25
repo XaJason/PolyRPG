@@ -198,6 +198,13 @@ export class GameMapPreviewService {
             for (let columnIndex = 0; columnIndex < row.length; columnIndex += 1) {
                 const tile = row[columnIndex];
                 await this.appendTerrainComposite(composites, textureBufferCache, tile, rowIndex, columnIndex, tileSize);
+            }
+        }
+
+        for (let rowIndex = 0; rowIndex < tiles.length; rowIndex += 1) {
+            const row = tiles[rowIndex];
+            for (let columnIndex = 0; columnIndex < row.length; columnIndex += 1) {
+                const tile = row[columnIndex];
                 await this.appendObjectComposites(composites, textureBufferCache, tile, rowIndex, columnIndex, tileSize);
             }
         }
