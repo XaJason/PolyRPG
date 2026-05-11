@@ -1,7 +1,5 @@
 # PolyRPG
 
-**Live demo:** [polyrpg.jasonxa.me](https://polyrpg.jasonxa.me)
-
 PolyRPG is a real-time multiplayer tactical RPG web app built with Angular, NestJS, TypeScript, Socket.IO, and MongoDB.
 
 Originally developed in a 6-person software engineering project at Polytechnique Montréal, this repository contains the maintained deployment version of the project.
