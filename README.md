@@ -8,8 +8,6 @@ Originally developed in a 6-person software engineering project at Polytechnique
 
 PolyRPG lets players create custom maps, host games, join live lobbies, and play turn-based matches in Classic and Capture the Flag modes. It includes a map editor, real-time lobby synchronization, virtual players, chat, and server-side game logic.
 
-The live demo is fully usable on its own. It can be explored solo by opening multiple tabs, creating a map, starting a game, and adding virtual players.
-
 ## What I built
 
 My main contributions focused on real-time systems, backend game logic, and engineering quality.
